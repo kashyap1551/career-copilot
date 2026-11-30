@@ -56,6 +56,7 @@ export type SentencePiece = {
   skillId: SkillId | null; // the skill the line is shown under (list and same-name)
   entry: KeptEntry | null; // the check's entry, or the kept skill of the same-name match
   quote: string | null; // the check's quote
+  more?: ViewExtraLine[]; // the check's proven extra lines (EC-10b)
   reason: RequirementResult["reason"]; // why a piece judged by the list is not met
   expectedDate: string | null; // for "in-progress"
 };
@@ -72,10 +73,12 @@ export type SentenceView = {
 };
 
 // An accepted answer, tied to the requirement by its place in the ad's list. met needs an entry.
-export type ViewAnswer = { index: number; verdict: "met" | "partly" | "none"; entry: KeptEntry | null; quote: string | null };
+// EC-10b: `more` holds the PROVEN extra lines of the answer, in order (the entry as the page names it, and the quote). The engine uses the main line only.
+export type ViewExtraLine = { entry: KeptEntry; quote: string };
+export type ViewAnswer = { index: number; verdict: "met" | "partly" | "none"; entry: KeptEntry | null; quote: string | null; more?: ViewExtraLine[] };
 export type ViewExtras = { answers?: ViewAnswer[]; unlistedKept?: KeptEntry[]; sentences?: boolean };
 // For a sentence of two or more pieces there is ONE item: `original` is the sentence's representative, `sentence` says the rest.
-export type AiJudgedItem = { index: number; original: Requirement; verdict: ViewAnswer["verdict"]; entry: KeptEntry | null; quote: string | null; sentence?: SentenceView };
+export type AiJudgedItem = { index: number; original: Requirement; verdict: ViewAnswer["verdict"]; entry: KeptEntry | null; quote: string | null; more?: ViewExtraLine[]; sentence?: SentenceView };
 
 const NO_MAP: Map<Requirement, Requirement> = new Map();
 
@@ -139,7 +142,7 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
     } else {
       rewrite(i, r, `ev:${i + 1}`, null);
     }
-    aiJudged.push({ index: i, original: r, verdict: a.verdict, entry: a.entry, quote: a.quote });
+    aiJudged.push({ index: i, original: r, verdict: a.verdict, entry: a.entry, quote: a.quote, ...(a.more ? { more: a.more } : {}) });
   });
 
   // EC-9a: one result for each sentence of two or more pieces, and ONE requirement for the engine.
@@ -157,7 +160,7 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
         const hit = sameNameOf.get(original);
         if (hit) return { ...base, verdict: "met" as const, source: "same-name" as const, evidence: hit.evidence, skillId: hit.skillId, entry: hit };
         const ai = aiAt.get(i);
-        if (ai) return { ...base, verdict: ai.verdict, source: "AI" as const, evidence: ai.entry?.evidence ?? null, skillId: ai.entry?.skillId ?? null, entry: ai.entry, quote: ai.quote };
+        if (ai) return { ...base, verdict: ai.verdict, source: "AI" as const, evidence: ai.entry?.evidence ?? null, skillId: ai.entry?.skillId ?? null, entry: ai.entry, quote: ai.quote, ...(ai.more ? { more: ai.more } : {}) };
         if (seenPiece.skillIds.every(isUnlistedId)) return { ...base, verdict: "notJudged" as const, source: "not judged" as const };
         const res = checkRequirement(judging, seenPiece);
         return res.met && res.metBy
@@ -186,7 +189,7 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
     const kept = aiJudged.filter((x) => !groupOfIndex.has(x.index));
     for (const sv of sentenceViews) {
       const first = sv.pieces.find((p) => p.source === "AI");
-      if (first) kept.push({ index: first.index, original: sv.representative, verdict: sv.verdict as ViewAnswer["verdict"], entry: first.entry, quote: first.quote, sentence: sv });
+      if (first) kept.push({ index: first.index, original: sv.representative, verdict: sv.verdict as ViewAnswer["verdict"], entry: first.entry, quote: first.quote, ...(first.more ? { more: first.more } : {}), sentence: sv });
     }
     aiJudged.length = 0;
     aiJudged.push(...kept.sort((a, b) => a.index - b.index));

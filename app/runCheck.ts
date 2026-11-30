@@ -50,7 +50,7 @@ export async function runCheck(plan: CheckPlan, deps: { post?: Partial<PostOptio
     }
     const bridged = toViewAnswers({ requirements: plan.requirements, entries: plan.entries }, data);
     if (!bridged.ok) return { kind: "failed", message: CHECK_BAD_ANSWER };
-    return { kind: "done", checked: { key: plan.key, answers: bridged.answers, thrownAway: bridged.thrownAway, sent: plan.requirements.length } };
+    return { kind: "done", checked: { key: plan.key, answers: bridged.answers, thrownAway: bridged.thrownAway, sent: plan.requirements.length, ...(bridged.extrasDropped ? { extrasDropped: bridged.extrasDropped } : {}) } };
   }, deps.consentStore);
   return gated.sent ? gated.value : { kind: "tick" };
 }

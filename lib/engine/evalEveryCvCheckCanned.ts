@@ -6,7 +6,8 @@ import { normalizeText } from "./text";
 // words of that line). It is a stand-in that is right by construction, so the dry run shows the real chain and the real report layout; it measures
 // nothing. Pure code: no AI, no network. The fake fetch answers like Groq does (a chat completion with usage and rate-limit headers).
 
-type Answer = { requirement: number; verdict: "met" | "partly" | "none"; entry: number | null; quote: string | null };
+// EC-10b: the shape of the answer schema, with `more` (always empty here: a stand-in cites one line).
+type Answer = { requirement: number; verdict: "met" | "partly" | "none"; entry: number | null; quote: string | null; more: { entry: number; quote: string }[] };
 
 export function answersFromKey(prompt: string, key: KeyCheck, cvLines: string[]): Answer[] {
   const requirements = [...prompt.matchAll(/^R(\d+) "(.*)"$/gm)].map((m) => ({ n: Number(m[1]), text: m[2] }));
@@ -14,13 +15,13 @@ export function answersFromKey(prompt: string, key: KeyCheck, cvLines: string[])
   const blocks = key.blocks.filter((b) => b.kind === "R");
   return requirements.map((r): Answer => {
     const block = blocks.find((b) => normalizeText(b.quote).includes(normalizeText(r.text)) || normalizeText(r.text).includes(normalizeText(b.quote)));
-    if (!block || block.verdict === "none" || (block.verdict !== "met" && block.verdict !== "partly")) return { requirement: r.n, verdict: "none", entry: null, quote: null };
+    if (!block || block.verdict === "none" || (block.verdict !== "met" && block.verdict !== "partly")) return { requirement: r.n, verdict: "none", entry: null, quote: null, more: [] };
     for (const line of block.lines ?? []) {
       const text = cvLines[line - 1];
       const entry = text === undefined ? undefined : entries.find((e) => normalizeText(e.text) === normalizeText(text).replace(/"/g, "'") || normalizeText(text).startsWith(normalizeText(e.text)));
-      if (entry) return { requirement: r.n, verdict: block.verdict, entry: entry.n, quote: text.split(/\s+/).slice(0, 3).join(" ") };
+      if (entry) return { requirement: r.n, verdict: block.verdict, entry: entry.n, quote: text.split(/\s+/).slice(0, 3).join(" "), more: [] };
     }
-    return { requirement: r.n, verdict: "none", entry: null, quote: null };
+    return { requirement: r.n, verdict: "none", entry: null, quote: null, more: [] };
   });
 }
 

@@ -2,7 +2,7 @@ import { conflictLine, levelName } from "@/lib/engine/explain";
 import { noLevelReason } from "@/lib/engine/judgeable";
 import { languageName, match, MODE_NAMES } from "@/lib/engine/match";
 import type { FitLevel, Job, Requirement, RequirementResult, Skill } from "@/lib/engine/types";
-import { engineView, originalOf, type SentencePiece, type SentenceView, type ViewExtras } from "@/lib/cv/engineView";
+import { engineView, originalOf, type SentencePiece, type SentenceView, type ViewExtraLine, type ViewExtras } from "@/lib/cv/engineView";
 import { aiCountsSentence, aiRowText, thrownAwayLine } from "@/lib/engine/evidenceText";
 import { CONFLICT_KIND, KINDS, KIND_WORDS, type BuiltProfile, type Kind } from "@/lib/cv/profile";
 import {
@@ -50,6 +50,9 @@ export type AiRow = {
   text: string; // the line a person reads: the verdict, the CV line, the quote
   inferred: boolean;
 };
+
+// EC-10b: the extra cited lines of an AI answer, as the row text shows them (the CV line number and the quote), in order.
+const moreLines = (more: ViewExtraLine[] | undefined) => (more ?? []).map((m) => ({ line: m.entry.evidence.line, quote: m.quote }));
 
 const CAP: Record<Kind, string> = {
   location: "Location",
@@ -159,6 +162,7 @@ export function profileReport(
             quote: p.quote,
             entryName: p.entry?.name ?? null,
             inferred: p.entry?.inferred ?? false,
+            more: moreLines(p.more),
           }),
         );
       } else if (p.verdict === "met" && p.evidence) {
@@ -390,6 +394,7 @@ export function profileReport(
                   quote: x.quote,
                   entryName: x.entry?.name ?? null,
                   inferred: x.entry?.inferred ?? false,
+                  more: moreLines(x.more),
                 }),
               };
             }),

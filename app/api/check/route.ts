@@ -59,6 +59,8 @@ export async function POST(request: Request) {
         return { requirement: a.requirement, verdict: a.verdict, entry: a.entry === null ? null : a.entry.n, quote: a.quote, ...(extras.length > 0 ? { more: extras } : {}) };
       }),
       thrownAway: result.thrownAwayCount,
+      // EC-10b: how many extras the proof dropped (a count only; absent when none)
+      ...(result.accepted.reduce((n, a) => n + (a.extrasDropped ?? 0), 0) > 0 ? { extrasDropped: result.accepted.reduce((n, a) => n + (a.extrasDropped ?? 0), 0) } : {}),
     });
   } catch (error) {
     if (error instanceof ReadAdError) {

@@ -47,8 +47,8 @@ function requirementRow(pair: string, r: RowDetail): (string | number)[] {
     r.final === "met" ? `met (line ${r.finalLine})` : r.final,
     r.ai === null ? "-" : r.ai.verdict,
     r.ai?.entryName ?? "-",
-    r.ai?.line ?? "-",
-    r.ai?.quote === null || r.ai === null ? "-" : `"${r.ai.quote}"`,
+    r.ai?.lines ? r.ai.lines.map((l) => l.line).join(", ") : (r.ai?.line ?? "-"), // EC-10b: every cited line
+    r.ai?.quote === null || r.ai === null ? "-" : (r.ai.lines ?? [{ quote: r.ai.quote }]).map((l) => `"${l.quote}"`).join(" | "), // EC-10b: every cited quote
     CLASS_WORDS[r.class] ?? r.class,
     note,
   ];
@@ -95,6 +95,9 @@ export function checkMarkdown(r: CheckReportInput): string {
     b.pass ? "BAR MET." : "BAR NOT MET.",
     "",
   );
+  // EC-10b: information only, no pass or fail.
+  const multi = r.results.flatMap((p) => p.rows.filter((x) => x.ai?.lines).map((x) => ({ pair: p.pair, x })));
+  out.push(`Answers resting on more than one line: ${multi.length} (of which met: ${multi.filter((m) => m.x.ai!.verdict === "met").length}).`, "");
 
   out.push("## Per pair", "");
   out.push(
@@ -127,6 +130,7 @@ export function checkMarkdown(r: CheckReportInput): string {
     p.notChecked > 0 ? `${p.pair}: ${p.notChecked} open requirement(s) did not fit in one check and stay not judged.` : "",
     p.entriesDropped > 0 ? `${p.pair}: the cap dropped ${p.entriesDropped} CV line${p.entriesDropped === 1 ? "" : "s"}.` : "",
     `${p.pair}: label before the check "${p.labelBefore}", after "${p.label}".`,
+    p.extrasProven + p.extrasDropped > 0 ? `${p.pair}: extras proven ${p.extrasProven}, dropped ${p.extrasDropped}.` : "",
     p.levelVsKey === "equal" && p.levelVsKeyStrict === "equal" ? "" : missingMustsLine(p), // EC-9e: also when only the strict comparison differs
   ]);
   out.push(...notes.filter((x) => x !== ""), "");
@@ -151,6 +155,17 @@ export function checkMarkdown(r: CheckReportInput): string {
     ),
     "",
   );
+  // EC-10b: every answer that cites more than one line, to be read one by one (the owner and the reviewer).
+  out.push("## Multi-line answers (read each one)", "");
+  if (multi.length === 0) out.push("No answer rests on more than one line.", "");
+  else
+    out.push(
+      table(
+        ["Pair", "Req", "Key verdict", "Key lines", "Cited lines", "Final"],
+        multi.map(({ pair, x }) => [pair, x.id, x.keyVerdict, x.keyLines.length === 0 ? "-" : x.keyLines.join(", "), x.ai!.lines!.map((l) => `CV line ${l.line}: "${l.quote}"`).join(" | "), x.final === "met" ? `met (line ${x.finalLine})` : x.final]),
+      ),
+      "",
+    );
   const unsure = r.results.flatMap((p) => p.unsureRows.map((x) => requirementRow(p.pair, x)));
   out.push(`## Unsure key rows (not counted, never hidden): ${unsure.length}`, "");
   if (unsure.length > 0) out.push(table(["Pair", "Req", "Tag", "Key verdict", "Key lines", "Source", "Final", "AI verdict", "AI entry", "AI line", "AI quote", "Class", "Note"], unsure), "");

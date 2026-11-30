@@ -33,7 +33,7 @@ export type CheckPlan = {
 };
 
 // What a successful check left in the page's memory.
-export type Checked = { key: string; answers: ViewAnswer[]; thrownAway: number; sent: number };
+export type Checked = { key: string; answers: ViewAnswer[]; thrownAway: number; sent: number; extrasDropped?: number };
 
 // `_skills` and `_proposals` are no longer used (the entries are CV lines, not skills); they stay so every caller keeps its shape.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

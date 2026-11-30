@@ -42,6 +42,10 @@ export type PairCheckInput = {
   failure: string | null; // why the call gave no answers
 };
 
+// EC-10b: every line an answer cites, the main one first; empty for an answer with no line.
+const citedLines = (a: { entry: { evidence: { line: number } } | null; quote: string | null; more?: { entry: { evidence: { line: number } }; quote: string }[] }): { line: number; quote: string }[] =>
+  a.entry === null || a.quote === null ? [] : [{ line: a.entry.evidence.line, quote: a.quote }, ...(a.more ?? []).map((m) => ({ line: m.entry.evidence.line, quote: m.quote }))];
+
 export function planFor(input: Pick<PairCheckInput, "cvLines" | "cv" | "ad" | "skills" | "confirm">): { built: BuiltProfile; plan: CheckPlan } {
   const built = buildProfile(input.cvLines, input.cv.skills, confirmFor(input.cv.skills, input.confirm), input.skills);
   return { built, plan: buildCheckPlan(input.ad.job, built, input.skills, input.cv.skills) };
@@ -76,7 +80,8 @@ export type RowDetail = {
   source: RowSource;
   final: "met" | "missing" | "could not judge" | "not read";
   finalLine: number | null;
-  ai: { verdict: "met" | "partly" | "none"; entryName: string | null; line: number | null; quote: string | null } | null;
+  // EC-10b: `lines` holds EVERY cited line, the main one first; only present when the answer cites more than one (a single line is as it always was)
+  ai: { verdict: "met" | "partly" | "none"; entryName: string | null; line: number | null; quote: string | null; lines?: { line: number; quote: string }[] } | null;
   class: RequirementClass;
   falseMetA: boolean; // 1a
   wrongEvidence: boolean; // 1b
@@ -115,6 +120,8 @@ export type PairResult = {
   unsureRows: RowDetail[];
   conditionRows: CompareRow[]; // EC-8c (AM20): listed apart, in no number
   extraRows: ExtraRow[]; // EC-8d: judged, no key row; listed apart, in no number
+  extrasProven: number; // EC-10b: the extra cited lines the proof kept (all answers)
+  extrasDropped: number; // EC-10b: the extra cited lines the proof dropped (the route's count; failed, repeated or past the 2)
   sentences: SentenceInfo[]; // EC-9b: the ad sentences the reader made several requirements of (which requirements, "or" or "all", what it came out as)
   unsureMusts: number;
   keyLevel: FitLevel | "no-level" | null; // without the condition rows; the worst case
@@ -155,7 +162,8 @@ export function scorePair(input: PairCheckInput): PairResult {
       !row.unsure && row.verdict === "met" &&
       aiMembers.some((m) => {
         const a = answerFor(m.index)!;
-        return a.verdict === "met" && a.entry !== null && !row.keyLines.includes(a.entry.evidence.line);
+        // EC-10b: ANY cited line (the main one or an extra) that is not among the key's lines makes it a candidate
+        return a.verdict === "met" && a.entry !== null && citedLines(a).some((l) => !row.keyLines.includes(l.line));
       });
     const final = row.today.kind === "met" ? "met" : row.today.kind === "missing" ? "missing" : row.today.kind === "unjudged" ? "could not judge" : "not read";
     return {
@@ -168,7 +176,16 @@ export function scorePair(input: PairCheckInput): PairResult {
       source,
       final,
       finalLine: row.today.kind === "met" ? row.today.line : null,
-      ai: ai === null ? null : { verdict: ai.verdict, entryName: ai.entry?.name ?? null, line: ai.entry?.evidence.line ?? null, quote: ai.quote },
+      ai:
+        ai === null
+          ? null
+          : {
+              verdict: ai.verdict,
+              entryName: ai.entry?.name ?? null,
+              line: ai.entry?.evidence.line ?? null,
+              quote: ai.quote,
+              ...(citedLines(ai).length > 1 ? { lines: citedLines(ai) } : {}),
+            },
       class: row.class,
       falseMetA: !row.unsure && row.class === "false-met",
       wrongEvidence,
@@ -213,6 +230,8 @@ export function scorePair(input: PairCheckInput): PairResult {
     unsureRows: rows.filter((r) => r.unsure),
     conditionRows: after.conditionRows,
     extraRows,
+    extrasProven: (input.answered?.answers ?? []).reduce((n, a) => n + (a.more?.length ?? 0), 0),
+    extrasDropped: input.answered?.extrasDropped ?? 0,
     sentences: after.sentences,
     unsureMusts: after.unsureRows.filter((r) => r.tag === "must").length,
     keyLevel: after.keyLevel,

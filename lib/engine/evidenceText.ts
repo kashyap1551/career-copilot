@@ -25,13 +25,16 @@ export type AiRowInput = {
   quote: string | null;
   entryName: string | null;
   inferred: boolean;
+  more?: { line: number; quote: string }[]; // EC-10b: the extra cited lines of the answer, in order (up to 2)
 };
 
 // One row of the block: the requirement, the verdict, and for met and partly the CV line, the quote and the skill it was found under.
 export function aiRowText(x: AiRowInput): string {
   if (x.verdict === "none" || x.line === null || x.quote === null) return `${x.label}: no evidence found`;
   const under = `${x.entryName ?? ""}${x.inferred ? `; ${INFERRED_NOTE}` : ""}`;
-  return `${x.label}: ${x.verdict}. CV line ${x.line}: "${x.quote}" (${under})`;
+  // EC-10b: every cited line, in order, each as `CV line n: "quote"`; with no extra the text is what it always was.
+  const extra = (x.more ?? []).map((m) => `; CV line ${m.line}: "${m.quote}"`).join("");
+  return `${x.label}: ${x.verdict}. CV line ${x.line}: "${x.quote}" (${under})${extra}`;
 }
 
 // How many answers the proof threw away; null when none.
