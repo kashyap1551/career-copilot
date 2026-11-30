@@ -2,7 +2,7 @@ import { conflictLine, levelName } from "@/lib/engine/explain";
 import { noLevelReason } from "@/lib/engine/judgeable";
 import { languageName, match, MODE_NAMES } from "@/lib/engine/match";
 import type { FitLevel, Job, Requirement, RequirementResult, Skill } from "@/lib/engine/types";
-import { engineView, originalOf, type ViewExtras } from "@/lib/cv/engineView";
+import { engineView, originalOf, type SentencePiece, type SentenceView, type ViewExtras } from "@/lib/cv/engineView";
 import { aiCountsSentence, aiRowText, thrownAwayLine } from "@/lib/engine/evidenceText";
 import { CONFLICT_KIND, KINDS, KIND_WORDS, type BuiltProfile, type Kind } from "@/lib/cv/profile";
 import {
@@ -108,7 +108,8 @@ export function profileReport(
 
   // The engine only sees the kinds the person set and the requirements in our skill list: lib/cv/engineView.ts (the
   // same construction the roadmap uses; docs/PLAN-7.1.md section 5).
-  const view = engineView(job, built, extras);
+  // EC-9a: one ad sentence is one requirement for the level, the check and the page (lib/engine/sentences.ts).
+  const view = engineView(job, built, { ...extras, sentences: true });
   const { engineJob, engineProfile, couldNotJudge } = view;
   const result = match(engineProfile, engineJob);
   // The ad's own requirement for each one the engine saw (rewritten ones go back to their original), and the other way round.
@@ -124,37 +125,109 @@ export function profileReport(
     skills.find((s) => s.id === id)?.name ?? unlisted.find((s) => s.id === id)?.name ?? id;
   const labelOf = (ids: string[]) => ids.map(nameOf).join(" or ");
 
+  // EC-9a: a sentence of two or more pieces is ONE row. Its words, its result and the evidence of the pieces that count.
+  const sentenceByFirst = new Map((view.sentences ?? []).map((sv) => [sv.pieces[0].index, sv]));
+  const inSentence = new Set((view.sentences ?? []).flatMap((sv) => sv.pieces.map((p) => p.index)));
+  const sentenceByEngine = new Map((view.sentences ?? []).flatMap((sv) => (sv.engine ? [[sv.engine, sv] as const] : [])));
+  const word = (sv: SentenceView) => (sv.kind === "or" ? " or " : " and ");
+  const uniq = (items: string[]) => [...new Set(items)];
+  const sentenceLabel = (sv: SentenceView) => uniq(sv.pieces.map((p) => labelOf(p.original.skillIds))).join(word(sv));
+  // The pieces named as missing: an "or" sentence names all its alternatives, any other sentence only the pieces that are not met.
+  const sentenceMissing = (sv: SentenceView) =>
+    sv.kind === "or" ? sentenceLabel(sv) : uniq(sv.pieces.filter((p) => p.verdict !== "met").map((p) => labelOf(p.original.skillIds))).join(word(sv));
+  const listDetail = (label: string, why: SentencePiece["reason"], expectedDate: string | null) =>
+    why === "in-progress"
+      ? `${label}: in progress, expected ${expectedDate}`
+      : why === "no-cv-line"
+        ? `${label}: added by hand with no CV line, so it does not count. Add a line about it to your CV text and read again.`
+        : `${label}: not on your profile`;
+  // The evidence of the pieces that count, one text each; the pieces the check answered share ONE answer, so they are one text.
+  const sentenceDetails = (sv: SentenceView): string[] => {
+    const out: string[] = [];
+    let aiDone = false;
+    for (const p of sv.shown) {
+      const label = labelOf(p.original.skillIds);
+      if (p.source === "AI") {
+        if (aiDone) continue;
+        aiDone = true;
+        const aiPieces = sv.shown.filter((x) => x.source === "AI");
+        out.push(
+          aiRowText({
+            label: uniq(aiPieces.map((x) => labelOf(x.original.skillIds))).join(word(sv)),
+            verdict: p.verdict as "met" | "partly" | "none",
+            line: p.evidence?.line ?? null,
+            quote: p.quote,
+            entryName: p.entry?.name ?? null,
+            inferred: p.entry?.inferred ?? false,
+          }),
+        );
+      } else if (p.verdict === "met" && p.evidence) {
+        out.push(`${p.source === "list" ? nameOf(p.skillId ?? "") : label}: CV line ${p.evidence.line}: "${p.evidence.text}"`);
+      } else if (p.verdict === "notJudged") {
+        out.push(`${label}: not in our skill list yet, so we could not judge it.`);
+      } else {
+        out.push(listDetail(label, p.reason, p.expectedDate));
+      }
+    }
+    return out;
+  };
+
   // Rows in the ad's order, musts then nice-to-haves; an unlisted requirement keeps its place and says "could not judge".
   const byRequirement = new Map<Requirement, RequirementResult>();
   for (const r of [...result.musts, ...result.nices]) byRequirement.set(r.requirement, r);
-  const inOrder = [...job.requirements.filter((r) => r.importance === "must"), ...job.requirements.filter((r) => r.importance === "nice")];
-  const rows: RequirementRow[] = inOrder.filter((requirement) => !aiByOriginal.has(requirement)).map((requirement) => {
+  type Unit = { requirement: Requirement; importance: "must" | "nice"; sentence: SentenceView | null };
+  const units: Unit[] = job.requirements.flatMap((requirement, i): Unit[] => {
+    const sentence = sentenceByFirst.get(i);
+    if (sentence) return [{ requirement: sentence.representative, importance: sentence.importance, sentence }];
+    return inSentence.has(i) ? [] : [{ requirement, importance: requirement.importance, sentence: null }];
+  });
+  const inOrder = [...units.filter((u) => u.importance === "must"), ...units.filter((u) => u.importance === "nice")];
+  const rows: RequirementRow[] = inOrder.flatMap((unit): RequirementRow[] => {
+    const requirement = unit.requirement;
+    if (unit.sentence) {
+      const sv = unit.sentence;
+      if (sv.pieces.some((p) => p.source === "AI")) return []; // shown in the block of the rows judged by the AI
+      return [
+        {
+          quote: sv.words,
+          importance: sv.importance,
+          label: sentenceLabel(sv),
+          status: sv.verdict === "met" ? "met" : sv.verdict === "notJudged" ? "unlisted" : "missing",
+          detail: sentenceDetails(sv).join(" | "),
+        },
+      ];
+    }
+    if (aiByOriginal.has(requirement)) return [];
     const label = labelOf(requirement.skillIds);
     const base = { quote: requirement.quote, importance: requirement.importance, label };
     const r = byRequirement.get(rewrittenFor.get(requirement) ?? requirement);
     if (!r) {
-      return { ...base, status: "unlisted" as const, detail: `${label}: not in our skill list yet, so we could not judge it.` };
+      return [{ ...base, status: "unlisted" as const, detail: `${label}: not in our skill list yet, so we could not judge it.` }];
     }
     if (r.met && r.metBy) {
       // A requirement met by the same-name match was rewritten for the engine: say its own name, never the engine's id.
       const shown = rewrittenFor.has(requirement) ? label : nameOf(r.metBy.skillId);
-      return {
-        ...base,
-        status: "met" as const,
-        detail: `${shown}: CV line ${r.metBy.evidence.line}: "${r.metBy.evidence.text}"`,
-      };
+      return [
+        {
+          ...base,
+          status: "met" as const,
+          detail: `${shown}: CV line ${r.metBy.evidence.line}: "${r.metBy.evidence.text}"`,
+        },
+      ];
     }
     if (r.reason === "in-progress") {
-      return { ...base, status: "missing" as const, detail: `${label}: in progress, expected ${r.expectedDate}` };
+      return [{ ...base, status: "missing" as const, detail: `${label}: in progress, expected ${r.expectedDate}` }];
     }
     if (r.reason === "no-cv-line") {
-      return {
-        ...base,
-        status: "missing" as const,
-        detail: `${label}: added by hand with no CV line, so it does not count. Add a line about it to your CV text and read again.`,
-      };
+      return [
+        {
+          ...base,
+          status: "missing" as const,
+          detail: `${label}: added by hand with no CV line, so it does not count. Add a line about it to your CV text and read again.`,
+        },
+      ];
     }
-    return { ...base, status: "missing" as const, detail: `${label}: not on your profile` };
+    return [{ ...base, status: "missing" as const, detail: `${label}: not on your profile` }];
   });
 
   // No filter is needed: the engine only saw the kinds that are judged (the others
@@ -201,7 +274,12 @@ export function profileReport(
     skillCount: profile.skills.length + (view.sameName?.length ?? 0) + (view.aiJudged?.length ?? 0),
   });
 
-  const missing = result.musts.filter((m) => !m.met).map((m) => labelOf(originalReq(m.requirement).skillIds));
+  const missing = result.musts
+    .filter((m) => !m.met)
+    .map((m) => {
+      const sv = sentenceByEngine.get(m.requirement);
+      return sv ? sentenceMissing(sv) : labelOf(originalReq(m.requirement).skillIds);
+    });
   const aiItems = view.aiJudged ?? [];
   const aiMusts = aiItems.filter((x) => x.original.importance === "must").length;
   const aiNices = aiItems.length - aiMusts;
@@ -286,7 +364,18 @@ export function profileReport(
       ? {
           aiRows: [...aiItems]
             .sort((a, b) => (a.original.importance === b.original.importance ? a.index - b.index : a.original.importance === "must" ? -1 : 1))
-            .map((x) => {
+            .map((x): AiRow => {
+              if (x.sentence) {
+                const sv = x.sentence;
+                return {
+                  quote: sv.words,
+                  importance: sv.importance,
+                  label: sentenceLabel(sv),
+                  verdict: x.verdict,
+                  inferred: sv.shown.some((p) => p.source === "AI" && (p.entry?.inferred ?? false)),
+                  text: sentenceDetails(sv).join(" | "),
+                };
+              }
               const label = labelOf(x.original.skillIds);
               return {
                 quote: x.original.quote,

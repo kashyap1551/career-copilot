@@ -2,14 +2,15 @@ import { engineView, type ViewAnswer } from "./engineView";
 import type { BuiltProfile } from "./profile";
 import type { SentEntry, SentRequirement } from "../engine/evidenceProof";
 import type { CvSkill } from "../engine/fromCv";
+import { sentenceGroups } from "../engine/sentences";
 import type { Job, Skill } from "../engine/types";
 
 // EC-4a (docs/PLAN-EVERY-CV.md, EC-4 proposal, Part B a, b and d): WHAT one evidence check sends, and when the answers of a check may be used. Pure code:
 // no AI, no network, no storage, no screen.
 //
 // - Requirements: the ones the skill list cannot judge and the same-name match did not settle (the engine view's `couldNotJudge`, asked WITHOUT answers, so
-//   the plan, and its key, are the same before and after a check). Musts first, then nice-to-haves, each in the ad's order; at most 30 (the rest stay
-//   "not judged" and `notChecked` says how many).
+//   the plan, and its key, are the same before and after a check). EC-9a: the ones with the same words are ONE ad sentence and are sent once, with the ad's
+//   own words. Musts first, then nice-to-haves, each in the ad's order; at most 30 sentences (the rest stay "not judged" and `notChecked` says how many).
 // - Entries (EC-8a): the person's own CV lines, one for each non-empty line of `built.profile.cvLines`: exactly the lines the page sent to the CV reader
 //   (contact details already removed; a saved profile keeps only the lines its skills cite, the others are empty and skipped). Named "CV line <n>" with n
 //   the page's own line number; the text is the line cut to 1,000 characters. Which skills are ticked decides NOTHING here. At most 120, in line order;
@@ -38,15 +39,15 @@ export type Checked = { key: string; answers: ViewAnswer[]; thrownAway: number; 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function buildCheckPlan(job: Job, built: BuiltProfile, _skills: Skill[], _proposals: CvSkill[] | null): CheckPlan {
   const open = engineView(job, built).couldNotJudge;
-  const ordered = [
-    ...open.filter((r) => r.importance === "must"),
-    ...open.filter((r) => r.importance !== "must"),
-  ];
-  const requirements: SentRequirement[] = ordered.slice(0, PLAN_MAX_REQUIREMENTS).map((r, i) => ({
+  // EC-9a (D-S1 option A): one ad sentence is sent ONCE. The open requirements whose words are the same are one sentence: it is sent with the ad's own words, at
+  // the place of its first open piece, as a must when any piece is a must. Its answer applies to every piece of the sentence that needed the AI (the engine view).
+  const sentences = sentenceGroups(open).map((g) => ({ words: g.words, importance: g.importance, index: job.requirements.indexOf(open[g.indexes[0]]) }));
+  const ordered = [...sentences.filter((x) => x.importance === "must"), ...sentences.filter((x) => x.importance !== "must")];
+  const requirements: SentRequirement[] = ordered.slice(0, PLAN_MAX_REQUIREMENTS).map((x, i) => ({
     n: i + 1,
-    index: job.requirements.indexOf(r),
-    quote: r.quote,
-    importance: r.importance,
+    index: x.index,
+    quote: x.words,
+    importance: x.importance,
   }));
 
   const found: Omit<SentEntry, "n">[] = [];
@@ -61,7 +62,7 @@ export function buildCheckPlan(job: Job, built: BuiltProfile, _skills: Skill[], 
     requirements.map((r) => [r.index, r.importance, r.quote]),
     entries.map((e) => [e.name, e.skillId, e.line, e.text, e.inferred]),
   ]);
-  return { requirements, entries, entriesAvailable: found.length, entriesNotSent: found.length - entries.length, notChecked: open.length - requirements.length, key };
+  return { requirements, entries, entriesAvailable: found.length, entriesNotSent: found.length - entries.length, notChecked: sentences.length - requirements.length, key };
 }
 
 // The answers a report may use: only while the plan is still the one the check was made on.
