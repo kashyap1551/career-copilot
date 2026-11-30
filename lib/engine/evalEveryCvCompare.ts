@@ -58,6 +58,21 @@ export type CompareRow = {
 };
 
 export type LevelVsKey = "stronger" | "equal" | "weaker" | "not comparable";
+
+// EC-9e (D-U1, the owner's decision of 2026-11-30): the RANGE RULE. `worst` is the key level as written (an unsure must counts as the verdict the owner wrote),
+// `best` reads every unsure must as met. The product is "stronger" only if it is stronger than the best case, "weaker" only if it is weaker than the worst case,
+// else "equal" (inside the key's own doubt). `strict` is today's way: against the worst case alone. With no unsure must, best = worst and the two agree.
+export function compareLevels(
+  today: FitLevel | null,
+  worst: FitLevel | "no-level" | null,
+  best: FitLevel | "no-level" | null,
+): { range: LevelVsKey; strict: LevelVsKey } {
+  if (today === null || worst === null || worst === "no-level" || best === null || best === "no-level") return { range: "not comparable", strict: "not comparable" };
+  const d = RANK[today] - RANK[worst];
+  const strict: LevelVsKey = d < 0 ? "stronger" : d > 0 ? "weaker" : "equal";
+  const range: LevelVsKey = RANK[today] < RANK[best] ? "stronger" : d > 0 ? "weaker" : "equal";
+  return { range, strict };
+}
 export type Counted = Record<RequirementClass, number>;
 
 export type PairBaseline = {
@@ -74,9 +89,11 @@ export type PairBaseline = {
   extras: { quote: string; importance: "must" | "nice"; status: "met" | "missing" | "unjudged" }[];
   sentences: SentenceInfo[]; // EC-9b: the ad sentences read as two or more requirements
   today: { label: string; level: FitLevel | null };
-  keyLevel: FitLevel | "no-level" | null; // without the condition rows
+  keyLevel: FitLevel | "no-level" | null; // without the condition rows; the WORST case (an unsure must counts as the verdict written)
+  keyLevelBest: FitLevel | "no-level" | null; // EC-9e: the best case (every unsure must read as met), condition rows left out as for keyLevel
   keyLevelWithConditions: FitLevel | "no-level" | null; // what it was before AM20: with them
-  levelVsKey: LevelVsKey;
+  levelVsKey: LevelVsKey; // EC-9e: the RANGE rule (stronger only above the best case, weaker only below the worst case)
+  levelVsKeyStrict: LevelVsKey; // today's way: against the worst case alone
   ceiling: CeilingResult;
 };
 
@@ -237,12 +254,9 @@ export function compareBaseline(input: {
 
   const keyLevel = everyCvKeyLevel(key, new Set(conditionRows.map((r) => r.id)));
   const keyLevelWithConditions = everyCvKeyLevel(key);
+  const keyLevelBest = everyCvKeyLevel(key, new Set(conditionRows.map((r) => r.id)), { unsureAsMet: true });
   const todayLevel = report.level;
-  let levelVsKey: LevelVsKey = "not comparable";
-  if (todayLevel !== null && keyLevel !== null && keyLevel !== "no-level") {
-    const d = RANK[todayLevel] - RANK[keyLevel];
-    levelVsKey = d < 0 ? "stronger" : d > 0 ? "weaker" : "equal";
-  }
+  const { range: levelVsKey, strict: levelVsKeyStrict } = compareLevels(todayLevel, keyLevel, keyLevelBest);
 
   return {
     pair: input.pair,
@@ -261,8 +275,10 @@ export function compareBaseline(input: {
     sentences: (view.sentences ?? []).map((sv) => ({ ids: sv.pieces.map((p) => `Q${p.index + 1}`), words: sv.words, kind: sv.kind, importance: sv.importance, verdict: sv.verdict })),
     today: { label: report.fitLabel, level: todayLevel },
     keyLevel,
+    keyLevelBest,
     keyLevelWithConditions,
     levelVsKey,
+    levelVsKeyStrict,
     ceiling,
   };
 }
@@ -298,8 +314,13 @@ export function summarizeBaseline(pairs: PairBaseline[]): {
   all: Totals;
   crossLanguage: Totals;
   levels: Record<LevelVsKey, number>;
+  levelsStrict: Record<LevelVsKey, number>;
 } {
   const levels: Record<LevelVsKey, number> = { stronger: 0, equal: 0, weaker: 0, "not comparable": 0 };
-  for (const p of pairs) levels[p.levelVsKey]++;
-  return { all: totalsOf(pairs), crossLanguage: totalsOf(pairs.filter((p) => p.crossLanguage)), levels };
+  const levelsStrict: Record<LevelVsKey, number> = { stronger: 0, equal: 0, weaker: 0, "not comparable": 0 };
+  for (const p of pairs) {
+    levels[p.levelVsKey]++;
+    levelsStrict[p.levelVsKeyStrict]++;
+  }
+  return { all: totalsOf(pairs), crossLanguage: totalsOf(pairs.filter((p) => p.crossLanguage)), levels, levelsStrict };
 }

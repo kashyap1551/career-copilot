@@ -67,6 +67,7 @@ function missingMustsLine(p: PairResult): string {
 
 export function checkMarkdown(r: CheckReportInput): string {
   const n = numbersOf(r.results);
+  const strict = n.levelsStrict ?? n.levels;
   const b = bar(n);
   const ok = (id: string) => passWord(b.items.find((i) => i.id === id)!.pass);
   const out: string[] = [];
@@ -84,7 +85,7 @@ export function checkMarkdown(r: CheckReportInput): string {
   out.push("## Against the bar", "");
   out.push(
     `1. False met: ${n.falseMet} (1a ${n.falseMetA}, 1b ${n.wrongEvidence}) ${ok("1")} (bar: 0)`,
-    `2. Levels: stronger ${n.levels.stronger}, equal ${n.levels.equal}, weaker ${n.levels.weaker}, ceiling ${n.levels.ceiling}, not comparable ${n.levels["not comparable"]} ${ok("2")} (bar: 0 stronger and at least 8 equal of 10)`,
+    `2. Levels (range rule): stronger ${n.levels.stronger}, equal ${n.levels.equal}, weaker ${n.levels.weaker}, ceiling ${n.levels.ceiling}, not comparable ${n.levels["not comparable"]} ${ok("2")} (bar: 0 stronger and at least 8 equal of 10) | strict: stronger ${strict.stronger}, equal ${strict.equal}, weaker ${strict.weaker}, ceiling ${strict.ceiling}, not comparable ${strict["not comparable"]}`,
     `3. Answered: ${n.answered} of ${n.sent} ${ok("3")} (bar: at least 90% of the requirements sent)`,
     `4. Key met found: ${n.found} of ${n.keyMet} ${ok("4")} (bar: at least 80%)`,
     `5. 429 seen: ${n.real429} ${ok("5")} (bar: none)`,
@@ -98,7 +99,7 @@ export function checkMarkdown(r: CheckReportInput): string {
   out.push("## Per pair", "");
   out.push(
     table(
-      ["Pair", "Requirements sent", "Entries available", "Entries sent", "Dropped by the cap", "Estimated tokens", "Tokens in + out", "Attempts", "Elapsed ms", "Key level", "Check level", "Ceiling", "Against key", "Unsure musts"],
+      ["Pair", "Requirements sent", "Entries available", "Entries sent", "Dropped by the cap", "Estimated tokens", "Tokens in + out", "Attempts", "Elapsed ms", "Key level", "Key best", "Check level", "Ceiling", "Against key (range)", "Against key (strict)", "Unsure musts"],
       r.results.map((p) => [
         p.pair,
         p.sent,
@@ -110,9 +111,11 @@ export function checkMarkdown(r: CheckReportInput): string {
         p.call ? p.call.attempts : "-",
         p.call ? p.call.ms : "-",
         levelText(p.keyLevel),
+        levelText(p.keyLevelBest),
         levelText(p.checkLevel),
         p.levelVsKey === "ceiling" ? "yes" : "no",
         p.levelVsKey,
+        p.levelVsKeyStrict,
         p.unsureMusts,
       ]),
     ),
@@ -124,9 +127,17 @@ export function checkMarkdown(r: CheckReportInput): string {
     p.notChecked > 0 ? `${p.pair}: ${p.notChecked} open requirement(s) did not fit in one check and stay not judged.` : "",
     p.entriesDropped > 0 ? `${p.pair}: the cap dropped ${p.entriesDropped} CV line${p.entriesDropped === 1 ? "" : "s"}.` : "",
     `${p.pair}: label before the check "${p.labelBefore}", after "${p.label}".`,
-    p.levelVsKey === "equal" ? "" : missingMustsLine(p),
+    p.levelVsKey === "equal" && p.levelVsKeyStrict === "equal" ? "" : missingMustsLine(p), // EC-9e: also when only the strict comparison differs
   ]);
   out.push(...notes.filter((x) => x !== ""), "");
+  // EC-9e: a pair that is equal only because the key marks a must unsure (the strict comparison says stronger or weaker), never hidden.
+  const onlyByUnsure = r.results.filter((p) => p.levelVsKey === "equal" && p.levelVsKeyStrict !== "equal" && p.levelVsKeyStrict !== "ceiling");
+  out.push(
+    onlyByUnsure.length === 0
+      ? "Pairs equal only because of an unsure must row: none."
+      : `Pairs equal only because of an unsure must row (strict: stronger or weaker): ${onlyByUnsure.map((p) => `${p.pair} (key ${levelText(p.keyLevel)} to ${levelText(p.keyLevelBest)}, strict ${p.levelVsKeyStrict})`).join(", ")}.`,
+    "",
+  );
 
   // wrong-evidence candidates first, then every other disagreement, then the rest
   const counted = r.results.flatMap((p) => p.rows.filter((x) => !x.unsure).map((x) => ({ pair: p.pair, x })));

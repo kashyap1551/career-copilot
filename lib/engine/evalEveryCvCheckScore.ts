@@ -117,12 +117,14 @@ export type PairResult = {
   extraRows: ExtraRow[]; // EC-8d: judged, no key row; listed apart, in no number
   sentences: SentenceInfo[]; // EC-9b: the ad sentences the reader made several requirements of (which requirements, "or" or "all", what it came out as)
   unsureMusts: number;
-  keyLevel: FitLevel | "no-level" | null; // without the condition rows
+  keyLevel: FitLevel | "no-level" | null; // without the condition rows; the worst case
+  keyLevelBest: FitLevel | "no-level" | null; // EC-9e: the best case (every unsure must read as met)
   keyLevelWithConditions: FitLevel | "no-level" | null;
   checkLevel: FitLevel | null;
   label: string;
   labelBefore: string; // the label before any answer (the same-name match only)
-  levelVsKey: LevelVsKeyOrCeiling;
+  levelVsKey: LevelVsKeyOrCeiling; // EC-9e: the RANGE rule; the bar's number 2 is judged on it
+  levelVsKeyStrict: LevelVsKeyOrCeiling; // today's way, printed beside it, never hidden
 };
 
 export function scorePair(input: PairCheckInput): PairResult {
@@ -189,7 +191,9 @@ export function scorePair(input: PairCheckInput): PairResult {
   }
 
   const checkLevel = after.today.level;
-  const levelVsKey: LevelVsKeyOrCeiling = after.today.label.startsWith("At best ") ? "ceiling" : after.levelVsKey;
+  const ceilingLabel = after.today.label.startsWith("At best ");
+  const levelVsKey: LevelVsKeyOrCeiling = ceilingLabel ? "ceiling" : after.levelVsKey;
+  const levelVsKeyStrict: LevelVsKeyOrCeiling = ceilingLabel ? "ceiling" : after.levelVsKeyStrict;
   const sent = input.call === null ? 0 : plan.requirements.length;
   return {
     pair: input.pair,
@@ -212,11 +216,13 @@ export function scorePair(input: PairCheckInput): PairResult {
     sentences: after.sentences,
     unsureMusts: after.unsureRows.filter((r) => r.tag === "must").length,
     keyLevel: after.keyLevel,
+    keyLevelBest: after.keyLevelBest,
     keyLevelWithConditions: after.keyLevelWithConditions,
     checkLevel,
     label: after.today.label,
     labelBefore: before.today.label,
     levelVsKey,
+    levelVsKeyStrict,
   };
 }
 
@@ -226,7 +232,8 @@ export type Numbers = {
   falseMet: number; // 1: 1a + 1b
   falseMetA: number;
   wrongEvidence: number;
-  levels: Record<LevelVsKeyOrCeiling, number>; // 2
+  levels: Record<LevelVsKeyOrCeiling, number>; // 2 (the range rule)
+  levelsStrict?: Record<LevelVsKeyOrCeiling, number>; // 2, strict, beside it (numbersOf always sets it; a hand-built Numbers may leave it out)
   sent: number;
   answered: number; // 3
   keyMet: number;
@@ -241,6 +248,7 @@ export function numbersOf(results: PairResult[]): Numbers {
   const n: Numbers = {
     falseMet: 0, falseMetA: 0, wrongEvidence: 0,
     levels: { stronger: 0, equal: 0, weaker: 0, ceiling: 0, "not comparable": 0 },
+    levelsStrict: { stronger: 0, equal: 0, weaker: 0, ceiling: 0, "not comparable": 0 },
     sent: 0, answered: 0, keyMet: 0, found: 0, real429: 0, biggestCall: 0, thrown: 0, pairs: results.length,
   };
   for (const r of results) {
@@ -254,6 +262,7 @@ export function numbersOf(results: PairResult[]): Numbers {
       }
     }
     n.levels[r.levelVsKey]++;
+    n.levelsStrict![r.levelVsKeyStrict]++;
     n.sent += r.sent;
     n.answered += r.accepted;
     n.thrown += r.thrown;

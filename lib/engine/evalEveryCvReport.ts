@@ -170,7 +170,7 @@ function setTables(pairs: PairBaseline[]): string[] {
   );
   out.push(
     `Totals over ${pairs.length} pairs: ${CLASSES.filter((c) => c !== "other").map((c) => `${CLASS_WORDS[c]} ${a.counted[c]}`).join(", ")}. Answered: ${a.answered} of ${a.total}.`,
-    `Level against the key's: stronger ${s.levels.stronger}, equal ${s.levels.equal}, weaker ${s.levels.weaker}, not comparable ${s.levels["not comparable"]}.`,
+    `Level against the key's (range rule, EC-9e): stronger ${s.levels.stronger}, equal ${s.levels.equal}, weaker ${s.levels.weaker}, not comparable ${s.levels["not comparable"]}. Strict (an unsure must counts as written): stronger ${s.levelsStrict.stronger}, equal ${s.levelsStrict.equal}, weaker ${s.levelsStrict.weaker}, not comparable ${s.levelsStrict["not comparable"]}.`,
     "",
   );
   out.push("### Per requirement", "");

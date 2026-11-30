@@ -148,10 +148,12 @@ export function checkEveryCvKey(keyText: string, adText: string, cvLineCount: nu
 // and no conflicts (the key judges skills only). Only [must] blocks count; partly and none both count as missing; nice-to-haves and
 // traits never count. A key with no must block gives "no-level". A key that is not complete, or has a problem, gives null.
 // EC-8c (AM20): `excluding` is a set of R ids left out (the condition rows: the person types those, the CV text never decides them).
-export function everyCvKeyLevel(check: KeyCheck, excluding?: ReadonlySet<string>): FitLevel | "no-level" | null {
+// EC-9e (D-U1): `unsureAsMet` reads every must the owner marked unsure as met: the BEST case of the key. Without it the unsure flag changes nothing (the WORST case:
+// the verdict the owner wrote counts, partly as missing).
+export function everyCvKeyLevel(check: KeyCheck, excluding?: ReadonlySet<string>, options?: { unsureAsMet?: boolean }): FitLevel | "no-level" | null {
   if (check.state !== "complete" || check.problems.length > 0) return null;
   const musts = check.blocks.filter((b) => b.kind === "R" && b.tag === "must" && !excluding?.has(b.id));
   if (musts.length === 0) return "no-level";
-  const missingMusts = musts.filter((b) => b.verdict !== "met").length;
+  const missingMusts = musts.filter((b) => b.verdict !== "met" && !(options?.unsureAsMet === true && b.unsure === "yes")).length;
   return fitLevel({ missingMusts, conflicts: [] }).level;
 }

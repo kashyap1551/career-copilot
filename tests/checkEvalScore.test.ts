@@ -181,8 +181,9 @@ describe("EC-5a the report (ER)", () => {
 
   it("ER2: the per-pair table has the unsure-must column and the level columns", () => {
     const md = checkMarkdown({ info, results: [scored({ ...Y, key: [{ v: "met", lines: "2" }, { v: "none", unsure: true }] }, REPLY_Y, CALL(3000, 2200))], stopped: null, failed: [] });
-    expect(md).toContain("| Pair | Requirements sent | Entries available | Entries sent | Dropped by the cap | Estimated tokens | Tokens in + out | Attempts | Elapsed ms | Key level | Check level | Ceiling | Against key | Unsure musts |");
-    expect(md).toMatch(/\| pair-y \| 2 \| 6 \| 6 \| 0 \| 5000 \| 5200 \| 1 \| 4000 \| Good \| Strong \| no \| stronger \| 1 \|/);
+    expect(md).toContain("| Pair | Requirements sent | Entries available | Entries sent | Dropped by the cap | Estimated tokens | Tokens in + out | Attempts | Elapsed ms | Key level | Key best | Check level | Ceiling | Against key (range) | Against key (strict) | Unsure musts |");
+    // EC-9e, by hand: the key (R1 met, R2 none and unsure) is Good as written (1 missing) and Strong in its best case (R2 read as met); the product is Strong: equal by the range rule, stronger by the strict one.
+    expect(md).toMatch(/\| pair-y \| 2 \| 6 \| 6 \| 0 \| 5000 \| 5200 \| 1 \| 4000 \| Good \| Strong \| Strong \| no \| equal \| stronger \| 1 \|/);
   });
 
   it("ER3: a plan with 124 CV lines shows 124 available, 120 sent and 4 dropped", () => {
@@ -200,7 +201,8 @@ describe("EC-5a the report (ER)", () => {
   it("ER4: the summary against the bar names all seven numbers with pass or fail, as counts", () => {
     const md = checkMarkdown({ info, results: results(), stopped: null, failed: [] });
     expect(md).toContain("1. False met: 2 (1a 1, 1b 1) FAIL");
-    expect(md).toContain("2. Levels: stronger 1, equal 1, weaker 0, ceiling 1, not comparable 0 FAIL");
+    // EC-9e: the line names the range rule and prints the strict numbers beside it; none of these three keys has an unsure must, so the two agree
+    expect(md).toContain("2. Levels (range rule): stronger 1, equal 1, weaker 0, ceiling 1, not comparable 0 FAIL (bar: 0 stronger and at least 8 equal of 10) | strict: stronger 1, equal 1, weaker 0, ceiling 1, not comparable 0");
     expect(md).toContain("3. Answered: 6 of 7 FAIL");
     expect(md).toContain("4. Key met found: 3 of 5 FAIL");
     expect(md).toContain("5. 429 seen: 0 pass");
