@@ -1,5 +1,5 @@
 import { levelName } from "./explain";
-import { conditionRowsLines } from "./evalEveryCvReport";
+import { conditionRowsLines, sentenceRowsLines } from "./evalEveryCvReport";
 import { bar, numbersOf, type PairResult, type RowDetail } from "./evalEveryCvCheckScore";
 import type { ConfirmMode } from "./evalEveryCvCheckScore";
 import type { FitLevel } from "./types";
@@ -147,6 +147,7 @@ export function checkMarkdown(r: CheckReportInput): string {
   out.push(`## Extra rows (judged by the product, no row in the key; not counted, never hidden): ${extras.length}`, "");
   if (extras.length > 0) out.push(table(["Pair", "Req", "Tag", "Source", "AI verdict", "AI quote", "Final"], extras), "");
   out.push(...conditionRowsLines(r.results));
+  out.push(...sentenceRowsLines(r.results));
   return out.join("\n");
 }
 

@@ -132,6 +132,18 @@ export function conditionRowsLines(
   return out;
 }
 
+// EC-9b (D-S1 option A): which read requirements were joined into one ad sentence, for the baseline report and the check eval report alike. By requirement
+// id only: the screen text holds no sentence of an ad. The result is what the sentence came out as; a sentence counts once in the level.
+export const SENTENCES_HEADING = "## Ad sentences read as several requirements (each counted once; requirement ids, no words)";
+const RESULT_WORDS: Record<string, string> = { met: "met", partly: "partly", none: "none", notJudged: "not judged" };
+export function sentenceRowsLines(pairs: { pair: string; sentences: { ids: string[]; kind: string; importance: string; verdict: string }[] }[]): string[] {
+  const rows = pairs.flatMap((p) => p.sentences.map((x) => [p.pair, x.ids.join(" + "), x.kind, x.importance, RESULT_WORDS[x.verdict] ?? x.verdict]));
+  const out = [SENTENCES_HEADING, ""];
+  if (rows.length === 0) return [...out, "No ad sentence was read as several requirements.", ""];
+  out.push(table(["Pair", "Requirements", "Kind", "Tag", "Result"], rows), "");
+  return out;
+}
+
 function setTables(pairs: PairBaseline[]): string[] {
   const s = summarizeBaseline(pairs);
   const a = s.all;
@@ -219,6 +231,7 @@ export function baselineMarkdown(r: ReportInput): string {
   }
 
   out.push(...conditionRowsLines(r.pairs));
+  out.push(...sentenceRowsLines(r.pairs));
 
   out.push("## Recall ceiling", "");
   out.push(
@@ -251,6 +264,7 @@ export function baselineMarkdown(r: ReportInput): string {
     "- **Recall ceiling**: for every requirement your key marks met, is there a confirmed skill entry on one of the CV lines you cited? If not, no check, however good, could find it. \"Recoverable\" means an unticked inferred skill sits on the line (option (i)); \"needs option (ii)\" means no skill was read from that line at all (a CV prompt change). It is the same in both sets.",
     "- In this run only the skills named in the CV are ticked (as the page does it); the inferred ones are not.",
     "- A key sentence that names two skills is read as two requirements; the sentence is \"missing\" if any is missing, otherwise \"could not judge\" if any could not be judged, otherwise \"met\".",
+    "- EC-9b: read requirements with the same words are ONE ad sentence, as on the page: an \"or\" sentence is met when any piece is met, any other sentence only when all are, and it counts once in the level. The table \"Ad sentences read as several requirements\" says which were joined.",
     "",
   );
   return out.join("\n");

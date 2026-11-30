@@ -16,9 +16,11 @@ import { CALL, pairInput, REPLY_X, req, X, type Spec } from "./support/checkEval
 //   Q3 must  You lead a small team.         (unlisted)  key R2 met l2: one key sentence, read as TWO requirements (Q3 and Q4, the same words)
 //   Q4 must  You lead a small team.         (unlisted)
 //   Q5 must  You can sweep floors.          (unlisted)  NO key row: sent to the check
-// The check sends the four open musts as R1 (Q1), R2 (Q3), R3 (Q4), R4 (Q5); the entries are the 5 CV lines. The AI says: R1 met on line 3, R2 partly on line 2,
-// R3 none, R4 partly on line 4. So the product has: Q1 met, Q3 missing, Q4 missing (partly and none both count as missing), Q5 missing: 3 missing musts =
-// Long shot. The key has R1 met, R2 met: 0 missing = Strong. The level is "weaker".
+// EC-9b (D-S1 option A): Q3 and Q4 carry the SAME WORDS, so they are ONE ad sentence and are sent ONCE. The check sends the three open musts as R1 (Q1),
+// R2 (the sentence of Q3 and Q4) and R3 (Q5); the entries are the 5 CV lines. The AI says: R1 met on line 3, R2 partly on line 2, R3 partly on line 4. So the
+// product has: Q1 met; the sentence ("You lead a small team." has no "or" and no "and": an "all" sentence) partly, so missing, ONE missing must-have, not two
+// (the answer is the answer of both pieces); Q5 missing: 2 missing musts = Stretch. The key has R1 met, R2 met: 0 missing = Strong. The level is "weaker".
+// (Before EC-9b the two pieces were sent as two requirements, answered partly and none, and counted as two missing musts: 3 missing = Long shot.)
 
 const EX: Spec = {
   ...X,
@@ -37,8 +39,7 @@ const REPLY_EX = {
   answers: [
     { requirement: 1, verdict: "met", entry: 3, quote: "pastry molds in order" },
     { requirement: 2, verdict: "partly", entry: 2, quote: "Opened the workshop" },
-    { requirement: 3, verdict: "none", entry: null, quote: null },
-    { requirement: 4, verdict: "partly", entry: 4, quote: "Swept the floor" },
+    { requirement: 3, verdict: "partly", entry: 4, quote: "Swept the floor" },
   ],
   thrownAway: 0,
 };
@@ -75,10 +76,13 @@ describe("EC-8d the check report: extra rows and the missing musts (EE)", () => 
     expect(r.rows[1].final).toBe("missing");
   });
 
-  it("EE3: the pair-level counts: the product has 3 missing musts, and R2 counts 2 of them (two parts)", () => {
+  it("EE3: the pair-level counts: the product has 2 missing musts, and R2 counts 1 of them (its two read requirements are ONE sentence, counted once)", () => {
     const r = scoredEx();
-    expect(r.rows.map((x) => x.missingParts)).toEqual([0, 2]);
-    expect([r.keyLevel, r.checkLevel, r.levelVsKey]).toEqual(["strong", "longShot", "weaker"]);
+    expect(r.rows.map((x) => x.missingParts)).toEqual([0, 1]);
+    expect([r.keyLevel, r.checkLevel, r.levelVsKey]).toEqual(["strong", "stretch", "weaker"]);
+    // the request holds 3 requirements, not 4, and the report says which requirements were joined
+    expect(r.sent).toBe(3);
+    expect(r.sentences).toEqual([{ ids: ["Q3", "Q4"], words: "You lead a small team.", kind: "all", importance: "must", verdict: "partly" }]);
   });
 
   it("EE4: checkMarkdown has the 'Extra rows' table with both rows, and under pair-ex (weaker) the line with the product's and the key's missing musts", () => {
@@ -86,7 +90,7 @@ describe("EC-8d the check report: extra rows and the missing musts (EE)", () => 
     expect(md).toContain("## Extra rows (judged by the product, no row in the key; not counted, never hidden): 2");
     expect(md).toMatch(/\| pair-ex \| Q2 \| nice \| list \| - \| - \| met \|/);
     expect(md).toMatch(/\| pair-ex \| Q5 \| must \| AI \| partly \| "?Swept the floor"? \| missing \|/);
-    expect(md).toContain("pair-ex: product missing musts: R2 (2 parts), Q5; key missing musts: none.");
+    expect(md).toContain("pair-ex: product missing musts: R2, Q5; key missing musts: none.");
   });
 
   it("EE5: a pair whose level equals its key's gets no such line (pair X is equal), and with no extra row the table says none", () => {
@@ -101,7 +105,10 @@ describe("EC-8d the check report: extra rows and the missing musts (EE)", () => 
     const key = checkEveryCvKey('R1 [must] "You keep equipment in order."\nverdict: partly\ncv line(s): 3\nunsure: yes\nwhy:\n\nR2 [must] "You lead a small team."\nverdict: none\ncv line(s):\nunsure:\nwhy:', "You keep equipment in order.\nYou lead a small team.", EX.cvLines.length);
     const base = pairInput(EX, { key });
     const { plan } = planFor(base);
-    const bridged = toViewAnswers({ requirements: plan.requirements, entries: plan.entries }, REPLY_EX);
+    // EC-9b: with the sentence counted once, the reply of the other tests makes the product Stretch, like this key (Stretch: 2 missing). So here the AI finds
+    // Q5 (R3) met on line 4: the product has 1 missing must (the sentence) = Good, which is not this key's level, and the line is written.
+    const reply = { ...REPLY_EX, answers: [REPLY_EX.answers[0], REPLY_EX.answers[1], { requirement: 3, verdict: "met", entry: 4, quote: "Swept the floor" }] };
+    const bridged = toViewAnswers({ requirements: plan.requirements, entries: plan.entries }, reply);
     if (!bridged.ok) throw new Error("reply");
     const r = scorePair({ ...base, call: CALL(2000, 1000), answered: { key: plan.key, answers: bridged.answers, thrownAway: 0, sent: plan.requirements.length } });
     const md = checkMarkdown({ info, results: [r], stopped: null, failed: [] });

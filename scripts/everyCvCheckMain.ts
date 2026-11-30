@@ -9,6 +9,7 @@ import { baselineFingerprintOf, checkFingerprintOf, checkHashRefusal, firstCheck
 import { checkJson, checkMarkdown, type CheckInfo } from "../lib/engine/evalEveryCvCheckReport";
 import { bar, BIG_CALL_TOKENS, estimateTokens, numbersOf, pacingWaitMs, planFor, scorePair, type ConfirmMode, type PairResult } from "../lib/engine/evalEveryCvCheckScore";
 import { requestHash } from "../lib/engine/evalFingerprint";
+import { joinedSentences } from "../lib/engine/sentences";
 import { paceBeforeCall, TokenWindow } from "../lib/engine/evalPacing";
 import { checkEveryCvKey } from "../lib/engine/evalEveryCvKey";
 import { loadSavedReading } from "../lib/engine/evalEveryCvSave";
@@ -198,6 +199,11 @@ export async function checkMain(deps: CheckDeps): Promise<{ exitCode: number; ru
             (p) =>
               `${p.id} | prompt ${requestHash(p.prompt).slice(0, 10)} | requirements ${p.plan.requirements.length} | entries available ${p.plan.entriesAvailable}, sent ${p.plan.entries.length}, dropped ${p.plan.entriesAvailable - p.plan.entries.length} | estimated tokens ${p.estimate}${p.estimate > BIG_CALL_TOKENS ? ` OVER ${BIG_CALL_TOKENS}` : ""}`,
           ),
+          "Ad sentences read as several requirements (counted once; requirement ids, kind, weight):",
+          ...prepared.map((p) => {
+            const joined = joinedSentences(p.ad.job.requirements);
+            return `${p.id} | ${joined.length === 0 ? "none" : joined.map((x) => `${x.ids.join("+")} ${x.kind} ${x.importance}`).join("; ")}`;
+          }),
           "For a real run set the two values below, and EVERY_CV_GO=yes (the owner's go, in its own prompt):",
           `EXPECT_CHECK_REQUEST_HASH=${hash10} EXPECT_CHECK_INSTRUCTIONS_LEN=${ch.probe.instructionsLength}`,
           "",

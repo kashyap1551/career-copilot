@@ -1,6 +1,6 @@
 import { reportFor } from "../../app/savedAdRows";
 import { buildProfile, initialConfirm, type ConfirmState } from "../cv/profile";
-import { engineView, originalOf, type ViewExtras } from "../cv/engineView";
+import { engineView, originalOf, type SentenceView, type ViewExtras } from "../cv/engineView";
 import { recallCeiling, type CeilingResult } from "./evalEveryCvCeiling";
 import { everyCvKeyLevel, type KeyBlock, type KeyCheck } from "./evalEveryCvKey";
 import type { BuildResult } from "./fromAd";
@@ -22,6 +22,10 @@ import type { FitLevel, Requirement, Skill } from "./types";
 // sentence it pairs best with (equal before contained, then the smaller difference in length, then the earlier sentence), and a sentence
 // may collect several. How several are combined: if any is missing the sentence is "missing"; otherwise if any could not be judged it is
 // "could not judge"; otherwise it is "met".
+//
+// EC-9b (D-S1 option A, lib/engine/sentences.ts): the read requirements that carry the SAME WORDS are one ad sentence, as they are on the page. The product's
+// answer for such a sentence is the sentence's own (one answer, counted once in the level and in `missingParts`), whatever the number of pieces; `sentences` lists
+// which requirements were joined, as "Q<n>" (n the place in the ad reading, from 1), whether the sentence is an "or" or an "all" sentence, and what it came out as.
 
 // `extraction` is the ad reader's own extraction as saved with a reading (minYears, languages and otherConditions each with the sentence they came
 // from); a reading saved before it was kept has none.
@@ -35,6 +39,9 @@ export type Today =
 
 export type RequirementClass = "agree" | "false-met" | "false-missing" | "could-not-judge" | "dropped" | "other";
 export const CLASSES: RequirementClass[] = ["agree", "false-met", "false-missing", "could-not-judge", "dropped", "other"];
+
+// EC-9b: one ad sentence the reader made several requirements of.
+export type SentenceInfo = { ids: string[]; words: string; kind: "or" | "all"; importance: "must" | "nice"; verdict: "met" | "partly" | "none" | "notJudged" };
 
 export type CompareRow = {
   id: string; // "R3"
@@ -65,6 +72,7 @@ export type PairBaseline = {
   answered: number; // rows with an answer today (met or missing), unsure rows left out
   countedTotal: number; // rows counted, unsure rows left out
   extras: { quote: string; importance: "must" | "nice"; status: "met" | "missing" | "unjudged" }[];
+  sentences: SentenceInfo[]; // EC-9b: the ad sentences read as two or more requirements
   today: { label: string; level: FitLevel | null };
   keyLevel: FitLevel | "no-level" | null; // without the condition rows
   keyLevelWithConditions: FitLevel | "no-level" | null; // what it was before AM20: with them
@@ -149,8 +157,17 @@ export function compareBaseline(input: {
   const builtWithKept = buildProfile(input.cvLines, cv.skills, input.confirm ?? initialConfirm(cv.skills), skills); // named skills ticked, inferred ones not (unless the caller chose)
   const built = input.withKept === true ? builtWithKept : { ...builtWithKept, unlistedKept: undefined };
   const report = reportFor(ad, built, skills, cv.unlisted, input.extras); // the report the page shows (label, level word)
-  const view = engineView(ad.job, built, input.extras);
+  const view = engineView(ad.job, built, { ...input.extras, sentences: true });
   const result = match(view.engineProfile, view.engineJob);
+
+  // EC-9b: the requirements read from one ad sentence (the same words) are ONE unit: the sentence's own answer, counted once.
+  const sentenceOfIndex = new Map<number, SentenceView>();
+  for (const sv of view.sentences ?? []) for (const p of sv.pieces) sentenceOfIndex.set(p.index, sv);
+  const unitOf = (i: number): unknown => sentenceOfIndex.get(i) ?? i;
+  const unitsOf = (indexes: number[]): number[] => {
+    const seen = new Set<unknown>();
+    return indexes.filter((i) => !seen.has(unitOf(i)) && seen.add(unitOf(i)));
+  };
 
   // A requirement the same-name match rewrote for the engine is found under its rewritten form.
   const rewrittenFor = new Map<Requirement, Requirement>([...originalOf(view)].map(([rewritten, original]) => [original, rewritten]));
@@ -159,13 +176,20 @@ export function compareBaseline(input: {
     if (found) return found.met && found.metBy ? { kind: "met", line: found.metBy.evidence.line } : { kind: "missing" };
     return { kind: "unjudged" }; // splitJudgeable set it aside: every skill of it is unlisted
   };
+  const statusAt = (i: number): Today => {
+    const sv = sentenceOfIndex.get(i);
+    if (!sv) return statusOf(ad.job.requirements[i]);
+    if (sv.verdict === "notJudged") return { kind: "unjudged" };
+    if (sv.verdict !== "met") return { kind: "missing" };
+    return { kind: "met", line: Math.min(...sv.shown.flatMap((p) => (p.evidence ? [p.evidence.line] : []))) };
+  };
 
   const reqBlocks: KeyBlock[] = key.blocks.filter((b) => b.kind === "R");
 
   // Pair every read requirement with the key sentence it pairs best with.
-  const groups: Requirement[][] = reqBlocks.map(() => []);
-  const unpaired: Requirement[] = [];
-  for (const r of ad.job.requirements) {
+  const groups: number[][] = reqBlocks.map(() => []);
+  const unpaired: number[] = [];
+  ad.job.requirements.forEach((r, i) => {
     let best: { k: number; rank: number; diff: number } | null = null;
     reqBlocks.forEach((b, k) => {
       const rank = quoteRank(b.quote, r.quote);
@@ -173,13 +197,13 @@ export function compareBaseline(input: {
       const diff = Math.abs(normalizeText(b.quote).length - normalizeText(r.quote).length);
       if (best === null || rank < best.rank || (rank === best.rank && diff < best.diff)) best = { k, rank, diff };
     });
-    if (best === null) unpaired.push(r);
-    else groups[(best as { k: number }).k].push(r);
-  }
+    if (best === null) unpaired.push(i);
+    else groups[(best as { k: number }).k].push(i);
+  });
 
   const conditions = conditionQuotes(ad);
   const allRows: CompareRow[] = reqBlocks.map((b, k) => {
-    const statuses = groups[k].map(statusOf);
+    const statuses = unitsOf(groups[k]).map(statusAt);
     const today = combine(statuses);
     return {
       id: b.id,
@@ -188,7 +212,7 @@ export function compareBaseline(input: {
       verdict: b.verdict,
       unsure: b.unsure === "yes",
       keyLines: b.lines ?? [],
-      readQuotes: groups[k].map((g) => g.quote),
+      readQuotes: groups[k].map((g) => ad.job.requirements[g].quote),
       today,
       missingParts: statuses.filter((s) => s.kind === "missing").length,
       class: classify(today, b.verdict),
@@ -229,7 +253,12 @@ export function compareBaseline(input: {
     counted,
     answered,
     countedTotal: counting.length,
-    extras: unpaired.map((r) => ({ quote: r.quote, importance: r.importance, status: statusOf(r).kind as "met" | "missing" | "unjudged" })),
+    extras: unitsOf(unpaired).map((i) => ({
+      quote: ad.job.requirements[i].quote,
+      importance: sentenceOfIndex.get(i)?.importance ?? ad.job.requirements[i].importance,
+      status: statusAt(i).kind as "met" | "missing" | "unjudged",
+    })),
+    sentences: (view.sentences ?? []).map((sv) => ({ ids: sv.pieces.map((p) => `Q${p.index + 1}`), words: sv.words, kind: sv.kind, importance: sv.importance, verdict: sv.verdict })),
     today: { label: report.fitLabel, level: todayLevel },
     keyLevel,
     keyLevelWithConditions,

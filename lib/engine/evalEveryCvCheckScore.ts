@@ -2,11 +2,12 @@ import { buildCheckPlan, type CheckPlan, type Checked } from "../cv/checkPlan";
 import { engineView } from "../cv/engineView";
 import { buildProfile, initialConfirm, type BuiltProfile, type ConfirmState } from "../cv/profile";
 import { waitForTokens } from "./evalCvRun";
-import { compareBaseline, type AdReading, type CompareRow, type RequirementClass } from "./evalEveryCvCompare";
+import { compareBaseline, type AdReading, type CompareRow, type RequirementClass, type SentenceInfo } from "./evalEveryCvCompare";
 import type { CallSummary } from "./evalEveryCvCheckFetch";
 import type { KeyCheck } from "./evalEveryCvKey";
 import type { CvBuildResult, CvSkill } from "./fromCv";
 import { isUnlistedId } from "./judgeable";
+import { sentenceGroups } from "./sentences";
 import type { FitLevel, Skill } from "./types";
 
 // The scoring of the check eval (docs/PLAN-EVERY-CV.md, the check eval, `npm run eval-check`). Pure code: no AI, no network, no files. It is handed the
@@ -80,7 +81,7 @@ export type RowDetail = {
   falseMetA: boolean; // 1a
   wrongEvidence: boolean; // 1b
   found: boolean;
-  missingParts: number; // how many read requirements of this key sentence the product counts as missing (a sentence read as two requirements can count twice)
+  missingParts: number; // how many ad sentences paired with this key sentence the product counts as missing (EC-9b: the read requirements with the same words are ONE sentence, counted once)
 };
 
 // EC-8d (2a): a requirement the product judged (AI, list or same-name) that has no row in the key. `id` is "Q<n>", n the place in the ad reading, from 1.
@@ -114,6 +115,7 @@ export type PairResult = {
   unsureRows: RowDetail[];
   conditionRows: CompareRow[]; // EC-8c (AM20): listed apart, in no number
   extraRows: ExtraRow[]; // EC-8d: judged, no key row; listed apart, in no number
+  sentences: SentenceInfo[]; // EC-9b: the ad sentences the reader made several requirements of (which requirements, "or" or "all", what it came out as)
   unsureMusts: number;
   keyLevel: FitLevel | "no-level" | null; // without the condition rows
   keyLevelWithConditions: FitLevel | "no-level" | null;
@@ -135,17 +137,22 @@ export function scorePair(input: PairCheckInput): PairResult {
   const sameName = new Set((engineView(input.ad.job, built).sameName ?? []).map((s) => s.original));
   const answerAt = new Map((input.answered?.answers ?? []).map((a) => [a.index, a]));
   const reqs = input.ad.job.requirements.map((r, index) => ({ r, index }));
+  // EC-9b: a sentence is sent once, at the place of its first open piece; its answer is the answer of every piece of it that needed the AI.
+  const sentenceMates = new Map<number, number[]>();
+  for (const g of sentenceGroups(input.ad.job.requirements)) for (const i of g.indexes) sentenceMates.set(i, g.indexes);
+  const answerFor = (index: number) => answerAt.get(index) ?? (sentenceMates.get(index) ?? []).map((j) => answerAt.get(j)).find((a) => a !== undefined) ?? null;
+  const judgedByAi = (m: { r: (typeof reqs)[number]["r"]; index: number }) => m.r.skillIds.every(isUnlistedId) && !sameName.has(m.r) && answerFor(m.index) !== null;
 
   const rows: RowDetail[] = after.rows.map((row) => {
     const members = reqs.filter((m) => row.readQuotes.includes(m.r.quote));
-    const aiMembers = members.filter((m) => answerAt.has(m.index));
-    const ai = aiMembers.length > 0 ? answerAt.get(aiMembers[0].index)! : null;
+    const aiMembers = members.filter(judgedByAi);
+    const ai = aiMembers.length > 0 ? answerFor(aiMembers[0].index)! : null;
     const source: RowSource =
       aiMembers.length > 0 ? "AI" : members.some((m) => sameName.has(m.r)) ? "same-name" : members.some((m) => !m.r.skillIds.every(isUnlistedId)) ? "list" : members.length > 0 ? "not judged" : "not read";
     const wrongEvidence =
       !row.unsure && row.verdict === "met" &&
       aiMembers.some((m) => {
-        const a = answerAt.get(m.index)!;
+        const a = answerFor(m.index)!;
         return a.verdict === "met" && a.entry !== null && !row.keyLines.includes(a.entry.evidence.line);
       });
     const final = row.today.kind === "met" ? "met" : row.today.kind === "missing" ? "missing" : row.today.kind === "unjudged" ? "could not judge" : "not read";
@@ -176,7 +183,7 @@ export function scorePair(input: PairCheckInput): PairResult {
     const m = reqs.find((q) => !used.has(q.index) && q.r.quote === e.quote && q.r.importance === e.importance);
     if (!m) continue;
     used.add(m.index);
-    const a = answerAt.get(m.index) ?? null;
+    const a = judgedByAi(m) ? answerFor(m.index) : null;
     const source: ExtraRow["source"] = a !== null ? "AI" : sameName.has(m.r) ? "same-name" : "list";
     extraRows.push({ id: `Q${m.index + 1}`, tag: m.r.importance, quote: m.r.quote, source, aiVerdict: a?.verdict ?? null, aiQuote: a?.quote ?? null, final: e.status });
   }
@@ -202,6 +209,7 @@ export function scorePair(input: PairCheckInput): PairResult {
     unsureRows: rows.filter((r) => r.unsure),
     conditionRows: after.conditionRows,
     extraRows,
+    sentences: after.sentences,
     unsureMusts: after.unsureRows.filter((r) => r.tag === "must").length,
     keyLevel: after.keyLevel,
     keyLevelWithConditions: after.keyLevelWithConditions,
