@@ -115,6 +115,13 @@ describe("EC-9a one sentence counts once (SR)", () => {
     expect([und.counts.mustsMet, und.counts.mustsTotal, und.level]).toEqual([0, 1, "good"]);
   });
 
+  it("SR5b (EC-9d): German 'und/oder' is an 'or' sentence like 'and/or': one piece met is enough, Strong, and nothing is missing", () => {
+    const j = job([req("Kenntnisse in SQL und/oder Python", "must", "sql"), req("Kenntnisse in SQL und/oder Python", "must", "python")]);
+    const r = report(j, person("python"));
+    expect([r.counts.mustsMet, r.counts.mustsTotal, r.level]).toEqual([1, 1, "strong"]);
+    expect(r.rows[0]).toMatchObject({ status: "met", detail: 'Python: CV line 5: "Wrote Python scripts for data cleaning"' });
+  });
+
   it("SR6 (owner's test 6): an 'all' sentence with 2 met and 1 not judged is NOT JUDGED: out of the counts, 'At best' in the label", () => {
     // musts: the sentence (SQL met, Excel met, 'wound care' not in our list and no answer) and Python (met). By hand: the sentence is not judged;
     // Python is the only judged must: 1 of 1; 1 must-have not judged -> "At best Strong (skills only; 1 must-have not judged)". By pieces it would read 3 of 3.

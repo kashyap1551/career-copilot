@@ -42,6 +42,35 @@ describe("EC-9a sentences: 'or' or 'all' (SK)", () => {
   }
 });
 
+// EC-9d: "und/oder" counts like "and/or" (the owner's decision of 2026-11-30). Every "and/or" case above has its German twin here with the same answer.
+describe("EC-9d sentences: 'und/oder' is 'and/or' (SU)", () => {
+  const cases: [string, "or" | "all", string][] = [
+    ["Kenntnisse in SQL und/oder Python", "or", "twin of 'Knowledge of SQL and/or Python'"],
+    ["SQL und Python und/oder R", "all", "twin of 'SQL and Python and/or R': a stand-alone 'und' outside 'und/oder' makes it 'all'"],
+    ["SQL und/oder Python oder R", "or", "twin of 'SQL and/or Python or R'"],
+    ["KENNTNISSE IN SQL UND/ODER PYTHON", "or", "upper case"],
+    ["Kenntnisse in SQL Und/Oder Python", "or", "mixed case"],
+    ["Kenntnisse in SQL und/oder Python und Excel", "all", "'und/oder' together with a stand-alone 'und' elsewhere"],
+    ["Kenntnisse in SQL und Python", "all", "plain 'und' is still 'all'"],
+    ["SQL and/or Python und/oder R", "or", "the English and the German form together are still 'or'"],
+    ["SQL and Python und/oder R", "all", "a stand-alone English 'and' next to 'und/oder' makes it 'all'"],
+    ["Bund und/oder Sund", "or", "'und' inside 'Bund' and 'Sund' is not stand-alone; 'und/oder' is"],
+    ["Bundesland oder Sundgau", "or", "'und' inside other words does not count; the 'oder' does"],
+    ["Rund um SQL", "all", "'und' inside 'Rund' is not a word of its own, and there is no 'or'"],
+    ["SQL, und/oder Python", "or", "a comma is a boundary"],
+  ];
+  for (const [words, kind, why] of cases) {
+    it(`SU: "${words}" is ${kind} (${why})`, () => {
+      expect(sentenceKind(words)).toBe(kind);
+    });
+  }
+
+  it("SU-v: the answer of a sentence follows the kind: with 'und/oder' one met piece is enough, with a plain 'und' all pieces are needed", () => {
+    expect(groupVerdict(sentenceKind("Kenntnisse in SQL und/oder Python"), ["met", "none"])).toBe("met");
+    expect(groupVerdict(sentenceKind("Kenntnisse in SQL und Python"), ["met", "none"])).toBe("partly");
+  });
+});
+
 describe("EC-9a sentences: which requirements form one sentence (SG)", () => {
   it("SG1: requirements with the same words (after trimming and squeezing) form one group; the others stay alone; groups in the order of their first piece", () => {
     const reqs = [

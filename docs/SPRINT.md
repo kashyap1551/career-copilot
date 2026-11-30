@@ -2,6 +2,8 @@
 
 About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next step only when the current step's check passes, and tick each step when it's done.
 
+**Calibration run 2026-11-30T18-51-05 (fingerprint 52c1cf82ee, nine pairs, not counted):** false met 0; levels stronger 1 / equal 5 / weaker 3; key met found 33 of 38; no 429; biggest call 3,170 tokens. Open: four must rows where the AI says partly but the key says met (pair-01 R2 and R4, pair-02 R4, pair-07 R4) and the unsure row pair-09 R4. Next: decide the level fix after the printout of the scorer rules. The roadmap box and the typed-skills-list report still count pieces (left for the next stage).
+
 **Every-CV, 2026-11-30:** D-S1 decided (option A) and built as EC-9a, EC-9b, EC-9c; next the owner's AM17 re-read and a free calibration re-run of pairs 02, 06, 07, 09.
 
 **Every-CV work (2026-11-26, branch step-every-cv, outside the day plan below):** built and pushed up to EC-8e: the check on the page reads the CV's own lines (EC-8a), the level counts what the check judged (EC-8b), condition rows apart and a CV-read estimate that counts lines (EC-8c), extra rows and missing musts in the check report (EC-8d), a rolling token window in the check eval (EC-8e). Real runs so far, none counted: the baseline (18 of 20 reads; pair-08 has no CV reading) and three calibration check runs (nine pairs: 0 false met, 32 of 38 key-met rows found, level equal to the key in 5 of 9). NOT done: the counted runs (each needs the owner's go on its own day) and the owner's decision on split requirements. Read the top of docs/PLAN-EVERY-CV.md (WHERE WE STOPPED).

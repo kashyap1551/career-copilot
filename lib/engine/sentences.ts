@@ -6,9 +6,10 @@ import type { Requirement } from "./types";
 //  - A SENTENCE is the requirements of ONE ad reading whose words (the quote, trimmed, every run of spaces made one) are the same. Different words are
 //    never joined, even when the skills are the same. A requirement alone is a sentence of one and nothing changes for it.
 //  - A sentence is a MUST if any of its pieces is a must.
-//  - An "or" sentence has a stand-alone "or" or "oder" (any letter case) or "and/or" in its words, and no stand-alone "and" or "und" outside "and/or".
+//  - An "or" sentence has a stand-alone "or" or "oder" (any letter case), or "and/or", or "und/oder" (EC-9d: the German twin, same rule), in its words,
+//    and no stand-alone "and" or "und" outside "and/or" and "und/oder".
 //    Every other sentence is an "all" sentence, which includes a mixed one ("Excel or SQL and Python"): the safe side, it can only under-claim.
-//    (Limit: English and German only. "und/oder" is not "and/or", so a sentence with it is read as "all".)
+//    (Limit: English and German only.)
 //  - What a sentence is, once its pieces are judged (`groupVerdict`):
 //      "all": met when every piece is met; if no piece is failing (partly or none) but one is not judged yet: not judged; otherwise none when no piece
 //             is met or partly, else partly.
@@ -25,7 +26,7 @@ export const squeezeWords = (quote: string): string => quote.trim().replace(/\s+
 const stand = (word: string) => new RegExp(`(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`, "iu");
 const OR_WORDS = stand("(?:or|oder)");
 const AND_WORDS = stand("(?:and|und)");
-const AND_OR = /(?<![\p{L}\p{N}])and\/or(?![\p{L}\p{N}])/giu;
+const AND_OR = /(?<![\p{L}\p{N}])(?:and\/or|und\/oder)(?![\p{L}\p{N}])/giu;
 
 export function sentenceKind(words: string): SentenceKind {
   const hasAndOr = new RegExp(AND_OR.source, "iu").test(words);
