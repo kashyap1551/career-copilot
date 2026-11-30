@@ -17,10 +17,10 @@ export const ENTRIES = [
   { name: "Basque", text: "Chatted in Basque with visitors at the quay café" },
 ];
 export const EXAMPLE_ANSWERS = [
-  { requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn sails" },
-  { requirement: 2, verdict: "partly", entry: 2, quote: "Drew up the fortnightly crossing plan" },
-  { requirement: 3, verdict: "met", entry: 3, quote: "Polished the brass lantern" },
-  { requirement: 4, verdict: "none", entry: null, quote: null },
+  { requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn sails", more: [] },
+  { requirement: 2, verdict: "partly", entry: 2, quote: "Drew up the fortnightly crossing plan", more: [] },
+  { requirement: 3, verdict: "met", entry: 3, quote: "Polished the brass lantern", more: [] },
+  { requirement: 4, verdict: "none", entry: null, quote: null, more: [] },
 ];
 export const goodBody = (over: Record<string, unknown> = {}) => ({ requirements: REQUIREMENTS, entries: ENTRIES, ...over });
 

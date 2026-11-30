@@ -23,10 +23,10 @@ const ENTRIES = [
   E(4, "Basque", "Chatted in Basque with visitors at the quay café"),
 ];
 const EXAMPLE_ANSWERS = [
-  { requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn sails" },
-  { requirement: 2, verdict: "partly", entry: 2, quote: "Drew up the fortnightly crossing plan" },
-  { requirement: 3, verdict: "met", entry: 3, quote: "Polished the brass lantern" },
-  { requirement: 4, verdict: "none", entry: null, quote: null },
+  { requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn sails", more: [] },
+  { requirement: 2, verdict: "partly", entry: 2, quote: "Drew up the fortnightly crossing plan", more: [] },
+  { requirement: 3, verdict: "met", entry: 3, quote: "Polished the brass lantern", more: [] },
+  { requirement: 4, verdict: "none", entry: null, quote: null, more: [] },
 ];
 
 const realFetch = globalThis.fetch;
@@ -78,7 +78,7 @@ describe("EC-3a checkEvidence", () => {
     expect(r.limits).toEqual({ "x-ratelimit-remaining-tokens": "7000" });
   });
 
-  it("CE2: the request the fake saw: model, temperature 0, seed 20261115, medium reasoning, the instructions, the user text equal to buildCheckInput, a strict schema with the four fields, no token limit", async () => {
+  it("CE2: the request the fake saw: model, temperature 0, seed 20261115, medium reasoning, the instructions, the user text equal to buildCheckInput, a strict schema with the five fields (EC-10a added the field more), no token limit", async () => {
     stubFetch({ answers: EXAMPLE_ANSWERS });
     await checkEvidence(REQS, ENTRIES);
     const b = bodies[0] as {
@@ -106,8 +106,8 @@ describe("EC-3a checkEvidence", () => {
     expect(b.response_format.json_schema.strict).toBe(true);
     expect(b.response_format.json_schema.schema.required).toEqual(["answers"]);
     const item = b.response_format.json_schema.schema.properties.answers.items;
-    expect(Object.keys(item.properties).sort()).toEqual(["entry", "quote", "requirement", "verdict"]);
-    expect([...item.required].sort()).toEqual(["entry", "quote", "requirement", "verdict"]);
+    expect(Object.keys(item.properties).sort()).toEqual(["entry", "more", "quote", "requirement", "verdict"]);
+    expect([...item.required].sort()).toEqual(["entry", "more", "quote", "requirement", "verdict"]);
     expect("max_tokens" in b || "max_completion_tokens" in b).toBe(false);
     // the schema as sent has plain numbers and none of the unlisted keywords (AM11)
     const sentSchema = JSON.stringify(b.response_format.json_schema.schema);
@@ -117,7 +117,7 @@ describe("EC-3a checkEvidence", () => {
   });
 
   it("CE3: an invented quote: R1 is not accepted and 1 is thrown away; R2, R3 and R4 are as in CE1", async () => {
-    stubFetch(withAnswers({ 1: { requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn canvas" } }));
+    stubFetch(withAnswers({ 1: { requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn canvas", more: [] } }));
     const r = await checkEvidence(REQS, ENTRIES);
     expect(r.accepted.map((a) => [a.requirement, a.verdict])).toEqual([[2, "partly"], [3, "met"], [4, "none"]]);
     expect(r.thrownAwayCount).toBe(1);
@@ -126,7 +126,7 @@ describe("EC-3a checkEvidence", () => {
   });
 
   it("CE4: out of range: an answer naming entry 9 (only 4 sent) is not accepted; an answer for requirement 9 (only 4 sent) is accepted for nothing", async () => {
-    stubFetch(withAnswers({ 3: { requirement: 3, verdict: "met", entry: 9, quote: "Polished the brass lantern" } }, [{ requirement: 9, verdict: "met", entry: 1, quote: "Stitched torn sails" }]));
+    stubFetch(withAnswers({ 3: { requirement: 3, verdict: "met", entry: 9, quote: "Polished the brass lantern", more: [] } }, [{ requirement: 9, verdict: "met", entry: 1, quote: "Stitched torn sails", more: [] }]));
     const r = await checkEvidence(REQS, ENTRIES);
     expect(r.accepted.map((a) => a.requirement)).toEqual([1, 2, 4]);
     expect(r.thrownAway).toEqual([{ requirement: 3, reason: "entry-not-sent" }]);
@@ -159,7 +159,7 @@ describe("EC-3a checkEvidence", () => {
   });
 
   it("CE7: the proof works on the positions that were sent: objects that carry other numbers are numbered 1, 2, 3 ... as in the text, so the answers line up", async () => {
-    stubFetch({ answers: [{ requirement: 2, verdict: "met", entry: 1, quote: "Polished the brass lantern" }, { requirement: 1, verdict: "none", entry: null, quote: null }] });
+    stubFetch({ answers: [{ requirement: 2, verdict: "met", entry: 1, quote: "Polished the brass lantern", more: [] }, { requirement: 1, verdict: "none", entry: null, quote: null, more: [] }] });
     const reqs = [R(7, "Can polish brass or copper fittings"), R(3, "Speaks Portuguese at work")];
     const entries = [E(9, "Lantern care", "Polished the brass lantern of the quay beacon each dawn")];
     const r = await checkEvidence(reqs, entries);
@@ -169,7 +169,7 @@ describe("EC-3a checkEvidence", () => {
   });
 
   it("CE9: numbers that are not whole (AM11): R2 answered as requirement 2.5 and R3 as entry 1.5: the call does not fail; R2 is not accepted, R3 is not accepted (thrown away, entry not sent); R1 and R4 are as in CE1", async () => {
-    stubFetch(withAnswers({ 2: { requirement: 2.5, verdict: "partly", entry: 2, quote: "Drew up the fortnightly crossing plan" }, 3: { requirement: 3, verdict: "met", entry: 1.5, quote: "Polished the brass lantern" } }));
+    stubFetch(withAnswers({ 2: { requirement: 2.5, verdict: "partly", entry: 2, quote: "Drew up the fortnightly crossing plan", more: [] }, 3: { requirement: 3, verdict: "met", entry: 1.5, quote: "Polished the brass lantern", more: [] } }));
     const r = await checkEvidence(REQS, ENTRIES);
     expect(r.accepted.map((a) => [a.requirement, a.verdict])).toEqual([[1, "met"], [4, "none"]]);
     expect(r.accepted.some((a) => a.requirement === 2)).toBe(false);

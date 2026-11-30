@@ -12,6 +12,9 @@ export const checkAnswerSchema = z.object({
       verdict: z.enum(["met", "partly", "none"]),
       entry: z.number().nullable(),
       quote: z.string().nullable(),
+      // EC-10a: up to 2 extra proofs for a requirement that asks for several things on different lines; always present, empty when one line is enough. The limit
+      // of 2 is in the instruction text and in the proof, not in this schema (no length limits here).
+      more: z.array(z.object({ entry: z.number(), quote: z.string() })),
     }),
   ),
 });

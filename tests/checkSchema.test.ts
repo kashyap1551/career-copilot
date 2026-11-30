@@ -5,12 +5,12 @@ import { checkAnswerSchema } from "@/lib/schemas/check";
 // EC-3a, the schema of the evidence check's answer (docs/PLAN-EVERY-CV.md 4.3; tests CK1 to CK3). Groq's strict mode: every field required, `.nullable()`
 // and never `.optional()`. Invented data; every expectation is worked out by hand from the prompt of EC-3a.
 
-const answer = (over: Record<string, unknown> = {}) => ({ requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn sails", ...over });
+const answer = (over: Record<string, unknown> = {}) => ({ requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn sails", more: [], ...over });
 const parses = (v: unknown) => checkAnswerSchema.safeParse(v).success;
 
 describe("EC-3a the answer schema", () => {
   it("CK1: accepts the two answers of the prompt's shape (a met with an entry and a quote, a none with nulls), and an empty list", () => {
-    expect(parses({ answers: [answer(), { requirement: 2, verdict: "none", entry: null, quote: null }] })).toBe(true);
+    expect(parses({ answers: [answer(), { requirement: 2, verdict: "none", entry: null, quote: null, more: [] }] })).toBe(true);
     expect(parses({ answers: [] })).toBe(true);
   });
 
@@ -28,7 +28,7 @@ describe("EC-3a the answer schema", () => {
     expect(parses({ answers: { requirement: 1 } })).toBe(false);
   });
 
-  it("CK3: the JSON schema the SDK sends is strict-shaped: one required top-level field; the item has exactly four properties, all required; entry and quote accept null; verdict is exactly met, partly, none", () => {
+  it("CK3: the JSON schema the SDK sends is strict-shaped: one required top-level field; the item has exactly five properties (EC-10a added the field more), all required; entry and quote accept null; verdict is exactly met, partly, none", () => {
     const sent = zodSchema(checkAnswerSchema).jsonSchema as Record<string, unknown>;
     expect(sent.type).toBe("object");
     expect(Object.keys(sent.properties as object)).toEqual(["answers"]);
@@ -36,8 +36,8 @@ describe("EC-3a the answer schema", () => {
     expect(sent.additionalProperties).toBe(false);
     const items = ((sent.properties as Record<string, { items: Record<string, unknown> }>).answers).items;
     const props = items.properties as Record<string, Record<string, unknown>>;
-    expect(Object.keys(props).sort()).toEqual(["entry", "quote", "requirement", "verdict"]);
-    expect([...(items.required as string[])].sort()).toEqual(["entry", "quote", "requirement", "verdict"]);
+    expect(Object.keys(props).sort()).toEqual(["entry", "more", "quote", "requirement", "verdict"]);
+    expect([...(items.required as string[])].sort()).toEqual(["entry", "more", "quote", "requirement", "verdict"]);
     expect(items.additionalProperties).toBe(false);
     expect(props.verdict.enum).toEqual(["met", "partly", "none"]);
     for (const k of ["entry", "quote"]) expect(JSON.stringify(props[k])).toContain('"null"');

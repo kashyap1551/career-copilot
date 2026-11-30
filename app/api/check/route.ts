@@ -53,7 +53,11 @@ export async function POST(request: Request) {
   try {
     const result = await checkEvidence(requirements, entries);
     return jsonNoStore({
-      answers: result.accepted.map((a) => ({ requirement: a.requirement, verdict: a.verdict, entry: a.entry === null ? null : a.entry.n, quote: a.quote })),
+      // EC-10a: an answer that rests on more than one line also carries the proven extras (entry numbers as sent, with their quotes); with none, it is as before.
+      answers: result.accepted.map((a) => {
+        const extras = (a.lines ?? []).slice(1).map((l) => ({ entry: l.entry.n, quote: l.quote }));
+        return { requirement: a.requirement, verdict: a.verdict, entry: a.entry === null ? null : a.entry.n, quote: a.quote, ...(extras.length > 0 ? { more: extras } : {}) };
+      }),
       thrownAway: result.thrownAwayCount,
     });
   } catch (error) {

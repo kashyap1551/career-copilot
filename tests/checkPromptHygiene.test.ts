@@ -47,12 +47,17 @@ function parseExample() {
   const entries: SentEntry[] = [...example.matchAll(/^E(\d+) \| ([^|]+) \| "(.*)"$/gm)].map((m) => ({
     n: Number(m[1]), name: m[2].trim(), skillId: `new:e${m[1]}`, line: Number(m[1]) + 1, text: m[3], inferred: false,
   }));
-  const answers: AiAnswer[] = [...example.matchAll(/^R\d+: requirement (\d+), verdict (\w+), entry (\w+), quote (null|"[^"]*")/gm)].map((m) => ({
-    requirement: Number(m[1]),
-    verdict: m[2] as AiAnswer["verdict"],
-    entry: m[3] === "null" ? null : Number(m[3]),
-    quote: m[4] === "null" ? null : m[4].slice(1, -1),
-  }));
+  const answers: AiAnswer[] = [...example.matchAll(/^R\d+: requirement (\d+), verdict (\w+), entry (\w+), quote (null|"[^"]*")(.*)$/gm)].map((m) => {
+    // EC-10a: "more empty", or "more: entry 6, quote "..."" (the extra proof of the line)
+    const extra = /more: entry (\d+), quote "([^"]*)"/.exec(m[5]);
+    return {
+      requirement: Number(m[1]),
+      verdict: m[2] as AiAnswer["verdict"],
+      entry: m[3] === "null" ? null : Number(m[3]),
+      quote: m[4] === "null" ? null : m[4].slice(1, -1),
+      more: extra ? [{ entry: Number(extra[1]), quote: extra[2] }] : [],
+    };
+  });
   return { requirements, entries, answers };
 }
 
@@ -60,13 +65,14 @@ describe("EC-3a the check prompt's examples do not use the test material's words
   const quoted = quotedWords(INSTRUCTIONS_CHECK);
   const test = testWords();
 
-  it("CH1: the check is not vacuous: exactly 23 quoted words of 5 letters or more (counted by hand from the example), and more than 150 test words", () => {
-    // by hand: basque, beacon, brass, chatted, copper, crossing, ferry, fittings, fortnightly, island, lantern, mends, polish, polished, portuguese,
-    // rigging, sails, seasons, sloops, speaks, spliced, stitched, visitors
+  it("CH1: the check is not vacuous: exactly 32 quoted words of 5 letters or more (counted by hand from the example), and more than 150 test words", () => {
+    // by hand (EC-10a: the example has a fifth requirement, tides and a flag, and two more entries): basque, beacon, brass, chatted, copper, crossing,
+    // dropped, ferry, fittings, fortnightly, glass, hangs, inked, island, lantern, ledger, mends, pennant, polish, polished, portuguese, raised, rigging,
+    // sails, seasons, sloops, speaks, spliced, stitched, tides, visitors, yellow
     expect([...quoted].sort()).toEqual(
-      ["basque", "beacon", "brass", "chatted", "copper", "crossing", "ferry", "fittings", "fortnightly", "island", "lantern", "mends", "polish", "polished", "portuguese", "rigging", "sails", "seasons", "sloops", "speaks", "spliced", "stitched", "visitors"],
+      ["basque", "beacon", "brass", "chatted", "copper", "crossing", "dropped", "ferry", "fittings", "fortnightly", "glass", "hangs", "inked", "island", "lantern", "ledger", "mends", "pennant", "polish", "polished", "portuguese", "raised", "rigging", "sails", "seasons", "sloops", "speaks", "spliced", "stitched", "tides", "visitors", "yellow"],
     );
-    expect(quoted.size).toBe(23);
+    expect(quoted.size).toBe(32);
     expect(test.size).toBeGreaterThan(150);
   });
 
@@ -90,15 +96,18 @@ describe("EC-3a the check prompt's examples do not use the test material's words
 
   it("CH5: the example's answers pass the proof (4 accepted: met, partly, met, none; 0 thrown away); the entry NAME as a quote, and words that are not on the line, are rejected", () => {
     const { requirements, entries, answers } = parseExample();
-    expect([requirements.length, entries.length, answers.length]).toEqual([4, 4, 4]);
+    expect([requirements.length, entries.length, answers.length]).toEqual([5, 6, 5]);
     const ok = proveAnswers(requirements, entries, answers);
-    expect(ok.accepted.map((a) => [a.requirement, a.verdict])).toEqual([[1, "met"], [2, "partly"], [3, "met"], [4, "none"]]);
+    expect(ok.accepted.map((a) => [a.requirement, a.verdict])).toEqual([[1, "met"], [2, "partly"], [3, "met"], [4, "none"], [5, "met"]]);
     expect(ok.thrownAway).toEqual([]);
+    // the fifth answer rests on two lines (the tide book and the flag hoist), both proven: it stays met
+    const five = ok.accepted.find((a) => a.requirement === 5)!;
+    expect([five.extrasProven, five.extrasDropped, five.lines!.map((l) => l.entry.n)]).toEqual([1, 0, [5, 6]]);
     const withQuote = (quote: string) => answers.map((a) => (a.requirement === 1 ? { ...a, quote } : a));
     for (const bad of ["Sail repair", "Stitched torn canvas"]) {
       const r = proveAnswers(requirements, entries, withQuote(bad));
       expect(r.thrownAway, bad).toEqual([{ requirement: 1, reason: "quote-not-on-line" }]);
-      expect(r.accepted.map((a) => a.requirement)).toEqual([2, 3, 4]);
+      expect(r.accepted.map((a) => a.requirement)).toEqual([2, 3, 4, 5]);
     }
   });
 });

@@ -109,7 +109,7 @@ describe("EC-3b /api/check: the answer", () => {
   });
 
   it("CR8: an invented quote for R1 ('Stitched torn canvas'): 200, the answers hold requirements 2, 3 and 4 only, thrownAway 1", async () => {
-    stubFetch({ answers: [{ requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn canvas" }, ...EXAMPLE_ANSWERS.slice(1)] });
+    stubFetch({ answers: [{ requirement: 1, verdict: "met", entry: 1, quote: "Stitched torn canvas", more: [] }, ...EXAMPLE_ANSWERS.slice(1)] });
     const res = await POST_CHECK(post(goodBody()));
     const body = await res.json();
     expect(res.status).toBe(200);
