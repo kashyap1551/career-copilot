@@ -65,15 +65,14 @@ describe("EC-3a the check prompt's examples do not use the test material's words
   const quoted = quotedWords(INSTRUCTIONS_CHECK);
   const test = testWords();
 
-  it("CH1: the check is not vacuous: exactly 38 quoted words of 5 letters or more (counted by hand from the example), and more than 150 test words", () => {
-    // by hand (EC-10a: the example has a fifth requirement, tides and a flag, and two more entries; EC-13a: a sixth requirement, a seventh entry and its answer add
-    // six words: arrival, berth, booking, diary, pencilled, skippers; 32 + 6 = 38): arrival, basque, beacon, berth, booking, brass, chatted, copper, crossing,
-    // diary, dropped, ferry, fittings, fortnightly, glass, hangs, inked, island, lantern, ledger, mends, pencilled, pennant, polish, polished, portuguese,
-    // raised, rigging, sails, seasons, skippers, sloops, speaks, spliced, stitched, tides, visitors, yellow
+  it("CH1: the check is not vacuous: exactly 32 quoted words of 5 letters or more (counted by hand from the example), and more than 150 test words", () => {
+    // by hand (EC-10a: the example has a fifth requirement, tides and a flag, and two more entries): basque, beacon, brass, chatted, copper, crossing,
+    // dropped, ferry, fittings, fortnightly, glass, hangs, inked, island, lantern, ledger, mends, pennant, polish, polished, portuguese, raised, rigging,
+    // sails, seasons, sloops, speaks, spliced, stitched, tides, visitors, yellow
     expect([...quoted].sort()).toEqual(
-      ["arrival", "basque", "beacon", "berth", "booking", "brass", "chatted", "copper", "crossing", "diary", "dropped", "ferry", "fittings", "fortnightly", "glass", "hangs", "inked", "island", "lantern", "ledger", "mends", "pencilled", "pennant", "polish", "polished", "portuguese", "raised", "rigging", "sails", "seasons", "skippers", "sloops", "speaks", "spliced", "stitched", "tides", "visitors", "yellow"],
+      ["basque", "beacon", "brass", "chatted", "copper", "crossing", "dropped", "ferry", "fittings", "fortnightly", "glass", "hangs", "inked", "island", "lantern", "ledger", "mends", "pennant", "polish", "polished", "portuguese", "raised", "rigging", "sails", "seasons", "sloops", "speaks", "spliced", "stitched", "tides", "visitors", "yellow"],
     );
-    expect(quoted.size).toBe(38);
+    expect(quoted.size).toBe(32);
     expect(test.size).toBeGreaterThan(150);
   });
 
@@ -95,11 +94,11 @@ describe("EC-3a the check prompt's examples do not use the test material's words
     expect(INSTRUCTIONS_CHECK.slice(at)).toContain('"');
   });
 
-  it("CH5: the example's answers pass the proof (6 accepted: met, partly, met, none, met, partly; 0 thrown away); the entry NAME as a quote, and words that are not on the line, are rejected", () => {
+  it("CH5: the example's answers pass the proof (4 accepted: met, partly, met, none; 0 thrown away); the entry NAME as a quote, and words that are not on the line, are rejected", () => {
     const { requirements, entries, answers } = parseExample();
-    expect([requirements.length, entries.length, answers.length]).toEqual([6, 7, 6]);
+    expect([requirements.length, entries.length, answers.length]).toEqual([5, 6, 5]);
     const ok = proveAnswers(requirements, entries, answers);
-    expect(ok.accepted.map((a) => [a.requirement, a.verdict])).toEqual([[1, "met"], [2, "partly"], [3, "met"], [4, "none"], [5, "met"], [6, "partly"]]);
+    expect(ok.accepted.map((a) => [a.requirement, a.verdict])).toEqual([[1, "met"], [2, "partly"], [3, "met"], [4, "none"], [5, "met"]]);
     expect(ok.thrownAway).toEqual([]);
     // the fifth answer rests on two lines (the tide book and the flag hoist), both proven: it stays met
     const five = ok.accepted.find((a) => a.requirement === 5)!;
@@ -108,7 +107,7 @@ describe("EC-3a the check prompt's examples do not use the test material's words
     for (const bad of ["Sail repair", "Stitched torn canvas"]) {
       const r = proveAnswers(requirements, entries, withQuote(bad));
       expect(r.thrownAway, bad).toEqual([{ requirement: 1, reason: "quote-not-on-line" }]);
-      expect(r.accepted.map((a) => a.requirement)).toEqual([2, 3, 4, 5, 6]);
+      expect(r.accepted.map((a) => a.requirement)).toEqual([2, 3, 4, 5]);
     }
   });
 });

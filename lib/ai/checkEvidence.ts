@@ -12,8 +12,7 @@ import { pickRateLimitHeaders } from "./usage";
 // material (tests/checkPromptHygiene.test.ts). The owner approved this text on 2026-11-30 (EC-10a: up to 3 CV lines for one requirement, the field "more";
 // 3,636 characters, zero word overlaps; before it was the text of 2026-11-25 with 2,665 characters); EC-11a (owner approved 2026-12-01) added ONE sentence at the end of
 // rule 2 ("A related thing is not enough: ...", 102 characters and a space: 3,739); EC-12a (owner approved 2026-12-01) replaced rule 3 (partly: it now also covers
-// work close to the thing where no line names it; 3,878 characters); EC-13a (owner approved 2026-12-01) added three made-up lines to the example (a sixth
-// requirement, a seventh CV entry and its answer "partly": 288 characters, 4,166 in all); the request hash is pinned in tests/checkRequestHashPin.test.ts.
+// work close to the thing where no line names it; 3,878 characters); the request hash is pinned in tests/checkRequestHashPin.test.ts.
 export const INSTRUCTIONS_CHECK = `You compare the requirements of a job ad with lines from a person's CV, and say for each requirement whether the CV shows it.
 
 You get two numbered lists. Requirements: R1, R2 and so on, with the ad's own words. CV entries: E1, E2 and so on, each with a name and the one CV line it was found on.
@@ -43,7 +42,6 @@ R2 "Has run a ferry rota for five seasons"
 R3 "Can polish brass or copper fittings"
 R4 "Speaks Portuguese at work"
 R5 "Logs the tides and hangs a gale flag"
-R6 "Has used the quay's berth-booking app"
 CV entries:
 E1 | Sail repair | "Stitched torn sails and spliced new rope on two sloops"
 E2 | Crossing plans | "Drew up the fortnightly crossing plan for the island boat"
@@ -51,14 +49,12 @@ E3 | Lantern care | "Polished the brass lantern of the quay beacon each dawn"
 E4 | Basque | "Chatted in Basque with visitors at the quay café"
 E5 | Tide book | "Inked each high tide in the pier ledger at dawn"
 E6 | Flag hoist | "Raised the yellow gale pennant when the glass dropped"
-E7 | Berth desk | "Pencilled each arrival in the quay diary and gave skippers a berth slot"
 Answer:
 R1: requirement 1, verdict met, entry 1, quote "Stitched torn sails", more empty
 R2: requirement 2, verdict partly, entry 2, quote "Drew up the fortnightly crossing plan", more empty (a plan was drawn up, but nothing shows running it, or five seasons)
 R3: requirement 3, verdict met, entry 3, quote "Polished the brass lantern", more empty
 R4: requirement 4, verdict none, entry null, quote null, more empty (Basque is not Portuguese)
-R5: requirement 5, verdict met, entry 5, quote "Inked each high tide in the pier ledger", more: entry 6, quote "Raised the yellow gale pennant" (the tides are on one line and the flag on another)
-R6: requirement 6, verdict partly, entry 7, quote "Pencilled each arrival in the quay diary", more empty (berths were handled, but no line names an app)`;
+R5: requirement 5, verdict met, entry 5, quote "Inked each high tide in the pier ledger", more: entry 6, quote "Raised the yellow gale pennant" (the tides are on one line and the flag on another)`;
 
 // The proof's result (accepted answers, thrown-away ones with the reason, the verdict of each requirement, the unanswered ones), the number of answers
 // thrown away, and what the call used.
