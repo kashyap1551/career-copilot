@@ -12,6 +12,12 @@ About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next s
 
 **2026-12-01, EC-11b:** the check's answer also decides listed pieces the list judged none in a sent sentence (owner decision, AM25); replay: pair-07 R4 becomes met and its level Good; no false met.
 
+**Calibration run 2026-12-01T01-17-35-662Z (pair-07, not counted):** false met 0; key met found 5 of 6; biggest call 3,190 tokens; no 429.
+
+**Calibration run 2026-12-01T02-27-22-215Z (pairs 01 and 02, not counted):** false met 1 (pair-02 R7, EC-11a); key met found 8 of 8; biggest call 3,627 tokens; no 429; 2 multi-line answers, both met; levels equal on the range rule, strict stronger for pair-02 only because of its unsure R1.
+
+**2026-12-01, EC-11c:** AM17 rows logged (pair-01 R2 and R4, pair-02 R1 and R7); the roadmap box and the typed-skills-list report still count pieces (see HANDOFF).
+
 **Calibration run 2026-11-30T18-51-05 (fingerprint 52c1cf82ee, nine pairs, not counted):** false met 0; levels stronger 1 / equal 5 / weaker 3; key met found 33 of 38; no 429; biggest call 3,170 tokens. Open: four must rows where the AI says partly but the key says met (pair-01 R2 and R4, pair-02 R4, pair-07 R4) and the unsure row pair-09 R4. Next: decide the level fix after the printout of the scorer rules. The roadmap box and the typed-skills-list report still count pieces (left for the next stage).
 
 **Every-CV, 2026-11-30:** D-S1 decided (option A) and built as EC-9a, EC-9b, EC-9c; next the owner's AM17 re-read and a free calibration re-run of pairs 02, 06, 07, 09.

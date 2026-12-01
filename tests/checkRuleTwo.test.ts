@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { INSTRUCTIONS_CHECK } from "@/lib/ai/checkEvidence";
 
 // EC-11a (owner approved on 2026-12-01): ONE sentence is added at the end of rule 2 of the check's instructions, on the same line, after one space. Not one other
-// character of the text changes. Why: the calibration run of 2026-12-01 had one false met (a "document management software" requirement answered met from a line
-// about a practice system). Everything here is worked out by hand.
+// character of the text changes. Why: the calibration run of 2026-12-01 had one false met (pair-02 R7: a related tool was taken for the one the requirement names).
+// Everything here is worked out by hand.
 
 const SENTENCE = "A related thing is not enough: a different tool, system or field is not the one the requirement names.";
 const OLD_RULE_2 =
