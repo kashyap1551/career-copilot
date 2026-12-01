@@ -26,8 +26,8 @@ describe("EC-11a rule 2 of the check instructions (RT)", () => {
     expect(rule2).toBe(`${OLD_RULE_2} ${SENTENCE}`);
   });
 
-  it("RT4: the length is 3,739 (3,636 before, plus one space and 102 characters), and without the space and the sentence it is 3,636 again", () => {
-    expect(INSTRUCTIONS_CHECK.length).toBe(3739);
-    expect(INSTRUCTIONS_CHECK.replace(` ${SENTENCE}`, "").length).toBe(3636);
+  it("RT4: the rule 2 sentence is one space and 102 characters of the text: without them the length is 103 less (EC-12a made the whole text 3,878, so 3,775 without them; it was 3,739 and 3,636 before EC-12a)", () => {
+    expect(INSTRUCTIONS_CHECK.length).toBe(3878);
+    expect(INSTRUCTIONS_CHECK.replace(` ${SENTENCE}`, "").length).toBe(3775); // 3,878 - 103
   });
 });
