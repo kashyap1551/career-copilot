@@ -251,15 +251,16 @@ describe("EC-9a the sentence is sent to the check once (SP)", () => {
     expect(none.counts.mustsTotal).toBe(0);
   });
 
-  it("SP4: a sentence is sent once even when only some of its pieces need the AI; the listed piece keeps its own result (SQL is listed and missing, the 'wound care' piece is sent)", () => {
+  it("SP4: a sentence is sent once even when only some of its pieces need the AI; EC-11b (owner decision 2026-12-01): the check's answer also decides the listed piece the list judged none (SQL is listed and missing, the 'wound care' piece is sent)", () => {
     const words = "SQL and wound care";
     const j = job([req(words, "must", "sql"), req(words, "must", "new:wound-care")]);
     const plan = buildCheckPlan(j, person("excel"), skills, null);
     expect(plan.requirements).toEqual([{ n: 1, index: 1, quote: words, importance: "must" }]);
-    // the answer is for the piece that was sent (index 1); the SQL piece keeps its own result (none, the person has no SQL): 'all' [none, met] -> partly
+    // the answer is for the piece that was sent (index 1); EC-11b: it also decides the SQL piece (the list said none, the person has no SQL): 'all' [met, met] -> met
+    // (before EC-11b the SQL piece kept its own result: 'all' [none, met] -> partly, 0 of 1)
     const r = report(j, person("excel"), [answer(1, "met")]);
-    expect(r.counts).toEqual({ mustsMet: 0, mustsTotal: 1, nicesMet: 0, nicesTotal: 0 });
-    expect(r.aiRows![0].verdict).toBe("partly");
+    expect(r.counts).toEqual({ mustsMet: 1, mustsTotal: 1, nicesMet: 0, nicesTotal: 0 });
+    expect(r.aiRows![0].verdict).toBe("met");
   });
 
   it("SP5: a sentence with a must piece and a nice piece is sent as a must, and counts in the musts first", () => {

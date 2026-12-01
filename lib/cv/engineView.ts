@@ -29,6 +29,8 @@ export type { KeptEntry };
 // engine sees ONE requirement for it, with the id "sent:<n>" (n the place of its first piece, from 1) and, when it is met, one `have` skill with the evidence
 // of the piece that counts. A sentence that is not judged is one entry of `couldNotJudge`. `sentences` says how each sentence came out. With no sentence of
 // two or more pieces the result is exactly what it was.
+// EC-11b (owner decision 2026-12-01, D-S1 amendment): in a sentence that was sent, the check's proven answer also decides every piece the skill list judged
+// "none" (source "AI"); a piece the list judged "met" is never lowered, and a sentence with no proven answer is as before.
 //
 // The rewritten ids are for the engine only. The view says how to get back: `originalOf` (rewritten requirement -> the ad's own) and
 // `originOfId` (rewritten id -> the original skill ids), and `displayNamer` writes names for them. With no answers and no kept entries the result
@@ -153,6 +155,9 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
     const aiAt = new Map(aiJudged.map((x) => [x.index, x]));
     const sameNameOf = new Map(sameName.map((x) => [x.original, x.entry]));
     for (const g of multi) {
+      // EC-11b (owner decision 2026-12-01, D-S1 amendment): a sentence that was sent has ONE proven answer (it applies to the pieces that were sent). That answer
+      // also decides every piece the skill list judged "none": a listed piece judged "met" is never lowered, and a sentence with no proven answer is as before.
+      const sentAnswer = g.indexes.map((i) => aiAt.get(i)).find((x) => x !== undefined);
       const pieces: SentencePiece[] = g.indexes.map((i) => {
         const original = job.requirements[i];
         const seenPiece = rewritten.get(i) ?? original;
@@ -163,9 +168,11 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
         if (ai) return { ...base, verdict: ai.verdict, source: "AI" as const, evidence: ai.entry?.evidence ?? null, skillId: ai.entry?.skillId ?? null, entry: ai.entry, quote: ai.quote, ...(ai.more ? { more: ai.more } : {}) };
         if (seenPiece.skillIds.every(isUnlistedId)) return { ...base, verdict: "notJudged" as const, source: "not judged" as const };
         const res = checkRequirement(judging, seenPiece);
-        return res.met && res.metBy
-          ? { ...base, verdict: "met" as const, source: "list" as const, evidence: res.metBy.evidence, skillId: res.metBy.skillId }
-          : { ...base, verdict: "none" as const, source: "list" as const, reason: res.reason, expectedDate: res.expectedDate };
+        if (res.met && res.metBy) return { ...base, verdict: "met" as const, source: "list" as const, evidence: res.metBy.evidence, skillId: res.metBy.skillId };
+        if (sentAnswer) {
+          return { ...base, verdict: sentAnswer.verdict, source: "AI" as const, evidence: sentAnswer.entry?.evidence ?? null, skillId: sentAnswer.entry?.skillId ?? null, entry: sentAnswer.entry, quote: sentAnswer.quote, ...(sentAnswer.more ? { more: sentAnswer.more } : {}) };
+        }
+        return { ...base, verdict: "none" as const, source: "list" as const, reason: res.reason, expectedDate: res.expectedDate };
       });
       const verdict = groupVerdict(g.kind, pieces.map((p) => p.verdict));
       const shown = g.kind === "or" && verdict === "met" ? [pieces.find((p) => p.verdict === "met")!] : pieces;
@@ -188,7 +195,7 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
     // The check's answers are counted for a sentence once: one item for it, in the place of its first piece answered by the check.
     const kept = aiJudged.filter((x) => !groupOfIndex.has(x.index));
     for (const sv of sentenceViews) {
-      const first = sv.pieces.find((p) => p.source === "AI");
+      const first = sv.pieces.find((p) => p.source === "AI" && aiAt.has(p.index)); // the piece that was SENT (EC-11b: a listed piece the answer decided is not it)
       if (first) kept.push({ index: first.index, original: sv.representative, verdict: sv.verdict as ViewAnswer["verdict"], entry: first.entry, quote: first.quote, ...(first.more ? { more: first.more } : {}), sentence: sv });
     }
     aiJudged.length = 0;
