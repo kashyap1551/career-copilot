@@ -22,9 +22,9 @@ describe("EC-12a rule 3 of the check instructions (RR)", () => {
     expect(rule2!.endsWith(RULE_2_SENTENCE)).toBe(true);
   });
 
-  it("RR3: the length is 3,878: 3,739 before, plus the difference between the new and the old rule 3 (139 characters)", () => {
+  it("RR3: the length is 3,883 (EC-14a added the 5 characters \"only \" to rule 2; it was 3,878): 3,744 with the old rule 3 (3,883 - 139)", () => {
     expect(NEW_RULE_3.length - OLD_RULE_3.length).toBe(139);
-    expect(INSTRUCTIONS_CHECK.length).toBe(3878);
-    expect(INSTRUCTIONS_CHECK.replace(NEW_RULE_3, OLD_RULE_3).length).toBe(3739);
+    expect(INSTRUCTIONS_CHECK.length).toBe(3883);
+    expect(INSTRUCTIONS_CHECK.replace(NEW_RULE_3, OLD_RULE_3).length).toBe(3744); // 3,883 - 139
   });
 });

@@ -7,7 +7,7 @@ import { INSTRUCTIONS_CHECK } from "@/lib/ai/checkEvidence";
 
 const SENTENCE = "A related thing is not enough: a different tool, system or field is not the one the requirement names.";
 const OLD_RULE_2 =
-  "2. met: a hiring manager who reads the cited line or lines would agree the person has done what the requirement asks. If the requirement lists several things, every one of them must be shown, by the one line or by the cited lines together.";
+  "2. met: a hiring manager who reads only the cited line or lines would agree the person has done what the requirement asks. If the requirement lists several things, every one of them must be shown, by the one line or by the cited lines together.";
 
 describe("EC-11a rule 2 of the check instructions (RT)", () => {
   it("RT1: the sentence has 102 characters (counted by hand: 'A related thing is not enough: ' is 31, 'a different tool, system or field ' is 34, 'is not the one the requirement names.' is 37)", () => {
@@ -26,8 +26,8 @@ describe("EC-11a rule 2 of the check instructions (RT)", () => {
     expect(rule2).toBe(`${OLD_RULE_2} ${SENTENCE}`);
   });
 
-  it("RT4: the rule 2 sentence is one space and 102 characters of the text: without them the length is 103 less (EC-12a made the whole text 3,878, so 3,775 without them; it was 3,739 and 3,636 before EC-12a)", () => {
-    expect(INSTRUCTIONS_CHECK.length).toBe(3878);
-    expect(INSTRUCTIONS_CHECK.replace(` ${SENTENCE}`, "").length).toBe(3775); // 3,878 - 103
+  it("RT4: the rule 2 sentence is one space and 102 characters of the text: without them the length is 103 less (EC-14a made the whole text 3,883, so 3,780 without them; it was 3,878 and 3,775 before EC-14a, 3,739 and 3,636 before EC-12a)", () => {
+    expect(INSTRUCTIONS_CHECK.length).toBe(3883);
+    expect(INSTRUCTIONS_CHECK.replace(` ${SENTENCE}`, "").length).toBe(3780); // 3,883 - 103
   });
 });

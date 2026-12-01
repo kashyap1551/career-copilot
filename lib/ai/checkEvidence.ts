@@ -12,7 +12,8 @@ import { pickRateLimitHeaders } from "./usage";
 // material (tests/checkPromptHygiene.test.ts). The owner approved this text on 2026-11-30 (EC-10a: up to 3 CV lines for one requirement, the field "more";
 // 3,636 characters, zero word overlaps; before it was the text of 2026-11-25 with 2,665 characters); EC-11a (owner approved 2026-12-01) added ONE sentence at the end of
 // rule 2 ("A related thing is not enough: ...", 102 characters and a space: 3,739); EC-12a (owner approved 2026-12-01) replaced rule 3 (partly: it now also covers
-// work close to the thing where no line names it; 3,878 characters); the request hash is pinned in tests/checkRequestHashPin.test.ts.
+// work close to the thing where no line names it; 3,878 characters); EC-14a (owner decided 2026-12-01) added one word to rule 2 ("reads only the cited line or lines"; 3,883
+// characters); the request hash is pinned in tests/checkRequestHashPin.test.ts.
 export const INSTRUCTIONS_CHECK = `You compare the requirements of a job ad with lines from a person's CV, and say for each requirement whether the CV shows it.
 
 You get two numbered lists. Requirements: R1, R2 and so on, with the ad's own words. CV entries: E1, E2 and so on, each with a name and the one CV line it was found on.
@@ -27,7 +28,7 @@ Give exactly one answer for each requirement, in the order given, with these fiv
 
 Rules:
 1. Judge only from the CV lines. The entry name is our label, not evidence. Do not use anything you know about the person or the job.
-2. met: a hiring manager who reads the cited line or lines would agree the person has done what the requirement asks. If the requirement lists several things, every one of them must be shown, by the one line or by the cited lines together. A related thing is not enough: a different tool, system or field is not the one the requirement names.
+2. met: a hiring manager who reads only the cited line or lines would agree the person has done what the requirement asks. If the requirement lists several things, every one of them must be shown, by the one line or by the cited lines together. A related thing is not enough: a different tool, system or field is not the one the requirement names.
 3. partly: the lines show part of it: one of several things asked, no sign of the years, level or size the requirement names, or work close to it where no line names the tool, system or subject the requirement asks for (a clear other word for it counts as naming it).
 4. none: no line shows it. Not stated beats a guess. A similar but different skill, field, language or tool is not a match.
 5. Each quote is the fewest words of ONE CV line that show it, copied exactly: same words, same spelling, same language. Never translate it, never change it, never join words from two lines into one quote, and never take it from the entry name.
