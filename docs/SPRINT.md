@@ -22,6 +22,10 @@ About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next s
 
 **Calibration run 2026-12-01T03-07-42-030Z (pairs 01 to 07, not counted):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have); levels equal in 7 of 7 on the range rule (strict: pair-02 stronger only because of its unsure R1); key met found 29 of 30 (the miss is pair-02 R6, AM17, key unchanged); biggest call 3,522 tokens; 0 429; 3 multi-line answers, all met; unsure rows where the AI said met: pair-02 R1, pair-05 R6, pair-06 R7.
 
+**2026-12-01, EC-13a:** three made-up lines added to the example of the check's instructions (owner approved; first wording stopped by the hygiene test, second passed); new pins: request 83732cc516, 4,166 characters; fingerprint of the nine pairs d5afd00a1f; the next real run needs the owner's go.
+
+**Calibration run 2026-12-01T04-49-50-123Z (pairs 01 to 07, not counted):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have; the EC-12a rule 3 did not move them); levels equal to the key in 7 of 7 on the range rule (strict: pair-02 and pair-04 stronger only because of their unsure rows R1 and R2); key met found 30 of 30 (pair-02 R6 now agrees); biggest call 4,238 tokens; 0 429; 4 multi-line answers, 3 met (the fourth is pair-04 R1, an unsure row, not met); unsure key rows where the AI said met: pair-02 R1, pair-04 R2, pair-05 R6, pair-06 R7 (not counted, keys unchanged).
+
 **Calibration run 2026-11-30T18-51-05 (fingerprint 52c1cf82ee, nine pairs, not counted):** false met 0; levels stronger 1 / equal 5 / weaker 3; key met found 33 of 38; no 429; biggest call 3,170 tokens. Open: four must rows where the AI says partly but the key says met (pair-01 R2 and R4, pair-02 R4, pair-07 R4) and the unsure row pair-09 R4. Next: decide the level fix after the printout of the scorer rules. The roadmap box and the typed-skills-list report still count pieces (left for the next stage).
 
 **Every-CV, 2026-11-30:** D-S1 decided (option A) and built as EC-9a, EC-9b, EC-9c; next the owner's AM17 re-read and a free calibration re-run of pairs 02, 06, 07, 09.
