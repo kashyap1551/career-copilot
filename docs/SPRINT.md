@@ -6,6 +6,8 @@ About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next s
 
 **2026-11-30, EC-10a:** the AI may cite up to 3 CV lines per answer; new pins b5a3157cd5 and 3,636 characters; EC-10b: the page, the check report and the eval show and score several cited lines (found = ALL cited lines in the key's lines; candidate = ANY outside); next the owner's go for ONE real pair (pair-07), then nine pairs.
 
+**2026-12-01, EC-10c:** first real run of the new prompt, pair-07 only: Groq accepted the schema (no 400, no 429, no false met); the AI cited lines 8 and 14 and answered met; the sentence is still partly (cause under diagnosis in EC-10c Part 1); report table fix (quotes joined with " ; ", "|" in a cell written "/").
+
 **Calibration run 2026-11-30T18-51-05 (fingerprint 52c1cf82ee, nine pairs, not counted):** false met 0; levels stronger 1 / equal 5 / weaker 3; key met found 33 of 38; no 429; biggest call 3,170 tokens. Open: four must rows where the AI says partly but the key says met (pair-01 R2 and R4, pair-02 R4, pair-07 R4) and the unsure row pair-09 R4. Next: decide the level fix after the printout of the scorer rules. The roadmap box and the typed-skills-list report still count pieces (left for the next stage).
 
 **Every-CV, 2026-11-30:** D-S1 decided (option A) and built as EC-9a, EC-9b, EC-9c; next the owner's AM17 re-read and a free calibration re-run of pairs 02, 06, 07, 09.

@@ -149,11 +149,11 @@ describe("EC-10b the eval scores several cited lines (MS)", () => {
     const md = checkMarkdown({ info, results: [scored("3, 4")], stopped: null, failed: [] });
     expect(md).toContain("## Multi-line answers (read each one)");
     const table = md.slice(md.indexOf("## Multi-line answers (read each one)"));
-    expect(table).toMatch(/\| pair-m \| R1 \| met \| 3, 4 \| CV line 3: "Kept pastry molds in order" \| CV line 4: "Swept the floor" \| met \(line 3\) \|/);
+    expect(table).toMatch(/\| pair-m \| R1 \| met \| 3, 4 \| CV line 3: "Kept pastry molds in order" ; CV line 4: "Swept the floor" \| met \(line 3\) \|/);
     expect(table).not.toMatch(/\| pair-m \| R2 \|/); // R2 cites one line
     expect(md).toContain("Answers resting on more than one line: 1 (of which met: 1).");
-    // the per-requirement table shows every cited line: AI line "3, 4" and the quotes joined with " | "
-    expect(md).toMatch(/\| pair-m \| R1 \| must \| met \| 3, 4 \| AI \| met \(line 3\) \| met \| CV line 3 \| 3, 4 \| "Kept pastry molds in order" \| "Swept the floor" \| Agree \|/);
+    // the per-requirement table shows every cited line: AI line "3, 4" and the quotes joined with " ; " (EC-10c: " | " is the cell separator; the old text had one cell too many)
+    expect(md).toMatch(/\| pair-m \| R1 \| must \| met \| 3, 4 \| AI \| met \(line 3\) \| met \| CV line 3 \| 3, 4 \| "Kept pastry molds in order" ; "Swept the floor" \| Agree \|/);
   });
 
   it("MS5: with no multi-line answer the table says none and the info line says 0", () => {

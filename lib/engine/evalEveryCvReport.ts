@@ -25,7 +25,9 @@ const CLASS_WORDS: Record<RequirementClass, string> = {
   other: "Other",
 };
 const levelText = (l: FitLevel | "no-level" | null) => (l === null ? "-" : l === "no-level" ? "No level" : levelName(l));
-const row = (cells: (string | number)[]) => `| ${cells.join(" | ")} |`;
+// EC-10c: a "|" inside a cell would be one more cell: it is written "/" (a row never has more cells than its header).
+const cell = (c: string | number) => String(c).replace(/\|/g, "/");
+const row = (cells: (string | number)[]) => `| ${cells.map(cell).join(" | ")} |`;
 const table = (head: string[], rows: (string | number)[][]) => [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
 const ceilingText = (c: { reachable: number; total: number }) => (c.total === 0 ? "no figure" : `${c.reachable} of ${c.total}`);
 

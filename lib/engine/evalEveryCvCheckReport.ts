@@ -29,7 +29,9 @@ export type CheckReportInput = {
   failed: { pair: string; reason: string }[];
 };
 
-const row = (cells: (string | number)[]) => `| ${cells.join(" | ")} |`;
+// EC-10c: a "|" inside a cell would be one more cell: it is written "/" (a row never has more cells than its header).
+const cell = (c: string | number) => String(c).replace(/\|/g, "/");
+const row = (cells: (string | number)[]) => `| ${cells.map(cell).join(" | ")} |`;
 const table = (head: string[], rows: (string | number)[][]) => [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
 const levelText = (l: FitLevel | "no-level" | null) => (l === null ? "-" : l === "no-level" ? "No level" : levelName(l));
 const CLASS_WORDS: Record<string, string> = { agree: "Agree", "false-met": "False met", "false-missing": "False missing", "could-not-judge": "Could not judge", dropped: "Dropped", other: "Other" };
@@ -48,7 +50,7 @@ function requirementRow(pair: string, r: RowDetail): (string | number)[] {
     r.ai === null ? "-" : r.ai.verdict,
     r.ai?.entryName ?? "-",
     r.ai?.lines ? r.ai.lines.map((l) => l.line).join(", ") : (r.ai?.line ?? "-"), // EC-10b: every cited line
-    r.ai?.quote === null || r.ai === null ? "-" : (r.ai.lines ?? [{ quote: r.ai.quote }]).map((l) => `"${l.quote}"`).join(" | "), // EC-10b: every cited quote
+    r.ai?.quote === null || r.ai === null ? "-" : (r.ai.lines ?? [{ quote: r.ai.quote }]).map((l) => `"${l.quote}"`).join(" ; "), // EC-10b: every cited quote (EC-10c: joined with " ; ", " | " is the cell separator)
     CLASS_WORDS[r.class] ?? r.class,
     note,
   ];
@@ -162,7 +164,7 @@ export function checkMarkdown(r: CheckReportInput): string {
     out.push(
       table(
         ["Pair", "Req", "Key verdict", "Key lines", "Cited lines", "Final"],
-        multi.map(({ pair, x }) => [pair, x.id, x.keyVerdict, x.keyLines.length === 0 ? "-" : x.keyLines.join(", "), x.ai!.lines!.map((l) => `CV line ${l.line}: "${l.quote}"`).join(" | "), x.final === "met" ? `met (line ${x.finalLine})` : x.final]),
+        multi.map(({ pair, x }) => [pair, x.id, x.keyVerdict, x.keyLines.length === 0 ? "-" : x.keyLines.join(", "), x.ai!.lines!.map((l) => `CV line ${l.line}: "${l.quote}"`).join(" ; "), x.final === "met" ? `met (line ${x.finalLine})` : x.final]),
       ),
       "",
     );
