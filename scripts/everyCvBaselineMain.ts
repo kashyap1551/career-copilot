@@ -1,4 +1,5 @@
 import { numberLines } from "../lib/cv/numberLines";
+import { readCvInParts } from "../lib/cv/readParts";
 import { removeContactDetails } from "../lib/cv/redact";
 import { cannedExampleReadings } from "../lib/engine/evalEveryCvCanned";
 import { compareBaseline, summarizeBaseline, type AdReading, type PairBaseline } from "../lib/engine/evalEveryCvCompare";
@@ -23,7 +24,7 @@ import type { Skill } from "../lib/engine/types";
 //   --pairs=a,b     a shorter run list (never the example).
 
 export type RealReaders = {
-  readCv: (lines: string[]) => Promise<CvOutcome>;
+  readCv: (lines: string[], firstLine?: number) => Promise<CvOutcome>; // one request; firstLine: the number of lines[0]
   readAd: (text: string) => Promise<AdOutcome>;
   cvRequest: { body: unknown; instructionsLength: number };
   adRequest: { body: unknown; instructionsLength: number };
@@ -63,6 +64,17 @@ function flaggedLine(pairs: PairInput[], cvInstructionsLength: number, adInstruc
 }
 
 const pageLines = (cv: string) => numberLines(removeContactDetails(cv)); // exactly what the page sends (app/CvBox.tsx)
+
+// EC-7: a CV is read exactly as the page reads it, in parts when it is long (lib/cv/readParts.ts). A reading with a part missing is never saved or
+// scored: the part's own error is passed on, so a 429 stops the run and any other failure is written down for the pair. The tokens of the parts are
+// added up.
+async function readCvAsThePage(lines: string[], real: RealReaders, deps: BaselineDeps): Promise<CvOutcome> {
+  const o = await readCvInParts<CvOutcome>(lines, { read: real.readCv, sleep: deps.sleep, skills: deps.skills });
+  if (o.failure?.kind === "failed") throw o.failure.error;
+  if (o.parts === 1) return o.answers[0];
+  const sum = (key: "inputTokens" | "outputTokens") => o.answers.reduce((n, a) => n + (a.usage?.[key] ?? 0), 0);
+  return { ...o.result!, usage: { inputTokens: sum("inputTokens"), outputTokens: sum("outputTokens") }, limits: o.answers[o.answers.length - 1].limits };
+}
 
 export async function baselineMain(deps: BaselineDeps): Promise<{ exitCode: number; runFolder: string | null }> {
   const { args, env, io } = deps;
@@ -153,7 +165,7 @@ export async function baselineMain(deps: BaselineDeps): Promise<{ exitCode: numb
     );
   };
   const run = await readAllPairs(inputs, {
-    readCv: real.readCv,
+    readCv: (lines) => readCvAsThePage(lines, real, deps),
     readAd: real.readAd,
     sleep: deps.sleep,
     minGapMs: MIN_GAP_MS,

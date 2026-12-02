@@ -32,7 +32,7 @@ async function loadReal(): Promise<RealReaders | { refusal: string }> {
   const { captureCvRequestBody } = await import("../lib/ai/cvRequestBody");
   const { captureRequestBody } = await import("../lib/ai/requestBody");
   return {
-    readCv: (lines) => readCvLines(lines),
+    readCv: (lines, firstLine) => readCvLines(lines, firstLine),
     readAd: (text) => readJobAd(text),
     cvRequest: { body: await captureCvRequestBody(), instructionsLength: INSTRUCTIONS_CV.length },
     adRequest: { body: await captureRequestBody(), instructionsLength: INSTRUCTIONS.length },

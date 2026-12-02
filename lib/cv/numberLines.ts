@@ -10,7 +10,8 @@ export function numberLines(text: string): string[] {
     .filter((l) => l !== "");
 }
 
-// How the lines are shown to the AI: "1: first line".
-export function formatNumbered(lines: string[]): string {
-  return lines.map((l, i) => `${i + 1}: ${l}`).join("\n");
+// How the lines are shown to the AI: "1: first line". firstLine: the number of the first of these lines (EC-7: a later part of a long CV keeps
+// the page's own numbers).
+export function formatNumbered(lines: string[], firstLine = 1): string {
+  return lines.map((l, i) => `${firstLine + i}: ${l}`).join("\n");
 }

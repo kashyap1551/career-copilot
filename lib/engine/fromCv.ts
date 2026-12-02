@@ -54,7 +54,8 @@ export function nameWrittenIn(name: string, text: string): boolean {
   return new RegExp(`(?<![a-z0-9])${escapeRegExp(n)}(?![a-z0-9])`).test(foldText(text));
 }
 
-export function fromCv(extracted: ExtractedCv, lines: string[], skills: Skill[]): CvBuildResult {
+// firstLine: the number of lines[0] in the numbering the AI was sent (1, or more for a later part of a long CV: EC-7).
+export function fromCv(extracted: ExtractedCv, lines: string[], skills: Skill[], firstLine = 1): CvBuildResult {
   const kept: CvSkill[] = [];
   const removed: CvRemoval[] = [];
   const seen = new Set<string>();
@@ -83,11 +84,11 @@ export function fromCv(extracted: ExtractedCv, lines: string[], skills: Skill[])
       drop("no-name");
       continue;
     }
-    if (!Number.isInteger(item.line) || item.line < 1 || item.line > lines.length) {
+    if (!Number.isInteger(item.line) || item.line < firstLine || item.line >= firstLine + lines.length) {
       drop("line-out-of-range");
       continue;
     }
-    const lineText = lines[item.line - 1];
+    const lineText = lines[item.line - firstLine];
     if (!hasRealWord(item.quote)) {
       drop("quote-too-short");
       continue;

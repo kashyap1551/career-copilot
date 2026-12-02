@@ -1,11 +1,12 @@
-## START HERE (next chat, written 2026-12-02)
+## START HERE (next chat, written 2026-12-03)
 
-- **Branch:** step-every-cv. HEAD = the EC-15c commit (the one on top of f3f591e; see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
-- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows. Nine-pair fingerprint b14b634c57. A new baseline will change the counted fingerprint; that is expected.
-- **Pair-08:** the owner's own call on the local page showed the provider's 400 "Failed to validate JSON ... failed_generation" (the answer failed the structured-output check; not size or rate limit). Likeliest cause, not proven: too many skills for the strict schema. The live page fails the same way for such a CV. EC-7 must fix it.
-- **Next step (done by the OWNER, 2 real calls, his go):** on the local page send fixtures/every-cv/pair-08/cv.txt lines 1 to 61, then lines 62 to 108, each alone. Both read: two-part reading (EC-7). Only the second fails: smaller parts or a cap on skills. The first fails: stop and diagnose.
-- **Then:** EC-7 (careful lane, tests first) -> fresh baseline of ALL ten pairs (owner's go) -> one calibration run on all ten -> two counted runs on different days, same fingerprint.
-- **Read first:** docs/PLAN-EVERY-CV.md (top block WHERE WE STOPPED 2026-12-02, rows AM30 and AM31, section 9, the EC-7 option), then docs/DECISIONS.md (last lines), then this file's 2026-12-02 line below.
+- **Branch:** step-every-cv. HEAD = the EC-7 commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
+- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows. Nine-pair fingerprint b14b634c57, baseline fingerprint f9a3ee02b1 (both unchanged by EC-7). A new baseline will change the counted fingerprint; that is expected.
+- **EC-7 built (AM32):** a long CV is read in parts (lib/cv/parts.ts and readParts.ts; page and baseline). No AI call was made. pair-08: 7 parts; the other nine pairs: one part.
+- **Next step (the OWNER, his own click):** send pair-08's whole CV on the local page. Look at: progress text, about three minutes, no 429, the 60-skill message, the list of lines with no skill.
+- **Open decisions:** the 60-skill cap (it will probably cut much of pair-08); a second reading replaces the first; PART_GAP_MS and MAX_ITEMS_PER_PART; the DRAFT wording of EC-7.
+- **Then:** fresh baseline of ALL ten pairs (owner's go) -> one calibration run on all ten -> two counted runs on different days, same fingerprint.
+- **Read first:** docs/PLAN-EVERY-CV.md (top block WHERE WE STOPPED 2026-12-03, section 10 EC-7, row AM32), then docs/DECISIONS.md (last lines).
 
 Scope: the Career Co-pilot is for anyone, in any country. English and German are the two languages tested so far (German because the owner can check it, not because the product targets Germany).
 

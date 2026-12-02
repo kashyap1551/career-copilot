@@ -449,3 +449,69 @@ describe("EC-0b part 5: --dry", () => {
     expect(() => execFileSync("git", ["check-ignore", "-q", "eval-runs/every-cv/2026-11-26T10-00-00-000Z/baseline.md"], { cwd: process.cwd() })).not.toThrow();
   });
 });
+
+// ---- EC-7: a long CV is read in parts, exactly as the page reads it ------------------------------------------------------------------------
+// HAND-WORKED: a CV of three invented list lines of 20 pieces each is three parts (20 + 20 is over 30), first lines 1, 2 and 3, with 25,000 ms
+// between them. Each fake part answers with one skill on its own line and 2,000 + 1,500 tokens: the pair's CV call holds 6,000 + 4,500.
+
+describe("EC-7: the baseline reads a long CV in parts", () => {
+  const listLine = (tag: string) => Array.from({ length: 20 }, (_, i) => `${tag}${String(i + 1).padStart(2, "0")}`).join(", ");
+  const LONG_CV = [listLine("zva"), listLine("zvb"), listLine("zvc")].join("\n");
+
+  function parted(args: string[], fail: Record<number, unknown> = {}) {
+    const w = world({ cvText: () => LONG_CV });
+    const firstLines: number[] = [];
+    const d = deps(w, args, {
+      env: REAL(),
+      readers: {
+        readCv: async (lines, firstLine = 1) => {
+          const n = firstLines.push(firstLine);
+          w.calls.push(`cv:${lines.length}`);
+          if (n in fail) throw fail[n];
+          const name = lines[0].slice(0, 5);
+          return {
+            skills: [{ name, skillId: `new:${name}`, listed: false, line: firstLine, quote: name, label: "named" as const }],
+            removed: [], duplicates: 0, unlisted: [{ id: `new:${name}`, name }],
+            usage: { inputTokens: 2000, outputTokens: 1500 },
+          };
+        },
+      },
+    });
+    return { w, d, firstLines };
+  }
+
+  it("BP1: three parts, 25,000 ms apart, one merged reading with the page's line numbers and the added-up tokens", async () => {
+    const { w, d, firstLines } = parted(["--pairs=pair-01"]);
+    const r = await baselineMain(d);
+    expect(r.exitCode).toBe(0);
+    expect(firstLines).toEqual([1, 2, 3]);
+    expect(w.calls).toEqual(["cv:1", "cv:1", "cv:1", `ad:${AD_TEXT.length}`]);
+    expect(w.sleeps.slice(0, 2)).toEqual([25_000, 25_000]);
+    expect(w.sleeps).toHaveLength(3);
+    const saved = JSON.parse(w.files.get(`${r.runFolder}/pair-01/cv-reading.json`) as string);
+    expect(saved.reading.skills.map((s: { name: string; line: number }) => [s.name, s.line])).toEqual([["zva01", 1], ["zvb01", 2], ["zvc01", 3]]);
+    expect(saved.tokens).toEqual({ input: 6000, output: 4500 });
+    const json = JSON.parse(w.files.get(`${r.runFolder}/baseline.json`) as string);
+    expect(json.tokens.calls[0]).toMatchObject({ pair: "pair-01", kind: "cv", input: 6000, output: 4500 });
+  });
+
+  it("BP2: a 429 on part 2 stops the run; a half-read CV is not saved or scored", async () => {
+    const { w, d, firstLines } = parted(["--pairs=pair-01,pair-02"], { 2: Object.assign(new Error("busy"), { status: 429 }) });
+    const r = await baselineMain(d);
+    expect(r.exitCode).toBe(1);
+    expect(firstLines).toEqual([1, 2]);
+    expect(w.err.join("")).toContain("429");
+    expect(w.files.has(`${r.runFolder}/pair-01/cv-reading.json`)).toBe(false);
+    expect(w.calls.some((c) => c.startsWith("ad:"))).toBe(false);
+  });
+
+  it("BP3: another failure on part 3 fails that pair only; the next pair is read", async () => {
+    const { w, d, firstLines } = parted(["--pairs=pair-01,pair-02"], { 3: Object.assign(new Error("bad"), { status: 502 }) });
+    const r = await baselineMain(d);
+    expect(r.exitCode).toBe(1);
+    expect(firstLines).toEqual([1, 2, 3, 1, 2, 3]);
+    expect(w.err.join("")).toContain("pair-01: the CV read failed (AI service error (status 502))");
+    expect(w.files.has(`${r.runFolder}/pair-01/cv-reading.json`)).toBe(false);
+    expect(w.files.has(`${r.runFolder}/pair-02/cv-reading.json`)).toBe(true);
+  });
+});

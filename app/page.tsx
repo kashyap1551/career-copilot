@@ -5,7 +5,9 @@ import { useMemo, useRef, useState } from "react";
 import DemoEntry from "./DemoEntry";
 import { AD_INFO_LINE, LINK_PRIVACY, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { skills } from "@/fixtures/skills";
+import { uncitedListLines } from "@/lib/cv/parts";
 import { buildProfile, initialConfirm, type ConfirmState } from "@/lib/cv/profile";
+import UncitedLines from "./UncitedLines";
 import { builtFromSaved } from "@/lib/saved/profile";
 import type { SavedProfile } from "@/lib/saved/types";
 import type { BuildResult, RemovalReason } from "@/lib/engine/fromAd";
@@ -66,7 +68,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   // The last successful reading of the CV, and what the person has confirmed.
-  const [cvRead, setCvRead] = useState<{ lines: string[]; result: CvBuildResult } | null>(null);
+  const [cvRead, setCvRead] = useState<{ lines: string[]; result: CvBuildResult; unreadFrom?: number } | null>(null);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   // 6.1: the saved profile the person chose to use ("Use this profile"); read-only.
   const saved = useSaved();
@@ -152,9 +154,9 @@ export default function Home() {
     setRereadOffered(view.offerReread);
   }
 
-  function onCvRead(lines: string[], r: CvBuildResult) {
+  function onCvRead(lines: string[], r: CvBuildResult, unreadFrom?: number) {
     dropCheck();
-    setCvRead({ lines, result: r });
+    setCvRead({ lines, result: r, unreadFrom });
     setUsingSaved(null); // a CV read now replaces a saved profile in use
     setConfirm(initialConfirm(r.skills)); // a new reading starts a new confirmation
   }
@@ -227,6 +229,10 @@ export default function Home() {
           onChange={setConfirm}
           built={built}
         />
+      )}
+
+      {cvRead && confirm && built && !usingSaved && (
+        <UncitedLines lines={cvRead.lines} numbers={uncitedListLines(cvRead.lines, cvRead.result.skills, cvRead.unreadFrom)} />
       )}
 
       {cvRead && confirm && built && !usingSaved && <SaveProfileButton saved={saved} built={built} />}
