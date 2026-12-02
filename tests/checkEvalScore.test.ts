@@ -108,9 +108,9 @@ describe("EC-5a the seven numbers on X, Y and Z (ES)", () => {
     const failing = bar(numbersOf(three()));
     expect(failing.pass).toBe(false);
     expect(failing.items.filter((i) => !i.pass).map((i) => i.id)).toEqual(["1", "2", "3", "4", "6", "7"]); // 3: 6 of 7 is below 90%; 7: 1 of 7 is above 10%; only 5 holds
-    const good = { falseMet: 0, falseMetA: 0, wrongEvidence: 0, levels: { stronger: 0, equal: 8, weaker: 1, ceiling: 1, "not comparable": 0 }, sent: 100, answered: 90, keyMet: 10, found: 8, real429: 0, biggestCall: 7000, thrown: 10, pairs: 10 };
+    const good = { falseMet: 0, falseMetA: 0, wrongEvidence: 0, falseMetMust: 0, falseMetAMust: 0, wrongEvidenceMust: 0, falseMetNice: 0, falseMetANice: 0, wrongEvidenceNice: 0, niceFalseMetIds: [] as string[], levels: { stronger: 0, equal: 8, weaker: 1, ceiling: 1, "not comparable": 0 }, sent: 100, answered: 90, keyMet: 10, found: 8, real429: 0, biggestCall: 7000, thrown: 10, pairs: 10 };
     expect(bar(good).pass).toBe(true);
-    for (const worse of [{ falseMet: 1 }, { levels: { ...good.levels, stronger: 1 } }, { levels: { ...good.levels, equal: 7 } }, { answered: 89 }, { found: 7 }, { real429: 1 }, { biggestCall: 7001 }, { thrown: 11 }]) {
+    for (const worse of [{ falseMetMust: 1 }, { levels: { ...good.levels, stronger: 1 } }, { levels: { ...good.levels, equal: 7 } }, { answered: 89 }, { found: 7 }, { real429: 1 }, { biggestCall: 7001 }, { thrown: 11 }]) {
       expect(bar({ ...good, ...worse }).pass, JSON.stringify(worse)).toBe(false);
     }
   });
@@ -200,7 +200,7 @@ describe("EC-5a the report (ER)", () => {
 
   it("ER4: the summary against the bar names all seven numbers with pass or fail, as counts", () => {
     const md = checkMarkdown({ info, results: results(), stopped: null, failed: [] });
-    expect(md).toContain("1. False met: 2 (1a 1, 1b 1) FAIL");
+    expect(md).toContain("1. False met on must-have rows: 2 (1a 1, 1b 1) FAIL");
     // EC-9e: the line names the range rule and prints the strict numbers beside it; none of these three keys has an unsure must, so the two agree
     expect(md).toContain("2. Levels (range rule): stronger 1, equal 1, weaker 0, ceiling 1, not comparable 0 FAIL (bar: 0 stronger and at least 8 equal of 10) | strict: stronger 1, equal 1, weaker 0, ceiling 1, not comparable 0");
     expect(md).toContain("3. Answered: 6 of 7 FAIL");

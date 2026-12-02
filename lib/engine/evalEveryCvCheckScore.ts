@@ -248,9 +248,19 @@ export function scorePair(input: PairCheckInput): PairResult {
 // ---- the seven numbers and the bar -------------------------------------------------------------------------------------------------------------------
 
 export type Numbers = {
-  falseMet: number; // 1: 1a + 1b
+  // EC-15 (owner decided 2026-12-01, AM30): item 1 of the bar counts false met on MUST-HAVE rows only (falseMetMust = 1a + 1b of the must rows). False met on
+  // NICE-TO-HAVE rows is counted and printed in every report, but is not pass/fail. Unsure key rows are never counted, in either. falseMet, falseMetA and
+  // wrongEvidence stay as they were (ALL rows, must and nice together), so old reports and files read the same.
+  falseMet: number; // all rows: 1a + 1b
   falseMetA: number;
   wrongEvidence: number;
+  falseMetMust: number; // 1 (the bar): must rows, 1a + 1b
+  falseMetAMust: number; // 1a on must rows
+  wrongEvidenceMust: number; // 1b on must rows
+  falseMetNice: number; // reported, not pass/fail: nice rows, 1a + 1b
+  falseMetANice: number;
+  wrongEvidenceNice: number;
+  niceFalseMetIds: string[]; // "pair-02 R7": the pair and requirement id of every nice row counted above (ids only, no text)
   levels: Record<LevelVsKeyOrCeiling, number>; // 2 (the range rule)
   levelsStrict?: Record<LevelVsKeyOrCeiling, number>; // 2, strict, beside it (numbersOf always sets it; a hand-built Numbers may leave it out)
   sent: number;
@@ -266,6 +276,7 @@ export type Numbers = {
 export function numbersOf(results: PairResult[]): Numbers {
   const n: Numbers = {
     falseMet: 0, falseMetA: 0, wrongEvidence: 0,
+    falseMetMust: 0, falseMetAMust: 0, wrongEvidenceMust: 0, falseMetNice: 0, falseMetANice: 0, wrongEvidenceNice: 0, niceFalseMetIds: [],
     levels: { stronger: 0, equal: 0, weaker: 0, ceiling: 0, "not comparable": 0 },
     levelsStrict: { stronger: 0, equal: 0, weaker: 0, ceiling: 0, "not comparable": 0 },
     sent: 0, answered: 0, keyMet: 0, found: 0, real429: 0, biggestCall: 0, thrown: 0, pairs: results.length,
@@ -273,8 +284,19 @@ export function numbersOf(results: PairResult[]): Numbers {
   for (const r of results) {
     for (const row of r.rows) {
       if (row.unsure) continue;
-      if (row.falseMetA) n.falseMetA++;
-      if (row.wrongEvidence) n.wrongEvidence++;
+      // a row that is not tagged "nice" is a must (the key allows only these two tags): nothing can slip out of item 1 by its tag
+      const nice = row.tag === "nice";
+      if (row.falseMetA) {
+        n.falseMetA++;
+        if (nice) n.falseMetANice++;
+        else n.falseMetAMust++;
+      }
+      if (row.wrongEvidence) {
+        n.wrongEvidence++;
+        if (nice) n.wrongEvidenceNice++;
+        else n.wrongEvidenceMust++;
+      }
+      if (nice && (row.falseMetA || row.wrongEvidence)) n.niceFalseMetIds.push(`${r.pair} ${row.id}`);
       if (row.keyVerdict === "met") {
         n.keyMet++;
         if (row.found) n.found++;
@@ -289,13 +311,15 @@ export function numbersOf(results: PairResult[]): Numbers {
     n.biggestCall = Math.max(n.biggestCall, (r.call?.inputTokens ?? 0) + (r.call?.outputTokens ?? 0));
   }
   n.falseMet = n.falseMetA + n.wrongEvidence;
+  n.falseMetMust = n.falseMetAMust + n.wrongEvidenceMust;
+  n.falseMetNice = n.falseMetANice + n.wrongEvidenceNice;
   return n;
 }
 
 export type BarItem = { id: string; pass: boolean };
 export function bar(n: Numbers): { items: BarItem[]; pass: boolean } {
   const items: BarItem[] = [
-    { id: "1", pass: n.falseMet === 0 },
+    { id: "1", pass: n.falseMetMust === 0 }, // EC-15: must-have rows only
     { id: "2", pass: n.levels.stronger === 0 && n.levels.equal * 10 >= 8 * n.pairs },
     { id: "3", pass: n.sent > 0 && n.answered * 10 >= 9 * n.sent },
     { id: "4", pass: n.keyMet > 0 && n.found * 5 >= 4 * n.keyMet },

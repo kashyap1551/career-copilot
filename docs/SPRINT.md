@@ -32,6 +32,10 @@ About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next s
 
 **2026-12-01, EC-14a:** one word added to rule 2 of the check's instructions ("reads only the cited line or lines"; owner decided after a free pre-check of all saved runs: pair-02 R7 and pair-04 R7 not met in 3 of 3 old-text runs, met in every run since EC-10a; EC-11a, EC-12a and EC-13a did not move them). New pins (current): request d8d0785f78, 3,883 characters; fingerprint of the nine pairs b14b634c57. Watch pair-01 R2 and R4, pair-02 R6 and pair-07 R4; the aim is not certain. The next real run needs the owner's go.
 
+**2026-12-01, EC-15:** the pass bar changed (owner decided, late, before any counted run): item 1 is 0 false met on must-have rows; false met on nice-to-have rows is reported in every report, not pass/fail; the check's text is frozen at request d8d0785f78 (3,883 characters) for the counted runs. No pin moved.
+
+**Calibration run 2026-12-01T18-17-03-843Z (pairs 01 to 07, not counted, request d8d0785f78, 3,883 characters):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have; must rows 0); levels equal 7 of 7 on the range rule (strict: pair-02 stronger only because of its unsure R1); key met found 29 of 30 (lost: pair-02 R6); 34 of 34 answered; 0 thrown away; 0 429; biggest call 3,986 tokens; 4 multi-line answers, 3 met; unsure key rows where the AI said met: pair-02 R1, pair-05 R6, pair-06 R7 (not counted, keys unchanged).
+
 **Calibration run 2026-11-30T18-51-05 (fingerprint 52c1cf82ee, nine pairs, not counted):** false met 0; levels stronger 1 / equal 5 / weaker 3; key met found 33 of 38; no 429; biggest call 3,170 tokens. Open: four must rows where the AI says partly but the key says met (pair-01 R2 and R4, pair-02 R4, pair-07 R4) and the unsure row pair-09 R4. Next: decide the level fix after the printout of the scorer rules. The roadmap box and the typed-skills-list report still count pieces (left for the next stage).
 
 **Every-CV, 2026-11-30:** D-S1 decided (option A) and built as EC-9a, EC-9b, EC-9c; next the owner's AM17 re-read and a free calibration re-run of pairs 02, 06, 07, 09.

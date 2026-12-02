@@ -86,13 +86,16 @@ export function checkMarkdown(r: CheckReportInput): string {
 
   out.push("## Against the bar", "");
   out.push(
-    `1. False met: ${n.falseMet} (1a ${n.falseMetA}, 1b ${n.wrongEvidence}) ${ok("1")} (bar: 0)`,
+    `1. False met on must-have rows: ${n.falseMetMust} (1a ${n.falseMetAMust}, 1b ${n.wrongEvidenceMust}) ${ok("1")} (bar: 0)`,
     `2. Levels (range rule): stronger ${n.levels.stronger}, equal ${n.levels.equal}, weaker ${n.levels.weaker}, ceiling ${n.levels.ceiling}, not comparable ${n.levels["not comparable"]} ${ok("2")} (bar: 0 stronger and at least 8 equal of 10) | strict: stronger ${strict.stronger}, equal ${strict.equal}, weaker ${strict.weaker}, ceiling ${strict.ceiling}, not comparable ${strict["not comparable"]}`,
     `3. Answered: ${n.answered} of ${n.sent} ${ok("3")} (bar: at least 90% of the requirements sent)`,
     `4. Key met found: ${n.found} of ${n.keyMet} ${ok("4")} (bar: at least 80%)`,
     `5. 429 seen: ${n.real429} ${ok("5")} (bar: none)`,
     `6. Biggest call: ${n.biggestCall} tokens ${ok("6")} (bar: at most 7000)`,
     `7. Thrown away: ${n.thrown} of ${n.sent} ${ok("7")} (bar: at most 10%)`,
+    "",
+    // EC-15: reported in every report, not pass/fail (ids only: the pair and the requirement)
+    `Nice-to-have rows, reported (not pass/fail): false met ${n.falseMetNice} (1a ${n.falseMetANice}, 1b ${n.wrongEvidenceNice}): ${n.niceFalseMetIds.length === 0 ? "none" : n.niceFalseMetIds.join(", ")}.`,
     "",
     b.pass ? "BAR MET." : "BAR NOT MET.",
     "",
