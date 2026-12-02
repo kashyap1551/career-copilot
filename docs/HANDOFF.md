@@ -170,7 +170,7 @@ Next:
 
 Not in the sprint. Each one that changes a schema goes through the careful lane.
 
-- For the case study: say openly that the pass bar was changed late (EC-15, AM30, 2026-12-01) so that false met on nice-to-have rows is reported but not pass/fail. The evidence: after 9 calibration runs and five wordings of the check's instructions, pair-02 R7 was met in 5 of 5 runs and pair-04 R7 in 4 of 4, both nice rows where the key says partly, while all 3 old-text runs said none or partly; the keys were not changed, the two rows stay visible in every report, and nice rows do not change the level.
+- For the case study: say openly that the pass bar was changed late (EC-15, AM30, 2026-12-01) so that false met on nice-to-have rows is reported but not pass/fail. The evidence: after 10 saved check runs (none counted; some on fewer pairs) and five wordings of the check's instructions, pair-02 R7 was met in 5 of 5 runs and pair-04 R7 in 4 of 4, both nice rows where the key says partly, while all 3 old-text runs said none or partly; the keys were not changed, the two rows stay visible in every report, and nice rows do not change the level.
 
 - Employment type (full-time, part-time, working student) is not a field in the job schema. Ads state it (for example 'Vollzeit') and it matters for people who can only work part-time, such as students. Not in the sprint; needs a schema change, so it goes through the careful lane.
 - Years per skill (for example 'at least 2 years in growth') cannot be expressed: the schema has one years field per job, and ads state per-skill years often. Not in the sprint; needs a schema change, so it goes through the careful lane.
