@@ -27,6 +27,10 @@ export type ReportViewData = {
   thrownAwayLine?: string | null;
 };
 
+// ST-7: a hyphenated word is never cut at its hyphen (the counts line broke "nice-to-/haves"). Spans only: the words and their order are the same.
+const wholeWords = (text: string) =>
+  text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
+
 export default function ReportView({
   title,
   report,
@@ -49,12 +53,13 @@ export default function ReportView({
       <div className="report-band">
         <h2 className="section-title">{title}</h2>
         <p className="font-semibold">Fit: <span className={`chip tone-${toneOfLabel(report.fitLabel)}`}><ToneIcon tone={toneOfLabel(report.fitLabel)} />{report.fitLabel}</span></p>
-        <p>{report.explanation}</p>
+        <p>{wholeWords(report.explanation)}</p>
         <p className="small">
-          Must-haves met: {report.counts.mustsMet} of {report.counts.mustsTotal}. Nice-to-haves met:{" "}
-          {report.counts.nicesMet} of {report.counts.nicesTotal}.
-          {couldNotJudgeText ? ` ${couldNotJudgeText}` : ""}
-          {notCountedText ? ` ${notCountedText}` : ""}
+          {wholeWords(
+            `Must-haves met: ${report.counts.mustsMet} of ${report.counts.mustsTotal}. Nice-to-haves met: ${report.counts.nicesMet} of ${report.counts.nicesTotal}.` +
+              (couldNotJudgeText ? ` ${couldNotJudgeText}` : "") +
+              (notCountedText ? ` ${notCountedText}` : ""),
+          )}
         </p>
       </div>
       <p className="muted small">{note}</p>

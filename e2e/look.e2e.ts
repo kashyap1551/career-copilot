@@ -162,3 +162,22 @@ test("L8: the check button is primary, like the other buttons that send to the A
   expect(await check.evaluate((b) => b.parentElement!.previousElementSibling!.textContent)).toContain("When you press the check button");
 });
 
+test("L9: the report's band never cuts a word at its hyphen", async ({ page, api }) => {
+  await toReport(page, api);
+  const cut = await card(page, "Boat shed helper, Imaginary Harbour Ltd")
+    .locator(".report-band")
+    .evaluate((band) => {
+      const words: string[] = [];
+      const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const match of node.textContent!.matchAll(/\S+-\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          if (range.getClientRects().length > 1) words.push(match[0]);
+        }
+      }
+      return words;
+    });
+  expect(cut).toEqual([]);
+});
