@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Browser, Locator, Page, TestInfo } from "@playwright/test";
-import { tokensOf } from "../scripts/contrast";
+import { darkBlocks, tokensOf } from "../scripts/contrast";
 import { adAnswer, cvAnswer } from "./material";
 import { pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, test } from "./support";
@@ -41,7 +41,8 @@ const send = (name: string) => {
 
 // Three phone pictures side by side, at their real 390px, 24px apart, on the page's own background colour.
 async function sideBySide(browser: Browser, pictures: Buffer[], path: string) {
-  const background = tokensOf(readFileSync("app/globals.css", "utf8")).bg;
+  const css = readFileSync("app/globals.css", "utf8");
+  const background = (process.env.E2E_SCHEME === "dark" ? darkBlocks(css).chosen : tokensOf(css)).bg; // ST-8: the dark pictures on the dark page colour
   const context = await browser.newContext({ viewport: { width: 3 * 390 + 2 * 24, height: 844 } });
   const page = await context.newPage();
   const images = pictures.map((p) => `<img src="data:image/png;base64,${p.toString("base64")}" alt="">`).join("");
