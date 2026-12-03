@@ -55,7 +55,7 @@ export default function ReportView({
       </p>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{note}</p>
 
-      {couldNotJudgeAmber && <p className="rounded border border-amber-500 p-3 text-sm">{couldNotJudgeAmber}</p>}
+      {couldNotJudgeAmber && <p className="callout callout-warn">{couldNotJudgeAmber}</p>}
 
       {report.conflicts.length > 0 && (
         <div className="text-sm">

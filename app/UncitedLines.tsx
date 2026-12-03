@@ -5,7 +5,7 @@ import { UNCITED_HOW, uncitedIntro } from "@/lib/cv/partMessages";
 export default function UncitedLines({ lines, numbers }: { lines: string[]; numbers: number[] }) {
   if (numbers.length === 0) return null;
   return (
-    <div className="flex flex-col gap-2 rounded border border-amber-500 p-3 text-sm">
+    <div className="callout callout-warn flex flex-col gap-2">
       <p>{uncitedIntro(numbers)}</p>
       <ul className="list-disc pl-5">
         {numbers.map((n) => (

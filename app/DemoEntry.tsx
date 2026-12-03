@@ -12,12 +12,12 @@ export default function DemoEntry() {
         <Link
           href="/demo"
           prefetch={false}
-          className="inline-block rounded border border-zinc-400 px-4 py-2 text-sm font-medium dark:border-zinc-600"
+          className="btn btn-secondary"
         >
           {DEMO_ENTRY}
         </Link>
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{DEMO_ENTRY_HINT}</p>
+      <p className="muted small">{DEMO_ENTRY_HINT}</p>
     </div>
   );
 }

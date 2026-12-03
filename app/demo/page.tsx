@@ -98,7 +98,7 @@ export default function DemoPage() {
   if (failed) {
     return (
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-8">
-        <p role="alert" className="rounded border border-red-400 p-3 text-red-600 dark:text-red-400">
+        <p role="alert" className="callout callout-error">
           {DEMO_FAILED}
         </p>
       </main>

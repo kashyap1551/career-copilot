@@ -19,7 +19,7 @@ const LANGUAGES: [string, string][] = [
 ];
 const MODES: [WorkMode, string][] = [["onsite", "On-site"], ["hybrid", "Hybrid"], ["remote", "Remote"]];
 
-const field = "rounded border border-zinc-300 bg-transparent px-2 py-1 text-sm dark:border-zinc-700";
+const field = "min-w-0";
 const button = "rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600";
 
 function SkillRow({ s, checked, onToggle }: { s: CvSkill; checked: boolean; onToggle: () => void }) {
@@ -196,7 +196,7 @@ export default function ConfirmBox({
       </div>
 
       {built.problems.length > 0 && (
-        <ul role="alert" className="list-disc rounded border border-red-400 p-3 pl-8 text-sm text-red-600 dark:text-red-400">
+        <ul role="alert" className="callout callout-error list-disc pl-8">
           {built.problems.map((p, i) => <li key={i}>{p}</li>)}
         </ul>
       )}

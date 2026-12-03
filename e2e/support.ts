@@ -95,6 +95,26 @@ export async function snap(page: Page, info: TestInfo, name: string) {
   mkdirSync(dir, { recursive: true });
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
   await sameWords(page, info, name);
+  await goodLayout(page, name);
+}
+
+// ST-1: the layout rules, at every screenshot. No sideways scroll; text in boxes and fields at least 16px (the CV box is 14px monospace, as asked);
+// on the phone every tick box has a touch area at least 44px high (its label).
+async function goodLayout(page: Page, state: string) {
+  const found = await page.evaluate(() => {
+    const seen = (el: Element) => el.checkVisibility();
+    return {
+      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      smallText: [...document.querySelectorAll("input:not([type=checkbox]):not([type=file]), textarea, select")]
+        .filter((el) => seen(el) && el.id !== "cv-text" && parseFloat(getComputedStyle(el).fontSize) < 16)
+        .map((el) => el.id || el.tagName),
+      smallTicks:
+        window.innerWidth < 500
+          ? [...document.querySelectorAll("input[type=checkbox]")].filter(seen).filter((el) => (el.closest("label") ?? el).getBoundingClientRect().height < 44).length
+          : 0,
+    };
+  });
+  expect(found, `layout of ${state}`).toEqual({ sideways: 0, smallText: [], smallTicks: 0 });
 }
 
 // Everything a person can read or hear on the page: the visible text (white space collapsed), every aria-label, alt, title and placeholder, the text

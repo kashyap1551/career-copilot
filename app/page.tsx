@@ -204,13 +204,15 @@ export default function Home() {
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Career Co-pilot</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        Add your CV, confirm your profile, paste a job ad, and see where you stand.
-      </p>
+    <main className="page">
+      <header className="flex flex-col gap-3">
+        <h1 className="title">Career Co-pilot</h1>
+        <p className="muted">
+          Add your CV, confirm your profile, paste a job ad, and see where you stand.
+        </p>
 
-      <DemoEntry />
+        <DemoEntry />
+      </header>
 
       <SavedOffer
         saved={saved}
@@ -252,7 +254,7 @@ export default function Home() {
             onChange={(e) => setSkillText(e.target.value)}
             placeholder={"SQL\nExcel\nPython"}
             rows={6}
-            className="w-full rounded border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
+            className="w-full font-mono"
           />
           {profile && (
             <p className="text-zinc-600 dark:text-zinc-400">
@@ -262,40 +264,42 @@ export default function Home() {
         </div>
       </details>
 
-      <h2 className="text-lg font-semibold">The job ad</h2>
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Paste the job ad here…"
-        rows={16}
-        className="w-full rounded border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
-      />
+      <section className="card flex flex-col gap-3">
+        <h2 className="section-title">The job ad</h2>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Paste the job ad here…"
+          rows={12}
+          className="w-full"
+        />
 
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {AD_INFO_LINE}{" "}
-          <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline">
-            {LINK_PRIVACY_NOTICE}
-          </Link>
-        </p>
-        <div>
-          <button
-            onClick={readAd}
-            disabled={loading || text.trim() === ""}
-            className="rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-40"
-          >
-            {loading ? "Reading…" : "Read this ad"}
-          </button>
+        <div className="flex flex-col gap-3">
+          <p className="muted small">
+            {AD_INFO_LINE}{" "}
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
+              {LINK_PRIVACY_NOTICE}
+            </Link>
+          </p>
+          <div>
+            <button
+              onClick={readAd}
+              disabled={loading || text.trim() === ""}
+              className="btn btn-primary"
+            >
+              {loading ? "Reading…" : "Read this ad"}
+            </button>
+          </div>
         </div>
-      </div>
 
-      <AccessBox source="ad" />
+        <AccessBox source="ad" />
 
-      {error && (
-        <p role="alert" className="rounded border border-red-400 p-3 text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
+        {error && (
+          <p role="alert" className="callout callout-error">
+            {error}
+          </p>
+        )}
+      </section>
 
       <AdStatus saved={saved} adKey={adStatusKey(text)} />
       <SavedAdsList saved={saved} onOpen={onOpenAd} profile={profile} skills={skills} />
@@ -401,8 +405,8 @@ export default function Home() {
         </>
       )}
 
-      <footer className="mt-6 text-sm">
-        <Link href="/privacy" prefetch={false} className="underline">
+      <footer className="small muted border-t border-[var(--line-soft)] pt-4">
+        <Link href="/privacy" prefetch={false} className="link inline-block py-2">
           {LINK_PRIVACY}
         </Link>
       </footer>

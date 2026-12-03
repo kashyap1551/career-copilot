@@ -151,7 +151,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
   return (
     <section ref={boxRef} className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Your CV</h2>
-      <p className="rounded border border-amber-500 p-3 text-sm">
+      <p className="callout callout-warn">
         Testing only: use a made-up CV for now, not a real one.
       </p>
       <p className="text-sm font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
@@ -178,7 +178,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
 
       {reading && <p className="text-sm">Reading the file…</p>}
       {message && (
-        <p role="alert" className="rounded border border-red-400 p-3 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="callout callout-error">
           {message}
         </p>
       )}
@@ -226,9 +226,9 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
           >
             {sending ? "Reading…" : "Send for reading"}
           </button>
-          {problem && lines.length > 0 && <span className="ml-3 text-sm text-red-600 dark:text-red-400">{problem}</span>}
+          {problem && lines.length > 0 && <span className="small error-text ml-3">{problem}</span>}
           {tickNeeded && !acknowledged && (
-            <span role="alert" className="ml-3 text-sm text-red-600 dark:text-red-400">
+            <span role="alert" className="small error-text ml-3">
               {CV_TICK_NEEDED}
             </span>
           )}
@@ -244,7 +244,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
       <AccessBox source="cv" />
 
       {error && (
-        <p role="alert" className="rounded border border-red-400 p-3 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="callout callout-error">
           {error}
         </p>
       )}
@@ -257,13 +257,13 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
             Confirm them below.
           </p>
           {readLines !== null && readLines !== lines.join("\n") && (
-            <p className="rounded border border-amber-500 p-3 text-sm">
+            <p className="callout callout-warn">
               Your CV text has changed since it was read. Press &ldquo;Send for reading&rdquo; again to use the change.
             </p>
           )}
-          {notRead && <p className="rounded border border-amber-500 p-3 text-sm">{notRead}</p>}
+          {notRead && <p className="callout callout-warn">{notRead}</p>}
           {capMessage(result.removed) !== null && (
-            <p className="rounded border border-amber-500 p-3 text-sm">{capMessage(result.removed)}</p>
+            <p className="callout callout-warn">{capMessage(result.removed)}</p>
           )}
           {result.removed.filter((r) => r.why !== "too-many").length > 0 && (
             <div className="text-sm text-zinc-600 dark:text-zinc-400">
