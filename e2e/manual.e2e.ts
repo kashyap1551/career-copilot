@@ -49,6 +49,9 @@ test("A1 to A4: the privacy page", async ({ page, context, api }, info) => {
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
     HEADING_LEAVES, HEADING_STORED, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_COOKIES, HEADING_CONTROLS, HEADING_DEMO, HEADING_NOT_CONFIRMED,
   ]);
+  // ST-4: a readable article, about 42rem wide; a quotation stands as a block of its own and keeps its quotation marks (the q element).
+  expect((await page.locator("main:visible").boundingBox())!.width).toBeLessThanOrEqual(672);
+  await expect(page.locator("main:visible q")).toHaveCSS("display", "block");
   const open = FACTS.filter((f) => f.status === "not-confirmed");
   expect(open).toHaveLength(5);
   for (const fact of open) await expect(page.getByText(fact.words)).toBeVisible();

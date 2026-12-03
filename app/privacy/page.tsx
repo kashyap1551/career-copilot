@@ -54,11 +54,11 @@ const OPEN = FACTS.filter((f) => f.status === "not-confirmed");
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">{PRIVACY_TITLE}</h1>
+    <main className="page article">
+      <h1 className="title">{PRIVACY_TITLE}</h1>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_LEAVES}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_LEAVES}</h2>
         <p>{CLAIM_C1}</p>
         <p>{CLAIM_C2}</p>
         <p>{CLAIM_C3A}</p>
@@ -66,8 +66,8 @@ export default function PrivacyPage() {
         <p>{CLAIM_C17}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_STORED}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_STORED}</h2>
         <p>{CLAIM_C3B}</p>
         <p>{CLAIM_C4}</p>
         <p>{CLAIM_C5}</p>
@@ -75,18 +75,18 @@ export default function PrivacyPage() {
         <p>{CLAIM_C10}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_LOGGED}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_LOGGED}</h2>
         <p>{CLAIM_C6}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_PROCESSORS}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_PROCESSORS}</h2>
         <p>{PROCESSORS_INTRO}</p>
         {CONFIRMED.map((f) => (
-          <div key={f.id} className="flex flex-col gap-1">
+          <div key={f.id} className="flex flex-col gap-2">
             <p>{f.kind === "quoted" ? <q>{f.words}</q> : f.words}</p>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="muted small">
               {LABEL_SOURCE}: {f.source}. {LABEL_CHECKED_ON}: {f.date}.
             </p>
           </div>
@@ -94,24 +94,24 @@ export default function PrivacyPage() {
         <p>{NOT_CONFIRMED_POINTER}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_COOKIES}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_COOKIES}</h2>
         <p>{CLAIM_C7}</p>
         <p>{NOT_CONFIRMED_POINTER}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_CONTROLS}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_CONTROLS}</h2>
         <p>{CLAIM_C9}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_DEMO}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_DEMO}</h2>
         <p>{CLAIM_C8}</p>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="mt-4 text-lg font-semibold">{HEADING_NOT_CONFIRMED}</h2>
+      <section className="stack">
+        <h2 className="section-title">{HEADING_NOT_CONFIRMED}</h2>
         <ul className="list-disc pl-5">
           {OPEN.map((f) => (
             <li key={f.id}>{f.words}</li>
@@ -119,11 +119,11 @@ export default function PrivacyPage() {
         </ul>
       </section>
 
-      <nav className="mt-4 flex flex-wrap gap-4 text-sm">
-        <Link href="/" prefetch={false} className="underline">
+      <nav className="small mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--line-soft)] pt-4">
+        <Link href="/" prefetch={false} className="link inline-block py-2">
           {LABEL_BACK_TO_APP}
         </Link>
-        <Link href="/demo" prefetch={false} className="underline">
+        <Link href="/demo" prefetch={false} className="link inline-block py-2">
           {LABEL_TO_DEMO}
         </Link>
       </nav>

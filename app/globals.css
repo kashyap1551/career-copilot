@@ -332,6 +332,22 @@
     overflow-wrap: anywhere;
   }
 
+  /* the privacy page: an article that is easy to read */
+  .article {
+    max-width: 42rem;
+    line-height: 1.6;
+  }
+
+  .article h2 {
+    margin-top: 1.5rem;
+  }
+
+  .article q {
+    display: block;
+    padding: 0.5rem 0 0.5rem 1rem;
+    border-left: 3px solid var(--accent);
+  }
+
   .stack {
     display: flex;
     min-width: 0;
