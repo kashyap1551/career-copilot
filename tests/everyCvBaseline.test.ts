@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { skills } from "@/fixtures/skills";
 import { requestHash } from "@/lib/engine/evalFingerprint";
+import { SPLIT_SETTINGS } from "@/lib/cv/parts";
+import { baselineFingerprintOf } from "@/lib/engine/evalEveryCvCheckGuard";
 import { waitForTokens } from "@/lib/engine/evalCvRun";
 import { callEstimate } from "@/lib/engine/evalEveryCvRun";
 import { loadSavedReading, savedReadingText } from "@/lib/engine/evalEveryCvSave";
@@ -451,8 +453,8 @@ describe("EC-0b part 5: --dry", () => {
 });
 
 // ---- EC-7: a long CV is read in parts, exactly as the page reads it ------------------------------------------------------------------------
-// HAND-WORKED: a CV of three invented list lines of 20 pieces each is three parts (20 + 20 is over 30), first lines 1, 2 and 3, with 25,000 ms
-// between them. Each fake part answers with one skill on its own line and 2,000 + 1,500 tokens: the pair's CV call holds 6,000 + 4,500.
+// HAND-WORKED: a CV of three invented list lines of 20 pieces each is three parts (20 + 20 is over 30), first lines 1, 2 and 3, with a wait
+// between them (EC-7c: by tokens; each next part is estimated at 1,459, tests/everyCvPartWait.test.ts). Each fake part answers with one skill on its own line and 2,000 + 1,500 tokens: the pair's CV call holds 6,000 + 4,500.
 
 describe("EC-7: the baseline reads a long CV in parts", () => {
   const letters = (i: number) => String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
@@ -481,14 +483,13 @@ describe("EC-7: the baseline reads a long CV in parts", () => {
     return { w, d, firstLines };
   }
 
-  it("BP1: three parts, 25,000 ms apart, one merged reading with the page's line numbers and the added-up tokens", async () => {
+  it("BP1: three parts, waits by tokens (no limits in the fake answers: 30,000 ms each, also before the ad), one merged reading with the page's line numbers and the added-up tokens", async () => {
     const { w, d, firstLines } = parted(["--pairs=pair-01"]);
     const r = await baselineMain(d);
     expect(r.exitCode).toBe(0);
     expect(firstLines).toEqual([1, 2, 3]);
     expect(w.calls).toEqual(["cv:1", "cv:1", "cv:1", `ad:${AD_TEXT.length}`]);
-    expect(w.sleeps.slice(0, 2)).toEqual([25_000, 25_000]);
-    expect(w.sleeps).toHaveLength(3);
+    expect(w.sleeps).toEqual([30_000, 30_000, 30_000]);
     const saved = JSON.parse(w.files.get(`${r.runFolder}/pair-01/cv-reading.json`) as string);
     expect(saved.reading.skills.map((s: { name: string; line: number }) => [s.name, s.line])).toEqual([["zvaaa", 1], ["zvbaa", 2], ["zvcaa", 3]]);
     expect(saved.tokens).toEqual({ input: 6000, output: 4500 });
@@ -526,5 +527,55 @@ describe("EC-7: the baseline reads a long CV in parts", () => {
     expect(w.err.join("")).toContain("pair-01: the CV read failed (it would need 11 parts, the most is 10; no call was made)");
     expect(w.files.has(`${r.runFolder}/pair-01/cv-reading.json`)).toBe(false);
     expect(w.files.has(`${r.runFolder}/pair-02/cv-reading.json`)).toBe(true);
+  });
+
+  // Waits with fake limits (7.5 ms a missing token, + 500). A part reader that answers with the given tokens used and tokens left.
+  const paced = (cv: string, calls: [number, number][]) => {
+    const w = world({ cvText: () => cv });
+    let n = 0;
+    const d = deps(w, ["--pairs=pair-01"], {
+      env: REAL(),
+      readers: {
+        readCv: async () => {
+          const [used, left] = calls[n++];
+          return { ...CV_READING, skills: [], usage: { inputTokens: used, outputTokens: 0 }, limits: { "x-ratelimit-remaining-tokens": String(left), "x-ratelimit-limit-tokens": "8000" } };
+        },
+      },
+    });
+    return { w, d };
+  };
+
+  it("BP4: the tokens used so far decide: 3,500 used with 1,000 left: 19,250 ms; then 6,000 used with 2,000 left: 30,500 ms", async () => {
+    const { w, d } = paced(LONG_CV, [[3500, 1000], [6000, 2000], [100, 8000]]);
+    await baselineMain(d);
+    expect(w.sleeps.slice(0, 2)).toEqual([19_250, 30_500]);
+  });
+
+  it("BP5: a much bigger next part (100 pieces: estimated 4,799) decides over 1,000 used: 1,799 left: 23,000 ms; with enough left, the 3,000 ms gap", async () => {
+    const big = Array.from({ length: 100 }, (_, i) => `zvx${letters(i)}`).join(", ");
+    const { w, d } = paced([listLine("zva"), big, listLine("zvc")].join("\n"), [[1000, 1799], [1000, 8000], [100, 8000]]);
+    await baselineMain(d);
+    expect(w.sleeps.slice(0, 2)).toEqual([23_000, 3000]);
+  });
+
+  // HAND-WORKED: pair-02 has 96 lines of 100 characters: two parts, estimated 7,800 (cut from 8,124) and 5,124, together 12,924.
+  it("BP7: --fingerprint flags by the largest single part and gives both numbers for a CV read in parts", async () => {
+    const w = world({ cvText: (id) => (id === "pair-02" ? Array.from({ length: 96 }, () => "a".repeat(100)).join("\n") : CV_TEXT) });
+    await baselineMain(deps(w, ["--fingerprint"]));
+    const screen = w.out.join("");
+    expect(screen).toContain("Reads estimated over 7,000 tokens: pair-02 CV read (7,800).");
+    expect(screen).toContain("CVs read in parts (estimated tokens): pair-02: 2 parts, largest single part 7,800, all parts together 12,924.");
+  });
+
+  it("BP8: the run's fingerprint is the check's recipe, split settings and all; the saved reading names the settings; --fingerprint prints it", async () => {
+    const w = world();
+    const r = await baselineMain(deps(w, [], { env: REAL() }));
+    const expected = baselineFingerprintOf({ cvRequest: CV_BODY, adRequest: AD_BODY, vocabulary: "v".repeat(64), pairs: PAIRS.map((id) => ({ id, cvText: CV_TEXT, adText: AD_TEXT, keyText: KEY(true) })) });
+    const saved = JSON.parse(w.files.get(`${r.runFolder}/pair-01/cv-reading.json`) as string);
+    expect(saved.fingerprint).toBe(expected);
+    expect(saved.split).toEqual(SPLIT_SETTINGS);
+    const f = world();
+    await baselineMain(deps(f, ["--fingerprint"]));
+    expect(f.out.join("")).toContain(`baseline fingerprint of the ten pairs: ${expected.slice(0, 10)}`);
   });
 });

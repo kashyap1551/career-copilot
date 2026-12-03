@@ -1,13 +1,13 @@
 import { MAX_SKILLS, type CvBuildResult, type CvRemoval, type CvSkill } from "../engine/fromCv";
 import { readNameId } from "../engine/readName";
 import type { Skill } from "../engine/types";
-import { MAX_PARTS, PART_GAP_MS, splitIntoParts } from "./parts";
+import { MAX_PARTS, PART_GAP_MS, splitIntoParts, type CvPart } from "./parts";
 
 // EC-7: reads a CV part by part and merges the readings. The ONE path for the page (app/CvBox.tsx) and the baseline script, so the eval reads a CV
 // exactly as the page does. The reader, the sleeper and the "may I go on" question are passed in: no AI and no network in this file.
 //
 // - A CV of one part is one call with all lines, and its answer comes back untouched.
-// - Parts are read one after another with PART_GAP_MS between them.
+// - Parts are read one after another with a wait between them: PART_GAP_MS, unless the caller gives its own `gap` (the baseline waits by tokens).
 // - Skills are merged in part order; a repeat (the same id from readNameId) keeps the first. MAX_SKILLS applies after the merge, and what it leaves
 //   out is listed as "too-many", so the page names it (lib/cv/capMessage.ts).
 // - A CV that would need more than MAX_PARTS parts is not read at all: nothing is sent.
@@ -19,6 +19,7 @@ export const cvBody = (lines: string[], firstLine: number) => (firstLine === 1 ?
 export type PartsDeps<T extends CvBuildResult> = {
   read: (lines: string[], firstLine: number) => Promise<T>;
   sleep: (ms: number) => Promise<void>;
+  gap?: (soFar: T[], next: CvPart) => number; // the wait before the next part, in ms; PART_GAP_MS when not given (the page)
   skills: Skill[];
   onPart?: (part: number, total: number) => void; // before a part (and before the wait for it)
   mayContinue?: () => boolean; // asked after each wait: false stops the reading before the part is sent
@@ -68,7 +69,7 @@ export async function readCvInParts<T extends CvBuildResult>(lines: string[], de
     const where = { part: i + 1, from: p.firstLine, to: lines.length };
     deps.onPart?.(i + 1, parts.length);
     if (i > 0) {
-      await deps.sleep(PART_GAP_MS);
+      await deps.sleep(deps.gap ? deps.gap(answers, p) : PART_GAP_MS);
       if (deps.mayContinue && !deps.mayContinue()) {
         failure = { ...where, kind: "stopped" };
         break;

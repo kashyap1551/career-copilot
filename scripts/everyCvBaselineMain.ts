@@ -1,5 +1,5 @@
 import { numberLines } from "../lib/cv/numberLines";
-import { MAX_PARTS } from "../lib/cv/parts";
+import { MAX_PARTS, SPLIT_SETTINGS } from "../lib/cv/parts";
 import { readCvInParts } from "../lib/cv/readParts";
 import { removeContactDetails } from "../lib/cv/redact";
 import { cannedExampleReadings } from "../lib/engine/evalEveryCvCanned";
@@ -7,7 +7,7 @@ import { compareBaseline, summarizeBaseline, type AdReading, type PairBaseline }
 import { firstRefusal, hashRefusal } from "../lib/engine/evalEveryCvGuard";
 import { checkEveryCvKey } from "../lib/engine/evalEveryCvKey";
 import { baselineJson, baselineMarkdown, summaryTable, type ReportInput } from "../lib/engine/evalEveryCvReport";
-import { flaggedCalls, NotRead, OVER_TOKENS, readAllPairs, type AdOutcome, type CvOutcome, type PairInput } from "../lib/engine/evalEveryCvRun";
+import { flaggedCalls, NotRead, OVER_TOKENS, partWaitMs, readAllPairs, splitCvEstimates, type AdOutcome, type CvOutcome, type PairInput } from "../lib/engine/evalEveryCvRun";
 import { savedReadingText } from "../lib/engine/evalEveryCvSave";
 import { evalFingerprint, requestHash } from "../lib/engine/evalFingerprint";
 import { loadPairKeys } from "../lib/engine/evalEveryCvStatus";
@@ -57,11 +57,18 @@ const PAIR_DIR = /^pair-\d\d$/;
 const MIN_GAP_MS = 3000; // the same gap the other evals keep between two calls (20 calls a minute at most; the limit is 30)
 
 // EC-8c: the reads estimated over 7,000 tokens, said before any call (a flag, not a stop: the pacing already waits for what such a call needs).
+// EC-7c: for a CV the flag looks at its largest single part; a second line gives, for every CV read in parts, that part and all parts together.
 function flaggedLine(pairs: PairInput[], cvInstructionsLength: number, adInstructionsLength: number): string {
+  const n = (x: number) => x.toLocaleString("en-US");
   const flagged = flaggedCalls(pairs, cvInstructionsLength, adInstructionsLength);
-  return flagged.length === 0
-    ? `Reads estimated over ${OVER_TOKENS.toLocaleString("en-US")} tokens: none.`
-    : `Reads estimated over ${OVER_TOKENS.toLocaleString("en-US")} tokens: ${flagged.map((f) => `${f.pair} ${f.kind === "cv" ? "CV" : "ad"} read (${f.estimate.toLocaleString("en-US")})`).join(", ")}.`;
+  const over =
+    flagged.length === 0
+      ? `Reads estimated over ${n(OVER_TOKENS)} tokens: none.`
+      : `Reads estimated over ${n(OVER_TOKENS)} tokens: ${flagged.map((f) => `${f.pair} ${f.kind === "cv" ? "CV" : "ad"} read (${n(f.estimate)})`).join(", ")}.`;
+  const split = splitCvEstimates(pairs, cvInstructionsLength);
+  return split.length === 0
+    ? over
+    : `${over}\nCVs read in parts (estimated tokens): ${split.map((s) => `${s.pair}: ${s.parts} parts, largest single part ${n(s.largest)}, all parts together ${n(s.total)}`).join("; ")}.`;
 }
 
 const pageLines = (cv: string) => numberLines(removeContactDetails(cv)); // exactly what the page sends (app/CvBox.tsx)
@@ -69,8 +76,10 @@ const pageLines = (cv: string) => numberLines(removeContactDetails(cv)); // exac
 // EC-7: a CV is read exactly as the page reads it, in parts when it is long (lib/cv/readParts.ts). A reading with a part missing is never saved or
 // scored: the part's own error is passed on, so a 429 stops the run and any other failure is written down for the pair. The tokens of the parts are
 // added up.
+// Between two parts the wait is by tokens, as between two pairs, not the page's fixed one (partWaitMs).
 async function readCvAsThePage(lines: string[], real: RealReaders, deps: BaselineDeps): Promise<CvOutcome> {
-  const o = await readCvInParts<CvOutcome>(lines, { read: real.readCv, sleep: deps.sleep, skills: deps.skills });
+  const gap = (soFar: CvOutcome[], next: { lines: string[] }) => partWaitMs({ answers: soFar, next: next.lines, instructionsLength: real.cvRequest.instructionsLength, minGapMs: MIN_GAP_MS });
+  const o = await readCvInParts<CvOutcome>(lines, { read: real.readCv, sleep: deps.sleep, gap, skills: deps.skills });
   if (o.failure?.kind === "too-many-parts") throw new NotRead(`it would need ${o.parts} parts, the most is ${MAX_PARTS}; no call was made`);
   if (o.failure?.kind === "failed") throw o.failure.error;
   if (o.parts === 1) return o.answers[0];
@@ -121,12 +130,22 @@ export async function baselineMain(deps: BaselineDeps): Promise<{ exitCode: numb
   const cvHash10 = requestHash(real.cvRequest.body).slice(0, 10);
   const adHash10 = requestHash(real.adRequest.body).slice(0, 10);
 
+  // The fingerprint of a run over these pairs: the two requests, the vocabulary, the material, and the numbers by which a long CV is cut into parts.
+  const fingerprintOf = (ids: string[]) =>
+    evalFingerprint({
+      request: { cv: real.cvRequest.body, ad: real.adRequest.body },
+      ads: ids.map((id) => ({ id, text: `${read(id, "cv.txt")}\n---\n${read(id, "ad.txt")}`, key: read(id, "key.txt") })),
+      vocabulary: real.vocabulary,
+      split: SPLIT_SETTINGS,
+    });
+
   if (wantsFingerprint) {
     deps.out(
       [
         `CV reader: request ${cvHash10} | INSTRUCTIONS ${real.cvRequest.instructionsLength.toLocaleString("en-US")} characters`,
         `ad reader: request ${adHash10} | INSTRUCTIONS ${real.adRequest.instructionsLength.toLocaleString("en-US")} characters`,
         `vocab ${real.vocabulary.slice(0, 10)}`,
+        `baseline fingerprint of the ten pairs: ${fingerprintOf(tenDirs).slice(0, 10)}`,
         "For a real run set: EXPECT_REQUEST_HASH, EXPECT_INSTRUCTIONS_LEN (the CV reader) and EXPECT_AD_REQUEST_HASH, EXPECT_AD_INSTRUCTIONS_LEN (the ad reader) to the values above, and EVERY_CV_GO=yes.",
         `EXPECT_REQUEST_HASH=${cvHash10} EXPECT_INSTRUCTIONS_LEN=${real.cvRequest.instructionsLength} EXPECT_AD_REQUEST_HASH=${adHash10} EXPECT_AD_INSTRUCTIONS_LEN=${real.adRequest.instructionsLength}`,
         flaggedLine(tenDirs.map((id) => ({ id, cvLines: pageLines(read(id, "cv.txt")), adText: read(id, "ad.txt").trim() })), real.cvRequest.instructionsLength, real.adRequest.instructionsLength),
@@ -146,11 +165,7 @@ export async function baselineMain(deps: BaselineDeps): Promise<{ exitCode: numb
   // ---- the material --------------------------------------------------------------------------------------------------------------------
   const keys = loadPairKeys(io.readFile, fixtures, runList).pairs;
   const inputs: PairInput[] = runList.map((id) => ({ id, cvLines: pageLines(read(id, "cv.txt")), adText: read(id, "ad.txt").trim() }));
-  const fingerprint = evalFingerprint({
-    request: { cv: real.cvRequest.body, ad: real.adRequest.body },
-    ads: runList.map((id) => ({ id, text: `${read(id, "cv.txt")}\n---\n${read(id, "ad.txt")}`, key: read(id, "key.txt") })),
-    vocabulary: real.vocabulary,
-  });
+  const fingerprint = fingerprintOf(runList);
   deps.out(`${flaggedLine(inputs, real.cvRequest.instructionsLength, real.adRequest.instructionsLength)}\n`);
   const keyCommit = deps.git.keyCommit();
   const runId = deps.now().toISOString().replace(/[:.]/g, "-");
@@ -163,7 +178,7 @@ export async function baselineMain(deps: BaselineDeps): Promise<{ exitCode: numb
     io.mkdirp(`${folder}/${pair}`);
     io.writeFile(
       `${folder}/${pair}/${kind}-reading.json`,
-      savedReadingText({ pair, kind, fingerprint, keyCommit, tokens: { input: usage?.inputTokens ?? 0, output: usage?.outputTokens ?? 0 } }, reading),
+      savedReadingText({ pair, kind, fingerprint, keyCommit, tokens: { input: usage?.inputTokens ?? 0, output: usage?.outputTokens ?? 0 }, split: SPLIT_SETTINGS }, reading),
     );
   };
   const run = await readAllPairs(inputs, {

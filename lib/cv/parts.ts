@@ -1,3 +1,4 @@
+import { MAX_SKILLS } from "../engine/fromCv";
 import { MAX_CV_LINES } from "./limits";
 
 // EC-7 (docs/PLAN-EVERY-CV.md): a long CV is read in parts of WHOLE lines, because one reading of a CV that names very many skills can fail or stop
@@ -14,6 +15,21 @@ const LIST_MAX_DIGIT_PIECES = 1; // ...of which at most this many hold a digit (
 const PLAIN_LINE_ESTIMATE = 0.5; // the estimated skills of a line that is not list-like
 const HEADING_MAX_CHARS = 60; // a heading-like line is at most this long
 const MAX_HEADINGS_MOVED = 3; // how many heading-like lines at the end of a part move on with the next line
+
+// Every number that changes how a CV is read in parts, for the fingerprint of the baseline run and its saved readings (EC-7c): a reading made with
+// other numbers is not used again. PART_GAP_MS is not here: a wait changes no reading.
+export const SPLIT_SETTINGS = {
+  maxItemsPerPart: MAX_ITEMS_PER_PART,
+  maxPartChars: MAX_PART_CHARS,
+  maxParts: MAX_PARTS,
+  listMinPieces: LIST_MIN_PIECES,
+  listMaxAvgPieceChars: LIST_MAX_AVG_PIECE_CHARS,
+  listMaxDigitPieces: LIST_MAX_DIGIT_PIECES,
+  plainLineEstimate: PLAIN_LINE_ESTIMATE,
+  headingMaxChars: HEADING_MAX_CHARS,
+  maxHeadingsMoved: MAX_HEADINGS_MOVED,
+  maxSkills: MAX_SKILLS,
+};
 
 const PAIRS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 

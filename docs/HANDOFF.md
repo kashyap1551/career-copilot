@@ -1,12 +1,12 @@
-## START HERE (next chat, written 2026-12-03)
+## START HERE (next chat, written 2026-12-03, after EC-7c)
 
-- **Branch:** step-every-cv. HEAD = the EC-7 commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
-- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows. Nine-pair fingerprint b14b634c57, baseline fingerprint f9a3ee02b1 (both unchanged by EC-7). A new baseline will change the counted fingerprint; that is expected.
-- **EC-7 built (AM32):** a long CV is read in parts (lib/cv/parts.ts and readParts.ts; page and baseline). No AI call was made. pair-08: 7 parts; the other nine pairs: one part.
-- **Next step (the OWNER, his own click):** send pair-08's whole CV on the local page. Look at: progress text, about three minutes, no 429, the 60-skill message, the list of lines with no skill.
-- **Open decisions:** the 60-skill cap (it will probably cut much of pair-08); a second reading replaces the first; PART_GAP_MS and MAX_ITEMS_PER_PART; the DRAFT wording of EC-7.
-- **Then:** fresh baseline of ALL ten pairs (owner's go) -> one calibration run on all ten -> two counted runs on different days, same fingerprint.
-- **Read first:** docs/PLAN-EVERY-CV.md (top block WHERE WE STOPPED 2026-12-03, section 10 EC-7, row AM32), then docs/DECISIONS.md (last lines).
+- **Branch:** step-every-cv. HEAD = the second EC-7c commit (see `git log -2`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
+- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows.
+- **Fingerprints:** baseline of the ten pairs is now 03f97c916b (split settings added, once). The saved run 2026-11-26T15-07-57-782Z is refused, and b14b634c57 no longer applies. No pinned hash moved.
+- **EC-7 and EC-7c built (AM32, AM33):** a long CV is read in parts; skill cap 150; at most 10 parts; R, C, Go can be kept. pair-08: 6 parts; the other nine pairs: one part. The owner's page test of the 7-part version read pair-08 with no error.
+- **Next step (the OWNER's go): a fresh baseline of ALL ten pairs** (about 25 calls): `npm run every-cv:baseline -- --fingerprint`, then the real run with the four EXPECT values it prints and EVERY_CV_GO=yes. Then one calibration run on all ten, then two counted runs on different days.
+- **Open:** the wait estimate of 40 tokens a skill is below real use in 8 of 9 saved reads; the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
+- **Read first:** docs/PLAN-EVERY-CV.md (top block, section 10 EC-7 and EC-7c, row AM33), then docs/DECISIONS.md (last lines).
 
 Scope: the Career Co-pilot is for anyone, in any country. English and German are the two languages tested so far (German because the owner can check it, not because the product targets Germany).
 

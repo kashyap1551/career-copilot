@@ -1,3 +1,4 @@
+import { SPLIT_SETTINGS } from "../cv/parts";
 import { mismatchGuard, type GuardEnv } from "./evalCvGuard";
 import { evalFingerprint } from "./evalFingerprint";
 import type { KeyCheck } from "./evalEveryCvKey";
@@ -57,12 +58,14 @@ export function checkHashRefusal(env: GuardEnv, actualHash10: string, actualLeng
 
 // ---- the fingerprints ---------------------------------------------------------------------------------------------------------------------------------
 // The fingerprint of the BASELINE run, recomputed today with no network. It is the recipe of scripts/everyCvBaselineMain.ts (a test pins that the two
-// recipes are the same text): the two readers' requests, the vocabulary, and for each pair the raw CV, ad and key files.
-export function baselineFingerprintOf(x: { cvRequest: unknown; adRequest: unknown; vocabulary: string; pairs: { id: string; cvText: string; adText: string; keyText: string }[] }): string {
+// recipes are the same text): the two readers' requests, the vocabulary, and for each pair the raw CV, ad and key files, and (EC-7c) the numbers by
+// which a long CV is cut into parts.
+export function baselineFingerprintOf(x: { cvRequest: unknown; adRequest: unknown; vocabulary: string; pairs: { id: string; cvText: string; adText: string; keyText: string }[]; split?: unknown }): string {
   return evalFingerprint({
     request: { cv: x.cvRequest, ad: x.adRequest },
     ads: x.pairs.map((p) => ({ id: p.id, text: `${p.cvText}\n---\n${p.adText}`, key: p.keyText })),
     vocabulary: x.vocabulary,
+    split: x.split ?? SPLIT_SETTINGS,
   });
 }
 

@@ -1,3 +1,4 @@
+import { lineEstimate, splitIntoParts } from "../cv/parts";
 import { waitForTokens } from "./evalCvRun";
 import type { AdReading } from "./evalEveryCvCompare";
 import type { CvBuildResult } from "./fromCv";
@@ -24,17 +25,27 @@ const MAX_ESTIMATE = 7800; // never expect more than the minute can hold
 export const OVER_TOKENS = 7000; // a call estimated above this is flagged before it is made
 const CV_ANSWER_MIN = 3000;
 const CV_ANSWER_PER_LINE = 100; // the baseline measured up to about 98 output tokens for each CV line (the model's own reasoning is in the answer)
+const CHARS_PER_TOKEN = 4;
+export const CV_FRAMING_CHARS = 1000; // the schema and framing sent with a CV read, beside the instructions and the text
+export const PART_OUTPUT_TOKENS_PER_SKILL = 40; // EC-7c: the output expected for each skill a next part is estimated to hold
 
 // Tokens a call is expected to use: the prompt (instructions + schema and framing + the text) at about four characters a token, plus room
 // for the answer (which, for this model, includes its own reasoning). EC-8c: a CV read's answer is 100 tokens a CV line, never less than 3,000; without a
 // line count it is 3,000, as before. An ad read's answer is 2,500.
 export function callEstimate(kind: "cv" | "ad", x: { instructionsLength: number; textChars: number; lines?: number }): number {
-  const framing = kind === "cv" ? 1000 : 1500;
+  const framing = kind === "cv" ? CV_FRAMING_CHARS : 1500;
   const answer = kind === "cv" ? Math.max(CV_ANSWER_MIN, CV_ANSWER_PER_LINE * (x.lines ?? 0)) : 2500;
-  return Math.min(MAX_ESTIMATE, Math.ceil((x.instructionsLength + framing + x.textChars) / 4) + answer);
+  return Math.min(MAX_ESTIMATE, Math.ceil((x.instructionsLength + framing + x.textChars) / CHARS_PER_TOKEN) + answer);
 }
 
-// The reads of these pairs that are estimated over 7,000 tokens, found BEFORE any call is made (pure: sizes only).
+const charsOf = (lines: string[]) => lines.reduce((n, l) => n + l.length, 0);
+
+// EC-7c: a CV is read in parts (lib/cv/parts.ts), so its calls are the parts. The estimate of each part, in order.
+const partEstimates = (cvLines: string[], instructionsLength: number): number[] =>
+  splitIntoParts(cvLines).map((p) => callEstimate("cv", { instructionsLength, textChars: charsOf(p.lines), lines: p.lines.length }));
+
+// The reads of these pairs that are estimated over 7,000 tokens, found BEFORE any call is made (pure: sizes only). For a CV the estimate is that of
+// its LARGEST SINGLE PART (EC-7c): no one call holds the whole of a long CV.
 export function flaggedCalls(
   pairs: PairInput[],
   cvInstructionsLength: number,
@@ -42,12 +53,42 @@ export function flaggedCalls(
 ): { pair: string; kind: "cv" | "ad"; estimate: number }[] {
   const out: { pair: string; kind: "cv" | "ad"; estimate: number }[] = [];
   for (const p of pairs) {
-    const cv = callEstimate("cv", { instructionsLength: cvInstructionsLength, textChars: p.cvLines.reduce((n, l) => n + l.length, 0), lines: p.cvLines.length });
+    const cv = Math.max(0, ...partEstimates(p.cvLines, cvInstructionsLength));
     if (cv > OVER_TOKENS) out.push({ pair: p.id, kind: "cv", estimate: cv });
     const ad = callEstimate("ad", { instructionsLength: adInstructionsLength, textChars: p.adText.length });
     if (ad > OVER_TOKENS) out.push({ pair: p.id, kind: "ad", estimate: ad });
   }
   return out;
+}
+
+// For every CV read in more than one part: the number of parts, the estimate of the largest one and of all of them together.
+export function splitCvEstimates(pairs: PairInput[], cvInstructionsLength: number): { pair: string; parts: number; largest: number; total: number }[] {
+  return pairs.flatMap((p) => {
+    const e = partEstimates(p.cvLines, cvInstructionsLength);
+    return e.length > 1 ? [{ pair: p.id, parts: e.length, largest: Math.max(...e), total: e.reduce((n, x) => n + x, 0) }] : [];
+  });
+}
+
+// EC-7c: a conservative estimate of what the NEXT part of a CV will use: what is sent (instructions, framing, the part's characters) and about
+// PART_OUTPUT_TOKENS_PER_SKILL of answer for each skill the part is expected to hold.
+export function nextPartEstimate(instructionsLength: number, lines: string[]): number {
+  const sent = Math.ceil((instructionsLength + CV_FRAMING_CHARS + charsOf(lines)) / CHARS_PER_TOKEN);
+  const answer = Math.ceil(lines.reduce((n, l) => n + lineEstimate(l), 0) * PART_OUTPUT_TOKENS_PER_SKILL);
+  return Math.min(MAX_ESTIMATE, sent + answer);
+}
+
+// The wait before the next part (the owner's rule, EC-7c): expect the LARGER of the most tokens a part of this CV has used so far and the next
+// part's own estimate, so a much bigger next part never gets a short wait; then wait as between pairs, from the last answer's limits, at least the gap.
+export function partWaitMs(x: {
+  answers: { usage?: Usage; limits?: Record<string, string> }[];
+  next: string[];
+  instructionsLength: number;
+  minGapMs: number;
+  noHeaderWaitMs?: number;
+}): number {
+  const used = Math.max(0, ...x.answers.map((a) => (a.usage?.inputTokens ?? 0) + (a.usage?.outputTokens ?? 0)));
+  const estimate = Math.min(MAX_ESTIMATE, Math.max(used, nextPartEstimate(x.instructionsLength, x.next)));
+  return Math.max(x.minGapMs, waitForTokens(x.answers[x.answers.length - 1]?.limits, estimate, x.noHeaderWaitMs ?? 30000));
 }
 
 const statusOf = (e: unknown): number | undefined =>
