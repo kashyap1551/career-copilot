@@ -1,12 +1,16 @@
-## START HERE (next chat, written 2026-12-03, after EC-7d)
+## START HERE (next chat, written 2026-12-03, after CR-2)
 
-- **Branch:** step-every-cv. HEAD = the EC-7d commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
-- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows.
-- **Fingerprints:** baseline of the ten pairs is now e4282037e8 (split settings with SPLIT_RULES_VERSION "1"). The saved run 2026-11-26T15-07-57-782Z is refused, and b14b634c57 no longer applies. No pinned hash moved.
-- **EC-7, EC-7c, EC-7d built (AM32, AM33):** a long CV is read in parts; skill cap 150; at most 10 parts; R, C, Go can be kept. pair-08: 6 parts; the other nine pairs: one part. The baseline's next-part estimate is 170 output tokens a skill (pair-08 parts: 2,520 to 6,594).
-- **Next steps (each needs the OWNER's go):** (1) a fresh baseline of ALL ten pairs (about 25 calls): `npm run every-cv:baseline -- --fingerprint`, then the real run with the four EXPECT values it prints and EVERY_CV_GO=yes; (2) one calibration run on all ten, not counted: EXPECT_CHECK_REQUEST_HASH=d8d0785f78 EXPECT_CHECK_INSTRUCTIONS_LEN=3883 EVERY_CV_GO=yes npm run eval-check -- --calibration --confirm=all; (3) two counted runs on different days.
-- **Open:** the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run). The top block of docs/PLAN-EVERY-CV.md still shows the older values (40 a skill, 03f97c916b).
-- **Read first:** docs/PLAN-EVERY-CV.md (top block, section 10 EC-7 and EC-7c, row AM33), then docs/DECISIONS.md (last lines).
+- **Branch:** step-every-cv. HEAD = the CR-2 commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
+- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows. No pinned hash moved.
+- **Baseline of all ten pairs:** 2026-12-03T00-47-19-863Z, baseline fingerprint e4282037e8.
+- **Calibration 2026-12-03T03-18-54-923Z (all ten, --confirm=all, NOT counted): BAR MET (AM36).** False met on must rows 0; levels (range rule) stronger 0, equal 9, weaker 1; strictly stronger 1 (pair-01: key Stretch, shown Good), equal 8, weaker 1; answered 46 of 46; key met found 42 of 44 (pair-02 R6 and one holdout row); no 429; biggest call 6,603 of 7,000 tokens; thrown away 0; nice false met 1 (pair-02 R7). 33,576 tokens in 10 calls.
+- **Decided 2026-12-03:** AM34 both counted runs use --confirm=all (fingerprint c0f9620f98); AM35 run 1 on 2026-12-03 after the CR-2 commit, run 2 on 2026-12-04 or later and never between 00:00 and 01:00 Berlin time, each with the owner's own go; AM37 at most two counted attempts, a miss in run 1 stops, no new baseline, no commit under fixtures/every-cv and no change to the check between the runs.
+- **Next step: counted run 1** (the owner types it): "Counted run checklist" in docs/PLAN-EVERY-CV.md, pre-check first. Used on Groq before it: 106,335 of 200,000 tokens (the allowance is unverified).
+- **Parallel branches, NOT merged** (worktree ~/Desktop/career-copilot-auto). GitHub refuses the push of workflow files with the saved token, which needs the workflow permission.
+  - step-automation, local head b1a42b1, origin has 077d7eb: AU-1 to AU-4: npm run verify, CI workflow, CLAUDE.md and permission rules, browser tests.
+  - step-ui-polish, local head 0a4e1b0, not on GitHub (it builds on step-automation): ST-0 to ST-7: the "Clean and calm" styling with the word guard.
+- **Open:** the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
+- **Read first:** docs/PLAN-EVERY-CV.md (top block, the checklist, rows AM30 and AM34 to AM37), then docs/DECISIONS.md (last lines).
 
 Scope: the Career Co-pilot is for anyone, in any country. English and German are the two languages tested so far (German because the owner can check it, not because the product targets Germany).
 

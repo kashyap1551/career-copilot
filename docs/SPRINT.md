@@ -40,6 +40,12 @@ About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next s
 
 **2026-12-03, EC-7d:** the next-part estimate is 170 output tokens a skill (was 40) and the split rules have a version, "1"; the baseline fingerprint of the ten pairs is now e4282037e8. No pinned hash moved, no AI call. Next: the owner's fresh ten-pair baseline, then a calibration run on all ten (not counted).
 
+**2026-12-03, CR-2:** docs only, no AI call. The calibration 2026-12-03T03-18-54-923Z on all ten pairs met the bar (not counted, AM36). Decided: both counted runs use --confirm=all (AM34), the four-day plan is replaced (AM35), at most two counted attempts (AM37). Next: counted run 1, then counted run 2 on 2026-12-04 or later.
+
+**Parallel branch step-automation (not merged; AU-1 on GitHub at 077d7eb, AU-2 to AU-4 local only at b1a42b1):** npm run verify, a CI workflow, CLAUDE.md and permission rules, browser tests.
+
+**Parallel branch step-ui-polish (not merged, local only, 0a4e1b0):** the "Clean and calm" styling with a guard that keeps the page's words (ST-0 to ST-7).
+
 **Calibration run 2026-12-01T18-17-03-843Z (pairs 01 to 07, not counted, request d8d0785f78, 3,883 characters):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have; must rows 0); levels equal 7 of 7 on the range rule (strict: pair-02 stronger only because of its unsure R1); key met found 29 of 30 (lost: pair-02 R6); 34 of 34 answered; 0 thrown away; 0 429; biggest call 3,986 tokens; 4 multi-line answers, 3 met; unsure key rows where the AI said met: pair-02 R1, pair-05 R6, pair-06 R7 (not counted, keys unchanged).
 
 **2026-12-02, EC-15c:** closing notes (docs only, no pin moved). The owner's own call on the local page showed why pair-08's CV read fails: the provider answered 400 "Failed to validate JSON" (the answer failed the structured-output check; not size or rate limit; likeliest cause not proven: too many skills for the strict schema). Owner decisions AM31: keys pair-02 R1, pair-01 R2 and pair-01 R4 stay; pair-08 is diagnosed on the local page. Next: the half test by the owner, then EC-7, a fresh ten-pair baseline, one calibration run, two counted runs.
