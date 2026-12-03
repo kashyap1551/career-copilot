@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GATES, lastLines, lintGate, MAX_LINT_WARNINGS, plainGate, testGate } from "@/scripts/verifySummary";
 
@@ -85,5 +86,13 @@ describe("AU-1 verify: the gates", () => {
   it("VS14: four gates in this order; the tsc gate generates Next's types first", () => {
     expect(GATES.map((g) => g.name)).toEqual(["tsc", "lint", "test", "build"]);
     expect(GATES.map((g) => g.commands.map((c) => c.join(" ")))).toEqual([["npx next typegen", "npx tsc --noEmit"], ["npm run lint"], ["npm test"], ["npm run build"]]);
+  });
+});
+
+// After a browser run, lint also read the generated report (thousands of "problems" in minified files): found 2026-12-03. Output folders are not code.
+describe("AU-4: lint leaves the browser tests' output alone", () => {
+  it("VS15: the report and result folders are ignored by eslint", () => {
+    const config = readFileSync("eslint.config.mjs", "utf8");
+    for (const folder of ['"playwright-report/**"', '"test-results/**"']) expect(config, folder).toContain(folder);
   });
 });

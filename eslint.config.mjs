@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Local scratch tools and eval reports (gitignored).
     "eval-runs/**",
+    // Output of the browser tests (gitignored): generated files, not our code.
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

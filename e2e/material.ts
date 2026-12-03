@@ -1,0 +1,68 @@
+import { skills } from "../fixtures/skills";
+import { ACCESS_DENIED_MESSAGE } from "../lib/ai/accessMessages";
+import { numberLines } from "../lib/cv/numberLines";
+import { removeContactDetails } from "../lib/cv/redact";
+import { fromCv } from "../lib/engine/fromCv";
+import { buildJob } from "../lib/engine/fromAd";
+import type { ExtractedAd } from "../lib/schemas/job";
+import type { Answer, Call } from "./support";
+
+// Invented material for the browser specs, with only the reserved fake contact details. The faked AI answers are built by the app's OWN checking
+// code (fromCv, buildJob) from an invented reading, so they have the real response shape.
+
+export const CV = [
+  "Alex Example, boat shed helper",
+  "Email: jane.sample@example.com",
+  "Phone: +49 30 0000000",
+  "Wrote SQL queries for the weekly report",
+  "Dressed wounds on a surgical ward",
+].join("\n");
+
+export const sentLines = (cv: string) => numberLines(removeContactDetails(cv)); // exactly what the page sends
+
+// SQL is written in line 4 (named, ticked at the start); "Wound care" is not written in line 5 (from the wording, not ticked).
+export function cvAnswer(): Answer {
+  const { skills: kept, removed, duplicates, unlisted } = fromCv(
+    { skills: [{ name: "SQL", line: 4, quote: "Wrote SQL queries" }, { name: "Wound care", line: 5, quote: "Dressed wounds on a surgical ward" }] },
+    sentLines(CV),
+    skills,
+  );
+  return { json: { skills: kept, removed, duplicates, unlisted } };
+}
+
+export const AD = ["Boat shed helper at Imaginary Harbour Ltd", "You write SQL queries.", "You can care for wounds.", "To apply, write to recruiter@example.org."].join("\n");
+
+const EXTRACTION: ExtractedAd = {
+  title: "Boat shed helper",
+  company: "Imaginary Harbour Ltd",
+  location: null,
+  workMode: null,
+  minYears: null,
+  startDate: null,
+  languages: [],
+  otherConditions: [],
+  requirements: [
+    { quote: "You write SQL queries.", importance: "must", skills: [{ name: "SQL" }] },
+    { quote: "You can care for wounds.", importance: "must", skills: [{ name: "Wound care" }] },
+  ],
+};
+
+export function adAnswer(): Answer {
+  return { json: { ...buildJob(EXTRACTION, AD, skills, { id: "pasted-ad", source: null }), extraction: EXTRACTION } };
+}
+
+// A long CV of three invented list lines of 20 words each: three parts (tests/cvParts.test.ts has the rule).
+const letters = (i: number) => String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
+export const LONG_CV = ["sail", "rope", "kite"].map((stem) => Array.from({ length: 20 }, (_, i) => `${stem}${letters(i)}`).join(", ")).join("\n");
+
+// One part's answer: the first word of its first line, cited on that line.
+export function partAnswer(call: Call): Answer {
+  const lines = call.body.lines ?? [];
+  const first = call.body.firstLine ?? 1;
+  const name = lines[0].split(",")[0];
+  const { skills: kept, removed, duplicates, unlisted } = fromCv({ skills: [{ name, line: first, quote: name }] }, lines, skills, first);
+  return { json: { skills: kept, removed, duplicates, unlisted } };
+}
+
+export const emptyReading: Answer = { json: { skills: [], removed: [], duplicates: 0, unlisted: [] } };
+export const noCode: Answer = { status: 401, json: { error: ACCESS_DENIED_MESSAGE } };

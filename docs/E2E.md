@@ -1,0 +1,49 @@
+# Browser tests (AU-4)
+
+The whole page in a real browser (chromium), at desktop size (1280 x 800) and phone size (390 x 844, with touch). The production build runs on port 3100 with the AI switched off, and every `/api` call is answered by the test itself: no AI, no key, no real access code. Invented material only (`e2e/material.ts`).
+
+```
+npm run e2e:install     # once: downloads chromium
+npm run e2e             # builds, starts the server, runs everything
+```
+
+A test fails on any console error, any page error, and any `/api` call it did not answer. Screenshots go to `e2e/screenshots/<desktop|phone>/` (not committed). The accessibility scan stores today's counts of serious and critical findings in `e2e/axe-baseline.json` and fails only when a count goes up; `UPDATE_AXE_BASELINE=1 npm run e2e` writes the file again (do that only when a count went down).
+
+## What the specs cover beyond the manual check
+
+`e2e/flows.e2e.ts`: the page loads; paste, preview, read and confirm a CV; a long CV in parts, with progress, with a failing part, with the tick removed and with the first screen left during the read; read an ad and see the report; the AI switched off; the keyboard alone.
+
+## The manual check of step 9.3, step by step (`docs/MANUAL-CHECK-9.3.md`)
+
+Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked answers) · **needs the owner's eyes** · **needs real AI, not automatable** · **feature not on this branch yet** (none).
+
+| Step | Category | What the script does not check |
+|---|---|---|
+| Before you start: preview and live site, Vercel sign-in | needs the owner's eyes | |
+| A1 the footer link opens the privacy page, no server call | automated | |
+| A2 the eight headings and the five "not confirmed" sentences | automated | how quotations and their sources look |
+| A3 no Impressum, email or phone on the privacy page | automated | a postal address |
+| A4 the notice link opens a new tab, the CV text stays | automated | |
+| B1 the notice and the unticked box | automated | their order on screen (a unit test reads it from the code) |
+| B2 the preview removes the email and the phone | automated | the phone format the app misses (only the reserved fakes are typed) |
+| B3 no send without the tick | automated | |
+| B4 one request, the access code box | automated | the server's own 401 (the answer is faked) |
+| B5 to B8 the tick lasts for one tab | automated | |
+| C1 what the CV request carries | automated | the missed phone format, as in B2 |
+| C2 the ad goes as it is | automated | |
+| C3 no tick in the ad box | automated | |
+| C4 a chosen file stays on the device | automated | the system's file window |
+| D1 to D6 the access code and "delete everything" | automated | a real access code against the real server |
+| E1 save notice after a CV reading | automated | a real reading (needs real AI, not automatable) |
+| E2 what the saved profile holds | automated | |
+| E3 what the saved ad holds | automated | a real ad reading (needs real AI, not automatable) |
+| E4 to E7 cancel, delete, reload, delete with nothing saved | automated | |
+| F1, F2 no cookie | automated (local build) | the live site: needs the owner's eyes |
+| F3 nothing from another host, no analytics | automated (local build) | the live site: needs the owner's eyes |
+| G1 the demo makes no server call | automated | |
+| G2 the demo offers no saving and no CV or ad box | automated | |
+| G3 untick, open an ad, tick again | automated | that the levels change |
+| Sign-off row "red text in the Console tab" | automated | |
+| I the privacy gate | needs the owner's eyes | it fails today on purpose (facts not confirmed, wording not approved) |
+
+Section H lists what cannot be checked by hand; it is covered by unit tests, not here.

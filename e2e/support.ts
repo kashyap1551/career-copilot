@@ -1,0 +1,129 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test as base, type BrowserContext, type Page, type Route, type TestInfo } from "@playwright/test";
+
+// What every browser spec shares (AU-4).
+//  - Every /api call is answered HERE. One the test did not give an answer for is stopped and fails the test: nothing reaches the server's routes.
+//  - Any console error or page error fails the test. The one exception: when a test ITSELF answers with an error status, the browser writes
+//    "Failed to load resource ... status of N" to the console; the test says how many of which status it expects, and no more and no fewer pass.
+//  - Screenshots (e2e/screenshots, not committed) and an accessibility scan with a stored count that may only go down.
+
+export type Answer = { status?: number; json: unknown };
+export type Call = { path: string; body: { lines?: string[]; firstLine?: number; text?: string }; headers: Record<string, string> };
+
+export class FakeApi {
+  calls: Call[] = [];
+  unanswered: string[] = [];
+  private answers = new Map<string, (call: Call, n: number) => Answer>();
+
+  answer(path: string, give: (call: Call, n: number) => Answer) {
+    this.answers.set(path, give);
+  }
+  of(path: string) {
+    return this.calls.filter((c) => c.path === path);
+  }
+  async handle(route: Route) {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const give = this.answers.get(path);
+    if (!give) {
+      this.unanswered.push(path);
+      return route.abort();
+    }
+    const call: Call = { path, body: request.postDataJSON() ?? {}, headers: request.headers() };
+    this.calls.push(call);
+    const a = give(call, this.of(path).length);
+    await route.fulfill({ status: a.status ?? 200, contentType: "application/json", body: JSON.stringify(a.json) });
+  }
+}
+
+export class Guard {
+  private errors: string[] = [];
+  private expected: number[] = [];
+
+  expectStatus(status: number, times = 1) {
+    for (let i = 0; i < times; i++) this.expected.push(status);
+  }
+  watch(page: Page) {
+    page.on("console", (m) => {
+      if (m.type() === "error") this.errors.push(`console: ${m.text()}`);
+    });
+    page.on("pageerror", (e) => this.errors.push(`page: ${e.message}`));
+  }
+  // What is wrong: every error that was not announced, and every announced one that did not come.
+  problems(): string[] {
+    const open = [...this.expected];
+    const unwanted = this.errors.filter((e) => {
+      const m = /Failed to load resource: the server responded with a status of (\d{3})/.exec(e);
+      const at = m ? open.indexOf(Number(m[1])) : -1;
+      if (at === -1) return true;
+      open.splice(at, 1);
+      return false;
+    });
+    return [...unwanted, ...open.map((s) => `expected an answer with status ${s} that never came`)];
+  }
+}
+
+export const test = base.extend<{ guard: Guard; api: FakeApi }>({
+  guard: [
+    async ({ context }, run) => {
+      const guard = new Guard();
+      context.on("page", (p) => guard.watch(p));
+      for (const p of context.pages()) guard.watch(p);
+      await run(guard);
+      expect(guard.problems(), "console errors and page errors").toEqual([]);
+    },
+    { auto: true },
+  ],
+  api: [
+    async ({ context }, run) => {
+      const api = new FakeApi();
+      await context.route("**/api/**", (route) => api.handle(route));
+      await run(api);
+      expect(api.unanswered, "every /api call must be answered by the test").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+export { expect };
+
+export async function snap(page: Page, info: TestInfo, name: string) {
+  const dir = join("e2e", "screenshots", info.project.name);
+  mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
+}
+
+// The accessibility scan. The page is not styled yet, so today's counts of serious and critical findings (elements) are stored in
+// e2e/axe-baseline.json and a test fails only when a count goes UP. `UPDATE_AXE_BASELINE=1 npm run e2e` writes the file again.
+const BASELINE = join("e2e", "axe-baseline.json");
+type Counts = Record<string, Record<string, { serious: number; critical: number }>>;
+const stored = (): Counts => (existsSync(BASELINE) ? (JSON.parse(readFileSync(BASELINE, "utf8")) as Counts) : {});
+
+export async function scan(page: Page, info: TestInfo, state: string) {
+  const result = await new AxeBuilder({ page }).analyze();
+  const bad = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  const count = (impact: string) => bad.filter((v) => v.impact === impact).reduce((n, v) => n + v.nodes.length, 0);
+  const found = { serious: count("serious"), critical: count("critical") };
+  console.log(`axe | ${info.project.name} | ${state} | serious ${found.serious} | critical ${found.critical} | ${bad.map((v) => `${v.id} x${v.nodes.length}`).join(", ") || "-"}`);
+  if (process.env.UPDATE_AXE_BASELINE === "1") {
+    const all = stored();
+    all[info.project.name] = { ...all[info.project.name], [state]: found };
+    writeFileSync(BASELINE, `${JSON.stringify(all, null, 2)}\n`);
+    return;
+  }
+  const limit = stored()[info.project.name]?.[state];
+  expect(limit, `no stored accessibility count for ${info.project.name} ${state}`).toBeDefined();
+  expect(found.serious, `serious findings went up in ${state}`).toBeLessThanOrEqual(limit!.serious);
+  expect(found.critical, `critical findings went up in ${state}`).toBeLessThanOrEqual(limit!.critical);
+}
+
+// The NAMES of everything the page keeps in the browser. Values are never read.
+export async function storageNames(page: Page, context: BrowserContext) {
+  const inPage = await page.evaluate(async () => ({
+    localStorage: Object.keys(window.localStorage),
+    sessionStorage: Object.keys(window.sessionStorage),
+    indexedDB: (await window.indexedDB.databases()).map((d) => d.name ?? ""),
+  }));
+  return { ...inPage, cookies: (await context.cookies()).map((c) => c.name) };
+}
