@@ -16,7 +16,7 @@ import { chooseTheme, forgetTheme, getThemeServerSnapshot, getThemeSnapshot, rea
 //  T8  a listener is called once for a choice and once for forgetTheme, and not after it unsubscribes.
 //  T9  with no argument, as the page calls them, the functions use the browser's own store.
 //  T10 (source) in app/SavedControls.tsx, forgetTheme( is called exactly once, inside onDeleteAll, before its first await.
-// COUNTS: this file has 10 tests.
+// COUNTS: this file has 9 tests (T3 and T4 are one).
 
 function fakeStore(initial: Record<string, string> = {}) {
   const m = new Map(Object.entries(initial));
