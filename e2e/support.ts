@@ -8,6 +8,8 @@ import { expect, test as base, type BrowserContext, type Page, type Route, type 
 //  - Any console error or page error fails the test. The one exception: when a test ITSELF answers with an error status, the browser writes
 //    "Failed to load resource ... status of N" to the console; the test says how many of which status it expects, and no more and no fewer pass.
 //  - Screenshots (e2e/screenshots, not committed) and an accessibility scan with a stored count that may only go down.
+//  - THE WORDS: at every screenshot the page's words are compared with e2e/text-baseline.json (recorded on the unstyled page). A change of the
+//    look may not change, add or remove a word.
 
 export type Answer = { status?: number; json: unknown };
 export type Call = { path: string; body: { lines?: string[]; firstLine?: number; text?: string }; headers: Record<string, string> };
@@ -92,6 +94,43 @@ export async function snap(page: Page, info: TestInfo, name: string) {
   const dir = join("e2e", "screenshots", info.project.name);
   mkdirSync(dir, { recursive: true });
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
+  await sameWords(page, info, name);
+}
+
+// Everything a person can read or hear on the page: the visible text (white space collapsed), every aria-label, alt, title and placeholder, the text
+// inside closed "details", any text inside a drawing, the document title and the meta description.
+const wordsOf = (page: Page) =>
+  page.evaluate(() => {
+    const flat = (s: string) => s.replace(/\s+/g, " ").trim();
+    const attributes = [...document.querySelectorAll("[aria-label], [alt], [title], [placeholder]")].flatMap((el) =>
+      ["aria-label", "alt", "title", "placeholder"].filter((a) => el.hasAttribute(a)).map((a) => `${a}: ${el.getAttribute(a)}`),
+    );
+    return {
+      text: flat(document.body.innerText),
+      attributes,
+      folded: [...document.querySelectorAll("details:not([open])")].map((d) => flat(d.textContent ?? "")),
+      drawn: [...document.querySelectorAll("svg title, svg desc, svg text")].map((el) => flat(el.textContent ?? "")),
+      title: document.title,
+      description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? null,
+    };
+  });
+
+// `UPDATE_TEXT_BASELINE=1 npm run e2e` writes the file again: only when the owner approved a change of words.
+const WORDS = join("e2e", "text-baseline.json");
+type Words = Awaited<ReturnType<typeof wordsOf>>;
+const storedWords = (): Record<string, Record<string, Words>> => (existsSync(WORDS) ? JSON.parse(readFileSync(WORDS, "utf8")) : {});
+
+async function sameWords(page: Page, info: TestInfo, state: string) {
+  const found = await wordsOf(page);
+  if (process.env.UPDATE_TEXT_BASELINE === "1") {
+    const all = storedWords();
+    all[info.project.name] = { ...all[info.project.name], [state]: found };
+    writeFileSync(WORDS, `${JSON.stringify(all, null, 1)}\n`);
+    return;
+  }
+  const before = storedWords()[info.project.name]?.[state];
+  expect(before, `no stored words for ${info.project.name} ${state}`).toBeDefined();
+  expect(found, `the words of ${info.project.name} ${state} changed`).toEqual(before);
 }
 
 // The accessibility scan. The page is not styled yet, so today's counts of serious and critical findings (elements) are stored in

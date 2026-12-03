@@ -13,6 +13,7 @@
 # testing
 /coverage
 /e2e/screenshots/
+/e2e/screenshots-before/
 /playwright-report/
 /test-results/
 
