@@ -18,6 +18,9 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },
     { name: "phone", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+    // ST-8: the same specs with a dark system. look.e2e.ts pins the light colours, so it runs in the light projects only.
+    { name: "desktop-dark", testIgnore: "**/look.e2e.ts", use: { browserName: "chromium", viewport: { width: 1280, height: 800 }, colorScheme: "dark" } },
+    { name: "phone-dark", testIgnore: "**/look.e2e.ts", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: "dark" } },
   ],
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,

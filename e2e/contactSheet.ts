@@ -12,6 +12,8 @@ const SIZES = [
   { size: "phone", columns: 3, width: 390 }, // the real phone width
 ];
 const GAP = 24;
+// ST-8: E2E_SCHEME=dark makes the same sheets from the dark projects' pictures (review-desktop-dark.png and review-phone-dark.png).
+const DARK = process.env.E2E_SCHEME === "dark" ? "-dark" : "";
 
 async function main() {
   const browser = await chromium.launch();
@@ -22,8 +24,9 @@ async function main() {
         continue;
       }
       for (const { size, columns, width } of SIZES) {
+        if (!existsSync(join("e2e", from, `${size}${DARK}`))) continue;
         const cells = STATES.map((state) => {
-          const data = readFileSync(join("e2e", from, size, `${state}.png`)).toString("base64");
+          const data = readFileSync(join("e2e", from, `${size}${DARK}`, `${state}.png`)).toString("base64");
           return `<figure><figcaption>${state}</figcaption><img src="data:image/png;base64,${data}" alt=""></figure>`;
         }).join("");
         const total = columns * width + (columns + 1) * GAP;
@@ -34,7 +37,7 @@ async function main() {
             `img{display:block;width:${width}px;height:auto}</style>${cells}`,
           { waitUntil: "load" },
         );
-        const out = join("e2e", "screenshots", `${prefix}-${size}.png`);
+        const out = join("e2e", "screenshots", `${prefix}-${size}${DARK}.png`);
         await page.screenshot({ path: out, fullPage: true });
         await page.close();
         console.log(resolve(out));

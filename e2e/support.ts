@@ -90,9 +90,14 @@ export const test = base.extend<{ guard: Guard; api: FakeApi }>({
 });
 export { expect };
 
+// ST-8: a dark project shares the stored words and accessibility counts of its screen size; only a light project writes them.
+const sizeOf = (info: TestInfo) => info.project.name.replace(/-dark$/, "");
+const writes = (info: TestInfo, name: string) => process.env[name] === "1" && sizeOf(info) === info.project.name;
+
 export async function snap(page: Page, info: TestInfo, name: string) {
   const dir = join("e2e", "screenshots", info.project.name);
   mkdirSync(dir, { recursive: true });
+  await page.evaluate(() => window.scrollTo(0, 0)); // ST-8: or the bar that stays at the top is drawn across the middle of the picture
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
   await sameWords(page, info, name);
   await goodLayout(page, name);
@@ -265,13 +270,13 @@ const storedWords = (): Record<string, Record<string, Words>> => (existsSync(WOR
 
 async function sameWords(page: Page, info: TestInfo, state: string) {
   const found = await wordsOf(page);
-  if (process.env.UPDATE_TEXT_BASELINE === "1") {
+  if (writes(info, "UPDATE_TEXT_BASELINE")) {
     const all = storedWords();
     all[info.project.name] = { ...all[info.project.name], [state]: found };
     writeFileSync(WORDS, `${JSON.stringify(all, null, 1)}\n`);
     return;
   }
-  const before = storedWords()[info.project.name]?.[state];
+  const before = storedWords()[sizeOf(info)]?.[state];
   expect(before, `no stored words for ${info.project.name} ${state}`).toBeDefined();
   expect(found, `the words of ${info.project.name} ${state} changed`).toEqual(before);
 }
@@ -288,13 +293,13 @@ export async function scan(page: Page, info: TestInfo, state: string) {
   const count = (impact: string) => bad.filter((v) => v.impact === impact).reduce((n, v) => n + v.nodes.length, 0);
   const found = { serious: count("serious"), critical: count("critical") };
   console.log(`axe | ${info.project.name} | ${state} | serious ${found.serious} | critical ${found.critical} | ${bad.map((v) => `${v.id} x${v.nodes.length}`).join(", ") || "-"}`);
-  if (process.env.UPDATE_AXE_BASELINE === "1") {
+  if (writes(info, "UPDATE_AXE_BASELINE")) {
     const all = stored();
     all[info.project.name] = { ...all[info.project.name], [state]: found };
     writeFileSync(BASELINE, `${JSON.stringify(all, null, 2)}\n`);
     return;
   }
-  const limit = stored()[info.project.name]?.[state];
+  const limit = stored()[sizeOf(info)]?.[state];
   expect(limit, `no stored accessibility count for ${info.project.name} ${state}`).toBeDefined();
   expect(found.serious, `serious findings went up in ${state}`).toBeLessThanOrEqual(limit!.serious);
   expect(found.critical, `critical findings went up in ${state}`).toBeLessThanOrEqual(limit!.critical);
