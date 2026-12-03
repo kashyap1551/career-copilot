@@ -27,7 +27,7 @@ const CV_ANSWER_MIN = 3000;
 const CV_ANSWER_PER_LINE = 100; // the baseline measured up to about 98 output tokens for each CV line (the model's own reasoning is in the answer)
 const CHARS_PER_TOKEN = 4;
 export const CV_FRAMING_CHARS = 1000; // the schema and framing sent with a CV read, beside the instructions and the text
-export const PART_OUTPUT_TOKENS_PER_SKILL = 40; // EC-7c: the output expected for each skill a next part is estimated to hold
+export const PART_OUTPUT_TOKENS_PER_SKILL = 170; // the output expected for each skill a next part is estimated to hold (EC-7d, the owner; it was 40)
 
 // Tokens a call is expected to use: the prompt (instructions + schema and framing + the text) at about four characters a token, plus room
 // for the answer (which, for this model, includes its own reasoning). EC-8c: a CV read's answer is 100 tokens a CV line, never less than 3,000; without a

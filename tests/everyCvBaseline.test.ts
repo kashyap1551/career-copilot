@@ -454,7 +454,7 @@ describe("EC-0b part 5: --dry", () => {
 
 // ---- EC-7: a long CV is read in parts, exactly as the page reads it ------------------------------------------------------------------------
 // HAND-WORKED: a CV of three invented list lines of 20 pieces each is three parts (20 + 20 is over 30), first lines 1, 2 and 3, with a wait
-// between them (EC-7c: by tokens; each next part is estimated at 1,459, tests/everyCvPartWait.test.ts). Each fake part answers with one skill on its own line and 2,000 + 1,500 tokens: the pair's CV call holds 6,000 + 4,500.
+// between them (EC-7c: by tokens; each next part is estimated at 4,059, tests/everyCvPartWait.test.ts). Each fake part answers with one skill on its own line and 2,000 + 1,500 tokens: the pair's CV call holds 6,000 + 4,500.
 
 describe("EC-7: the baseline reads a long CV in parts", () => {
   const letters = (i: number) => String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
@@ -545,17 +545,17 @@ describe("EC-7: the baseline reads a long CV in parts", () => {
     return { w, d };
   };
 
-  it("BP4: the tokens used so far decide: 3,500 used with 1,000 left: 19,250 ms; then 6,000 used with 2,000 left: 30,500 ms", async () => {
+  it("BP4: the larger of the two decides: 3,500 used but the next part 4,059, 1,000 left: 23,443 ms; then 6,000 used, more than 4,059, with 2,000 left: 30,500 ms", async () => {
     const { w, d } = paced(LONG_CV, [[3500, 1000], [6000, 2000], [100, 8000]]);
     await baselineMain(d);
-    expect(w.sleeps.slice(0, 2)).toEqual([19_250, 30_500]);
+    expect(w.sleeps.slice(0, 2)).toEqual([23_443, 30_500]);
   });
 
-  it("BP5: a much bigger next part (100 pieces: estimated 4,799) decides over 1,000 used: 1,799 left: 23,000 ms; with enough left, the 3,000 ms gap", async () => {
+  it("BP5: a much bigger next part (100 pieces: estimated 7,800) decides over 1,000 used: 1,799 left: 45,508 ms; with enough left, the 3,000 ms gap", async () => {
     const big = Array.from({ length: 100 }, (_, i) => `zvx${letters(i)}`).join(", ");
     const { w, d } = paced([listLine("zva"), big, listLine("zvc")].join("\n"), [[1000, 1799], [1000, 8000], [100, 8000]]);
     await baselineMain(d);
-    expect(w.sleeps.slice(0, 2)).toEqual([23_000, 3000]);
+    expect(w.sleeps.slice(0, 2)).toEqual([45_508, 3000]);
   });
 
   // HAND-WORKED: pair-02 has 96 lines of 100 characters: two parts, estimated 7,800 (cut from 8,124) and 5,124, together 12,924.

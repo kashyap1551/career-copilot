@@ -16,7 +16,11 @@ const PLAIN_LINE_ESTIMATE = 0.5; // the estimated skills of a line that is not l
 const HEADING_MAX_CHARS = 60; // a heading-like line is at most this long
 const MAX_HEADINGS_MOVED = 3; // how many heading-like lines at the end of a part move on with the next line
 
-// Every number that changes how a CV is read in parts, for the fingerprint of the baseline run and its saved readings (EC-7c): a reading made with
+// The version of the split RULES. Bump it whenever a split rule changes in code without a number changing: what counts as a comma piece, a list
+// line or a heading, or how a part is closed. A saved reading made under the old rule is then not used again.
+export const SPLIT_RULES_VERSION = "1";
+
+// Every number that changes how a CV is read in parts, and the version of the rules, for the fingerprint of the baseline run and its saved readings (EC-7c): a reading made with
 // other numbers is not used again. PART_GAP_MS is not here: a wait changes no reading.
 export const SPLIT_SETTINGS = {
   maxItemsPerPart: MAX_ITEMS_PER_PART,
@@ -29,6 +33,7 @@ export const SPLIT_SETTINGS = {
   headingMaxChars: HEADING_MAX_CHARS,
   maxHeadingsMoved: MAX_HEADINGS_MOVED,
   maxSkills: MAX_SKILLS,
+  splitRulesVersion: SPLIT_RULES_VERSION,
 };
 
 const PAIRS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
