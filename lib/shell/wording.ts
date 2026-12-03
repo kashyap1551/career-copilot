@@ -13,3 +13,5 @@ export const THEME_DARK = "Dark";
 export const THEME_SYSTEM = "System";
 // ST-8b: the spoken name of the one theme control of a narrow screen.
 export const THEME_NAME = "Colour theme";
+// ST-8b: said beside the "delete everything" question and its two answers (app/deleteAll.ts, whose own sentences are unchanged).
+export const THEME_REMOVED_TOO = "A saved Light or Dark choice is removed too.";

@@ -7,7 +7,8 @@ import { skills } from "@/fixtures/skills";
 import { forgetCodeOnDeleteAll } from "./accessFetch";
 import { forgetConsent } from "./consent";
 import { forgetTheme } from "./theme";
-import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows } from "./deleteAll";
+import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows, isDeleteAllDone } from "./deleteAll";
+import { THEME_REMOVED_TOO } from "@/lib/shell/wording";
 import { deleteStatus, SAVE_NOTICE, saveStatus } from "@/lib/saved/messages";
 import { summarizeProfile } from "@/lib/saved/profile";
 import type { SavedReading } from "@/lib/saved/types";
@@ -38,6 +39,7 @@ export function SavedStatus({ saved, currentKey }: { saved: Saved; currentKey: s
   return statusVisible(saved.status, currentKey) ? (
     <p role="status" className={quiet}>
       {saved.status?.text}
+      {isDeleteAllDone(saved.status?.text) && ` ${THEME_REMOVED_TOO}`}
     </p>
   ) : null;
 }
@@ -238,7 +240,9 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
     <div className="small flex flex-wrap items-center gap-x-4 gap-y-1">
       {confirming ? (
         <>
-          {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>}
+          <span>
+            {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>} {THEME_REMOVED_TOO}
+          </span>
           <button className={danger} onClick={onDeleteAll}>
             Yes, delete everything
           </button>

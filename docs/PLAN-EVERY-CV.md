@@ -660,6 +660,7 @@ From EC-4b (no new sentence; notes for the approval):
 From ST-8 (the page shell; all DRAFT):
 - `lib/shell/wording.ts`: `TOP_DEMO` (the top bar's demo link), `STEP_CV`, `STEP_PROFILE`, `STEP_AD`, `STEP_REPORT` (the progress strip), `THEME_LIGHT`, `THEME_DARK`, `THEME_SYSTEM` (the theme buttons). The top bar also shows the product name and `LINK_PRIVACY` again.
 - `lib/privacy/messages.ts`: `CLAIM_C18` (the Light/Dark choice kept in this browser).
+- ST-8b: `lib/shell/wording.ts`: `THEME_NAME` ("Colour theme", the spoken name of the one theme control below 480px) and `THEME_REMOVED_TOO` ("A saved Light or Dark choice is removed too.", said after the "delete everything" question and after `DELETE_ALL_DONE` and `TAB_ONLY_DONE`; those sentences and `TAB_ONLY_CONFIRM` are unchanged). `CLAIM_C9` still does not name the choice.
 - Note for the approval: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM` and `TAB_ONLY_DONE` (app/deleteAll.ts) do not name the Light/Dark choice, which that button now removes too (`CLAIM_C18` says so); and `CLAIM_C9` does not name it either. No sentence was changed.
 
 Known limits of the check eval (EC-5):

@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
-import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_NAME, THEME_SYSTEM, TOP_DEMO } from "../lib/shell/wording";
+import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE } from "../app/deleteAll";
+import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_NAME, THEME_REMOVED_TOO, THEME_SYSTEM, TOP_DEMO } from "../lib/shell/wording";
 import { adAnswer, cvAnswer, MANY_AD, MANY_LINES, manyAdAnswer } from "./material";
 import { adBox, pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, goodLayout, test } from "./support";
@@ -230,4 +231,29 @@ test("S13: on a narrow phone the top bar is one row, and the theme control is at
   await page.keyboard.press("Tab");
   await expect(picker(page)).toBeFocused();
   expect(await page.locator(".theme-compact").evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineWidth])).toEqual(["solid", "2px"]);
+});
+
+test("S14: the 'delete everything' question and its answer also say that the Light or Dark choice goes", async ({ page }) => {
+  await page.goto("/");
+  const said = page.getByText(THEME_REMOVED_TOO);
+  await expect(said).toHaveCount(0);
+  await page.getByRole("button", { name: "Delete everything saved on this device" }).click();
+  await expect(page.getByText(`Delete the saved profile and everything else saved on this device? ${THEME_REMOVED_TOO}`)).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(said).toHaveCount(0);
+  await page.getByRole("button", { name: "Delete everything saved on this device" }).click();
+  await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await expect(page.getByRole("status").filter({ hasText: `${DELETE_ALL_DONE} ${THEME_REMOVED_TOO}` })).toBeVisible();
+  await expect(said).toHaveCount(1);
+});
+
+test("S15: the same where saving is not available and only the tab is forgotten", async ({ page, context }) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", { get: () => undefined });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Delete everything saved on this device" }).click();
+  await expect(page.getByText(`${TAB_ONLY_CONFIRM} ${THEME_REMOVED_TOO}`)).toBeVisible();
+  await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await expect(page.getByRole("status").filter({ hasText: `${TAB_ONLY_DONE} ${THEME_REMOVED_TOO}` })).toBeVisible();
 });

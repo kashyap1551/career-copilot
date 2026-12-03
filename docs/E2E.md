@@ -12,6 +12,7 @@ A test fails on any console error, any page error, and any `/api` call it did no
 ## Dark mode and the page shell (ST-8)
 
 - `npm run e2e` runs four projects: `desktop`, `phone`, `desktop-dark` and `phone-dark` (a dark system). The dark ones use the same stored words and accessibility counts, and never write them. `e2e/look.e2e.ts` pins the light colours, so it runs in the light projects only.
+- ST-8b: `app/layout.tsx` has one script in the head (`THEME_BEFORE_PAINT`, app/theme.ts). S10 and S12 answer every script file empty, so only that script can act.
 - `e2e/shell.e2e.ts`: the top bar, Light / Dark / System (kept, removed, blocked storage, "Yes, delete everything"), no bar and no writing on the demo, the progress strip, the wide report.
 - Dark pictures: `E2E_SCHEME=dark npm run e2e:crops` and `E2E_SCHEME=dark npm run e2e:sheets`.
 - Colours: `npx tsx scripts/contrast.ts` prints every pair in both modes; the dark tokens are written twice in `app/globals.css` and must be the same (tests/contrastDark.test.ts).
