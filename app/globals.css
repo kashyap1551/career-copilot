@@ -52,6 +52,78 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+/* ST-8: dark mode. The same colour names with dark values: used when the system is dark (unless "Light" was chosen), and when "Dark" was chosen.
+   The two blocks are the same (tests/contrastDark.test.ts). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #151412;
+    --card: #1f1e1b;
+    --ink: #f2f0eb;
+    --muted: #bab5ab;
+    --line-soft: #37342f;
+    --line-strong: #8b867c;
+
+    --accent: #4fc2b4;
+    --accent-hover: #74d3c7;
+    --accent-tint: #17312e;
+    --on-accent: #04221f;
+
+    --good-ink: #a3ddb9;
+    --good-bg: #17301f;
+    --part-ink: #f1ce85;
+    --part-bg: #372a0c;
+    --gap-ink: #f6b2a8;
+    --gap-bg: #3d1c18;
+    --unsure-ink: #c8c9ec;
+    --unsure-bg: #28293f;
+
+    --danger: #f29d91;
+    --warn-line: #c89a3e;
+    --warn-bg: #31270a;
+    --error-line: #da7a6c;
+    --error-bg: #391a16;
+    --error-ink: #f7bbb1;
+
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #151412;
+  --card: #1f1e1b;
+  --ink: #f2f0eb;
+  --muted: #bab5ab;
+  --line-soft: #37342f;
+  --line-strong: #8b867c;
+
+  --accent: #4fc2b4;
+  --accent-hover: #74d3c7;
+  --accent-tint: #17312e;
+  --on-accent: #04221f;
+
+  --good-ink: #a3ddb9;
+  --good-bg: #17301f;
+  --part-ink: #f1ce85;
+  --part-bg: #372a0c;
+  --gap-ink: #f6b2a8;
+  --gap-bg: #3d1c18;
+  --unsure-ink: #c8c9ec;
+  --unsure-bg: #28293f;
+
+  --danger: #f29d91;
+  --warn-line: #c89a3e;
+  --warn-bg: #31270a;
+  --error-line: #da7a6c;
+  --error-bg: #391a16;
+  --error-ink: #f7bbb1;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+}
+
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--ink);

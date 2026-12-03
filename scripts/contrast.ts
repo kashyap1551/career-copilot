@@ -43,9 +43,18 @@ export const PAIRS: Pair[] = [
 ];
 
 // The colour tokens of the first :root block: --name: #rrggbb.
+const hexes = (body: string): Record<string, string> => Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2].toLowerCase()]));
+
 export function tokensOf(css: string): Record<string, string> {
-  const root = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-  return Object.fromEntries([...root.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2].toLowerCase()]));
+  return hexes(/:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "");
+}
+
+// ST-8: the dark colours, as written for a dark system and for "Dark" chosen by hand.
+export function darkBlocks(css: string): { system: Record<string, string>; chosen: Record<string, string> } {
+  return {
+    system: hexes(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? ""),
+    chosen: hexes(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? ""),
+  };
 }
 
 const channel = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -67,7 +76,10 @@ export function pairLines(tokens: Record<string, string>): string[] {
 }
 
 if (process.argv[1]?.endsWith("contrast.ts")) {
-  const tokens = tokensOf(readFileSync("app/globals.css", "utf8"));
-  console.log(pairLines(tokens).join("\n"));
-  console.log(`decoration only, no minimum: card edge line-soft on bg ${contrast(tokens["line-soft"], tokens.bg).toFixed(2)}`);
+  const css = readFileSync("app/globals.css", "utf8");
+  for (const [mode, tokens] of [["light", tokensOf(css)], ["dark", darkBlocks(css).chosen]] as const) {
+    console.log(`== ${mode}`);
+    console.log(pairLines(tokens).join("\n"));
+    console.log(`decoration only, no minimum: card edge line-soft on bg ${contrast(tokens["line-soft"], tokens.bg).toFixed(2)}`);
+  }
 }
