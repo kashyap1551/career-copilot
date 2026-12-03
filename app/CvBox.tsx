@@ -10,7 +10,7 @@ import { fileToText, MAX_CV_CHARS } from "@/lib/cv/fileToText";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { capMessage } from "@/lib/cv/capMessage";
 import { numberLines } from "@/lib/cv/numberLines";
-import { notReadMessage, partProgress } from "@/lib/cv/partMessages";
+import { notReadMessage, partProgress, tooManyPartsMessage } from "@/lib/cv/partMessages";
 import { cvBody, readCvInParts } from "@/lib/cv/readParts";
 import { removeContactDetails } from "@/lib/cv/redact";
 import type { CvBuildResult, CvRemovalReason } from "@/lib/engine/fromCv";
@@ -122,6 +122,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
           },
         });
         const failure = outcome.failure;
+        if (failure?.kind === "too-many-parts") setError(tooManyPartsMessage(outcome.parts)); // nothing was sent
         if (failure?.kind === "failed") {
           if (failure.error instanceof PartRefused) setError(failure.error.shown);
           else setError("Could not reach the server. Check your connection and try again.");

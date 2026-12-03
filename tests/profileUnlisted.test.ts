@@ -82,28 +82,28 @@ describe("EC-2 buildProfile keeps unlisted skills (PU1 to PU9)", () => {
   });
 });
 
-describe("EC-2 the 60-skill message (PU7)", () => {
+describe("EC-2 the skill-cap message (PU7)", () => {
   const cut = (...names: string[]): CvRemoval[] => names.map((name, i) => ({ name, line: i + 1, quote: "q", why: "too-many" as const }));
 
-  it("PU7a: the cap is still 60; nothing to say when nothing was cut; a removal for another reason is not a cap message", () => {
-    expect(MAX_SKILLS).toBe(60);
+  it("PU7a: the cap is 150 (AM33, was 60); nothing to say when nothing was cut; a removal for another reason is not a cap message", () => {
+    expect(MAX_SKILLS).toBe(150);
     expect(capMessage([])).toBeNull();
     expect(capMessage([{ name: "Zeta", line: 2, quote: "q", why: "quote-not-in-line" }])).toBeNull();
   });
 
   it("PU7b: the message names the skills that were left out, with the number", () => {
     expect(capMessage(cut("Tool 61", "Tool 62", "Tool 63"))).toBe(
-      "Your CV showed 3 more skills than the 60 we keep. These were left out: Tool 61, Tool 62, Tool 63. To make room for them, take out some less important lines from your CV text and read it again.",
+      `Your CV showed 3 more skills than the ${MAX_SKILLS} we keep. These were left out: Tool 61, Tool 62, Tool 63. To make room for them, take out some less important lines from your CV text and read it again.`,
     );
     expect(capMessage(cut("Tool 61"))).toBe(
-      "Your CV showed 1 more skill than the 60 we keep. It was left out: Tool 61. To make room for it, take out some less important lines from your CV text and read it again.",
+      `Your CV showed 1 more skill than the ${MAX_SKILLS} we keep. It was left out: Tool 61. To make room for it, take out some less important lines from your CV text and read it again.`,
     );
   });
 
   it("PU7c: a long list of names is cut after 20, and says how many more", () => {
     const names = Array.from({ length: 25 }, (_, i) => `Tool ${61 + i}`);
     const m = capMessage(cut(...names)) as string;
-    expect(m.startsWith("Your CV showed 25 more skills than the 60 we keep. These were left out: Tool 61, Tool 62,")).toBe(true);
+    expect(m.startsWith(`Your CV showed 25 more skills than the ${MAX_SKILLS} we keep. These were left out: Tool 61, Tool 62,`)).toBe(true);
     expect(m).toContain("Tool 80, and 5 more.");
     expect(m).not.toContain("Tool 81");
   });

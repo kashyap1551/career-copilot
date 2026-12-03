@@ -232,7 +232,7 @@ export default function Home() {
       )}
 
       {cvRead && confirm && built && !usingSaved && (
-        <UncitedLines lines={cvRead.lines} numbers={uncitedListLines(cvRead.lines, cvRead.result.skills, cvRead.unreadFrom)} />
+        <UncitedLines lines={cvRead.lines} numbers={uncitedListLines(cvRead.lines, cvRead.result.skills, cvRead.unreadFrom, cvRead.result.removed)} />
       )}
 
       {cvRead && confirm && built && !usingSaved && <SaveProfileButton saved={saved} built={built} />}

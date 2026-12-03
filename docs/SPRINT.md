@@ -36,6 +36,8 @@ About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next s
 
 **2026-12-03, EC-7:** a long CV is read in parts, on the page and in the baseline script (AM32); no pin moved, no AI call. pair-08 is 7 parts, the other nine pairs one part. Next: the owner's page check of pair-08 and his decisions on the 60-skill cap, the gap between parts and the DRAFT wording.
 
+**2026-12-03, EC-7c (AM33):** the owner decided the skill cap is 150 (it replaces the 2026-11-25 "keep 60"). Also: better list-line rules, at most 10 parts, R, C and Go can be kept. pair-08 is 6 parts, the other nine pairs one. No pin moved, no AI call.
+
 **Calibration run 2026-12-01T18-17-03-843Z (pairs 01 to 07, not counted, request d8d0785f78, 3,883 characters):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have; must rows 0); levels equal 7 of 7 on the range rule (strict: pair-02 stronger only because of its unsure R1); key met found 29 of 30 (lost: pair-02 R6); 34 of 34 answered; 0 thrown away; 0 429; biggest call 3,986 tokens; 4 multi-line answers, 3 met; unsure key rows where the AI said met: pair-02 R1, pair-05 R6, pair-06 R7 (not counted, keys unchanged).
 
 **2026-12-02, EC-15c:** closing notes (docs only, no pin moved). The owner's own call on the local page showed why pair-08's CV read fails: the provider answered 400 "Failed to validate JSON" (the answer failed the structured-output check; not size or rate limit; likeliest cause not proven: too many skills for the strict schema). Owner decisions AM31: keys pair-02 R1, pair-01 R2 and pair-01 R4 stay; pair-08 is diagnosed on the local page. Next: the half test by the owner, then EC-7, a fresh ten-pair baseline, one calibration run, two counted runs.

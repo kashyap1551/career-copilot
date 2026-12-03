@@ -53,8 +53,18 @@ export function flaggedCalls(
 const statusOf = (e: unknown): number | undefined =>
   typeof e === "object" && e !== null && "status" in e ? (e as { status?: number }).status : undefined;
 
+// A read that was refused before any call, with a reason that holds numbers only (EC-7c: a CV that would need too many parts).
+export class NotRead extends Error {
+  reason: string;
+  constructor(reason: string) {
+    super("not read");
+    this.reason = reason;
+  }
+}
+
 // Never the error's own message: it could carry text from a CV.
 const reasonOf = (e: unknown): string => {
+  if (e instanceof NotRead) return e.reason;
   const s = statusOf(e);
   return s === undefined ? "unexpected error" : `AI service error (status ${s})`;
 };

@@ -1,4 +1,5 @@
 import { numberLines } from "../lib/cv/numberLines";
+import { MAX_PARTS } from "../lib/cv/parts";
 import { readCvInParts } from "../lib/cv/readParts";
 import { removeContactDetails } from "../lib/cv/redact";
 import { cannedExampleReadings } from "../lib/engine/evalEveryCvCanned";
@@ -6,7 +7,7 @@ import { compareBaseline, summarizeBaseline, type AdReading, type PairBaseline }
 import { firstRefusal, hashRefusal } from "../lib/engine/evalEveryCvGuard";
 import { checkEveryCvKey } from "../lib/engine/evalEveryCvKey";
 import { baselineJson, baselineMarkdown, summaryTable, type ReportInput } from "../lib/engine/evalEveryCvReport";
-import { flaggedCalls, OVER_TOKENS, readAllPairs, type AdOutcome, type CvOutcome, type PairInput } from "../lib/engine/evalEveryCvRun";
+import { flaggedCalls, NotRead, OVER_TOKENS, readAllPairs, type AdOutcome, type CvOutcome, type PairInput } from "../lib/engine/evalEveryCvRun";
 import { savedReadingText } from "../lib/engine/evalEveryCvSave";
 import { evalFingerprint, requestHash } from "../lib/engine/evalFingerprint";
 import { loadPairKeys } from "../lib/engine/evalEveryCvStatus";
@@ -70,6 +71,7 @@ const pageLines = (cv: string) => numberLines(removeContactDetails(cv)); // exac
 // added up.
 async function readCvAsThePage(lines: string[], real: RealReaders, deps: BaselineDeps): Promise<CvOutcome> {
   const o = await readCvInParts<CvOutcome>(lines, { read: real.readCv, sleep: deps.sleep, skills: deps.skills });
+  if (o.failure?.kind === "too-many-parts") throw new NotRead(`it would need ${o.parts} parts, the most is ${MAX_PARTS}; no call was made`);
   if (o.failure?.kind === "failed") throw o.failure.error;
   if (o.parts === 1) return o.answers[0];
   const sum = (key: "inputTokens" | "outputTokens") => o.answers.reduce((n, a) => n + (a.usage?.[key] ?? 0), 0);

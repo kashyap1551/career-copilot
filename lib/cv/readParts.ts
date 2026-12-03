@@ -1,7 +1,7 @@
 import { MAX_SKILLS, type CvBuildResult, type CvRemoval, type CvSkill } from "../engine/fromCv";
 import { readNameId } from "../engine/readName";
 import type { Skill } from "../engine/types";
-import { PART_GAP_MS, splitIntoParts } from "./parts";
+import { MAX_PARTS, PART_GAP_MS, splitIntoParts } from "./parts";
 
 // EC-7: reads a CV part by part and merges the readings. The ONE path for the page (app/CvBox.tsx) and the baseline script, so the eval reads a CV
 // exactly as the page does. The reader, the sleeper and the "may I go on" question are passed in: no AI and no network in this file.
@@ -10,6 +10,7 @@ import { PART_GAP_MS, splitIntoParts } from "./parts";
 // - Parts are read one after another with PART_GAP_MS between them.
 // - Skills are merged in part order; a repeat (the same id from readNameId) keeps the first. MAX_SKILLS applies after the merge, and what it leaves
 //   out is listed as "too-many", so the page names it (lib/cv/capMessage.ts).
+// - A CV that would need more than MAX_PARTS parts is not read at all: nothing is sent.
 // - A part that fails ends the reading. What was read is kept, the lines from that part on are reported as not read. Nothing is tried again.
 
 // The body of a request to /api/cv: for line 1 it is exactly the one a short CV has always sent.
@@ -24,7 +25,7 @@ export type PartsDeps<T extends CvBuildResult> = {
 };
 
 // from, to: the page's line numbers that were not read. part: the part (from 1) the reading ended at.
-export type PartsFailure = { part: number; from: number; to: number } & ({ kind: "failed"; error: unknown } | { kind: "stopped" });
+export type PartsFailure = { part: number; from: number; to: number } & ({ kind: "failed"; error: unknown } | { kind: "stopped" } | { kind: "too-many-parts" });
 
 export type PartsOutcome<T> = { parts: number; answers: T[]; result: CvBuildResult | null; failure: PartsFailure | null };
 
@@ -59,6 +60,7 @@ function merge(answers: CvBuildResult[], skills: Skill[]): CvBuildResult {
 
 export async function readCvInParts<T extends CvBuildResult>(lines: string[], deps: PartsDeps<T>): Promise<PartsOutcome<T>> {
   const parts = splitIntoParts(lines);
+  if (parts.length > MAX_PARTS) return { parts: parts.length, answers: [], result: null, failure: { kind: "too-many-parts", part: 1, from: 1, to: lines.length } };
   const answers: T[] = [];
   let failure: PartsFailure | null = null;
 

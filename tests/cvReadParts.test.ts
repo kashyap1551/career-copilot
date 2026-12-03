@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { skills } from "@/fixtures/skills";
 import { capMessage } from "@/lib/cv/capMessage";
-import { PART_GAP_MS } from "@/lib/cv/parts";
+import { MAX_PARTS, PART_GAP_MS } from "@/lib/cv/parts";
 import { cvBody, readCvInParts } from "@/lib/cv/readParts";
 import { fromCv, MAX_SKILLS, type CvBuildResult } from "@/lib/engine/fromCv";
 
@@ -12,10 +12,12 @@ import { fromCv, MAX_SKILLS, type CvBuildResult } from "@/lib/engine/fromCv";
 //   three list lines of 20 pieces each are three parts (20 + 20 is over 30), starting at lines 1, 2 and 3.
 //   the second part is asked for exactly 25,000 ms after the first answered, the third 25,000 ms after the second.
 //   repeats across parts are one skill, the first one; they are counted as repeats.
-//   40 + 25 different skills: 60 kept (all 40 and the first 20 of the second part), 5 left out as "too-many", and capMessage says 5.
+//   100 + 55 different skills: 150 kept (all 100 and the first 50 of the second part), 5 left out as "too-many", and capMessage says 5.
 //   a part that fails ends the reading: what was read stays, lines from the failed part's first line to the last are "not read", no retry.
 
-const list = (n: number, tag: string) => Array.from({ length: n }, (_, i) => `${tag}${String(i + 1).padStart(2, "0")}`).join(", ");
+// Two letters for a number: 0 "aa", 1 "ab", ... 26 "ba". (Numbers in more than one piece would make a line no list: EC-7c.)
+const letters = (i: number) => String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
+const list = (n: number, tag: string) => Array.from({ length: n }, (_, i) => `${tag}${letters(i)}`).join(", ");
 const THREE = [list(20, "zqa"), list(20, "zqb"), list(20, "zqc")];
 
 type Item = { name: string; line: number };
@@ -72,7 +74,7 @@ describe("EC-7 B2: reading in parts", () => {
   });
 
   it("RP3: three parts, one after another, 25,000 ms apart, with progress and global line numbers", async () => {
-    const f = reader([[{ name: "zqa01", line: 1 }], [{ name: "zqb01", line: 2 }], [{ name: "zqc01", line: 3 }]]);
+    const f = reader([[{ name: "zqaaa", line: 1 }], [{ name: "zqbaa", line: 2 }], [{ name: "zqcaa", line: 3 }]]);
     const progress: number[][] = [];
     const p = readCvInParts(THREE, { skills, sleep, read: f.read, onPart: (part, total) => progress.push([part, total]) });
     await vi.advanceTimersByTimeAsync(0);
@@ -83,8 +85,8 @@ describe("EC-7 B2: reading in parts", () => {
     expect(f.calls).toHaveLength(2);
     const o = await finish(p);
     expect(f.calls.map((c) => [c.firstLine, c.lines, c.at])).toEqual([[1, [THREE[0]], 0], [2, [THREE[1]], 25_000], [3, [THREE[2]], 50_000]]);
-    expect(o.result?.skills.map((s) => [s.name, s.line])).toEqual([["zqa01", 1], ["zqb01", 2], ["zqc01", 3]]);
-    expect(o.result?.unlisted.map((u) => u.id)).toEqual(["new:zqa01", "new:zqb01", "new:zqc01"]);
+    expect(o.result?.skills.map((s) => [s.name, s.line])).toEqual([["zqaaa", 1], ["zqbaa", 2], ["zqcaa", 3]]);
+    expect(o.result?.unlisted.map((u) => u.id)).toEqual(["new:zqaaa", "new:zqbaa", "new:zqcaa"]);
     expect(o.answers).toHaveLength(3);
     expect(o.failure).toBeNull();
     expect(progress).toEqual([[1, 3], [2, 3], [3, 3]]);
@@ -94,25 +96,26 @@ describe("EC-7 B2: reading in parts", () => {
     const f = reader([
       [{ name: "Rope splicing", line: 1 }, { name: "SQL", line: 1 }],
       [{ name: "rope splicing", line: 2 }],
-      [{ name: "SQL skills", line: 3 }, { name: "zqc01", line: 3 }],
+      [{ name: "SQL skills", line: 3 }, { name: "zqcaa", line: 3 }],
     ]);
     const o = await finish(readCvInParts(THREE, { skills, sleep, read: f.read }));
-    expect(o.result?.skills.map((s) => [s.name, s.line])).toEqual([["Rope splicing", 1], ["SQL", 1], ["zqc01", 3]]);
+    expect(o.result?.skills.map((s) => [s.name, s.line])).toEqual([["Rope splicing", 1], ["SQL", 1], ["zqcaa", 3]]);
     expect(o.result?.duplicates).toBe(2);
     expect(o.result?.removed).toEqual([]);
   });
 
-  it("RP5: the 60-skill cap applies after the merge, and the existing message names what was left out", async () => {
-    const two = [list(40, "zra"), list(25, "zrb")];
-    const names = (tag: string, n: number, line: number) => Array.from({ length: n }, (_, i) => ({ name: `${tag}${String(i + 1).padStart(2, "0")}`, line }));
-    const f = reader([names("zra", 40, 1), names("zrb", 25, 2)]);
+  // AM33: the cap is 150. 100 + 55 different skills are 5 over it. In two letters: the 50th of the second part is "bx", the five after it by, bz, ca, cb, cc.
+  it("RP5: the skill cap applies after the merge, and the existing message names what was left out", async () => {
+    const two = [list(100, "zra"), list(55, "zrb")];
+    const names = (tag: string, n: number, line: number) => Array.from({ length: n }, (_, i) => ({ name: `${tag}${letters(i)}`, line }));
+    const f = reader([names("zra", 100, 1), names("zrb", 55, 2)]);
     const o = await finish(readCvInParts(two, { skills, sleep, read: f.read }));
-    expect(MAX_SKILLS).toBe(60);
-    expect(o.result?.skills).toHaveLength(60);
-    expect(o.result?.skills[59].name).toBe("zrb20");
-    expect(o.result?.removed.map((r) => [r.name, r.line, r.why])).toEqual(["zrb21", "zrb22", "zrb23", "zrb24", "zrb25"].map((n) => [n, 2, "too-many"]));
-    expect(o.result?.unlisted).toHaveLength(60);
-    expect(capMessage(o.result!.removed)).toContain("5 more skills than the 60 we keep. These were left out: zrb21, zrb22, zrb23, zrb24, zrb25.");
+    const left = ["zrbby", "zrbbz", "zrbca", "zrbcb", "zrbcc"];
+    expect(o.result?.skills).toHaveLength(MAX_SKILLS);
+    expect(o.result?.skills[MAX_SKILLS - 1].name).toBe("zrbbx");
+    expect(o.result?.removed.map((r) => [r.name, r.line, r.why])).toEqual(left.map((n) => [n, 2, "too-many"]));
+    expect(o.result?.unlisted).toHaveLength(MAX_SKILLS);
+    expect(capMessage(o.result!.removed)).toContain(`5 more skills than the ${MAX_SKILLS} we keep. These were left out: ${left.join(", ")}.`);
   });
 
   it("RP6: a skill a part left out at its own cap, but another part kept, is not reported as left out; one left out twice is named once", async () => {
@@ -129,10 +132,10 @@ describe("EC-7 B2: reading in parts", () => {
   });
 
   it("RP7: the middle part fails: the first part stays, lines 2 to 3 are not read, nothing is tried again and no third part is asked for", async () => {
-    const f = reader([[{ name: "zqa01", line: 1 }]], { 2: new Error("boom") });
+    const f = reader([[{ name: "zqaaa", line: 1 }]], { 2: new Error("boom") });
     const o = await finish(readCvInParts(THREE, { skills, sleep, read: f.read }));
     expect(f.calls).toHaveLength(2);
-    expect(o.result?.skills.map((s) => s.name)).toEqual(["zqa01"]);
+    expect(o.result?.skills.map((s) => s.name)).toEqual(["zqaaa"]);
     expect(o.failure).toMatchObject({ kind: "failed", part: 2, from: 2, to: 3 });
     expect(o.parts).toBe(3);
     expect(vi.getTimerCount()).toBe(0);
@@ -140,7 +143,7 @@ describe("EC-7 B2: reading in parts", () => {
 
   it("RP8: a 429 on part 2: the same, and the error with its status is handed back", async () => {
     const busy = Object.assign(new Error("busy"), { status: 429 });
-    const f = reader([[{ name: "zqa01", line: 1 }]], { 2: busy });
+    const f = reader([[{ name: "zqaaa", line: 1 }]], { 2: busy });
     const o = await finish(readCvInParts(THREE, { skills, sleep, read: f.read }));
     expect(f.calls).toHaveLength(2);
     expect(o.failure?.kind === "failed" && o.failure.error).toBe(busy);
@@ -156,7 +159,7 @@ describe("EC-7 B2: reading in parts", () => {
   });
 
   it("RP10: told to stop before part 2 (after the wait): part 2 is never asked for", async () => {
-    const f = reader([[{ name: "zqa01", line: 1 }]]);
+    const f = reader([[{ name: "zqaaa", line: 1 }]]);
     let allowed = true;
     const p = readCvInParts(THREE, { skills, sleep, read: f.read, mayContinue: () => allowed });
     await vi.advanceTimersByTimeAsync(1000);
@@ -168,9 +171,35 @@ describe("EC-7 B2: reading in parts", () => {
   });
 
   it("RP11: a part that cites a line of another part is not believed", async () => {
-    const f = reader([[], [{ name: "zqa01", line: 1 }], []]);
+    const f = reader([[], [{ name: "zqaaa", line: 1 }], []]);
     const o = await finish(readCvInParts(THREE, { skills, sleep, read: f.read }));
     expect(o.result?.skills).toEqual([]);
     expect(o.result?.removed.map((r) => [r.line, r.why])).toEqual([[1, "line-out-of-range"]]);
+  });
+
+  // EC-7c item 3: each of these lines has 20 pieces, so each is a part of its own. 10 lines: 10 parts. 11 lines: 11 parts, one too many.
+  const long = (n: number) => Array.from({ length: n }, (_, i) => list(20, `zp${String.fromCharCode(97 + i)}`));
+
+  it("RP12: 10 parts are read", async () => {
+    expect(MAX_PARTS).toBe(10);
+    const f = reader([]);
+    const p = readCvInParts(long(10), { skills, sleep, read: f.read });
+    await vi.advanceTimersByTimeAsync(20 * PART_GAP_MS);
+    const o = await p;
+    expect(f.calls).toHaveLength(10);
+    expect(o.parts).toBe(10);
+    expect(o.failure).toBeNull();
+  });
+
+  it("RP13: 11 parts: nothing is read at all: no call, no wait, no progress; the number of parts is handed back", async () => {
+    const f = reader([]);
+    const progress: number[] = [];
+    const o = await readCvInParts(long(11), { skills, sleep, read: f.read, onPart: (part) => progress.push(part) });
+    expect(f.calls).toEqual([]);
+    expect(progress).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(o.parts).toBe(11);
+    expect(o.result).toBeNull();
+    expect(o.failure).toMatchObject({ kind: "too-many-parts", from: 1, to: 11 });
   });
 });

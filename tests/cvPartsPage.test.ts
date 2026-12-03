@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import UncitedLines from "@/app/UncitedLines";
-import { notReadMessage, partProgress, UNCITED_HOW, uncitedIntro } from "@/lib/cv/partMessages";
+import { notReadMessage, partProgress, tooManyPartsMessage, UNCITED_HOW, uncitedIntro } from "@/lib/cv/partMessages";
 
 // EC-7 parts B3 and B4: the DRAFT words, the list under the confirm box, and the page wiring (checked as source: no browser). Invented lines.
 
@@ -34,6 +34,20 @@ describe("EC-7: the DRAFT words", () => {
     expect(UNCITED_HOW).toBe(
       "Reading the same text again normally gives the same result. To get skills from these lines, paste only them into the CV box and press 'Send for reading'. That new reading holds only what it finds in the pasted lines, and it replaces the reading on this page.",
     );
+  });
+});
+
+describe("EC-7c: a CV that would need too many parts", () => {
+  it("PW9: the DRAFT words", () => {
+    expect(tooManyPartsMessage(11)).toBe(
+      "This CV is too long to read in one go: it would need 11 parts, and the most is 10. Nothing was sent. Shorten it and press 'Send for reading' again.",
+    );
+  });
+
+  it("PW10: the CV box shows them", () => {
+    const box = code("app/CvBox.tsx");
+    expect(box).toContain('failure?.kind === "too-many-parts"');
+    expect(box).toContain("setError(tooManyPartsMessage(outcome.parts))");
   });
 });
 
@@ -70,6 +84,7 @@ describe("EC-7: the wiring", () => {
     expect(confirm).toBeGreaterThan(0);
     expect(uncited).toBeGreaterThan(confirm);
     expect(save).toBeGreaterThan(uncited);
-    expect(page).toContain("uncitedListLines(cvRead.lines, cvRead.result.skills, cvRead.unreadFrom)");
+    // EC-7c (approved by the owner): the removed items go too, so a line whose skills the cap cut is not named.
+    expect(page).toContain("uncitedListLines(cvRead.lines, cvRead.result.skills, cvRead.unreadFrom, cvRead.result.removed)");
   });
 });

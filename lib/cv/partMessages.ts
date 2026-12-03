@@ -1,5 +1,6 @@
 // EC-7: the words about reading a long CV in parts. DRAFT wording, all of it: the owner approves it (listed in docs/PLAN-EVERY-CV.md, EC-7).
 // Pure text.
+import { MAX_PARTS } from "./parts";
 
 // While a CV of more than one part is being read.
 export const partProgress = (part: number, total: number) => `Reading part ${part} of ${total}... A long CV is read in parts, so this can take a minute or more.`;
@@ -7,6 +8,10 @@ export const partProgress = (part: number, total: number) => `Reading part ${par
 // When the reading ended before the last part: which lines were not read.
 export const notReadMessage = (part: number, total: number, from: number, to: number) =>
   `Only part of your CV was read: ${from === to ? `line ${from} was` : `lines ${from} to ${to} were`} not read (reading stopped at part ${part} of ${total}). The skills shown come only from the lines before them. Nothing is tried again by itself. To read the whole CV again, wait a minute, then press 'Send for reading'.`;
+
+// Before anything is sent, when the CV would need more parts than the most that are read (EC-7c).
+export const tooManyPartsMessage = (needed: number) =>
+  `This CV is too long to read in one go: it would need ${needed} parts, and the most is ${MAX_PARTS}. Nothing was sent. Shorten it and press 'Send for reading' again.`;
 
 const numberList = (n: number[]) => (n.length === 1 ? `line ${n[0]}` : `lines ${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
 

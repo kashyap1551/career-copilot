@@ -455,7 +455,8 @@ describe("EC-0b part 5: --dry", () => {
 // between them. Each fake part answers with one skill on its own line and 2,000 + 1,500 tokens: the pair's CV call holds 6,000 + 4,500.
 
 describe("EC-7: the baseline reads a long CV in parts", () => {
-  const listLine = (tag: string) => Array.from({ length: 20 }, (_, i) => `${tag}${String(i + 1).padStart(2, "0")}`).join(", ");
+  const letters = (i: number) => String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
+  const listLine = (tag: string) => Array.from({ length: 20 }, (_, i) => `${tag}${letters(i)}`).join(", ");
   const LONG_CV = [listLine("zva"), listLine("zvb"), listLine("zvc")].join("\n");
 
   function parted(args: string[], fail: Record<number, unknown> = {}) {
@@ -489,7 +490,7 @@ describe("EC-7: the baseline reads a long CV in parts", () => {
     expect(w.sleeps.slice(0, 2)).toEqual([25_000, 25_000]);
     expect(w.sleeps).toHaveLength(3);
     const saved = JSON.parse(w.files.get(`${r.runFolder}/pair-01/cv-reading.json`) as string);
-    expect(saved.reading.skills.map((s: { name: string; line: number }) => [s.name, s.line])).toEqual([["zva01", 1], ["zvb01", 2], ["zvc01", 3]]);
+    expect(saved.reading.skills.map((s: { name: string; line: number }) => [s.name, s.line])).toEqual([["zvaaa", 1], ["zvbaa", 2], ["zvcaa", 3]]);
     expect(saved.tokens).toEqual({ input: 6000, output: 4500 });
     const json = JSON.parse(w.files.get(`${r.runFolder}/baseline.json`) as string);
     expect(json.tokens.calls[0]).toMatchObject({ pair: "pair-01", kind: "cv", input: 6000, output: 4500 });
@@ -511,6 +512,18 @@ describe("EC-7: the baseline reads a long CV in parts", () => {
     expect(r.exitCode).toBe(1);
     expect(firstLines).toEqual([1, 2, 3, 1, 2, 3]);
     expect(w.err.join("")).toContain("pair-01: the CV read failed (AI service error (status 502))");
+    expect(w.files.has(`${r.runFolder}/pair-01/cv-reading.json`)).toBe(false);
+    expect(w.files.has(`${r.runFolder}/pair-02/cv-reading.json`)).toBe(true);
+  });
+
+  // EC-7c item 3: 11 lines of 20 pieces are 11 parts, one over the most (10).
+  it("BP6: a CV that would need 11 parts is written down as failed without a call; the next pair is read", async () => {
+    const eleven = Array.from({ length: 11 }, (_, i) => listLine(`zv${String.fromCharCode(97 + i)}`)).join("\n");
+    const w = world({ cvText: (id) => (id === "pair-01" ? eleven : CV_TEXT) });
+    const r = await baselineMain(deps(w, ["--pairs=pair-01,pair-02"], { env: REAL() }));
+    expect(r.exitCode).toBe(1);
+    expect(w.calls).toEqual(["cv:4", `ad:${AD_TEXT.length}`]); // pair-02 only
+    expect(w.err.join("")).toContain("pair-01: the CV read failed (it would need 11 parts, the most is 10; no call was made)");
     expect(w.files.has(`${r.runFolder}/pair-01/cv-reading.json`)).toBe(false);
     expect(w.files.has(`${r.runFolder}/pair-02/cv-reading.json`)).toBe(true);
   });

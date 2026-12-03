@@ -17,8 +17,10 @@ import { fromCv } from "@/lib/engine/fromCv";
 //   heading-like: no comma, at most 60 characters, followed by a longer line. A part never ends directly after one: it moves on (at most 3 in a row).
 //   a single line over a limit is its own part (with its heading, if it has one).
 
-// "n01, n02, ..." — n invented pieces; the tag keeps lines apart.
-const list = (n: number, tag = "k") => Array.from({ length: n }, (_, i) => `${tag}${String(i + 1).padStart(2, "0")}`).join(", ");
+// Two letters for a number: 0 "aa", 1 "ab", ... 26 "ba". (Numbers in more than one piece would make a line no list: EC-7c.)
+const letters = (i: number) => String.fromCharCode(97 + Math.floor(i / 26)) + String.fromCharCode(97 + (i % 26));
+// "kaa, kab, ..." — n invented pieces; the tag keeps lines apart.
+const list = (n: number, tag = "k") => Array.from({ length: n }, (_, i) => `${tag}${letters(i)}`).join(", ");
 // A line with no comma that is too long to be a heading (over 60 characters).
 const PROSE = "Looked after the invented paper boats in the harbour museum every single week";
 const shape = (lines: string[]) => splitIntoParts(lines).map((p) => [p.firstLine, p.lines.length]);

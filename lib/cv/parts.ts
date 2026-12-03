@@ -6,9 +6,11 @@ import { MAX_CV_LINES } from "./limits";
 // FIRST VALUES, to tune from real readings (the owner decided them 2026-12-03). All the numbers of the split are here, in one place.
 export const MAX_ITEMS_PER_PART = 30; // the estimated skills of one part
 export const MAX_PART_CHARS = 6_000; // the characters of one part (half of the whole CV limit)
-export const PART_GAP_MS = 25_000; // the wait between two parts, for the AI service's allowance of tokens a minute
+export const MAX_PARTS = 10; // a CV that would need more parts is not read at all (EC-7c)
+export const PART_GAP_MS = 25_000; // the wait between two parts on the page, for the AI service's allowance of tokens a minute
 const LIST_MIN_PIECES = 6; // a list-like line has at least this many comma pieces
 const LIST_MAX_AVG_PIECE_CHARS = 35; // ...whose average length is at most this
+const LIST_MAX_DIGIT_PIECES = 1; // ...of which at most this many hold a digit (grants and posts hold years and amounts)
 const PLAIN_LINE_ESTIMATE = 0.5; // the estimated skills of a line that is not list-like
 const HEADING_MAX_CHARS = 60; // a heading-like line is at most this long
 const MAX_HEADINGS_MOVED = 3; // how many heading-like lines at the end of a part move on with the next line
@@ -16,6 +18,7 @@ const MAX_HEADINGS_MOVED = 3; // how many heading-like lines at the end of a par
 const PAIRS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 
 // The pieces of a line between the commas that are outside a pair of brackets; trimmed, empty ones left out. A bracket with no partner protects nothing.
+// A comma between two digits is a thousands separator ("85,000") and does not cut.
 export function commaPieces(line: string): string[] {
   const inside = new Set<number>();
   const open: number[] = [];
@@ -33,7 +36,7 @@ export function commaPieces(line: string): string[] {
   const pieces: string[] = [];
   let start = 0;
   for (let i = 0; i <= line.length; i++) {
-    if (i < line.length && (line[i] !== "," || inside.has(i))) continue;
+    if (i < line.length && (line[i] !== "," || inside.has(i) || (/\d/.test(line[i - 1] ?? "") && /\d/.test(line[i + 1] ?? "")))) continue;
     const piece = line.slice(start, i).trim();
     if (piece !== "") pieces.push(piece);
     start = i + 1;
@@ -41,10 +44,11 @@ export function commaPieces(line: string): string[] {
   return pieces;
 }
 
-// A line that looks like a list of skills: many short comma pieces and no sentence end inside. A publication line has sentence ends, so it is not one.
+// A line that looks like a list of skills: many short comma pieces, few of them with a digit, and no sentence end inside. A publication line has
+// sentence ends and a grant line has years and amounts, so they are not.
 export function isListLike(line: string): boolean {
   const pieces = commaPieces(line);
-  if (pieces.length < LIST_MIN_PIECES || line.includes(". ")) return false;
+  if (pieces.length < LIST_MIN_PIECES || line.includes(". ") || pieces.filter((p) => /\d/.test(p)).length > LIST_MAX_DIGIT_PIECES) return false;
   return pieces.reduce((n, p) => n + p.length, 0) / pieces.length <= LIST_MAX_AVG_PIECE_CHARS;
 }
 
@@ -88,10 +92,10 @@ export function firstLineOf(body: unknown, count: number): number | null {
   return raw;
 }
 
-// The list-like lines from which no skill was taken (EC-7), as the page's line numbers. Lines from `unreadFrom` on were not read at all: they have
-// their own message and are not named here.
-export function uncitedListLines(lines: string[], skills: { line: number }[], unreadFrom?: number): number[] {
-  const cited = new Set(skills.map((s) => s.line));
+// The list-like lines from which no skill was taken (EC-7), as the page's line numbers. A line whose skills were returned but cut by the cap counts
+// as taken: there only the cap message speaks (EC-7c). Lines from `unreadFrom` on were not read at all: they have their own message.
+export function uncitedListLines(lines: string[], skills: { line: number }[], unreadFrom?: number, removed: { line: number; why: string }[] = []): number[] {
+  const cited = new Set([...skills, ...removed.filter((r) => r.why === "too-many")].map((s) => s.line));
   return lines.flatMap((l, i) => {
     const n = i + 1;
     return (unreadFrom === undefined || n < unreadFrom) && !cited.has(n) && isListLike(l) ? [n] : [];
