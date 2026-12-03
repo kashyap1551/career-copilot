@@ -156,6 +156,32 @@ test("S9: on a wide screen only the evidence note and the skill-list box stand r
   await checkIsBelow(page, "You write SQL queries.", "You can care for wounds.");
 });
 
+// ST-8b: no flash on reload. Every script FILE is answered empty, so the page's own code never runs: what is seen at the first check after load can
+// only come from the small script in the page head.
+test("S10: a kept choice that differs from the system is there before the page's own code runs", async ({ page, context }) => {
+  await context.route("**/_next/static/**/*.js", (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
+  await context.addInitScript((k) => window.localStorage.setItem(k, "light"), KEY);
+  await page.emulateMedia({ colorScheme: "dark" });
+  const response = await page.goto("/");
+  expect(await background(page)).toBe(LIGHT);
+  expect(response!.headers()["content-security-policy"]).toBeUndefined(); // there is no policy that would have to allow the script
+});
+
+test("S12: with nothing kept, an unknown value or blocked storage, the head script leaves the system's colours", async ({ page, context }) => {
+  await context.route("**/_next/static/**/*.js", (route) => route.fulfill({ contentType: "application/javascript", body: "" }));
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  expect(await background(page)).toBe(DARK);
+  await page.evaluate((k) => window.localStorage.setItem(k, "purple"), KEY);
+  await page.reload();
+  expect(await background(page)).toBe(DARK);
+  await context.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } });
+  });
+  await page.reload();
+  expect(await background(page)).toBe(DARK);
+});
+
 // ST-8b: the same places with a long report (made-up lines): many rows on the left, then the check, "Not judged" and "Check this yourself" below.
 test("S11: a long report keeps the same places, and nothing stands under the requirements on the right only", async ({ page, api }, info) => {
   api.answer("/api/cv", () => cvAnswer());

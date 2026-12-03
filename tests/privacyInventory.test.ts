@@ -45,6 +45,9 @@ import { MemoryStore } from "@/lib/saved/store";
 //       lib/saved/idbStore.ts (:52) and nowhere else; `localStorage`, `document.cookie`, `cookies(`, `Set-Cookie`, `set-cookie`: 0.
 //  I3 (ST-8, hand-updated with the owner's approval): the top bar (app/TopBar.tsx) links "/demo" and "/privacy"; the progress strip
 //       (app/ProgressStrip.tsx) links the four sections of the same page: "#cv", "#job-ad", "#profile", "#report".
+//  I3, I5, I6 (ST-8b, hand-updated with the owner's approval): app/layout.tsx puts ONE tiny script in the page head, which reads the kept Light/Dark
+//       choice before the first paint. `<script` code lines: exactly 1, in app/layout.tsx (`next/script` stays 0). `localStorage`: 2 lines in
+//       app/theme.ts (the page's store and the script's text). The keys are unchanged.
 //  I6   package.json "dependencies" are exactly the 8 names @ai-sdk/groq, ai, mammoth, next, pdfjs-dist, react, react-dom, zod; no dependency or
 //       devDependency name contains analytics, insights, posthog, plausible, gtag, mixpanel, amplitude, sentry, datadog, umami, hotjar, fullstory
 //       or segment; code lines of app/: `next/script`, `<script`, `@vercel/`, `gtag(`: 0.
@@ -143,9 +146,11 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(code.length).toBeGreaterThan(1000); // the scope really was read
     const zero = [
       /fetch\(/, /globalThis\.fetch/, /window\.fetch/, /new Request\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/,
-      /<form/, /<img/, /<iframe/, /<script/, /next\/script/, /next\/image/, /https?:\/\//,
+      /<form/, /<img/, /<iframe/, /next\/script/, /next\/image/, /https?:\/\//,
     ];
     for (const re of zero) expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
+    const scripts = matching(code, /<script/); // ST-8b: the theme script of the page head, and nothing else
+    expect(perFile(scripts), where(scripts).join("\n")).toEqual({ "app/layout.tsx": 1 });
 
     const bare = matching(code, /\bfetch\b/);
     expect(perFile(bare), where(bare).join("\n")).toEqual({ "app/accessFetch.ts": 2 });
@@ -199,7 +204,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     const idb = matching(code, /indexedDB/);
     expect(perFile(idb), where(idb).join("\n")).toEqual({ "lib/saved/idbStore.ts": 1 });
     const local = matching(code, /localStorage/); // ST-8: the theme choice, and the sentence of the privacy page about it
-    expect(perFile(local), where(local).join("\n")).toEqual({ "app/theme.ts": 1, "lib/privacy/messages.ts": 1 });
+    expect(perFile(local), where(local).join("\n")).toEqual({ "app/theme.ts": 2, "lib/privacy/messages.ts": 1 });
     for (const re of [/document\.cookie/, /cookies\(/, /Set-Cookie/, /set-cookie/]) {
       expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
     }
@@ -212,7 +217,8 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     const names = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)];
     expect(names.filter((n) => banned.test(n))).toEqual([]);
     const appCode = codeLines(walk("app").filter(isSource));
-    for (const re of [/next\/script/, /<script/, /@vercel\//, /gtag\(/]) expect(where(matching(appCode, re)), `pattern ${re}`).toEqual([]);
+    for (const re of [/next\/script/, /@vercel\//, /gtag\(/]) expect(where(matching(appCode, re)), `pattern ${re}`).toEqual([]);
+    expect(perFile(matching(appCode, /<script/))).toEqual({ "app/layout.tsx": 1 }); // ST-8b: the theme script of the page head
   });
 
   it("I7: outside app/api, the app imports only the access constants from lib/ai, and never the AI library or a Groq address", () => {

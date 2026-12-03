@@ -68,6 +68,10 @@ export const getThemeSnapshot = (): ThemeChoice => readTheme();
 // The server cannot know the choice: it draws "System", and the kept choice is shown right after.
 export const getThemeServerSnapshot = (): ThemeChoice => "system";
 
-// A kept choice is applied as soon as this code arrives in the browser. (The privacy tests allow no inline script, so a person whose choice differs
-// from the system can see the system's colours for a moment after a reload.)
+// ST-8b: the one script of the page head (app/layout.tsx). It runs before the first paint, so a kept choice that differs from the system never shows
+// the system's colours first. It only reads the kept choice; anything else, or a storage that throws, leaves the system's colours. One line on
+// purpose, and built from the same two names as the functions above.
+export const THEME_BEFORE_PAINT = `try{var t=window.localStorage.getItem("${STORAGE_KEY}");if(t==="light"||t==="dark")document.documentElement.setAttribute("${ATTRIBUTE}",t)}catch(e){}`;
+
+// The same choice again as soon as this code arrives in the browser.
 applyTheme(readTheme(), pageRoot());
