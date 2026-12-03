@@ -23,7 +23,8 @@ async function toReport(page: Page, api: { answer: (p: string, f: () => ReturnTy
 }
 
 // ST-8 (hand-updated with the owner's approval): the product name is larger on the first screen, 44px on a wide screen and 32px on a phone (before: 32 and 26).
-test("L1: a header band across the screen with a drawn mark, a big title and a lede", async ({ page }) => {
+// ST-8b (hand-updated with the owner's approval): the brand is shown once, in the top bar; the big title has no drawing.
+test("L1: a header band across the screen with a big title and a lede, the drawn mark only in the top bar", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("main > header");
   const box = (await header.boundingBox())!;
@@ -31,7 +32,8 @@ test("L1: a header band across the screen with a drawn mark, a big title and a l
   expect(await style(header, "background-color", "border-bottom-width")).toEqual(["rgb(255, 255, 255)", "1px"]);
   const title = page.getByRole("heading", { level: 1, name: "Career Co-pilot" });
   expect(await style(title, "font-size", "font-weight")).toEqual([phone(page) ? "32px" : "44px", "700"]);
-  await expect(title.locator("svg[aria-hidden]")).toHaveCount(1);
+  await expect(title.locator("svg")).toHaveCount(0);
+  await expect(page.locator(".topbar .brand svg[aria-hidden]")).toHaveCount(1);
   expect(await style(header.getByText("Add your CV, confirm your profile, paste a job ad, and see where you stand."), "font-size", "color")).toEqual(["18px", MUTED]);
 });
 

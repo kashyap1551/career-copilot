@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import BrandMark from "./BrandMark";
 import DemoEntry from "./DemoEntry";
 import ProgressStrip from "./ProgressStrip";
 import { currentStep } from "./shell";
@@ -215,10 +214,7 @@ export default function Home() {
     <main className="flex flex-1 flex-col">
       <header className="site-header">
         <div className="shell flex flex-col gap-5">
-          <h1 className="title flex items-center gap-3">
-            <BrandMark />
-            Career Co-pilot
-          </h1>
+          <h1 className="title">Career Co-pilot</h1>
           <p className="lede">
             Add your CV, confirm your profile, paste a job ad, and see where you stand.
           </p>
