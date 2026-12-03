@@ -17,7 +17,7 @@ A test fails on any console error, any page error, and any `/api` call it did no
 - **Pictures to look through:** `npm run e2e` and then `npm run e2e:sheets` make `e2e/screenshots/review-desktop.png` and `review-phone.png` (and `before-*.png` when `e2e/screenshots-before/` holds the unstyled pictures).
 - If a run seems to show an old style, delete the `.next` folder and run again: one build was seen to keep old CSS.
 
-- **Real-size pictures:** `npm run e2e:crops` writes `e2e/screenshots/review-crops/desktop/` (first screen, CV and confirm card, report) and `phone/` (first screen, report). `e2e/look.e2e.ts` measures the sizes, the header band, the report rows and the quiet delete action.
+- **Real-size pictures:** `npm run e2e:crops` writes `e2e/screenshots/review-crops/desktop/` (first screen, CV and confirm card, report) and `phone/` (first screen, report), and `send/` with exactly four pictures to pass on: `desktop-top.png`, `desktop-confirm.png`, `desktop-report.png` and `phone-all.png` (the three phone pictures side by side). `send/` is emptied first; the ST-6b crops are kept once as `st6b-*.png`. `e2e/look.e2e.ts` measures the sizes, the header band, the report rows and the quiet delete action.
 
 ## What the specs cover beyond the manual check
 
