@@ -25,24 +25,24 @@ const button = "btn btn-secondary";
 function SkillRow({ s, checked, onToggle }: { s: CvSkill; checked: boolean; onToggle: () => void }) {
   return (
     <li>
-      <label className="tick-row small flex items-start gap-3">
+      <label className="tick-row flex items-start gap-3">
         <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5" />
         <span className="min-w-0">
           <span className="font-medium">{s.name}</span>{" "}
-          <span className="muted">
+          <span className="muted small">
             (CV line {s.line}
             {s.listed ? "" : `; ${UNLISTED_TAG}`})
           </span>
           {s.closeMatch && (
             <>
               <br />
-              <span className="muted">
+              <span className="muted small">
                 {closeMatchLine(s.name, skills.find((k) => k.id === s.skillId)?.name ?? s.skillId)}
               </span>
             </>
           )}
           <br />
-          <span className="quote mt-1 block">&ldquo;{s.quote}&rdquo;</span>
+          <span className="quote small mt-1 block">&ldquo;{s.quote}&rdquo;</span>
         </span>
       </label>
     </li>
@@ -96,8 +96,8 @@ export default function ConfirmBox({
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold">Add a skill by hand</h3>
+      <div className="optional flex flex-col gap-2">
+        <h3>Add a skill by hand</h3>
         <p className="muted small">
           A skill added by hand has no CV line, so it does not count. To make it count, add a line about it to
           your CV text above and press &ldquo;Send for reading&rdquo; again.
@@ -118,8 +118,8 @@ export default function ConfirmBox({
         </ul>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold">Skills you are learning</h3>
+      <div className="optional flex flex-col gap-2">
+        <h3>Skills you are learning</h3>
         <div className="flex flex-wrap gap-2">
           <input aria-label="Skill you are learning" value={progName} onChange={(e) => setProgName(e.target.value)} placeholder="Skill name" className={field} />
           <input aria-label="Expected date" type="date" value={progDate} onChange={(e) => setProgDate(e.target.value)} className={field} />
@@ -137,14 +137,14 @@ export default function ConfirmBox({
         </ul>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <h3 className="font-semibold">What the job should be judged against</h3>
+      <div className="optional with-note flex flex-col gap-6">
+        <h3>What the job should be judged against</h3>
         <p className="muted small">
           Set only what you want judged. Anything you leave empty stays &ldquo;not judged&rdquo; in the report.
         </p>
 
-        <div className="small flex flex-col gap-1">
-          <span className="font-medium">Languages</span>
+        <div className="optional flex flex-col gap-2">
+          <span className="optional-title">Languages</span>
           <div className="flex flex-wrap gap-2">
             <select aria-label="Language" value={langCode} onChange={(e) => setLangCode(e.target.value)} className={field}>
               {LANGUAGES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
@@ -164,13 +164,14 @@ export default function ConfirmBox({
           </ul>
         </div>
 
-        <label className="small flex flex-col gap-1">
-          <span className="font-medium">Cities you can work in (separate with commas)</span>
+        <label className="optional flex flex-col gap-2">
+          <span className="optional-title">Cities you can work in (separate with commas)</span>
           <input value={confirm.cities} onChange={(e) => set({ cities: e.target.value })} placeholder="Berlin, Manchester" className={field} />
         </label>
 
-        <fieldset className="small flex flex-wrap items-center gap-2">
-          <legend className="font-medium">Work modes you accept</legend>
+        <div className="optional">
+        <fieldset className="flex flex-wrap items-center gap-2">
+          <legend className="optional-title mb-2">Work modes you accept</legend>
           {MODES.map(([m, n]) => (
             <label key={m} className="tick-row flex items-center gap-2">
               <input
@@ -182,14 +183,15 @@ export default function ConfirmBox({
             </label>
           ))}
         </fieldset>
+        </div>
 
-        <div className="flex flex-wrap gap-4">
-          <label className="small flex flex-col gap-1">
-            <span className="font-medium">Years of experience (total)</span>
+        <div className="optional flex flex-wrap gap-4">
+          <label className="flex flex-col gap-2">
+            <span className="optional-title">Years of experience (total)</span>
             <input value={confirm.years} onChange={(e) => set({ years: e.target.value })} inputMode="numeric" placeholder="e.g. 3" className={`${field} w-32`} />
           </label>
-          <label className="small flex flex-col gap-1">
-            <span className="font-medium">Available from</span>
+          <label className="flex flex-col gap-2">
+            <span className="optional-title">Available from</span>
             <input type="date" value={confirm.availableFrom} onChange={(e) => set({ availableFrom: e.target.value })} className={field} />
           </label>
         </div>

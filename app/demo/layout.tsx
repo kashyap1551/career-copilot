@@ -11,8 +11,8 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
         role="status"
         className="small sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-[var(--warn-line)] bg-[var(--warn-bg)] px-4 py-3"
       >
-        <p className="flex-1 font-medium">{DEMO_BANNER}</p>
-        <Link href="/" prefetch={false} className="btn btn-secondary">
+        <p className="max-w-[var(--measure)] flex-1 font-medium">{DEMO_BANNER}</p>
+        <Link href="/" prefetch={false} className="btn btn-secondary ml-auto">
           {DEMO_EXIT}
         </Link>
       </div>

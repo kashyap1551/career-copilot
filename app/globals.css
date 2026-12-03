@@ -38,6 +38,17 @@
   --radius-card: 12px;
   --radius-control: 8px;
   --shadow: 0 1px 2px rgb(26 26 25 / 0.05);
+
+  /* the type scale. Nothing on the page is smaller than 13px. */
+  --text-body: 1rem; /* 16px: body, labels, fields */
+  --text-small: 0.875rem; /* 14px: notices, fine print, quiet titles */
+  --leading-small: 1.55;
+  --measure: 30em; /* the longest line of fine print: about 65 characters of ordinary text (65ch gave up to 90) */
+  --text-lede: 1.125rem; /* 18px */
+  --text-group: 1rem; /* 16px semibold: titles of groups inside cards */
+  --text-card: 1.25rem; /* 20px semibold: titles of cards */
+  --text-title: 2rem; /* 32px: the page title; 26px on a phone */
+  --text-title-phone: 1.625rem;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -145,13 +156,24 @@
   }
 
   .title {
-    font-size: 1.75rem;
-    font-weight: 650;
+    font-size: var(--text-title-phone);
+    font-weight: 700;
     letter-spacing: -0.01em;
   }
 
+  @media (min-width: 40rem) {
+    .title {
+      font-size: var(--text-title);
+    }
+  }
+
+  .lede {
+    color: var(--muted);
+    font-size: var(--text-lede);
+  }
+
   .section-title {
-    font-size: 1.25rem;
+    font-size: var(--text-card);
     font-weight: 600;
   }
 
@@ -160,7 +182,33 @@
   }
 
   .small {
-    font-size: 0.875rem;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+
+  p.small,
+  ul.small,
+  div.callout p {
+    max-width: var(--measure);
+  }
+
+  /* the first screen's header: a white band across the whole screen; its column lines up with the cards below */
+  .site-header {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--card);
+  }
+
+  @media (min-width: 40rem) {
+    .site-header {
+      padding-block: 2.5rem 2rem;
+    }
+  }
+
+  .column {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
   }
 
   /* a white card; the one in use (it holds the focus) gets a thin accent edge on the left */
@@ -168,7 +216,6 @@
     min-width: 0;
     padding: 1.25rem 1rem;
     border: 1px solid var(--line-soft);
-    border-left-width: 3px;
     border-radius: var(--radius-card);
     background: var(--card);
     box-shadow: var(--shadow);
@@ -181,7 +228,19 @@
   }
 
   .card:focus-within {
-    border-left-color: var(--accent);
+    border-left: 3px solid var(--accent);
+    padding-left: calc(1rem - 2px);
+  }
+
+  @media (min-width: 40rem) {
+    .card:focus-within {
+      padding-left: calc(1.5rem - 2px);
+    }
+  }
+
+  /* a fold-out that is closed is one line: a slim card */
+  details.card {
+    padding-block: 0.75rem;
   }
 
   /* buttons */
@@ -232,14 +291,29 @@
     text-underline-offset: 2px;
   }
 
-  .btn-danger {
-    border-color: var(--danger);
-    background: var(--card);
+  /* text actions: no box, 44px to touch, underlined when pointed at or focused */
+  .btn-text,
+  .btn-text-danger {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .btn-text {
+    color: var(--ink);
+  }
+
+  .btn-text-danger {
     color: var(--danger);
   }
 
-  .btn-danger:hover:not(:disabled) {
-    background: var(--gap-bg);
+  .btn-text:hover,
+  .btn-text:focus-visible,
+  .btn-text-danger:hover,
+  .btn-text-danger:focus-visible {
+    text-decoration: underline;
   }
 
   .link {
@@ -255,7 +329,14 @@
     border-left: 3px solid var(--line-strong);
     border-radius: var(--radius-control);
     background: var(--card);
-    font-size: 0.875rem;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+
+  /* a notice that is one paragraph keeps its box across the card and its lines short */
+  p.callout {
+    max-width: none;
+    padding-right: max(1rem, calc(100% - var(--measure)));
   }
 
   .callout-warn {
@@ -309,6 +390,24 @@
   }
 
   /* status colours; the level words stay beside them */
+  /* the confirm box: what is optional is quieter, under a hairline */
+  .optional {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  /* in the group with wide spacing, the note stays with its title (8px, as in the other groups) */
+  .with-note > h3 + p {
+    margin-top: -1rem;
+  }
+
+  .optional > h3,
+  .optional-title {
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;
@@ -321,16 +420,128 @@
     overflow-wrap: anywhere;
   }
 
-  /* one row of the report */
+  /* the report: a band with the verdict, then rows under hairlines (no box inside the card) */
+  .report-band {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: -1.25rem -1rem 0.5rem;
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+    background: var(--accent-tint);
+  }
+
+  .report-band > p.font-semibold {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .report-band .chip {
+    border: 1px solid currentColor;
+    padding: 0.5rem 0.875rem;
+    font-size: var(--text-lede);
+  }
+
+  .report-band .chip svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .report h3 {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line-strong);
+    font-size: var(--text-group);
+  }
+
+  .report .callout {
+    border-width: 0 0 0 3px;
+    border-radius: 0;
+  }
+
   .row {
     display: flex;
     min-width: 0;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0.75rem;
-    border: 1px solid var(--line-soft);
-    border-radius: var(--radius-control);
+    padding-block: 1rem;
     overflow-wrap: anywhere;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .row:last-child {
+    padding-bottom: 0;
+  }
+
+  .row .verdict {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .row .chip {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .row .detail {
+    display: block;
+    max-width: var(--measure);
+    color: var(--muted);
+  }
+
+  .row .detail-cited {
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--line-strong);
+  }
+
+  @media (min-width: 40rem) {
+    .report-band {
+      margin: -1.5rem -1.5rem 0.5rem;
+      padding: 1.5rem;
+    }
+
+    /* the status chip stands to the left of the requirement and its CV line; the order of the text is unchanged */
+    .row-judged {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 0.5rem 1rem;
+      align-items: start;
+    }
+
+    .row-judged .need {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .row-judged .verdict {
+      display: contents;
+    }
+
+    .row-judged .chip {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      justify-self: start;
+    }
+
+    .row-judged .detail {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+
+  /* on a wide screen the report may be wider than the other cards */
+  @media (min-width: 60rem) {
+    .report {
+      align-self: center;
+      width: min(56rem, calc(100vw - 2rem));
+    }
   }
 
   /* the privacy page: an article that is easy to read */

@@ -99,12 +99,46 @@ export async function snap(page: Page, info: TestInfo, name: string) {
 }
 
 // ST-1: the layout rules, at every screenshot. No sideways scroll; text in boxes and fields at least 16px (the CV box is 14px monospace, as asked);
-// on the phone every tick box has a touch area at least 44px high (its label).
+// on the phone every tick box has a touch area at least 44px high (its label). ST-6b: no text anywhere below 13px; paragraphs of fine print (14px)
+// have loose lines (1.55) and no line of more than 75 real characters (about 65 asked); a button looks pale exactly when it is disabled.
 export async function goodLayout(page: Page, state: string) {
   // Against the real width of the screen: on a phone the browser WIDENS the page to hold what sticks out, so the page's own width says nothing.
   const found = await page.evaluate((screenWidth) => {
     const seen = (el: Element) => el.checkVisibility();
+    const px = (el: Element, name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
+    const opacity = (el: Element | null): number => (el ? Number(getComputedStyle(el).opacity) * opacity(el.parentElement) : 1);
+    const said = (el: Element) => (el.textContent ?? "").trim().slice(0, 30);
+    const ownText = [...document.querySelectorAll("body *")].filter((el) => !el.closest("svg") && seen(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim() !== ""));
+    const fine = [...document.querySelectorAll("p")].filter((el) => seen(el) && px(el, "font-size") === 14 && said(el) !== "");
     return {
+      tinyText: ownText.filter((el) => px(el, "font-size") < 13).map(said),
+      tightLines: fine.filter((el) => px(el, "line-height") < 14 * 1.54).map(said),
+      longLines: fine
+        .map((el) => {
+          // the real characters on each drawn line of this paragraph
+          const lines = new Map<number, number>();
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+            for (let i = 0; i < node.textContent!.length; i++) {
+              const range = document.createRange();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const rect = range.getClientRects()[0];
+              if (rect) lines.set(Math.round(rect.top / 6), (lines.get(Math.round(rect.top / 6)) ?? 0) + 1);
+            }
+          }
+          return { longest: Math.max(0, ...lines.values()), text: said(el) };
+        })
+        .filter((p) => p.longest > 75)
+        .map((p) => `${p.longest}: ${p.text}`),
+      wrongPale: [...document.querySelectorAll("button, label[for=cv-file]")]
+        .filter(seen)
+        .filter((el) => {
+          const input = el.matches("label") ? document.getElementById((el as HTMLLabelElement).htmlFor) : el;
+          const off = (input as HTMLButtonElement).disabled || el.getAttribute("aria-disabled") === "true";
+          return off !== opacity(el) < 1;
+        })
+        .map(said),
       sideways: Math.max(0, document.documentElement.scrollWidth - screenWidth),
       smallText: [...document.querySelectorAll("input:not([type=checkbox]):not([type=file]), textarea, select")]
         .filter((el) => seen(el) && el.id !== "cv-text" && parseFloat(getComputedStyle(el).fontSize) < 16)
@@ -115,7 +149,7 @@ export async function goodLayout(page: Page, state: string) {
           : 0,
     };
   }, page.viewportSize()!.width);
-  expect(found, `layout of ${state}`).toEqual({ sideways: 0, smallText: [], smallTicks: 0 });
+  expect(found, `layout of ${state}`).toEqual({ sideways: 0, smallText: [], smallTicks: 0, tinyText: [], tightLines: [], longLines: [], wrongPale: [] });
 }
 
 // Everything a person can read or hear on the page: the visible text (white space collapsed), every aria-label, alt, title and placeholder, the text

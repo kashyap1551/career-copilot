@@ -45,16 +45,18 @@ export default function ReportView({
   const couldNotJudgeAmber = couldNotJudgeNote(report.unlistedRequirements);
   const checkRows = checkYourselfRows(report.checkYourself, notCounted);
   return (
-    <section className="card stack">
-      <h2 className="section-title">{title}</h2>
-      <p className="font-semibold">Fit: <span className={`chip tone-${toneOfLabel(report.fitLabel)}`}><ToneIcon tone={toneOfLabel(report.fitLabel)} />{report.fitLabel}</span></p>
-      <p>{report.explanation}</p>
-      <p className="small">
-        Must-haves met: {report.counts.mustsMet} of {report.counts.mustsTotal}. Nice-to-haves met:{" "}
-        {report.counts.nicesMet} of {report.counts.nicesTotal}.
-        {couldNotJudgeText ? ` ${couldNotJudgeText}` : ""}
-        {notCountedText ? ` ${notCountedText}` : ""}
-      </p>
+    <section className="card report flex min-w-0 flex-col gap-6">
+      <div className="report-band">
+        <h2 className="section-title">{title}</h2>
+        <p className="font-semibold">Fit: <span className={`chip tone-${toneOfLabel(report.fitLabel)}`}><ToneIcon tone={toneOfLabel(report.fitLabel)} />{report.fitLabel}</span></p>
+        <p>{report.explanation}</p>
+        <p className="small">
+          Must-haves met: {report.counts.mustsMet} of {report.counts.mustsTotal}. Nice-to-haves met:{" "}
+          {report.counts.nicesMet} of {report.counts.nicesTotal}.
+          {couldNotJudgeText ? ` ${couldNotJudgeText}` : ""}
+          {notCountedText ? ` ${notCountedText}` : ""}
+        </p>
+      </div>
       <p className="muted small">{note}</p>
 
       {couldNotJudgeAmber && <p className="callout callout-warn">{couldNotJudgeAmber}</p>}
@@ -87,16 +89,16 @@ export default function ReportView({
         return (
           <div key={kind}>
             <h3 className="font-semibold">{kind === "must" ? "Must-haves" : "Nice-to-haves"}</h3>
-            <ul className="mt-2 flex flex-col gap-3">
+            <ul className="flex flex-col">
               {rows.map((r, i) => (
-                <li key={i} className="row">
-                  <p className="quote small">&ldquo;{r.quote}&rdquo;</p>
-                  <p className="small">
+                <li key={i} className="row row-judged">
+                  <p className="need">&ldquo;{r.quote}&rdquo;</p>
+                  <p className="verdict small">
                     <span className={`chip tone-${toneOfStatus(r.status)}`}>
                       <ToneIcon tone={toneOfStatus(r.status)} />
                       {r.status === "met" ? "Met" : r.status === "unlisted" ? "Could not judge" : "Missing"}
                     </span>{" "}
-                    &mdash; {r.detail}
+                    <span className={r.status === "met" ? "detail detail-cited" : "detail"}>&mdash; {r.detail}</span>
                   </p>
                 </li>
               ))}
@@ -108,11 +110,11 @@ export default function ReportView({
       {report.aiRows && report.aiRows.length > 0 && (
         <div>
           <h3 className="font-semibold">{AI_BLOCK_TITLE}</h3>
-          <ul className="mt-2 flex flex-col gap-3">
+          <ul className="flex flex-col">
             {report.aiRows.map((r, i) => (
               <li key={i} className="row">
-                <p className="quote small">&ldquo;{r.quote}&rdquo;</p>
-                <p className="small">{r.text}</p>
+                <p>&ldquo;{r.quote}&rdquo;</p>
+                <p className="detail detail-cited small">{r.text}</p>
               </li>
             ))}
           </ul>

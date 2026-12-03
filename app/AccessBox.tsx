@@ -34,7 +34,7 @@ export default function AccessBox({ source }: { source: AccessSource }) {
     <div className="callout callout-warn flex flex-col gap-2">
       {ui.source === source && ui.message && <p role="alert">{ui.message}</p>}
       <div className="flex flex-wrap items-end gap-2">
-        <label htmlFor={id} className="font-medium">
+        <label htmlFor={id} className="text-base font-medium">
           {ACCESS_LABEL}
         </label>
         <input

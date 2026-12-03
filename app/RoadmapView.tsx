@@ -13,18 +13,18 @@ export default function RoadmapView({ box }: { box: RoadmapBox }) {
   if (!hasNote && !hasPartA && !hasPartB) return null; // nothing saved: no box
 
   return (
-    <section aria-label={WHAT_TO_LEARN} className="card stack small">
-      <p className="font-semibold">{WHAT_TO_LEARN}</p>
+    <section aria-label={WHAT_TO_LEARN} className="card stack">
+      <p className="section-title">{WHAT_TO_LEARN}</p>
       {hasNote && <p className={quiet}>{box.noProfile}</p>}
       {hasPartA && (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {box.partA.map((line, i) => (
             <li key={`${i}-${line}`}>{line}</li>
           ))}
         </ul>
       )}
       {hasPartB && (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {box.partB.map((line, i) => (
             <li key={`${i}-${line}`}>{line}</li>
           ))}

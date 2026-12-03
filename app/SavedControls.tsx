@@ -27,7 +27,7 @@ import { NO_ADS, type Saved } from "./useSaved";
 // without a click. (Opening a saved ad, in app/page.tsx, calls no save function at all.)
 
 const button = "btn btn-secondary";
-const danger = "btn btn-danger"; // "delete everything": an outline in the danger colour
+const danger = "btn-text-danger"; // "delete everything": a quiet text action in the danger colour
 const quiet = "muted small";
 
 // The status line (one place for all messages about saving). A message about a profile is shown only while that same
@@ -233,14 +233,14 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
   }
 
   return (
-    <div className="small flex flex-wrap items-center gap-2">
+    <div className="small flex flex-wrap items-center gap-x-4 gap-y-1">
       {confirming ? (
         <>
           {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>}
           <button className={danger} onClick={onDeleteAll}>
             Yes, delete everything
           </button>
-          <button className={button} onClick={() => setConfirming(false)}>
+          <button className="btn-text" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </>
@@ -345,8 +345,8 @@ export function SavedAdsList({
   }
 
   return (
-    <div className="card stack small">
-      <p className="font-semibold">Saved ads</p>
+    <div className="card stack">
+      <p className="section-title">Saved ads</p>
       {view.note && <p className={quiet}>{view.note}</p>}
       {notice && (
         <ul className={`list-disc pl-5 ${quiet}`}>

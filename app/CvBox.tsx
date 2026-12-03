@@ -154,7 +154,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
       <p className="callout callout-warn">
         Testing only: use a made-up CV for now, not a real one.
       </p>
-      <p className="small font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
+      <p className="font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
       <div className="flex flex-wrap items-center gap-3">
         <input
           id="cv-file"
@@ -183,7 +183,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
         </p>
       )}
 
-      <label htmlFor="cv-text" className="small font-medium">
+      <label htmlFor="cv-text" className="font-medium">
         Your CV text (what was read from the file, or paste it here)
       </label>
       <textarea
@@ -200,7 +200,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
 
       {lines.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="small font-medium">What will be sent ({lines.length} lines, {sentChars.toLocaleString("en-US")} characters)</p>
+          <p className="font-medium">What will be sent ({lines.length} lines, {sentChars.toLocaleString("en-US")} characters)</p>
           <pre tabIndex={0} className="code-box max-h-64 overflow-auto">
             {lines.map((l, i) => `${i + 1}: ${l}`).join("\n")}
           </pre>
@@ -214,7 +214,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
             {LINK_PRIVACY_NOTICE}
           </Link>
         </p>
-        <label className="tick-row small flex items-center gap-3">
+        <label className="tick-row flex items-center gap-3">
           <input type="checkbox" checked={acknowledged} onChange={onTick} />
           {CV_TICK}
         </label>

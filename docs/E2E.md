@@ -17,6 +17,8 @@ A test fails on any console error, any page error, and any `/api` call it did no
 - **Pictures to look through:** `npm run e2e` and then `npm run e2e:sheets` make `e2e/screenshots/review-desktop.png` and `review-phone.png` (and `before-*.png` when `e2e/screenshots-before/` holds the unstyled pictures).
 - If a run seems to show an old style, delete the `.next` folder and run again: one build was seen to keep old CSS.
 
+- **Real-size pictures:** `npm run e2e:crops` writes `e2e/screenshots/review-crops/desktop/` (first screen, CV and confirm card, report) and `phone/` (first screen, report). `e2e/look.e2e.ts` measures the sizes, the header band, the report rows and the quiet delete action.
+
 ## What the specs cover beyond the manual check
 
 `e2e/flows.e2e.ts`: the page loads; paste, preview, read and confirm a CV; a long CV in parts, with progress, with a failing part, with the tick removed and with the first screen left during the read; read an ad and see the report; the AI switched off; the keyboard alone.

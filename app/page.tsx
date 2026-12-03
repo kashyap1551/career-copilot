@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import BrandMark from "./BrandMark";
 import DemoEntry from "./DemoEntry";
 import { AD_INFO_LINE, LINK_PRIVACY, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { skills } from "@/fixtures/skills";
@@ -204,15 +205,22 @@ export default function Home() {
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
 
   return (
-    <main className="page">
-      <header className="flex flex-col gap-3">
-        <h1 className="title">Career Co-pilot</h1>
-        <p className="muted">
-          Add your CV, confirm your profile, paste a job ad, and see where you stand.
-        </p>
+    <main className="flex flex-1 flex-col">
+      <header className="site-header">
+        <div className="column flex flex-col gap-4">
+          <h1 className="title flex items-center gap-3">
+            <BrandMark />
+            Career Co-pilot
+          </h1>
+          <p className="lede">
+            Add your CV, confirm your profile, paste a job ad, and see where you stand.
+          </p>
 
-        <DemoEntry />
+          <DemoEntry />
+        </div>
       </header>
+
+      <div className="page">
 
       <SavedOffer
         saved={saved}
@@ -242,7 +250,7 @@ export default function Home() {
       <SavedDeleteAll saved={saved} onForget={() => setUsingSaved(null)} onWipe={dropCheck} />
       <SavedStatus saved={saved} currentKey={profile ? profileKey(profile) : null} />
 
-      <details className="card small">
+      <details className="card">
         <summary className="py-1 font-semibold">Or type a list of skills instead</summary>
         <div className="mt-3 flex flex-col gap-3">
           <label htmlFor="skills" className="font-medium">
@@ -356,7 +364,7 @@ export default function Home() {
           />
 
           <section className="card stack">
-            <h2 className="font-semibold">What the AI read</h2>
+            <h2 className="section-title">What the AI read</h2>
 
             {result.removed.length > 0 && (
               <div className="muted small">
@@ -410,6 +418,7 @@ export default function Home() {
           {LINK_PRIVACY}
         </Link>
       </footer>
+      </div>
     </main>
   );
 }
