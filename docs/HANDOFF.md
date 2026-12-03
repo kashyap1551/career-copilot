@@ -5,7 +5,7 @@
 - **Fingerprints:** baseline of the ten pairs is now e4282037e8 (split settings with SPLIT_RULES_VERSION "1"). The saved run 2026-11-26T15-07-57-782Z is refused, and b14b634c57 no longer applies. No pinned hash moved.
 - **EC-7, EC-7c, EC-7d built (AM32, AM33):** a long CV is read in parts; skill cap 150; at most 10 parts; R, C, Go can be kept. pair-08: 6 parts; the other nine pairs: one part. The baseline's next-part estimate is 170 output tokens a skill (pair-08 parts: 2,520 to 6,594).
 - **Next steps (each needs the OWNER's go):** (1) a fresh baseline of ALL ten pairs (about 25 calls): `npm run every-cv:baseline -- --fingerprint`, then the real run with the four EXPECT values it prints and EVERY_CV_GO=yes; (2) one calibration run on all ten, not counted: EXPECT_CHECK_REQUEST_HASH=d8d0785f78 EXPECT_CHECK_INSTRUCTIONS_LEN=3883 EVERY_CV_GO=yes npm run eval-check -- --calibration --confirm=all; (3) two counted runs on different days.
-- **Open:** the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run). The top block of docs/PLAN-EVERY-CV.md still shows the older values (40 a skill, 03f97c916b).
+- **Open:** the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
 - **Read first:** docs/PLAN-EVERY-CV.md (top block, section 10 EC-7 and EC-7c, row AM33), then docs/DECISIONS.md (last lines).
 
 Scope: the Career Co-pilot is for anyone, in any country. English and German are the two languages tested so far (German because the owner can check it, not because the product targets Germany).

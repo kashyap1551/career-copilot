@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "verify": "tsx scripts/verify.ts",
     "test": "vitest run",
     "report": "tsx scripts/report.ts",
     "eval": "tsx scripts/eval.ts",
