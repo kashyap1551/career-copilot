@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* "Clean and calm". The ONE place for the look: colours, type, space and the shared component classes. Decoration only: no rule here adds a word
+/* "Clean and calm", and from ST-8 softer and deeper: rounder cards, a layered shadow, more air, pills, a dark mode. The ONE place for the look: colours, type, space and the shared component classes. Decoration only: no rule here adds a word
    (no `content` with text) and none changes the case of text. The colour pairs are checked by scripts/contrast.ts (tests/contrast.test.ts). */
 
 :root {
@@ -35,9 +35,10 @@
   --error-bg: #fbeeec;
   --error-ink: #7d261d;
 
-  --radius-card: 12px;
-  --radius-control: 8px;
-  --shadow: 0 1px 2px rgb(26 26 25 / 0.05);
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow: 0 1px 2px rgb(26 26 25 / 0.04), 0 4px 8px -4px rgb(26 26 25 / 0.06), 0 16px 32px -18px rgb(26 26 25 / 0.18);
+  --shadow-lift: 0 1px 2px rgb(26 26 25 / 0.1), 0 8px 18px -10px rgb(26 26 25 / 0.35);
 
   /* the type scale. Nothing on the page is smaller than 13px. */
   --text-body: 1rem; /* 16px: body, labels, fields */
@@ -89,6 +90,7 @@
     --error-ink: #f7bbb1;
 
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+    --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px -10px rgb(0 0 0 / 0.8);
   }
 }
 
@@ -124,6 +126,7 @@
   --error-ink: #f7bbb1;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px -10px rgb(0 0 0 / 0.8);
 }
 
 @theme inline {
@@ -158,6 +161,7 @@
   h2,
   h3 {
     line-height: 1.2;
+    letter-spacing: -0.005em;
   }
 
   /* no lonely last word */
@@ -183,6 +187,22 @@
     background: var(--card);
     color: var(--ink);
     font-size: 1rem;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+
+  input:not([type="checkbox"]):not([type="file"]):hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--accent);
+  }
+
+  input:not([type="checkbox"]):not([type="file"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-tint);
   }
 
   textarea {
@@ -239,7 +259,7 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 2rem;
   }
 
   @media (min-width: 68.75rem) {
@@ -251,6 +271,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
+      column-gap: 1.5rem;
     }
 
     /* what stands above the report outside a card (the save button and its note) keeps a readable line */
@@ -272,17 +293,17 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 2rem;
     width: 100%;
     max-width: 44rem;
     margin-inline: auto;
-    padding: 2rem 1rem 3rem;
+    padding: 2.5rem 1rem 4rem;
   }
 
   .title {
     font-size: var(--text-title-phone);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
 
   @media (min-width: 40rem) {
@@ -299,6 +320,7 @@
   .section-title {
     font-size: var(--text-card);
     font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .muted {
@@ -479,36 +501,37 @@
     margin-inline: auto;
   }
 
-  /* a white card; the one in use (it holds the focus) gets a thin accent edge on the left */
+  /* a card; the one in use (it holds the focus) gets a teal edge and a soft halo */
   .card {
     min-width: 0;
-    padding: 1.25rem 1rem;
+    padding: 1.5rem 1rem;
     border: 1px solid var(--line-soft);
     border-radius: var(--radius-card);
     background: var(--card);
     box-shadow: var(--shadow);
+    transition: border-color 150ms;
   }
 
   @media (min-width: 40rem) {
     .card {
-      padding: 1.5rem;
+      padding: 2rem;
     }
   }
 
   .card:focus-within {
-    border-left: 3px solid var(--accent);
-    padding-left: calc(1rem - 2px);
-  }
-
-  @media (min-width: 40rem) {
-    .card:focus-within {
-      padding-left: calc(1.5rem - 2px);
-    }
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 3px var(--accent-tint),
+      var(--shadow);
   }
 
   /* a fold-out that is closed is one line: a slim card */
   details.card {
     padding-block: 0.75rem;
+  }
+
+  details.card > summary:hover {
+    color: var(--accent);
   }
 
   /* buttons */
@@ -527,7 +550,22 @@
     text-wrap: balance;
     transition:
       background-color 150ms,
-      border-color 150ms;
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+
+  .btn:hover:not(:disabled) {
+    box-shadow: var(--shadow-lift);
+  }
+
+  .btn:active:not(:disabled) {
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
   }
 
   .btn-primary {
@@ -548,6 +586,7 @@
   }
 
   .btn-secondary:hover:not(:disabled) {
+    border-color: var(--accent);
     background: var(--accent-tint);
   }
 
@@ -647,6 +686,16 @@
     border-radius: var(--radius-control);
   }
 
+  .tick-row {
+    transition:
+      border-color 150ms,
+      background-color 150ms;
+  }
+
+  .tick-row:hover {
+    border-color: var(--accent);
+  }
+
   .tick-row:has(input:checked) {
     border-color: var(--accent);
     background: var(--accent-tint);
@@ -677,8 +726,8 @@
     gap: 0.375rem;
     min-width: 0;
     max-width: 100%;
-    padding: 0.125rem 0.625rem;
-    border-radius: var(--radius-control);
+    padding: 0.125rem 0.75rem;
+    border-radius: 999px;
     font-weight: 600;
     overflow-wrap: anywhere;
   }
@@ -688,8 +737,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    margin: -1.25rem -1rem 0.5rem;
-    padding: 1.25rem 1rem;
+    margin: -1.5rem -1rem 0.5rem;
+    padding: 1.5rem 1rem;
     border-bottom: 1px solid var(--line-soft);
     border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
     background: var(--accent-tint);
@@ -765,8 +814,8 @@
 
   @media (min-width: 40rem) {
     .report-band {
-      margin: -1.5rem -1.5rem 0.5rem;
-      padding: 1.5rem;
+      margin: -2rem -2rem 0.5rem;
+      padding: 2rem;
     }
 
     /* the status chip stands to the left of the requirement and its CV line; the order of the text is unchanged */
