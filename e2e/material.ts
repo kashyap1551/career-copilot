@@ -66,3 +66,20 @@ export function partAnswer(call: Call): Answer {
 
 export const emptyReading: Answer = { json: { skills: [], removed: [], duplicates: 0, unlisted: [] } };
 export const noCode: Answer = { status: 401, json: { error: ACCESS_DENIED_MESSAGE } };
+
+// Very long names with no place to break, to see that nothing runs off a phone screen.
+const LONG_WORD = "Harbourmasterassistant".repeat(5);
+export const LONG_AD = [`${LONG_WORD} at ${LONG_WORD} Ltd`, `You know ${LONG_WORD}.`, "You write SQL queries."].join("\n");
+
+export function longAdAnswer(): Answer {
+  const extraction: ExtractedAd = {
+    ...EXTRACTION,
+    title: LONG_WORD,
+    company: `${LONG_WORD} Ltd`,
+    requirements: [
+      { quote: `You know ${LONG_WORD}.`, importance: "must", skills: [{ name: LONG_WORD.slice(0, 55) }] },
+      { quote: "You write SQL queries.", importance: "must", skills: [{ name: "SQL" }] },
+    ],
+  };
+  return { json: { ...buildJob(extraction, LONG_AD, skills, { id: "pasted-ad", source: null }), extraction } };
+}

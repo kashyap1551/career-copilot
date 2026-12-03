@@ -16,6 +16,8 @@ import type { ExtractedAd } from "@/lib/schemas/job";
 import type { SavedProfile } from "@/lib/saved/types";
 import type { Skill } from "@/lib/engine/types";
 import { openedReadings, rankedAdRows } from "./savedAdRows";
+import { toneOfLabel } from "./tone";
+import ToneIcon from "./ToneIcon";
 import { NO_ADS, type Saved } from "./useSaved";
 
 // 6.1 part 3b: the profile controls on the page, in the style of the existing page. Display and wiring only: every decision
@@ -343,8 +345,8 @@ export function SavedAdsList({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
-      <p className="font-medium">Saved ads</p>
+    <div className="card stack small">
+      <p className="font-semibold">Saved ads</p>
       {view.note && <p className={quiet}>{view.note}</p>}
       {notice && (
         <ul className={`list-disc pl-5 ${quiet}`}>
@@ -353,14 +355,19 @@ export function SavedAdsList({
           ))}
         </ul>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {view.rows.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-col">
+          <li key={r.id} className="flex flex-wrap items-center gap-2 border-t border-[var(--line-soft)] pt-3">
+            <div className="flex min-w-0 flex-1 basis-60 flex-col items-start gap-1">
               <span>
                 {r.titleLine} <span className={quiet}>({r.date})</span>
               </span>
-              {r.levelLine && <span>{r.levelLine}</span>}
+              {r.levelLine && (
+                <span className={`chip tone-${toneOfLabel(r.levelText ?? "")}`}>
+                  <ToneIcon tone={toneOfLabel(r.levelText ?? "")} />
+                  {r.levelLine}
+                </span>
+              )}
               {r.namedReason && <span className={quiet}>{r.namedReason}</span>}
               {r.oldReadingLine && <span className={quiet}>{r.oldReadingLine}</span>}
               {r.errorLine && <span className={quiet}>{r.errorLine}</span>}

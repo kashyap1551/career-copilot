@@ -100,20 +100,21 @@ export async function snap(page: Page, info: TestInfo, name: string) {
 
 // ST-1: the layout rules, at every screenshot. No sideways scroll; text in boxes and fields at least 16px (the CV box is 14px monospace, as asked);
 // on the phone every tick box has a touch area at least 44px high (its label).
-async function goodLayout(page: Page, state: string) {
-  const found = await page.evaluate(() => {
+export async function goodLayout(page: Page, state: string) {
+  // Against the real width of the screen: on a phone the browser WIDENS the page to hold what sticks out, so the page's own width says nothing.
+  const found = await page.evaluate((screenWidth) => {
     const seen = (el: Element) => el.checkVisibility();
     return {
-      sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      sideways: Math.max(0, document.documentElement.scrollWidth - screenWidth),
       smallText: [...document.querySelectorAll("input:not([type=checkbox]):not([type=file]), textarea, select")]
         .filter((el) => seen(el) && el.id !== "cv-text" && parseFloat(getComputedStyle(el).fontSize) < 16)
         .map((el) => el.id || el.tagName),
       smallTicks:
-        window.innerWidth < 500
+        screenWidth < 500
           ? [...document.querySelectorAll("input[type=checkbox]")].filter(seen).filter((el) => (el.closest("label") ?? el).getBoundingClientRect().height < 44).length
           : 0,
     };
-  });
+  }, page.viewportSize()!.width);
   expect(found, `layout of ${state}`).toEqual({ sideways: 0, smallText: [], smallTicks: 0 });
 }
 

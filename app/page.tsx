@@ -324,7 +324,7 @@ export default function Home() {
                   readAd();
                 }}
                 disabled={loading}
-                className="rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40"
+                className="btn btn-secondary"
               >
                 Read it again with the AI
               </button>
@@ -339,8 +339,8 @@ export default function Home() {
               report.kind === "cv" && plan ? (
                 <CheckBox key={generation} plan={plan} checked={checked} generation={generation} hasProfile={profile !== null} onChecked={onChecked} />
               ) : report.kind === "list" && list.lines.some((l) => !l.listed) ? (
-                <div className="text-sm">
-                  <p className="font-medium">On your list, not in our skill list yet:</p>
+                <div className="callout">
+                  <p className="font-semibold">On your list, not in our skill list yet:</p>
                   <ul className="list-disc pl-5">
                     {list.lines
                       .filter((l) => !l.listed)
@@ -355,11 +355,11 @@ export default function Home() {
             }
           />
 
-          <section className="flex flex-col gap-3">
-            <h2 className="mt-4 font-semibold">What the AI read</h2>
+          <section className="card stack">
+            <h2 className="font-semibold">What the AI read</h2>
 
             {result.removed.length > 0 && (
-              <div className="text-sm text-zinc-600 dark:text-zinc-400">
+              <div className="muted small">
                 <p>
                   {result.removed.length} {result.removed.length === 1 ? "item" : "items"} removed
                   because a check failed:
@@ -375,20 +375,20 @@ export default function Home() {
             )}
 
             {result.moved.length > 0 && (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="muted small">
                 {result.moved.length} {result.moved.length === 1 ? "line" : "lines"} moved to
                 &ldquo;check this yourself&rdquo; because it couldn&apos;t be checked.
               </p>
             )}
 
             {result.unlisted.length > 0 && (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="muted small">
                 Not in our skill list yet: {result.unlisted.map((s) => s.name).join(", ")}.
               </p>
             )}
 
             {closeLines.length > 0 && (
-              <ul className="list-disc pl-5 text-sm text-zinc-600 dark:text-zinc-400">
+              <ul className="muted small list-disc pl-5">
                 {closeLines.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -396,8 +396,8 @@ export default function Home() {
             )}
 
             <details>
-              <summary className="cursor-pointer text-sm">The checked reading as JSON</summary>
-              <pre className="mt-2 whitespace-pre-wrap break-words rounded bg-zinc-100 p-3 text-sm dark:bg-zinc-900">
+              <summary className="small py-2">The checked reading as JSON</summary>
+              <pre tabIndex={0} className="code-box mt-2 max-h-96 overflow-auto">
                 {JSON.stringify(result.job, null, 2)}
               </pre>
             </details>

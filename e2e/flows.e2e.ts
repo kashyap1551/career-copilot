@@ -3,9 +3,9 @@ import { PAUSED_MESSAGE, PAUSED_STATUS } from "../lib/ai/enabled";
 import { notReadMessage, partProgress, UNCITED_HOW, uncitedIntro } from "../lib/cv/partMessages";
 import { splitIntoParts } from "../lib/cv/parts";
 import { CV_TICK, LINK_PRIVACY } from "../lib/privacy/messages";
-import { AD, adAnswer, CV, cvAnswer, emptyReading, LONG_CV, partAnswer, sentLines } from "./material";
+import { AD, adAnswer, CV, cvAnswer, emptyReading, LONG_AD, LONG_CV, longAdAnswer, partAnswer, sentLines } from "./material";
 import { adBox, cvBox, pasteAndReadAd, pasteAndSendCv, readAd, sendCv, tick } from "./steps";
-import { expect, scan, snap, storageNames, test } from "./support";
+import { expect, goodLayout, scan, snap, storageNames, test } from "./support";
 
 // AU-4: the six flows of the whole page, with every AI answer faked.
 
@@ -145,6 +145,21 @@ test("4: paste an ad: the requirements and the report", async ({ page, context, 
   await snap(page, info, "08-ad-report");
   await scan(page, info, "08-ad-report");
   console.log(`storage | ${info.project.name} | after flow 4 | ${JSON.stringify(await storageNames(page, context))}`);
+});
+
+test("4b: very long names wrap: nothing runs off the screen, in the report, the saved ad and the roadmap", async ({ page, api }) => {
+  api.answer("/api/cv", () => cvAnswer());
+  api.answer("/api/read", () => longAdAnswer());
+  await page.goto("/");
+  await pasteAndSendCv(page);
+  await expect(page.getByText(/2 skills found/)).toBeVisible();
+  await pasteAndReadAd(page, LONG_AD);
+  await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await goodLayout(page, "long report");
+  await page.getByRole("button", { name: "Save this ad" }).click();
+  await expect(page.getByRole("button", { name: "Open" })).toBeVisible();
+  await page.getByText("The checked reading as JSON").press("Enter"); // opened with the keyboard: no wait for the screen to settle
+  await goodLayout(page, "long saved ad");
 });
 
 test("5: the AI is switched off: the friendly message, for the CV and for the ad", async ({ page, api, guard }, info) => {
