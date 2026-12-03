@@ -657,6 +657,11 @@ From EC-4b (no new sentence; notes for the approval):
 - (ii) `CHECK_NOT_CHECKED` is shown before the click too and reads as past tense: decide at approval.
 - (iii) Known limit: a check always takes the first 30 open requirements (musts first); a second click sends the same 30; the rest stay "not judged".
 
+From ST-8 (the page shell; all DRAFT):
+- `lib/shell/wording.ts`: `TOP_DEMO` (the top bar's demo link), `STEP_CV`, `STEP_PROFILE`, `STEP_AD`, `STEP_REPORT` (the progress strip), `THEME_LIGHT`, `THEME_DARK`, `THEME_SYSTEM` (the theme buttons). The top bar also shows the product name and `LINK_PRIVACY` again.
+- `lib/privacy/messages.ts`: `CLAIM_C18` (the Light/Dark choice kept in this browser).
+- Note for the approval: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM` and `TAB_ONLY_DONE` (app/deleteAll.ts) do not name the Light/Dark choice, which that button now removes too (`CLAIM_C18` says so); and `CLAIM_C9` does not name it either. No sentence was changed.
+
 Known limits of the check eval (EC-5):
 - The eval runs the route in this process, so it measures the model's time plus our code, not Vercel's network or time limit; one real click on the deployed site is timed later.
 - The caps of 30 requirements and 120 entries (EC-8a: the entries are CV lines) drop the rest; the report shows, for each pair, how many entries the cap dropped and how many open requirements stay not judged.

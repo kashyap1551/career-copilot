@@ -9,6 +9,13 @@ npm run e2e             # builds, starts the server, runs everything
 
 A test fails on any console error, any page error, and any `/api` call it did not answer. Screenshots go to `e2e/screenshots/<desktop|phone>/` (not committed). The accessibility scan stores today's counts of serious and critical findings in `e2e/axe-baseline.json` and fails only when a count goes up; `UPDATE_AXE_BASELINE=1 npm run e2e` writes the file again (do that only when a count went down).
 
+## Dark mode and the page shell (ST-8)
+
+- `npm run e2e` runs four projects: `desktop`, `phone`, `desktop-dark` and `phone-dark` (a dark system). The dark ones use the same stored words and accessibility counts, and never write them. `e2e/look.e2e.ts` pins the light colours, so it runs in the light projects only.
+- `e2e/shell.e2e.ts`: the top bar, Light / Dark / System (kept, removed, blocked storage, "Yes, delete everything"), no bar and no writing on the demo, the progress strip, the wide report.
+- Dark pictures: `E2E_SCHEME=dark npm run e2e:crops` and `E2E_SCHEME=dark npm run e2e:sheets`.
+- Colours: `npx tsx scripts/contrast.ts` prints every pair in both modes; the dark tokens are written twice in `app/globals.css` and must be the same (tests/contrastDark.test.ts).
+
 ## The guards for the look (ST-0 to ST-5)
 
 - **The words may not change.** At every screenshot the visible text, every aria-label, alt, title and placeholder, the text of closed "details", the document title and the description are compared with `e2e/text-baseline.json`, recorded on the unstyled page. `UPDATE_TEXT_BASELINE=1` rewrites it: only after the owner approved a change of words.
