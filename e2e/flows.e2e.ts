@@ -56,6 +56,14 @@ test("2: paste a CV, see what will be sent, read it, confirm: named skills ticke
   console.log(`storage | ${info.project.name} | after flow 2 | ${JSON.stringify(await storageNames(page, context))}`);
 });
 
+test("2b: the preview of what will be sent, which scrolls on a phone, can be reached with Tab", async ({ page }) => {
+  await page.goto("/");
+  await cvBox(page).fill(LONG_CV);
+  // This chromium focuses a scrolling box by itself; other browsers do not, so the box must say it can be focused.
+  await expect(page.locator("pre").first()).toHaveAttribute("tabindex", "0");
+  await tabTo(page, page.locator("pre").first(), 20);
+});
+
 test("3a: a long CV is read in parts: progress, then done", async ({ page, api }, info) => {
   expect(splitIntoParts(sentLines(LONG_CV))).toHaveLength(3);
   api.answer("/api/cv", (call) => partAnswer(call));

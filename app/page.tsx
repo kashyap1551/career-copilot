@@ -242,9 +242,9 @@ export default function Home() {
       <SavedDeleteAll saved={saved} onForget={() => setUsingSaved(null)} onWipe={dropCheck} />
       <SavedStatus saved={saved} currentKey={profile ? profileKey(profile) : null} />
 
-      <details className="text-sm">
-        <summary className="cursor-pointer font-medium">Or type a list of skills instead</summary>
-        <div className="mt-2 flex flex-col gap-2">
+      <details className="card small">
+        <summary className="py-1 font-semibold">Or type a list of skills instead</summary>
+        <div className="mt-3 flex flex-col gap-3">
           <label htmlFor="skills" className="font-medium">
             Your skills, one per line (from your list, not a CV)
           </label>
@@ -257,7 +257,7 @@ export default function Home() {
             className="w-full font-mono"
           />
           {profile && (
-            <p className="text-zinc-600 dark:text-zinc-400">
+            <p className="muted">
               You have a confirmed CV profile, so this list is ignored. Reload the page to use only a list.
             </p>
           )}

@@ -149,12 +149,12 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
   }
 
   return (
-    <section ref={boxRef} className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Your CV</h2>
+    <section ref={boxRef} className="card flex flex-col gap-3">
+      <h2 className="section-title">Your CV</h2>
       <p className="callout callout-warn">
         Testing only: use a made-up CV for now, not a real one.
       </p>
-      <p className="text-sm font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
+      <p className="small font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
       <div className="flex flex-wrap items-center gap-3">
         <input
           id="cv-file"
@@ -166,24 +166,24 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
         />
         <label
           htmlFor="cv-file"
-          className="cursor-pointer rounded border-2 border-foreground px-5 py-2 text-sm font-semibold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-40"
+          className="btn btn-secondary cursor-pointer peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] peer-disabled:opacity-55"
         >
           Choose file
         </label>
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">{fileName ?? "No file chosen"}</span>
+        <span className="muted small min-w-0 break-all">{fileName ?? "No file chosen"}</span>
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="muted small">
         The file is read on your device. Nothing is sent until you press &ldquo;Send for reading&rdquo;.
       </p>
 
-      {reading && <p className="text-sm">Reading the file…</p>}
+      {reading && <p className="muted small">Reading the file…</p>}
       {message && (
         <p role="alert" className="callout callout-error">
           {message}
         </p>
       )}
 
-      <label htmlFor="cv-text" className="text-sm font-medium">
+      <label htmlFor="cv-text" className="small font-medium">
         Your CV text (what was read from the file, or paste it here)
       </label>
       <textarea
@@ -195,26 +195,26 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
         }}
         placeholder="Your CV text appears here…"
         rows={10}
-        className="w-full rounded border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
+        className="cv-text w-full"
       />
 
       {lines.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium">What will be sent ({lines.length} lines, {sentChars.toLocaleString("en-US")} characters)</p>
-          <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded bg-zinc-100 p-3 text-sm dark:bg-zinc-900">
+          <p className="small font-medium">What will be sent ({lines.length} lines, {sentChars.toLocaleString("en-US")} characters)</p>
+          <pre tabIndex={0} className="code-box max-h-64 overflow-auto">
             {lines.map((l, i) => `${i + 1}: ${l}`).join("\n")}
           </pre>
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="flex flex-col gap-3">
+        <p className="muted small">
           {CV_INFO_LINE}{" "}
-          <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline">
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
             {LINK_PRIVACY_NOTICE}
           </Link>
         </p>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="tick-row small flex items-center gap-3">
           <input type="checkbox" checked={acknowledged} onChange={onTick} />
           {CV_TICK}
         </label>
@@ -222,7 +222,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
           <button
             onClick={send}
             disabled={sending || problem !== null}
-            className="rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-40"
+            className="btn btn-primary"
           >
             {sending ? "Reading…" : "Send for reading"}
           </button>
@@ -236,7 +236,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
       </div>
 
       {progress && (
-        <p role="status" className="text-sm">
+        <p role="status" className="callout">
           {progress}
         </p>
       )}
@@ -266,7 +266,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
             <p className="callout callout-warn">{capMessage(result.removed)}</p>
           )}
           {result.removed.filter((r) => r.why !== "too-many").length > 0 && (
-            <div className="text-sm text-zinc-600 dark:text-zinc-400">
+            <div className="muted small">
               <p>
                 {result.removed.filter((r) => r.why !== "too-many").length} {result.removed.filter((r) => r.why !== "too-many").length === 1 ? "item" : "items"} removed because a check failed:
               </p>

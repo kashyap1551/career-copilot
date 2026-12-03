@@ -24,8 +24,9 @@ import { NO_ADS, type Saved } from "./useSaved";
 // onSaveAd, onDeleteProfile, onDeleteAd, onDeleteAll): never from an effect, never while rendering. Nothing is saved
 // without a click. (Opening a saved ad, in app/page.tsx, calls no save function at all.)
 
-const button = "rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40";
-const quiet = "text-sm text-zinc-600 dark:text-zinc-400";
+const button = "btn btn-secondary";
+const danger = "btn btn-danger"; // "delete everything": an outline in the danger colour
+const quiet = "muted small";
 
 // The status line (one place for all messages about saving). A message about a profile is shown only while that same
 // profile is on screen (`currentKey`; lib/saved/ui.ts, statusVisible): "Saved on this device." disappears when the person
@@ -43,8 +44,8 @@ function SavedSummary({ record }: { record: SavedProfile }) {
   const s = summarizeProfile(record, skills);
   const c = s.constraints;
   return (
-    <div className="flex flex-col gap-1 text-sm">
-      <p className="font-medium">Your saved profile (read-only)</p>
+    <div className="small flex flex-col gap-2">
+      <p className="font-semibold">Your saved profile (read-only)</p>
       <ul className="list-disc pl-5">
         {s.have.map((h) => (
           <li key={h.skillId}>
@@ -118,7 +119,7 @@ export function SavedOffer({
 
   if (offer.kind === "problem") {
     return (
-      <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
+      <div className="card small flex flex-col gap-3">
         <p role="alert">{offer.message}</p>
         <div>
           <button className={button} onClick={onDeleteProfile}>
@@ -131,9 +132,9 @@ export function SavedOffer({
 
   if (usingSaved) {
     return (
-      <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 dark:border-zinc-700">
+      <div className="card flex flex-col gap-3">
         <SavedSummary record={usingSaved} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button className={button} onClick={onDeleteProfile}>
             Delete this profile
           </button>
@@ -147,10 +148,10 @@ export function SavedOffer({
 
   if (offer.kind === "offer" && record && !dismissed) {
     return (
-      <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
+      <div className="card small flex flex-col gap-3">
         <p className="font-medium">{offer.headline}</p>
         <p className={quiet}>{offer.details}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {/* Nothing is used until this click. It only reads: it writes nothing. */}
           <button className={button} onClick={() => onUse(record)}>
             Use this profile
@@ -230,11 +231,11 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="small flex flex-wrap items-center gap-2">
       {confirming ? (
         <>
           {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>}
-          <button className={button} onClick={onDeleteAll}>
+          <button className={danger} onClick={onDeleteAll}>
             Yes, delete everything
           </button>
           <button className={button} onClick={() => setConfirming(false)}>
@@ -242,7 +243,7 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
           </button>
         </>
       ) : (
-        <button className={button} onClick={() => setConfirming(true)}>
+        <button className={danger} onClick={() => setConfirming(true)}>
           Delete everything saved on this device
         </button>
       )}
