@@ -232,6 +232,41 @@
 }
 
 @layer components {
+  /* ST-8: one column; on a wide screen the CV side and the job side next to each other, and the report across both */
+  .columns,
+  .col,
+  .report-zone {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 68.75rem) {
+    .page.page-wide {
+      max-width: 70rem;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    /* what stands above the report outside a card (the save button and its note) keeps a readable line */
+    .report-zone > div {
+      width: 100%;
+      max-width: 40rem;
+    }
+
+    /* the notes of the reading are short lists: they keep the width of one column of text */
+    .read-card {
+      align-self: center;
+      width: 100%;
+      max-width: 44rem;
+    }
+  }
+
   /* the column */
   .page {
     display: flex;
@@ -764,6 +799,75 @@
     }
   }
 
+
+  /* ST-8: a wide report (it measures itself, so the demo's narrow one stays as it was): the band in two halves, the requirements on the left, the
+     note, the warnings and the check on the right. The order of the text is unchanged. */
+  .report {
+    container-type: inline-size;
+  }
+
+  .report-body,
+  .report-intro,
+  .report-main,
+  .report-aside {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .report-main:empty,
+  .report-aside:empty {
+    display: none;
+  }
+
+  @container (min-width: 56rem) {
+    .report-band {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      column-gap: 2rem;
+    }
+
+    .report-band > h2 {
+      grid-area: 1 / 1;
+    }
+
+    .report-band > p.font-semibold {
+      grid-area: 2 / 1;
+    }
+
+    .report-band > p:nth-of-type(2) {
+      grid-area: 1 / 2;
+    }
+
+    .report-band > p:nth-of-type(3) {
+      grid-area: 2 / 2;
+    }
+
+    .report-body {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "main intro"
+        "main aside";
+      align-items: start;
+      column-gap: 2rem;
+    }
+
+    .report-intro {
+      grid-area: intro;
+    }
+
+    .report-main {
+      grid-area: main;
+    }
+
+    .report-aside {
+      grid-area: aside;
+    }
+  }
 
   /* the privacy page: an article that is easy to read */
   .article {

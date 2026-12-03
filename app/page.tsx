@@ -229,8 +229,11 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="page">
+      <div className="page page-wide">
 
+      {/* ST-8: on a wide screen the CV side and the job side stand next to each other; the order of the page is unchanged */}
+      <div className="columns">
+      <div className="col">
       <div id={usingSaved ? "profile" : undefined} className="empty:hidden">
         <SavedOffer
           saved={saved}
@@ -285,6 +288,9 @@ export default function Home() {
         </div>
       </details>
 
+      </div>
+
+      <div className="col">
       <section id="job-ad" className="card flex flex-col gap-3">
         <h2 className="section-title">The job ad</h2>
         <textarea
@@ -325,6 +331,8 @@ export default function Home() {
       <AdStatus saved={saved} adKey={adStatusKey(text)} />
       <SavedAdsList saved={saved} onOpen={onOpenAd} profile={profile} skills={skills} />
       <RoadmapView box={roadmap} />
+      </div>
+      </div>
 
       {result && report && (
         <div id="report" className="report-zone">
@@ -376,7 +384,7 @@ export default function Home() {
             }
           />
 
-          <section className="card stack">
+          <section className="card read-card stack">
             <h2 className="section-title">What the AI read</h2>
 
             {result.removed.length > 0 && (

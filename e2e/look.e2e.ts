@@ -22,6 +22,7 @@ async function toReport(page: Page, api: { answer: (p: string, f: () => ReturnTy
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
 }
 
+// ST-8 (hand-updated with the owner's approval): the product name is larger on the first screen, 44px on a wide screen and 32px on a phone (before: 32 and 26).
 test("L1: a header band across the screen with a drawn mark, a big title and a lede", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("main > header");
@@ -29,7 +30,7 @@ test("L1: a header band across the screen with a drawn mark, a big title and a l
   expect([box.x, box.width]).toEqual([0, page.viewportSize()!.width]);
   expect(await style(header, "background-color", "border-bottom-width")).toEqual(["rgb(255, 255, 255)", "1px"]);
   const title = page.getByRole("heading", { level: 1, name: "Career Co-pilot" });
-  expect(await style(title, "font-size", "font-weight")).toEqual([phone(page) ? "26px" : "32px", "700"]);
+  expect(await style(title, "font-size", "font-weight")).toEqual([phone(page) ? "32px" : "44px", "700"]);
   await expect(title.locator("svg[aria-hidden]")).toHaveCount(1);
   expect(await style(header.getByText("Add your CV, confirm your profile, paste a job ad, and see where you stand."), "font-size", "color")).toEqual(["18px", MUTED]);
 });
@@ -65,12 +66,17 @@ test("L3: the optional groups of the confirm box are quieter, each under a hairl
   }
 });
 
-test("L4: the report: a band, rows under hairlines with the chip on the left (stacked on the phone), the same width as the other cards", async ({ page, api }) => {
+// ST-8 (hand-updated with the owner's approval): on a wide screen the CV and job-ad cards stand side by side and the report spans both. At 1280 wide:
+// the page is 70rem (1120) with 16px at each side, so 1088 from x 96; two columns with 24px between are 532 each, the second from x 652.
+// On the phone there is one column: every card is 358 from x 16.
+test("L4: the report: a band, rows under hairlines with the chip on the left (stacked on the phone), as wide as the cards above it", async ({ page, api }) => {
   await toReport(page, api);
   const report = card(page, "Boat shed helper, Imaginary Harbour Ltd");
-  const width = (await report.boundingBox())!.width;
-  expect(width).toBe((await card(page, "Your CV").boundingBox())!.width); // ST-7a: the standard card width, 44rem column
-  expect(width).toBeLessThanOrEqual(704);
+  const [cvCard, adCard, whole] = [await card(page, "Your CV").boundingBox(), await card(page, "The job ad").boundingBox(), await report.boundingBox()];
+  const across = (b: { x: number; width: number }) => [b.x, b.width];
+  expect([across(cvCard!), across(adCard!), across(whole!)]).toEqual(phone(page) ? [[16, 358], [16, 358], [16, 358]] : [[96, 532], [652, 532], [96, 1088]]);
+  if (!phone(page)) expect(adCard!.y).toBe(cvCard!.y);
+  expect(whole!.y).toBeGreaterThan(adCard!.y + adCard!.height);
   const row = report.locator("li", { hasText: "You write SQL queries." });
   expect(await style(row, "border-left-width", "border-right-width", "border-bottom-width")).toEqual(["0px", "0px", "0px"]);
   const need = (await row.getByText("“You write SQL queries.”").boundingBox())!;

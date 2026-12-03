@@ -62,6 +62,9 @@ export default function ReportView({
           )}
         </p>
       </div>
+      {/* ST-8: three groups in the same order as before; in a wide report the requirements stand left of the other two (app/globals.css) */}
+      <div className="report-body">
+      <div className="report-intro">
       <p className="muted small">{note}</p>
 
       {couldNotJudgeAmber && <p className="callout callout-warn">{couldNotJudgeAmber}</p>}
@@ -88,6 +91,9 @@ export default function ReportView({
         </div>
       )}
 
+      </div>
+
+      <div className="report-main">
       {(["must", "nice"] as const).map((kind) => {
         const rows = report.rows.filter((r) => r.importance === kind);
         if (rows.length === 0) return null;
@@ -126,6 +132,9 @@ export default function ReportView({
         </div>
       )}
 
+      </div>
+
+      <div className="report-aside">
       {report.thrownAwayLine && <p className="muted small">{report.thrownAwayLine}</p>}
 
       {extra}
@@ -154,6 +163,8 @@ export default function ReportView({
           </ul>
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }
