@@ -11,3 +11,5 @@ export const STEP_REPORT = "Report";
 export const THEME_LIGHT = "Light";
 export const THEME_DARK = "Dark";
 export const THEME_SYSTEM = "System";
+// ST-8b: the spoken name of the one theme control of a narrow screen.
+export const THEME_NAME = "Colour theme";

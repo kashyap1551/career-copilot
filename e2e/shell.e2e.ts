@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_SYSTEM, TOP_DEMO } from "../lib/shell/wording";
+import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_NAME, THEME_SYSTEM, TOP_DEMO } from "../lib/shell/wording";
 import { adAnswer, cvAnswer, MANY_AD, MANY_LINES, manyAdAnswer } from "./material";
 import { adBox, pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, goodLayout, test } from "./support";
@@ -15,6 +15,16 @@ const background = (page: Page) => page.evaluate(() => getComputedStyle(document
 const kept = (page: Page) => page.evaluate((k) => window.localStorage.getItem(k), KEY);
 const names = (page: Page) => page.evaluate(() => Object.keys(window.localStorage));
 const choice = (page: Page, word: string) => page.getByRole("button", { name: word, exact: true });
+// ST-8b (hand-updated with the owner's approval): below 480px the three buttons are one control, a native choice list named "Colour theme".
+const picker = (page: Page) => page.getByRole("combobox", { name: THEME_NAME });
+async function pick(page: Page, word: string) {
+  if (phone(page)) await picker(page).selectOption({ label: word });
+  else await choice(page, word).click();
+}
+async function shows(page: Page, word: string) {
+  if (phone(page)) await expect(picker(page)).toHaveValue(word.toLowerCase());
+  else await expect(choice(page, word)).toHaveAttribute("aria-pressed", "true");
+}
 const current = (page: Page) => page.locator(".steps li[aria-current=step]");
 const bar = (page: Page) => page.locator(".topbar");
 
@@ -43,13 +53,21 @@ async function checkIsBelow(page: Page, firstQuote: string, lastQuote: string) {
   expect(Math.abs(notJudged.x - row.x)).toBeLessThanOrEqual(1);
 }
 
-test("S1: a slim bar stays at the top, with the name, the demo, privacy and the three theme buttons", async ({ page }) => {
+test("S1: a slim bar of one row stays at the top, with the name, the demo, privacy and the theme choice (three buttons, or one control on a phone)", async ({ page }) => {
   await page.goto("/");
   await expect(bar(page).getByText("Career Co-pilot")).toBeVisible();
   await expect(bar(page).getByRole("link", { name: TOP_DEMO, exact: true })).toBeVisible();
   await expect(bar(page).getByRole("link", { name: "Privacy", exact: true })).toBeVisible();
-  for (const word of [THEME_LIGHT, THEME_DARK, THEME_SYSTEM]) await expect(choice(page, word)).toHaveAttribute("aria-pressed", String(word === THEME_SYSTEM));
-  expect((await bar(page).boundingBox())!.height).toBeLessThanOrEqual(phone(page) ? 104 : 56);
+  const words = [THEME_LIGHT, THEME_DARK, THEME_SYSTEM];
+  if (phone(page)) {
+    await shows(page, THEME_SYSTEM);
+    expect(await picker(page).locator("option").allTextContents()).toEqual(words);
+    for (const word of words) await expect(choice(page, word)).toHaveCount(0);
+  } else {
+    await expect(picker(page)).toHaveCount(0);
+    for (const word of words) await expect(choice(page, word)).toHaveAttribute("aria-pressed", String(word === THEME_SYSTEM));
+  }
+  expect((await bar(page).boundingBox())!.height).toBeLessThanOrEqual(56);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   expect((await bar(page).boundingBox())!.y).toBe(0);
 });
@@ -73,25 +91,25 @@ test("S3: with nothing chosen the colours follow the system, and nothing is writ
 test("S4: Dark and Light are kept over a reload and win over the system; System removes the choice", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await choice(page, THEME_DARK).click();
+  await pick(page, THEME_DARK);
   expect([await background(page), await kept(page)]).toEqual([DARK, "dark"]);
   await page.reload();
-  await expect(choice(page, THEME_DARK)).toHaveAttribute("aria-pressed", "true");
+  await shows(page, THEME_DARK);
   expect(await background(page)).toBe(DARK);
   await page.emulateMedia({ colorScheme: "dark" });
-  await choice(page, THEME_LIGHT).click();
+  await pick(page, THEME_LIGHT);
   expect([await background(page), await kept(page)]).toEqual([LIGHT, "light"]);
-  await choice(page, THEME_SYSTEM).click();
+  await pick(page, THEME_SYSTEM);
   expect([await background(page), await names(page)]).toEqual([DARK, []]);
 });
 
 test("S5: 'Yes, delete everything' removes the theme choice", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await choice(page, THEME_DARK).click();
+  await pick(page, THEME_DARK);
   await page.getByRole("button", { name: "Delete everything saved on this device" }).click();
   await page.getByRole("button", { name: "Yes, delete everything" }).click();
-  await expect(choice(page, THEME_SYSTEM)).toHaveAttribute("aria-pressed", "true");
+  await shows(page, THEME_SYSTEM);
   expect([await background(page), await names(page)]).toEqual([LIGHT, []]);
 });
 
@@ -101,9 +119,9 @@ test("S6: a browser that refuses to store anything still changes the colours", a
   });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await choice(page, THEME_DARK).click();
+  await pick(page, THEME_DARK);
   expect(await background(page)).toBe(DARK);
-  await expect(choice(page, THEME_DARK)).toHaveAttribute("aria-pressed", "true");
+  await shows(page, THEME_DARK);
 });
 
 test("S7: the demo has no top bar and writes nothing; a kept choice is still used there", async ({ page }) => {
@@ -113,7 +131,7 @@ test("S7: the demo has no top bar and writes nothing; a kept choice is still use
   await expect(bar(page)).toHaveCount(0);
   expect(await names(page)).toEqual([]);
   await page.goto("/");
-  await choice(page, THEME_DARK).click();
+  await pick(page, THEME_DARK);
   await page.goto("/demo");
   await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
   expect(await background(page)).toBe(DARK);
@@ -194,4 +212,22 @@ test("S11: a long report keeps the same places, and nothing stands under the req
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
   await checkIsBelow(page, MANY_LINES[0], MANY_LINES[MANY_LINES.length - 1]);
   await goodLayout(page, `long report ${info.project.name}`);
+});
+
+test("S13: on a narrow phone the top bar is one row, and the theme control is at least 44px, named, and shows the focus", async ({ page }) => {
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const whole = (await bar(page).boundingBox())!;
+    expect(whole.height, `${width}px`).toBeLessThanOrEqual(56);
+    const control = (await picker(page).boundingBox())!;
+    expect(Math.min(control.width, control.height), `${width}px`).toBeGreaterThanOrEqual(44);
+    expect(control.x + control.width, `${width}px`).toBeLessThanOrEqual(width);
+    const name = (await bar(page).getByText("Career Co-pilot").boundingBox())!;
+    expect(Math.abs(name.y + name.height / 2 - (control.y + control.height / 2)), `${width}px`).toBeLessThanOrEqual(2);
+  }
+  await bar(page).getByRole("link", { name: "Privacy", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(picker(page)).toBeFocused();
+  expect(await page.locator(".theme-compact").evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineWidth])).toEqual(["solid", "2px"]);
 });
