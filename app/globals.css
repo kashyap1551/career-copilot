@@ -997,10 +997,15 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: 2rem;
+      row-gap: 0; /* the rows the button spans take no height when they are empty */
     }
 
     .report .check-box > * {
       grid-column: 1;
+    }
+
+    .report .check-box > :not(:first-child, .check-action, :empty) {
+      margin-top: 0.75rem;
     }
 
     .report .check-box > .check-action {
