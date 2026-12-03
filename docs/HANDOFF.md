@@ -1,16 +1,31 @@
-## START HERE (next chat, written 2026-12-03, after CR-2)
+## START HERE (next chat, written 2026-12-03, after counted run 1)
 
-- **Branch:** step-every-cv. HEAD = the CR-2 commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
-- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows. No pinned hash moved.
-- **Baseline of all ten pairs:** 2026-12-03T00-47-19-863Z, baseline fingerprint e4282037e8.
-- **Calibration 2026-12-03T03-18-54-923Z (all ten, --confirm=all, NOT counted): BAR MET (AM36).** False met on must rows 0; levels (range rule) stronger 0, equal 9, weaker 1; strictly stronger 1 (pair-01: key Stretch, shown Good), equal 8, weaker 1; answered 46 of 46; key met found 42 of 44 (pair-02 R6 and one holdout row); no 429; biggest call 6,603 of 7,000 tokens; thrown away 0; nice false met 1 (pair-02 R7). 33,576 tokens in 10 calls.
-- **Decided 2026-12-03:** AM34 both counted runs use --confirm=all (fingerprint c0f9620f98); AM35 run 1 on 2026-12-03 after the CR-2 commit, run 2 on 2026-12-04 or later and never between 00:00 and 01:00 Berlin time, each with the owner's own go; AM37 at most two counted attempts, a miss in run 1 stops, no new baseline, no commit under fixtures/every-cv and no change to the check between the runs.
-- **Next step: counted run 1** (the owner types it): "Counted run checklist" in docs/PLAN-EVERY-CV.md, pre-check first. Used on Groq before it: 106,335 of 200,000 tokens (the allowance is unverified).
-- **Parallel branches, NOT merged** (worktree ~/Desktop/career-copilot-auto). GitHub refuses the push of workflow files with the saved token, which needs the workflow permission.
-  - step-automation, local head b1a42b1, origin has 077d7eb: AU-1 to AU-4: npm run verify, CI workflow, CLAUDE.md and permission rules, browser tests.
-  - step-ui-polish, local head 0a4e1b0, not on GitHub (it builds on step-automation): ST-0 to ST-7: the "Clean and calm" styling with the word guard.
-- **Open:** the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
-- **Read first:** docs/PLAN-EVERY-CV.md (top block, the checklist, rows AM30 and AM34 to AM37), then docs/DECISIONS.md (last lines).
+- **Branch:** step-every-cv, in ~/Desktop/career-copilot. HEAD = the CR-3 commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
+- **Counted run 1: BAR MET** (row AM38). Folder eval-runs/every-cv-check/2026-12-03T06-40-58-037Z (saved 07:40 Berlin time), COUNTED, fingerprint c0f9620f98, git HEAD 7c51ccb, --confirm=all.
+
+| Bar item | Run 1 | Bar | Verdict |
+|---|---|---|---|
+| 1 False met on must-have rows | 0 | 0 | pass |
+| 2 Levels, range rule | stronger 0, equal 8, weaker 1, ceiling 1 | 0 stronger, at least 8 equal of 10 | pass |
+| 3 Answered | 45 of 46 | at least 90% | pass |
+| 4 Key met found | 41 of 44 | at least 80% | pass |
+| 5 429 seen | 0 | none | pass |
+| 6 Biggest call | 6,684 tokens | at most 7,000 | pass |
+| 7 Thrown away | 1 of 46 | at most 10% | pass |
+
+- **By id:** strictly stronger pair-01 (key Stretch, shown Good); ceiling pair-02; thrown away pair-02 R4 (so not answered and not found); key met also not found: pair-02 R6 and one holdout row (count 1). Nice-to-have false met 2 (pair-02 R7, pair-04 R7; reported, not pass/fail). 33,240 tokens in 10 calls. The run printed "TWO IN A ROW: no (no earlier counted run)". state.json now holds fingerprint c0f9620f98, met true, complete true.
+- **Little room for run 2:** item 2 passed with exactly 8 equal (one fewer fails); the biggest call was 316 tokens under 7,000.
+- **Next step: counted run 2**, on 2026-12-04 or later, never between 00:00 and 01:00 Berlin time, same fingerprint c0f9620f98, typed by the owner from the "Counted run checklist" in docs/PLAN-EVERY-CV.md (pre-check first). If it meets the bar it should print "TWO IN A ROW: yes". If any item is missed: stop, no retry, the owner decides (AM37). (Had run 1 missed, there would be no run 2.)
+- **Until run 2:** no new baseline (2026-12-03T00-47-19-863Z, fingerprint e4282037e8), no commit under fixtures/every-cv, no change to the check, no other counted run, nothing touches state.json (AM37). Claude Code makes no real AI call: only --dry or --fingerprint, never EVERY_CV_GO. Holdouts pair-09 and pair-10: counts only.
+- **Frozen:** check request d8d0785f78 (3,883 characters, AM30); ad 85357f8fac (3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c, READING_VERSION "3", bullets 5e3da9fa30.
+- **Branches, NOT merged:**
+  - step-every-cv: this one.
+  - step-automation: local head b1a42b1, origin 077d7eb (3 commits not on GitHub): npm run verify, CI, the CLAUDE.md rules, permission rules, browser tests.
+  - step-ui-polish: local head 0a4e1b0, not on GitHub; builds on step-automation; the "Clean and calm" styling with the word guard. It is what the worktree ~/Desktop/career-copilot-auto has checked out.
+  - GitHub refuses the push of both until the owner's token gets the workflow permission. Merging needs the owner's go. Both also changed HANDOFF, DECISIONS and PLAN-EVERY-CV since they split off (ee39264), so a merge may conflict in the docs.
+- **CLAUDE.md here is the older one:** the full rules block is on step-automation until it is merged (read it with `git show step-automation:CLAUDE.md`); its permission rules (.claude/settings.json) are not in this folder either.
+- **Open owner items:** the token permission and then the push; the merges (automation and styling into step-every-cv, then the chain to main); approval of the wording on the DRAFT list; reading the 7 multi-line answers of run 1 in its check.md; later: dark mode and the bigger layout ideas; the case study (it states the real dates and times of both runs, AM35). Low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
+- **Read first:** docs/PLAN-EVERY-CV.md (top block, the checklist, rows AM30 and AM34 to AM38), then docs/DECISIONS.md (last lines).
 
 Scope: the Career Co-pilot is for anyone, in any country. English and German are the two languages tested so far (German because the owner can check it, not because the product targets Germany).
 
