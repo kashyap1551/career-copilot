@@ -43,7 +43,6 @@
   --text-body: 1rem; /* 16px: body, labels, fields */
   --text-small: 0.875rem; /* 14px: notices, fine print, quiet titles */
   --leading-small: 1.55;
-  --measure: 30em; /* the longest line of fine print: about 65 characters of ordinary text (65ch gave up to 90) */
   --text-lede: 1.125rem; /* 18px */
   --text-group: 1rem; /* 16px semibold: titles of groups inside cards */
   --text-card: 1.25rem; /* 20px semibold: titles of cards */
@@ -74,6 +73,11 @@
   h2,
   h3 {
     line-height: 1.2;
+  }
+
+  /* no lonely last word */
+  p {
+    text-wrap: pretty;
   }
 
   /* one visible ring on everything that can take the focus (a date field keeps the focus in its day, month and year parts) */
@@ -186,12 +190,6 @@
     line-height: var(--leading-small);
   }
 
-  p.small,
-  ul.small,
-  div.callout p {
-    max-width: var(--measure);
-  }
-
   /* the first screen's header: a white band across the whole screen; its column lines up with the cards below */
   .site-header {
     padding: 1.5rem 1rem;
@@ -256,6 +254,7 @@
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
+    text-wrap: balance;
     transition:
       background-color 150ms,
       border-color 150ms;
@@ -331,12 +330,6 @@
     background: var(--card);
     font-size: var(--text-small);
     line-height: var(--leading-small);
-  }
-
-  /* a notice that is one paragraph keeps its box across the card and its lines short */
-  p.callout {
-    max-width: none;
-    padding-right: max(1rem, calc(100% - var(--measure)));
   }
 
   .callout-warn {
@@ -492,7 +485,6 @@
 
   .row .detail {
     display: block;
-    max-width: var(--measure);
     color: var(--muted);
   }
 
@@ -528,6 +520,7 @@
       grid-column: 1;
       grid-row: 1 / span 2;
       justify-self: start;
+      margin-top: -0.375rem; /* the middle of the chip on the middle of the first line beside it */
     }
 
     .row-judged .detail {
@@ -536,13 +529,6 @@
     }
   }
 
-  /* on a wide screen the report may be wider than the other cards */
-  @media (min-width: 60rem) {
-    .report {
-      align-self: center;
-      width: min(56rem, calc(100vw - 2rem));
-    }
-  }
 
   /* the privacy page: an article that is easy to read */
   .article {

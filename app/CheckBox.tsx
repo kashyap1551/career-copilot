@@ -56,7 +56,7 @@ export default function CheckBox({
         <button
           onClick={onCheck}
           disabled={running}
-          className="btn btn-secondary"
+          className="btn btn-primary"
         >
           {running ? CHECK_RUNNING : CHECK_BUTTON(plan.requirements.length)}
         </button>

@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test";
-import { adAnswer, cvAnswer } from "./material";
+import { PAUSED_MESSAGE } from "../lib/ai/enabled";
+import { partProgress } from "../lib/cv/partMessages";
+import { adAnswer, cvAnswer, emptyReading, LONG_CV } from "./material";
 import { pasteAndReadAd, pasteAndSendCv, sendCv, cvBox } from "./steps";
-import { expect, test } from "./support";
+import { expect, halfEmptyText, longestLine, test } from "./support";
 
 // ST-6b: the look the owner asked for in the second round, measured. Sizes and places only; the words are guarded by e2e/text-baseline.json.
 
@@ -63,12 +65,12 @@ test("L3: the optional groups of the confirm box are quieter, each under a hairl
   }
 });
 
-test("L4: the report: a band, rows under hairlines with the chip on the left (stacked on the phone), wider on a desktop", async ({ page, api }) => {
+test("L4: the report: a band, rows under hairlines with the chip on the left (stacked on the phone), the same width as the other cards", async ({ page, api }) => {
   await toReport(page, api);
   const report = card(page, "Boat shed helper, Imaginary Harbour Ltd");
   const width = (await report.boundingBox())!.width;
-  if (phone(page)) expect(width).toBeLessThanOrEqual(390 - 32);
-  else expect(Math.round(width)).toBe(896);
+  expect(width).toBe((await card(page, "Your CV").boundingBox())!.width); // ST-7a: the standard card width, 44rem column
+  expect(width).toBeLessThanOrEqual(704);
   const row = report.locator("li", { hasText: "You write SQL queries." });
   expect(await style(row, "border-left-width", "border-right-width", "border-bottom-width")).toEqual(["0px", "0px", "0px"]);
   const need = (await row.getByText("“You write SQL queries.”").boundingBox())!;
@@ -108,3 +110,55 @@ test("L6: Send for reading is pale only when it really is disabled: no text yet;
   await sendCv(page).click();
   await expect(page.getByText("Tick the box before you send your CV.")).toBeVisible();
 });
+
+// ST-7a: text fills its box, in every state of the page; the longest line is printed for the report.
+test("L7: no box holds a half-empty text column, in any state", async ({ page, api, guard }, info) => {
+  let longest = 0;
+  const look = async (state: string) => {
+    expect(await halfEmptyText(page), state).toEqual([]);
+    longest = Math.max(longest, await longestLine(page));
+  };
+  guard.expectStatus(503);
+  api.answer("/api/cv", () => cvAnswer());
+  api.answer("/api/read", (_, n) => (n === 1 ? adAnswer() : { status: 503, json: { error: PAUSED_MESSAGE } }));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Delete everything saved on this device" })).toBeVisible();
+  await look("start");
+  await pasteAndSendCv(page);
+  await expect(page.getByText(/2 skills found/)).toBeVisible();
+  await page.getByRole("button", { name: "Save on this device" }).click();
+  await look("confirm");
+  await pasteAndReadAd(page);
+  await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await page.getByRole("button", { name: "Save this ad" }).click();
+  await expect(page.getByRole("button", { name: "Open" })).toBeVisible();
+  await look("report, saved ad and what to learn");
+  await page.getByRole("button", { name: "Read this ad" }).click();
+  await expect(page.getByText(PAUSED_MESSAGE)).toBeVisible();
+  await look("AI off");
+
+  api.answer("/api/cv", (_, n) => (n === 2 ? emptyReading : { status: 502, json: { error: "Invented service error." } }));
+  guard.expectStatus(502);
+  await page.clock.install();
+  await page.reload();
+  await pasteAndSendCv(page, LONG_CV);
+  await expect(page.getByText(partProgress(2, 3))).toBeVisible();
+  await look("long CV, progress");
+  await page.clock.fastForward(25_000);
+  await expect(page.getByText("Invented service error.")).toBeVisible();
+  await look("long CV, part failed");
+
+  await page.goto("/demo");
+  await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Open" }).first().click();
+  await look("demo with an open report");
+  console.log(`longest | ${info.project.name} | ${longest} characters`);
+});
+
+test("L8: the check button is primary, like the other buttons that send to the AI, right under its notice", async ({ page, api }) => {
+  await toReport(page, api);
+  const check = page.getByRole("button", { name: /^Check \d+ requirement/ });
+  expect(await style(check, "background-color", "color")).toEqual(["rgb(15, 118, 110)", "rgb(255, 255, 255)"]);
+  expect(await check.evaluate((b) => b.parentElement!.previousElementSibling!.textContent)).toContain("When you press the check button");
+});
+

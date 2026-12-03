@@ -27,7 +27,7 @@ function SkillRow({ s, checked, onToggle }: { s: CvSkill; checked: boolean; onTo
     <li>
       <label className="tick-row flex items-start gap-3">
         <input type="checkbox" checked={checked} onChange={onToggle} className="mt-0.5" />
-        <span className="min-w-0">
+        <span className="min-w-0 flex-1">
           <span className="font-medium">{s.name}</span>{" "}
           <span className="muted small">
             (CV line {s.line}

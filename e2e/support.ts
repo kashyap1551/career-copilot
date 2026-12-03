@@ -100,7 +100,8 @@ export async function snap(page: Page, info: TestInfo, name: string) {
 
 // ST-1: the layout rules, at every screenshot. No sideways scroll; text in boxes and fields at least 16px (the CV box is 14px monospace, as asked);
 // on the phone every tick box has a touch area at least 44px high (its label). ST-6b: no text anywhere below 13px; paragraphs of fine print (14px)
-// have loose lines (1.55) and no line of more than 75 real characters (about 65 asked); a button looks pale exactly when it is disabled.
+// have loose lines (1.55); a button looks pale exactly when it is disabled. ST-7a (the owner): text fills its box (halfEmptyText below); the cards
+// are 44rem wide, so a line stays about 95 characters (more than 110 fails).
 export async function goodLayout(page: Page, state: string) {
   // Against the real width of the screen: on a phone the browser WIDENS the page to hold what sticks out, so the page's own width says nothing.
   const found = await page.evaluate((screenWidth) => {
@@ -129,7 +130,7 @@ export async function goodLayout(page: Page, state: string) {
           }
           return { longest: Math.max(0, ...lines.values()), text: said(el) };
         })
-        .filter((p) => p.longest > 75)
+        .filter((p) => p.longest > 110)
         .map((p) => `${p.longest}: ${p.text}`),
       wrongPale: [...document.querySelectorAll("button, label[for=cv-file]")]
         .filter(seen)
@@ -150,6 +151,93 @@ export async function goodLayout(page: Page, state: string) {
     };
   }, page.viewportSize()!.width);
   expect(found, `layout of ${state}`).toEqual({ sideways: 0, smallText: [], smallTicks: 0, tinyText: [], tightLines: [], longLines: [], wrongPale: [] });
+  expect(await halfEmptyText(page), `text that does not fill its box in ${state}`).toEqual([]);
+}
+
+// ST-7a: a box never holds a half-empty text column. Every block of text that WRAPS (two or more lines) inside a card (or a callout that stands on
+// its own) must reach at least 90% of the way across the card's inner width. What stands beside it on the right (a button in a row) counts as
+// reached; what stands on its LEFT (a tick box, the status chip's column, a list mark) is not held against it.
+// How many drawn lines a set of boxes makes: boxes that overlap up and down by more than half the smaller one are on one line.
+const COUNT_LINES = `(rects) => {
+  const lines = [];
+  for (const r of [...rects].sort((a, b) => a.top - b.top)) {
+    const line = lines.find((l) => Math.min(l.bottom, r.bottom) - Math.max(l.top, r.top) > Math.min(l.bottom - l.top, r.height) / 2);
+    if (line) { line.top = Math.min(line.top, r.top); line.bottom = Math.max(line.bottom, r.bottom); line.count++; }
+    else lines.push({ top: r.top, bottom: r.bottom, count: 1 });
+  }
+  return lines;
+}`;
+
+export function halfEmptyText(page: Page) {
+  return page.evaluate((source) => {
+    const countLines = new Function(`return ${source}`)() as (rects: DOMRect[]) => { count: number }[];
+    const px = (el: Element, name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
+    const isInline = (el: Element) => getComputedStyle(el).display === "inline";
+    const blockOf = (node: Node) => {
+      let el = node.parentElement!;
+      while (isInline(el) && el.parentElement) el = el.parentElement;
+      return el;
+    };
+    // the drawn lines of each block's own text
+    const lines = new Map<Element, DOMRect[]>();
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (node.textContent!.trim() === "" || node.parentElement!.closest("button, .chip, svg, select, textarea, script, style")) continue;
+      const block = blockOf(node);
+      if (!block.checkVisibility()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width === 0) continue;
+        if (!lines.has(block)) lines.set(block, []);
+        lines.get(block)!.push(r);
+      }
+    }
+    const out: string[] = [];
+    for (const [block, rects] of lines) {
+      const box = block.parentElement?.closest(".card") ?? block.closest(".card") ?? block.closest(".callout");
+      if (!box || countLines(rects).length < 2) continue;
+      const b = box.getBoundingClientRect();
+      const left = b.left + px(box, "border-left-width") + px(box, "padding-left");
+      const inner = b.right - px(box, "border-right-width") - px(box, "padding-right") - left;
+      let right = block.getBoundingClientRect().right;
+      for (let node: Element = block; node !== box && node.parentElement; node = node.parentElement) {
+        const own = node.getBoundingClientRect();
+        for (const other of node.parentElement.children) {
+          if (other === node || !other.checkVisibility()) continue;
+          const r = other.getBoundingClientRect();
+          if (r.left >= right - 1 && r.top < own.bottom && r.bottom > own.top) right = Math.max(right, r.right);
+        }
+      }
+      const reach = (right - left) / inner;
+      if (reach < 0.9) out.push(`${Math.round(reach * 100)}%: ${(block.textContent ?? "").trim().slice(0, 40)}`);
+    }
+    return out;
+  }, COUNT_LINES);
+}
+
+// The longest drawn line of running text on the page, in characters.
+export function longestLine(page: Page) {
+  return page.evaluate((source) => {
+    const countLines = new Function(`return ${source}`)() as (rects: DOMRect[]) => { count: number }[];
+    let longest = 0;
+    for (const el of document.querySelectorAll("p, li, .detail")) {
+      if (!el.checkVisibility()) continue;
+      const rects: DOMRect[] = [];
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        for (let i = 0; i < node.textContent!.length; i++) {
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const rect = range.getClientRects()[0];
+          if (rect) rects.push(rect);
+        }
+      }
+      longest = Math.max(longest, ...countLines(rects).map((l) => l.count), 0);
+    }
+    return longest;
+  }, COUNT_LINES);
 }
 
 // Everything a person can read or hear on the page: the visible text (white space collapsed), every aria-label, alt, title and placeholder, the text

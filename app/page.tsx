@@ -332,7 +332,7 @@ export default function Home() {
                   readAd();
                 }}
                 disabled={loading}
-                className="btn btn-secondary"
+                className="btn btn-primary"
               >
                 Read it again with the AI
               </button>
