@@ -204,6 +204,59 @@ async function neverReached(page: Page): Promise<{ marked: number; missing: stri
   return { marked: marked.length, missing: marked.filter((_, i) => !seen.has(String(i))) };
 }
 
+// Tabs once round the whole page. For everything that takes the focus: is there a ring at least 2px wide (the file chooser shows it on its label),
+// and does the focus go down the page in the order of the document?
+async function walkFocus(page: Page) {
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo(0, 0);
+  });
+  const without = new Set<string>();
+  let steps = 0;
+  let backwards = 0;
+  for (let i = 0; i < 200; i++) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(() => {
+      const el = document.activeElement as (HTMLElement & { __seen?: boolean }) | null;
+      if (!el || el === document.body) return null;
+      const w = window as Window & { __last?: Element };
+      const again = el.__seen === true && w.__last !== el; // a date field keeps the focus for several presses
+      const back = w.__last !== undefined && w.__last !== el && Boolean(w.__last.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+      el.__seen = true;
+      w.__last = el;
+      const shown = el.id === "cv-file" ? (el.nextElementSibling as HTMLElement) : el;
+      const s = getComputedStyle(shown);
+      const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2;
+      return { again, back, ring, name: `${el.tagName} ${(el as HTMLInputElement).type ?? ""} ${el.id || el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.textContent?.trim().slice(0, 30)}`, positive: el.tabIndex > 0 };
+    });
+    if (!at) continue;
+    if (at.again) break; // round once
+    steps++;
+    if (at.back) backwards++;
+    if (!at.ring) without.add(at.name);
+    expect(at.positive, `a hand-set tab order on ${at.name}`).toBe(false);
+  }
+  return { steps, backwards, without: [...without] };
+}
+
+test("7: reduced motion is respected, and no change of colour takes longer than 150 ms", async ({ page }) => {
+  await page.goto("/");
+  const motion = () =>
+    page.evaluate(() => {
+      const all = [...document.querySelectorAll("body *")].map((el) => getComputedStyle(el));
+      const seconds = (v: string) => Math.max(0, ...v.split(",").map((x) => parseFloat(x) * (x.trim().endsWith("ms") ? 0.001 : 1)));
+      return {
+        longest: Math.max(0, ...all.map((s) => seconds(s.transitionDuration))),
+        animated: all.filter((s) => s.animationName !== "none").length,
+      };
+    });
+  const usual = await motion();
+  expect(usual.longest).toBeLessThanOrEqual(0.15);
+  expect(usual.animated).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await motion()).toEqual({ longest: 0, animated: 0 });
+});
+
 test("6: the keyboard alone: through the main flow, and every button can be reached", async ({ page, api }, info) => {
   api.answer("/api/cv", () => cvAnswer());
   api.answer("/api/read", () => adAnswer());
@@ -227,4 +280,9 @@ test("6: the keyboard alone: through the main flow, and every button can be reac
   expect(reach.missing).toEqual([]);
   await snap(page, info, "10-keyboard");
   await scan(page, info, "10-keyboard");
+  const walk = await walkFocus(page);
+  console.log(`focus | ${info.project.name} | stops ${walk.steps} | backwards ${walk.backwards} | without a ring ${walk.without.length} ${walk.without.join("; ")}`);
+  expect(walk.steps).toBeGreaterThanOrEqual(20);
+  expect(walk.without).toEqual([]);
+  expect(walk.backwards).toBeLessThanOrEqual(1); // at most the one step from the end of the page back to its start
 });

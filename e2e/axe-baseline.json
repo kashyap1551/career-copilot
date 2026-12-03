@@ -67,15 +67,15 @@
       "critical": 0
     },
     "05-long-progress": {
-      "serious": 1,
+      "serious": 0,
       "critical": 0
     },
     "06-long-done": {
-      "serious": 1,
+      "serious": 0,
       "critical": 0
     },
     "07-long-failed": {
-      "serious": 1,
+      "serious": 0,
       "critical": 0
     },
     "08-ad-report": {

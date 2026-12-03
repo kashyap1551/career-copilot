@@ -65,8 +65,9 @@
     line-height: 1.2;
   }
 
-  /* one visible ring on everything that can take the focus */
-  :focus-visible {
+  /* one visible ring on everything that can take the focus (a date field keeps the focus in its day, month and year parts) */
+  :focus-visible,
+  input[type="date"]:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }

@@ -9,6 +9,14 @@ npm run e2e             # builds, starts the server, runs everything
 
 A test fails on any console error, any page error, and any `/api` call it did not answer. Screenshots go to `e2e/screenshots/<desktop|phone>/` (not committed). The accessibility scan stores today's counts of serious and critical findings in `e2e/axe-baseline.json` and fails only when a count goes up; `UPDATE_AXE_BASELINE=1 npm run e2e` writes the file again (do that only when a count went down).
 
+## The guards for the look (ST-0 to ST-5)
+
+- **The words may not change.** At every screenshot the visible text, every aria-label, alt, title and placeholder, the text of closed "details", the document title and the description are compared with `e2e/text-baseline.json`, recorded on the unstyled page. `UPDATE_TEXT_BASELINE=1` rewrites it: only after the owner approved a change of words.
+- **Layout:** no sideways scroll (measured against the real screen width), fields at least 16px (the CV box is 14px monospace), 44px tick areas on the phone, a visible ring on everything that takes the focus, no animation, colour transitions at most 150 ms.
+- **Colours:** `npx tsx scripts/contrast.ts` prints every pair; the tokens are in `:root` of `app/globals.css` (tests/contrast.test.ts).
+- **Pictures to look through:** `npm run e2e` and then `npm run e2e:sheets` make `e2e/screenshots/review-desktop.png` and `review-phone.png` (and `before-*.png` when `e2e/screenshots-before/` holds the unstyled pictures).
+- If a run seems to show an old style, delete the `.next` folder and run again: one build was seen to keep old CSS.
+
 ## What the specs cover beyond the manual check
 
 `e2e/flows.e2e.ts`: the page loads; paste, preview, read and confirm a CV; a long CV in parts, with progress, with a failing part, with the tick removed and with the first screen left during the read; read an ad and see the report; the AI switched off; the keyboard alone.

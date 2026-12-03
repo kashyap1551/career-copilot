@@ -10,6 +10,7 @@
     "verify": "tsx scripts/verify.ts",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
+    "e2e:sheets": "tsx e2e/contactSheet.ts",
     "test": "vitest run",
     "report": "tsx scripts/report.ts",
     "eval": "tsx scripts/eval.ts",
