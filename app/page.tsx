@@ -367,7 +367,10 @@ export default function Home() {
             extra={
               report.kind === "cv" && plan ? (
                 <CheckBox key={generation} plan={plan} checked={checked} generation={generation} hasProfile={profile !== null} onChecked={onChecked} />
-              ) : report.kind === "list" && list.lines.some((l) => !l.listed) ? (
+              ) : null
+            }
+            side={
+              report.kind === "list" && list.lines.some((l) => !l.listed) ? (
                 <div className="callout">
                   <p className="font-semibold">On your list, not in our skill list yet:</p>
                   <ul className="list-disc pl-5">

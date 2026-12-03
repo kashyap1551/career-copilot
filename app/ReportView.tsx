@@ -36,12 +36,14 @@ export default function ReportView({
   report,
   note,
   extra,
+  side,
   notCounted = [],
 }: {
   title: string;
   report: ReportViewData;
   note: string;
-  extra?: React.ReactNode;
+  extra?: React.ReactNode; // the check: below both columns of a wide report
+  side?: React.ReactNode; // a short box that stays in the right column of a wide report
   notCounted?: NotCounted[];
 }) {
   const notCountedText = notCountedSentence(notCounted.length);
@@ -62,7 +64,8 @@ export default function ReportView({
           )}
         </p>
       </div>
-      {/* ST-8: three groups in the same order as before; in a wide report the requirements stand left of the other two (app/globals.css) */}
+      {/* ST-8b: four groups in reading order; in a wide report the requirements stand left of the note and the side box, and the last group is below
+          both (app/globals.css) */}
       <div className="report-body">
       <div className="report-intro">
       <p className="muted small">{note}</p>
@@ -134,7 +137,9 @@ export default function ReportView({
 
       </div>
 
-      <div className="report-aside">
+      {side && <div className="report-side">{side}</div>}
+
+      <div className="report-below">
       {report.thrownAwayLine && <p className="muted small">{report.thrownAwayLine}</p>}
 
       {extra}

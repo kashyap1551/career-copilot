@@ -45,14 +45,14 @@ export default function CheckBox({
   }
 
   return (
-    <section className="stack border-t border-[var(--line-soft)] pt-4">
+    <section className="check-box stack border-t border-[var(--line-soft)] pt-4">
       <p className="muted small">
         {CHECK_INFO_LINE}{" "}
         <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
           {LINK_PRIVACY_NOTICE}
         </Link>
       </p>
-      <div>
+      <div className="check-action">
         <button
           onClick={onCheck}
           disabled={running}

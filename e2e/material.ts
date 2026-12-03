@@ -83,3 +83,31 @@ export function longAdAnswer(): Answer {
   };
   return { json: { ...buildJob(extraction, LONG_AD, skills, { id: "pasted-ad", source: null }), extraction } };
 }
+
+// ST-8b: a long report: twelve invented requirement lines and one condition to check by hand.
+export const MANY_LINES = [
+  "You write SQL queries.",
+  "You can care for wounds.",
+  "You can tie sailing knots.",
+  "You can varnish wooden oars.",
+  "You can read a tide table.",
+  "You can repair canvas sails.",
+  "You can sort rope by length.",
+  "You can paint numbers on boats.",
+  "You can sweep the slipway each morning.",
+  "You can count life jackets after a trip.",
+  "You can oil the winch.",
+  "You can label the storage shelves.",
+];
+const MANY_CONDITION = "Bring your own rubber boots.";
+export const MANY_AD = ["Boat shed helper at Imaginary Harbour Ltd", ...MANY_LINES, MANY_CONDITION].join("\n");
+
+export function manyAdAnswer(): Answer {
+  const names = ["SQL", "Wound care", "Knot tying", "Oar varnishing", "Tide tables", "Sail repair", "Rope sorting", "Boat numbering", "Slipway sweeping", "Jacket counting", "Winch oiling", "Shelf labelling"];
+  const extraction: ExtractedAd = {
+    ...EXTRACTION,
+    otherConditions: [{ quote: MANY_CONDITION }],
+    requirements: MANY_LINES.map((quote, i) => ({ quote, importance: i < 8 ? "must" : "nice", skills: [{ name: names[i] }] })),
+  };
+  return { json: { ...buildJob(extraction, MANY_AD, skills, { id: "pasted-ad", source: null }), extraction } };
+}

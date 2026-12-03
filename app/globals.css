@@ -850,7 +850,7 @@
 
 
   /* ST-8: a wide report (it measures itself, so the demo's narrow one stays as it was): the band in two halves, the requirements on the left, the
-     note, the warnings and the check on the right. The order of the text is unchanged. */
+     note and the warnings on the right. ST-8b: the check, "Not judged" and the rest stand below both. The order of the text is unchanged. */
   .report {
     container-type: inline-size;
   }
@@ -858,7 +858,8 @@
   .report-body,
   .report-intro,
   .report-main,
-  .report-aside {
+  .report-side,
+  .report-below {
     display: flex;
     min-width: 0;
     flex-direction: column;
@@ -866,7 +867,7 @@
   }
 
   .report-main:empty,
-  .report-aside:empty {
+  .report-below:empty {
     display: none;
   }
 
@@ -897,10 +898,11 @@
     .report-body {
       display: grid;
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto 1fr auto;
       grid-template-areas:
         "main intro"
-        "main aside";
+        "main side"
+        "below below";
       align-items: start;
       column-gap: 2rem;
     }
@@ -913,8 +915,28 @@
       grid-area: main;
     }
 
-    .report-aside {
-      grid-area: aside;
+    .report-side {
+      grid-area: side;
+    }
+
+    .report-below {
+      grid-area: below;
+    }
+
+    /* ST-8b: across the whole report the check's words stand left of its button, so a line stays short enough to read */
+    .report .check-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 2rem;
+    }
+
+    .report .check-box > * {
+      grid-column: 1;
+    }
+
+    .report .check-box > .check-action {
+      grid-column: 2;
+      grid-row: 1 / span 4;
     }
   }
 

@@ -1,9 +1,8 @@
-import type { Page } from "@playwright/test";
-import { CHECK_BUTTON } from "../lib/cv/checkWording";
+import type { Locator, Page } from "@playwright/test";
 import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_SYSTEM, TOP_DEMO } from "../lib/shell/wording";
-import { adAnswer, cvAnswer } from "./material";
+import { adAnswer, cvAnswer, MANY_AD, MANY_LINES, manyAdAnswer } from "./material";
 import { adBox, pasteAndReadAd, pasteAndSendCv } from "./steps";
-import { expect, test } from "./support";
+import { expect, goodLayout, test } from "./support";
 
 // ST-8: the page shell, measured. The colours are those of app/globals.css: the light page #f5f4f1 = rgb(245, 244, 241), the dark page
 // #151412 = rgb(21, 20, 18). Every test sets the system's colour scheme itself where it matters, so it holds in the light and the dark projects.
@@ -18,6 +17,31 @@ const names = (page: Page) => page.evaluate(() => Object.keys(window.localStorag
 const choice = (page: Page, word: string) => page.getByRole("button", { name: word, exact: true });
 const current = (page: Page) => page.locator(".steps li[aria-current=step]");
 const bar = (page: Page) => page.locator(".topbar");
+
+async function checkIsBelow(page: Page, firstQuote: string, lastQuote: string) {
+  const report = page.locator(".report");
+  const box = async (l: Locator) => (await l.boundingBox())!;
+  const row = await box(report.locator("li", { hasText: firstQuote }).first());
+  const last = await box(report.locator("li", { hasText: lastQuote }).first());
+  const note = await box(report.getByText(/^Evidence for each skill/));
+  const skillList = await box(report.getByText(/not in our skill list yet, so we could not judge/).first());
+  const notice = await box(report.getByText(/^When you press the check button/));
+  const check = await box(report.getByRole("button", { name: /against my CV lines$/ }));
+  const notJudged = await box(report.getByText("Not judged:", { exact: true }));
+  if (phone(page)) {
+    expect(note.y + note.height).toBeLessThan(row.y);
+    expect(notice.y).toBeGreaterThan(last.y + last.height);
+    expect(check.y).toBeGreaterThan(notice.y + notice.height);
+  } else {
+    for (const side of [note, skillList]) expect(side.x).toBeGreaterThan(row.x + row.width);
+    expect(notice.y).toBeGreaterThan(last.y + last.height);
+    expect(Math.abs(notice.x - row.x)).toBeLessThanOrEqual(1);
+    expect(check.y).toBeGreaterThan(last.y + last.height);
+    expect(check.x).toBeGreaterThan(notice.x + notice.width);
+  }
+  expect(notJudged.y).toBeGreaterThan(check.y + check.height);
+  expect(Math.abs(notJudged.x - row.x)).toBeLessThanOrEqual(1);
+}
 
 test("S1: a slim bar stays at the top, with the name, the demo, privacy and the three theme buttons", async ({ page }) => {
   await page.goto("/");
@@ -120,7 +144,8 @@ test("S8: the progress strip marks the step the person is on and links to the se
   expect(top).toBeLessThan(page.viewportSize()!.height / 2);
 });
 
-test("S9: on a wide screen the requirements stand left of the notes and the check button; on the phone everything is one column", async ({ page, api }) => {
+// ST-8b (hand-updated with the owner's approval): the check's notice and button left the right column for a block below both columns.
+test("S9: on a wide screen only the evidence note and the skill-list box stand right of the requirements; the check is below both; on the phone everything is one column", async ({ page, api }) => {
   api.answer("/api/cv", () => cvAnswer());
   api.answer("/api/read", () => adAnswer());
   await page.goto("/");
@@ -128,8 +153,19 @@ test("S9: on a wide screen the requirements stand left of the notes and the chec
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page);
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
-  const row = (await page.locator(".report li", { hasText: "You write SQL queries." }).first().boundingBox())!;
-  const check = (await page.getByRole("button", { name: new RegExp(`^${CHECK_BUTTON(1).split(" ")[0]} \\d+ requirement`) }).boundingBox())!;
-  if (phone(page)) expect(check.y).toBeGreaterThan(row.y + row.height);
-  else expect(check.x).toBeGreaterThan(row.x + row.width);
+  await checkIsBelow(page, "You write SQL queries.", "You can care for wounds.");
+});
+
+// ST-8b: the same places with a long report (made-up lines): many rows on the left, then the check, "Not judged" and "Check this yourself" below.
+test("S11: a long report keeps the same places, and nothing stands under the requirements on the right only", async ({ page, api }, info) => {
+  api.answer("/api/cv", () => cvAnswer());
+  api.answer("/api/read", () => manyAdAnswer());
+  await page.goto("/");
+  await pasteAndSendCv(page);
+  await expect(page.getByText(/2 skills found/)).toBeVisible();
+  await adBox(page).fill(MANY_AD);
+  await page.getByRole("button", { name: "Read this ad" }).click();
+  await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await checkIsBelow(page, MANY_LINES[0], MANY_LINES[MANY_LINES.length - 1]);
+  await goodLayout(page, `long report ${info.project.name}`);
 });
