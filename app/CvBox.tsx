@@ -149,7 +149,7 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
   }
 
   return (
-    <section ref={boxRef} className="card flex flex-col gap-3">
+    <section ref={boxRef} id="cv" className="card flex flex-col gap-3">
       <h2 className="section-title">Your CV</h2>
       <p className="callout callout-warn">
         Testing only: use a made-up CV for now, not a real one.

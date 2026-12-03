@@ -1,0 +1,13 @@
+// ST-8: the new words of the page shell, in one place. DRAFT until the owner approves them (docs/PLAN-EVERY-CV.md, the DRAFT list).
+// "Privacy" is the footer link's own word (LINK_PRIVACY in lib/privacy/messages.ts), so it is not repeated here.
+
+export const TOP_DEMO = "Try the demo";
+
+export const STEP_CV = "Your CV";
+export const STEP_PROFILE = "Your profile";
+export const STEP_AD = "Job ad";
+export const STEP_REPORT = "Report";
+
+export const THEME_LIGHT = "Light";
+export const THEME_DARK = "Dark";
+export const THEME_SYSTEM = "System";

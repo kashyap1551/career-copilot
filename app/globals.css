@@ -48,6 +48,8 @@
   --text-card: 1.25rem; /* 20px semibold: titles of cards */
   --text-title: 2rem; /* 32px: the page title; 26px on a phone */
   --text-title-phone: 1.625rem;
+  --text-hero: 2.75rem; /* 44px: the product name on the first screen; 32px on a phone */
+  --text-hero-phone: 2rem;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -132,6 +134,17 @@
 }
 
 @layer base {
+  /* what is scrolled to is never hidden under the top bar */
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    html {
+      scroll-padding-top: 6.5rem;
+    }
+  }
+
   body {
     background: var(--bg);
     color: var(--ink);
@@ -262,17 +275,167 @@
     line-height: var(--leading-small);
   }
 
-  /* the first screen's header: a white band across the whole screen; its column lines up with the cards below */
-  .site-header {
-    padding: 1.5rem 1rem;
+  /* ST-8: the width the top bar, the hero and the footer share with the cards below: one column, or two on a wide screen */
+  .shell {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 68.75rem) {
+    .shell {
+      max-width: 68rem;
+    }
+  }
+
+  /* the slim bar that stays at the top */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 0.25rem 1rem;
     border-bottom: 1px solid var(--line-soft);
     background: var(--card);
   }
 
+  .topbar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .topbar-links {
+    display: flex;
+    margin-left: auto;
+    gap: 0.25rem;
+  }
+
+  .topbar-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.625rem;
+    border-radius: var(--radius-control);
+    font-size: var(--text-small);
+    font-weight: 600;
+    transition: background-color 150ms;
+  }
+
+  .topbar-link:hover {
+    background: var(--accent-tint);
+  }
+
+  /* Light, Dark, System: one pill, the chosen one filled */
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--card);
+  }
+
+  @media (max-width: 40rem) {
+    .segmented {
+      margin-left: auto;
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  .segmented button {
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: background-color 150ms;
+  }
+
+  .segmented button:hover {
+    background: var(--accent-tint);
+    color: var(--ink);
+  }
+
+  .segmented button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* the first screen's hero: a band across the whole screen with a faint teal light in one corner; it lines up with the cards below */
+  .site-header {
+    padding: 2rem 1rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    background-color: var(--card);
+    background-image: radial-gradient(60% 140% at 100% 0%, var(--accent-tint), transparent 70%);
+  }
+
   @media (min-width: 40rem) {
     .site-header {
-      padding-block: 2.5rem 2rem;
+      padding-block: 3.5rem 1.25rem;
     }
+  }
+
+  .site-header .title {
+    font-size: var(--text-hero-phone);
+    letter-spacing: -0.025em;
+  }
+
+  @media (min-width: 40rem) {
+    .site-header .title {
+      font-size: var(--text-hero);
+    }
+  }
+
+  .btn-hero {
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    font-size: 1rem;
+  }
+
+  /* the four steps: a bar over each name, the one the person is on in teal */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .steps li {
+    display: flex;
+    min-width: 0;
+    border-top: 3px solid var(--line-soft);
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .steps li > * {
+    display: flex;
+    min-height: 2.75rem;
+    flex: 1;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+
+  .steps a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .steps li[aria-current="step"] {
+    border-top-color: var(--accent);
+    color: var(--accent);
   }
 
   .column {

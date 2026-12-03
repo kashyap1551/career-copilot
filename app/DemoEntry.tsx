@@ -12,7 +12,7 @@ export default function DemoEntry() {
         <Link
           href="/demo"
           prefetch={false}
-          className="btn btn-secondary"
+          className="btn btn-primary btn-hero"
         >
           {DEMO_ENTRY}
         </Link>

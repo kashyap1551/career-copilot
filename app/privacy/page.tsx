@@ -7,6 +7,7 @@ import {
   CLAIM_C15,
   CLAIM_C16,
   CLAIM_C17,
+  CLAIM_C18,
   CLAIM_C2,
   CLAIM_C3A,
   CLAIM_C3B,
@@ -72,6 +73,7 @@ export default function PrivacyPage() {
         <p>{CLAIM_C4}</p>
         <p>{CLAIM_C5}</p>
         <p>{CLAIM_C16}</p>
+        <p>{CLAIM_C18}</p>
         <p>{CLAIM_C10}</p>
       </section>
 

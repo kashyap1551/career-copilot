@@ -1,0 +1,34 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LINK_PRIVACY } from "@/lib/privacy/messages";
+import { TOP_DEMO } from "@/lib/shell/wording";
+import BrandMark from "./BrandMark";
+import { showsTopBar } from "./shell";
+import ThemeToggle from "./ThemeToggle";
+
+// ST-8: the slim bar that stays at the top of the first screen and the privacy page (not the demo, app/shell.ts). prefetch off, like every other link
+// of the page, so no other page is fetched in the background.
+export default function TopBar() {
+  if (!showsTopBar(usePathname())) return null;
+  return (
+    <div className="topbar">
+      <div className="shell topbar-inner">
+        <span className="brand">
+          <BrandMark size={24} />
+          Career Co-pilot
+        </span>
+        <nav className="topbar-links">
+          <Link href="/demo" prefetch={false} className="topbar-link">
+            {TOP_DEMO}
+          </Link>
+          <Link href="/privacy" prefetch={false} className="topbar-link">
+            {LINK_PRIVACY}
+          </Link>
+        </nav>
+        <ThemeToggle />
+      </div>
+    </div>
+  );
+}

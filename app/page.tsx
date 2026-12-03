@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import BrandMark from "./BrandMark";
 import DemoEntry from "./DemoEntry";
+import ProgressStrip from "./ProgressStrip";
+import { currentStep } from "./shell";
 import { AD_INFO_LINE, LINK_PRIVACY, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { skills } from "@/fixtures/skills";
 import { uncitedListLines } from "@/lib/cv/parts";
@@ -204,10 +206,15 @@ export default function Home() {
   // Names the reader matched by close spelling (stage 2): one short line each; exact matches show nothing.
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
 
+  // ST-8: the sections the progress strip can point to.
+  const hasProfileSection = usingSaved !== null || Boolean(cvRead && confirm && built);
+  const hasReportSection = Boolean(result && report);
+  const step = currentStep({ cvRead: cvRead !== null, usingSaved: usingSaved !== null, adStarted: text.trim() !== "", hasReport: hasReportSection });
+
   return (
     <main className="flex flex-1 flex-col">
       <header className="site-header">
-        <div className="column flex flex-col gap-4">
+        <div className="shell flex flex-col gap-5">
           <h1 className="title flex items-center gap-3">
             <BrandMark />
             Career Co-pilot
@@ -217,28 +224,34 @@ export default function Home() {
           </p>
 
           <DemoEntry />
+
+          <ProgressStrip current={step} hasProfile={hasProfileSection} hasReport={hasReportSection} />
         </div>
       </header>
 
       <div className="page">
 
-      <SavedOffer
-        saved={saved}
-        usingSaved={usingSaved}
-        onUse={onUseProfile}
-        onReadCvAgain={() => setUsingSaved(null)}
-        onForget={() => setUsingSaved(null)}
-      />
+      <div id={usingSaved ? "profile" : undefined} className="empty:hidden">
+        <SavedOffer
+          saved={saved}
+          usingSaved={usingSaved}
+          onUse={onUseProfile}
+          onReadCvAgain={() => setUsingSaved(null)}
+          onForget={() => setUsingSaved(null)}
+        />
+      </div>
 
       <CvBox onRead={onCvRead} />
 
       {cvRead && confirm && built && !usingSaved && (
-        <ConfirmBox
-          proposals={cvRead.result.skills}
-          confirm={confirm}
-          onChange={setConfirm}
-          built={built}
-        />
+        <div id="profile">
+          <ConfirmBox
+            proposals={cvRead.result.skills}
+            confirm={confirm}
+            onChange={setConfirm}
+            built={built}
+          />
+        </div>
       )}
 
       {cvRead && confirm && built && !usingSaved && (
@@ -272,7 +285,7 @@ export default function Home() {
         </div>
       </details>
 
-      <section className="card flex flex-col gap-3">
+      <section id="job-ad" className="card flex flex-col gap-3">
         <h2 className="section-title">The job ad</h2>
         <textarea
           value={text}
@@ -314,7 +327,7 @@ export default function Home() {
       <RoadmapView box={roadmap} />
 
       {result && report && (
-        <>
+        <div id="report" className="report-zone">
           {fresh && (
             <SaveAdButton
               saved={saved}
@@ -410,7 +423,7 @@ export default function Home() {
               </pre>
             </details>
           </section>
-        </>
+        </div>
       )}
 
       <footer className="small muted border-t border-[var(--line-soft)] pt-4">

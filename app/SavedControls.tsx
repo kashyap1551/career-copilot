@@ -6,6 +6,7 @@ import { KINDS, KIND_WORDS } from "@/lib/cv/profile";
 import { skills } from "@/fixtures/skills";
 import { forgetCodeOnDeleteAll } from "./accessFetch";
 import { forgetConsent } from "./consent";
+import { forgetTheme } from "./theme";
 import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows } from "./deleteAll";
 import { deleteStatus, SAVE_NOTICE, saveStatus } from "@/lib/saved/messages";
 import { summarizeProfile } from "@/lib/saved/profile";
@@ -216,6 +217,7 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
     setConfirming(false);
     forgetCodeOnDeleteAll(); // the access code kept in this tab goes first, whether or not the delete works (PLAN-ACCESS-CODE section 3)
     forgetConsent(); // so does the tick kept in this tab (PLAN-9.3 section 5)
+    forgetTheme(); // and the Light/Dark choice kept in this browser (ST-8, CLAIM_C18)
     onWipe(); // and the answers of a check held in the page's memory (EC-4b), whether or not the delete works: no await before this line
     if (tabOnly || !ctx) {
       setStatus(TAB_ONLY_DONE); // saving is not available: nothing saved to delete, so deleteAll is not called
