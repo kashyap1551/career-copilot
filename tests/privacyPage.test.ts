@@ -97,7 +97,8 @@ describe("the /privacy page (PLAN-9.3 sections 6 and 9; A8, A10, A13)", () => {
     expect(src).toContain("<q>");
     expect(src).toContain('f.kind === "quoted"');
 
-    const strings = Object.entries(messages).filter(([, v]) => typeof v === "string").map(([k]) => k);
+    // CR-10 (changed with the owner's OK): WORDING_APPROVED_ON is the date of the approval, not a sentence of the page
+    const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string").map(([k]) => k);
     expect(strings.length).toBe(39);
     expect(EXEMPT.every((n) => strings.includes(n))).toBe(true);
     const rendered = strings.filter((n) => !EXEMPT.includes(n));

@@ -663,7 +663,13 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). All of it is DRAFT; `WORDING_APPROVED_ON` stays null until the owner approves.
+Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). All of it is DRAFT unless a line says APPROVED. `WORDING_APPROVED_ON` is 2026-12-04 and covers the words the /privacy page shows, no others.
+
+APPROVED by the owner on 2026-12-04 with the /privacy page (CR-10), so no longer DRAFT: every word of `lib/privacy/messages.ts` and `lib/privacy/facts.ts` that /privacy shows, among them `CLAIM_C3B`, `CLAIM_C4`, `CLAIM_C16`, `CLAIM_C17` and `PROCESSORS_INTRO`.
+
+From step 9.3, still DRAFT because /privacy does not show them (where each one shows):
+- `lib/privacy/messages.ts`: `CV_INFO_LINE` (the notice above "Send for reading", app/CvBox.tsx), `CV_TICK` (the words of the tick box, app/CvBox.tsx), `CV_TICK_NEEDED` (beside the CV button when the box is not ticked, app/CvBox.tsx), `AD_INFO_LINE` (the notice above "Read this ad", app/page.tsx), `LINK_PRIVACY_NOTICE` (the link in the three notices: app/CvBox.tsx, app/page.tsx, app/CheckBox.tsx).
+- `app/deleteAll.ts`: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM`, `TAB_ONLY_DONE` (the "delete everything" control on the first screen, app/SavedControls.tsx).
 
 From EC-1:
 - `lib/engine/evidenceText.ts`: `AI_BLOCK_TITLE`, `INFERRED_NOTE`, `aiCountsSentence`, `aiRowText`, `thrownAwayLine`.
@@ -673,12 +679,11 @@ From EC-2:
 - `lib/cv/capMessage.ts`: `capMessage` (the 60-skill message).
 - `lib/saved/messages.ts`: `OLD_PROFILE_NOTE`.
 - `lib/cv/confirmWording.ts`: `UNLISTED_TAG` (the skill row tag), `keptLineText` (the confirm-box text).
-- `lib/privacy/messages.ts`: `CLAIM_C4` (the change that says the saved profile holds unlisted skills with their CV line).
 
 From EC-3b:
 - `app/api/check/route.ts`: `CONTACT_REFUSAL`, `SEND_JSON`, `WRONG_FIELDS` (the sentences a person can read when a check request is refused).
 - `lib/ai/errors.ts`: the sentence for an unexpected error of the check ("Something went wrong while checking your CV lines against the ad. Please try again."), inline in `toReadError`.
-- `lib/privacy/messages.ts`: `CHECK_INFO_LINE`, `CLAIM_C17`, `CLAIM_C3B` (changed), `CLAIM_C16` (changed), `CHECK_TICK_NEEDED`.
+- `lib/privacy/messages.ts`: `CHECK_INFO_LINE` (the notice above the check button, app/CheckBox.tsx), `CHECK_TICK_NEEDED` (beside the check button when the box is not ticked, app/CheckBox.tsx).
 
 From EC-4a:
 - `lib/cv/checkWording.ts`: `CHECK_BUTTON`, `CHECK_RUNNING`, `CHECK_DONE`, `CHECK_NOT_CHECKED`, `CHECK_NO_ENTRIES`, `CHECK_STALE`, `CHECK_CONTACT` (a copy of `CONTACT_REFUSAL`), `CHECK_UNREACHABLE` and `CHECK_SERVER_ERROR` (copies of the CvBox sentences), `CHECK_BAD_ANSWER`.
@@ -690,7 +695,7 @@ From EC-7 (a long CV read in parts; all DRAFT):
 - `lib/cv/partMessages.ts`: `partProgress` (while reading), `notReadMessage` (lines that were not read), `uncitedIntro` and `UNCITED_HOW` (under the confirm box). `UNCITED_HOW` says a second reading of the same text "normally" gives the same result, because the AI service does not promise it.
 
 From EC-8a (the check reads the CV's own lines; all DRAFT):
-- `lib/privacy/messages.ts`: `CHECK_INFO_LINE` and `CLAIM_C17` (changed: they now say the check sends the lines of the person's CV, each with its line number, the same text that was sent when the CV was read; the cap is 120 CV lines).
+- `lib/privacy/messages.ts`: `CHECK_INFO_LINE` (still DRAFT; `CLAIM_C17` is approved with /privacy) and `CLAIM_C17` (changed: they now say the check sends the lines of the person's CV, each with its line number, the same text that was sent when the CV was read; the cap is 120 CV lines).
 - `lib/cv/checkWording.ts`: `CHECK_NO_ENTRIES` (changed: "There is no CV line to check the rest against.").
 - `app/api/check/route.ts`: `WRONG_FIELDS` (changed: 1 to 120 CV entries, was 60). `SEND_JSON` still says "skill name" in its example: decide at approval.
 - `lib/engine/evalEveryCvCheckReport.ts` (eval report only, not shown to a person): "no CV line to send", "the cap dropped N CV line(s)".
@@ -705,12 +710,12 @@ From EC-4b (no new sentence; notes for the approval):
 - (ii) `CHECK_NOT_CHECKED` is shown before the click too and reads as past tense: decide at approval.
 - (iii) Known limit: a check always takes the first 30 open requirements (musts first); a second click sends the same 30; the rest stay "not judged".
 
-From ST-8 and ST-8b (the page shell): APPROVED by the owner in chat on 2026-12-04, so no longer DRAFT (`WORDING_APPROVED_ON` stays null: it covers the whole privacy page):
+From ST-8 and ST-8b (the page shell): APPROVED by the owner in chat on 2026-12-04, so no longer DRAFT (the whole privacy page was approved later the same day, CR-10):
 - `lib/shell/wording.ts`: `TOP_DEMO` (the top bar's demo link), `STEP_CV`, `STEP_PROFILE`, `STEP_AD`, `STEP_REPORT` (the progress strip), `THEME_LIGHT`, `THEME_DARK`, `THEME_SYSTEM` (the theme buttons). The top bar also shows the product name and `LINK_PRIVACY` again.
 - `lib/privacy/messages.ts`: `CLAIM_C18` (the Light/Dark choice kept in this browser).
 - ST-8b: `lib/shell/wording.ts`: `THEME_NAME` ("Colour theme", the spoken name of the one theme control below 480px) and `THEME_REMOVED_TOO` ("A saved Light or Dark choice is removed too.", said after the "delete everything" question and after `DELETE_ALL_DONE` and `TAB_ONLY_DONE`; those sentences and `TAB_ONLY_CONFIRM` are unchanged). `CLAIM_C9` still does not name the choice.
 - Note for the approval: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM` and `TAB_ONLY_DONE` (app/deleteAll.ts) do not name the Light/Dark choice, which that button now removes too (`CLAIM_C18` says so); and `CLAIM_C9` does not name it either. No sentence was changed.
-- Still open for the privacy-page approval: `CLAIM_C9` does not name the Light/Dark choice. (The delete question and its two answers are covered since ST-8b by `THEME_REMOVED_TOO`.)
+- Noted before the privacy-page approval (CR-10 approved the page as shown): `CLAIM_C9` does not name the Light/Dark choice. (The delete question and its two answers are covered since ST-8b by `THEME_REMOVED_TOO`.)
 
 From CR-9 (the dated timeline, the roadmap report and the analytics, brought in from step-7.3, 8.1 and 8.2; all DRAFT):
 - `lib/saved/messages.ts` (timeline): `TIMELINE_HEADER`, `TIMELINE_FRAMING`, `TIMELINE_NONE`.

@@ -1,6 +1,6 @@
 # Manual check for step 9.3 (privacy page, the tick, delete everything)
 
-STATUS: NOT RUN YET. Written 2026-11-25 at stage 2.6 of docs/PLAN-9.3.md. The wording on the privacy page is still DRAFT (the owner approves it at stage 2.7).
+STATUS: RUN 2026-12-04. On the Vercel preview of step-every-cv (aef9ece), in the owner's browser: sections A, B, C, F and G run by the reviewer; sections D and E run by the owner with his own access code (E used the AI twice), the results checked by the reviewer; all matched; no red text from the app in the Console (one request to Google Fonts for 'Mulish' came from a browser extension, not from the app). After the merge (PR #1, main bf52f3b), on the live site: DONE by the reviewer for B1 to B5, B7, F3 and G1 to G3 (see the end of this file). Still to do on the live site: F1, F2 and B8. B6 is not named in the report of the live run.
 
 For the owner. Plain words, one small action per step. Each step has **Do** and **You should see**, and a box to tick when it matches. If what you see is not what is written, stop, write down the step number and what you saw, and send it to the reviewer. Do not try to fix anything.
 
@@ -148,15 +148,28 @@ Pasted output and date: ______________________________
 
 ## Sign-off
 
-Date: ____________  Who: ____________  Address used (preview or live): ____________
+Date: 2026-12-04  Who: the reviewer (A, B, C, F, G) and the owner (D, E), in the owner's browser  Address used (preview or live): preview of step-every-cv (aef9ece); the live run is recorded below
 
 | Section | What I saw that differs from this file (write "nothing" if it all matched) |
 |---|---|
-| A. The privacy page | |
-| B. The tick in the CV box | |
-| C. What leaves the browser | |
-| D. The access code and delete everything (step D4: anything about the code still on screen) | |
-| E. Save and delete | |
-| F. Cookies and other hosts | |
-| G. The demo | |
-| Red text in the Console tab (any step) | |
+| A. The privacy page | matched (run by the reviewer) |
+| B. The tick in the CV box | matched (run by the reviewer) |
+| C. What leaves the browser | matched (run by the reviewer) |
+| D. The access code and delete everything (step D4: anything about the code still on screen) | matched (run by the owner with his own access code; the reviewer checked the results: IndexedDB records, delete flows) |
+| E. Save and delete | matched (run by the owner with his own access code, E used the AI twice; the reviewer checked the results: IndexedDB records, delete flows) |
+| F. Cookies and other hosts | matched (run by the reviewer) |
+| G. The demo | matched (run by the reviewer) |
+| Red text in the Console tab (any step) | matched: none from the app (one request to Google Fonts for 'Mulish' came from a browser extension) |
+
+### The live site after the merge
+
+2026-12-04, run by the reviewer on https://career-copilot-theta-seven.vercel.app.
+
+| Steps | What was seen |
+|---|---|
+| B1 to B5 and B7 | matched: one `/api/cv` row with 401 after ticking, none before; the tick kept on reload; not ticked in a new tab |
+| F3 | matched: every request came from the site's own address. The only other requests came from browser extensions (Adobe Acrobat and others, and a Google Fonts "Mulish" request that loads right after an extension's scripts). A localStorage key `ads-candidate-feedback-hash` also comes from an extension; it is not in our code |
+| G1 to G3 | matched: one `_rsc` row, no `/api` row, no new request when unticking a skill or opening an ad, no console errors |
+| /privacy | the eight headings are there, in order |
+| F1, F2 (the cookie list in the developer tools) and B8 | not run by the reviewer: still to do |
+| B6 | not named in the report of this run |
