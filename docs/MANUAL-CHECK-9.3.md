@@ -46,6 +46,7 @@ To apply, write to recruiter@example.org.
 
 - [ ] **A1. Do:** open the first screen. Scroll to the very bottom. Open the Network tab, clear it, then click the small underlined link **Privacy**.
   **You should see:** the page "Privacy" opens in the same tab. In the Network list there is no row whose name contains `api` (one row with `privacy` or `_rsc` in its name is fine).
+- **Since CR-16 (2026-12-04), A2:** no fact is open, so there are **seven** headings (no "Not confirmed yet") and no line saying some facts are not confirmed. Where A2 below differs, this line wins.
 - [ ] **A2. Do:** read the whole page from the top. Check the headings, in this order: **What leaves your browser, and when** / **What is stored, and where** / **What is logged** / **Who processes your text** / **Cookies and analytics** / **Your controls** / **The demo** / **Not confirmed yet**.
   **You should see:** exactly those eight headings in that order. Under "Who processes your text": a first line saying two services handle your text, then Groq's own sentence in quotation marks, each fact with "Source: ... Checked on: ..." under it, and a line saying some facts are not confirmed yet (this same line also appears under "Cookies and analytics"). Under "Not confirmed yet", five sentences, each beginning "Not confirmed yet:" except the last, which begins "No analytics code is in this app."
 - [ ] **A3. Do:** look for an **Impressum**, a contact line, an email address, a postal address or a phone number anywhere on the page.
@@ -147,6 +148,8 @@ The command is `PRIVACY_GATE=1 npx vitest run tests/privacyFacts.test.ts`. Expec
 **Since CR-13 (2026-12-04):** five of those facts are confirmed and one new point is open. The gate now fails on **F3 naming only U3b** (which data centre handles the text), and F4 passes. On /privacy, "Not confirmed yet" holds one sentence, the line pointing to it stands only under "Who processes your text", and the analytics fact is under "Cookies and analytics". The run recorded below saw the page as it was before.
 
 **Since CR-14 (2026-12-04):** a second point is open (U4c, how long the firewall view's records are kept), so **F3 names U3b and U4c**, "Not confirmed yet" holds two sentences and the line pointing to them is plural again. The log retention fact (U4b) is no longer shown in quotation marks as a whole.
+
+**Since CR-16 (2026-12-04):** U3b and U4c are confirmed, so **F3 and F4 both pass**, and /privacy has no "Not confirmed yet" section and no line pointing to it.
 
 Pasted output and date: ______________________________
 

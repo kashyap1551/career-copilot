@@ -109,7 +109,8 @@ export const HEADING_NOT_CONFIRMED = "Not confirmed yet";
 // ---- the labels of the /privacy page (stage 2.3): no word of the page is typed in its component --------------------------------------------------
 
 export const PRIVACY_TITLE = "Privacy";
-export const PRIVACY_DESCRIPTION = "What leaves your browser, what is kept where, and what is not confirmed yet.";
+// CR-16: DRAFT (waiting for the owner). With no open fact the old ending, "and what is not confirmed yet", was no longer true.
+export const PRIVACY_DESCRIPTION = "What leaves your browser, and what is kept where.";
 export const LABEL_SOURCE = "Source";
 export const LABEL_CHECKED_ON = "Checked on";
 export const LABEL_BACK_TO_APP = "Back to the app";
@@ -123,9 +124,9 @@ export const LINK_PRIVACY = "Privacy";
 export const PROCESSORS_INTRO =
   "We use two services that handle your text. Groq runs the AI service that reads it. Vercel hosts our server, which receives it first.";
 
-// Last line under HEADING_PROCESSORS: points to the not-confirmed list at the end of the page. CR-14 (2026-12-04): two facts are open (U3b, U4c), so the
-// plural sentence the owner approved with the page is back. CR-13: it no longer stands under HEADING_COOKIES. If the number of open facts changes, check
-// that this sentence still fits.
+// Last line under HEADING_PROCESSORS: points to the not-confirmed list at the end of the page. CR-16: the page shows this line and that list only while a
+// fact is open; today none is. The words are the plural sentence the owner approved with the page (back since CR-14). CR-13: it no longer stands under
+// HEADING_COOKIES. When a fact is opened again, check that this sentence still fits the number of open facts.
 export const NOT_CONFIRMED_POINTER =
   "Some facts about these services are not confirmed yet. They are listed under 'Not confirmed yet' at the end of this page.";
 

@@ -6,24 +6,23 @@ import { WORDING_APPROVED_ON } from "@/lib/privacy/messages";
 // Written BEFORE lib/privacy/facts.ts and lib/privacy/messages.ts exist (red first, then green).
 //
 // HAND-WORKED EXPECTATIONS (CR-13: the owner brought and approved the five open facts on 2026-12-04, and one new open point, U3b; CR-14, the same
-// day: U4b is observed, not quoted, and U4c, how long the firewall records are kept, is new and open):
+// day: U4b is observed, not quoted, and U4c, how long the firewall records are kept, was new and open; CR-16: the reviewer checked U3b and U4c on
+// 2026-12-04 in the owner's browser and the owner approved the words as written, so both are confirmed, observed):
 //  The facts, in this order (id: status, kind):
-//    U1 confirmed, quoted; U2a confirmed, quoted; U2b confirmed, observed; U3 confirmed, quoted; U3b not-confirmed; U4a confirmed, observed;
-//    U4b confirmed, observed; U4c not-confirmed; U5 confirmed, observed; U6 confirmed, observed; U9 confirmed, observed.   That is 11 facts:
-//    9 confirmed, 2 not (U3b, U4c).
+//    U1 confirmed, quoted; U2a confirmed, quoted; U2b confirmed, observed; U3 confirmed, quoted; U3b confirmed, observed; U4a confirmed, observed;
+//    U4b confirmed, observed; U4c confirmed, observed; U5 confirmed, observed; U6 confirmed, observed; U9 confirmed, observed.   That is 11 facts:
+//    11 confirmed, 0 not.
 //  F1  every fact has exactly the keys id, status, words, source, date, plus kind when it is confirmed; the ids are the 11 above in that order.
 //  F2  a not-confirmed fact has the fixed sentence as `words` (pinned below), no kind, source "" and date ""; a confirmed fact has a kind that is
-//      "quoted" or "observed", non-empty words and source, and a real ISO date YYYY-MM-DD; the 9 confirmed facts are pinned word for word, with
-//      the kind, the source and the date (2026-11-25 for U2a, U2b, U4a, U9; 2026-12-04 for U1, U3, U4b, U5, U6).
-//  F3  THE GATE (skipped unless PRIVACY_GATE=1): fails while any fact is not-confirmed, and names the ids. Today it names exactly U3b and U4c.
+//      "quoted" or "observed", non-empty words and source, and a real ISO date YYYY-MM-DD; the 11 confirmed facts are pinned word for word, with
+//      the kind, the source and the date (2026-11-25 for U2a, U2b, U4a, U9; 2026-12-04 for U1, U3, U3b, U4b, U4c, U5, U6).
+//  F3  THE GATE (skipped unless PRIVACY_GATE=1): fails while any fact is not-confirmed, and names the ids. Today no fact is open, so it passes.
 //  F4  THE GATE (skipped unless PRIVACY_GATE=1): fails while WORDING_APPROVED_ON is null. Today it is 2026-12-04, so it passes.
 //
 // COUNTS: this file has 4 tests: F1 and F2 run and pass; F3 and F4 are skipped in a normal run.
 
-const NOT_CONFIRMED: Record<string, string> = {
-  U3b: "Not confirmed yet: which of these data centers handles your text.",
-  U4c: "Not confirmed yet: how long the hosting service keeps the records of its firewall view.",
-};
+// No fact is open since CR-16. A fact that becomes open again is pinned here with its fixed sentence.
+const NOT_CONFIRMED: Record<string, string> = {};
 
 const CONFIRMED: Record<string, { kind: string; source: string; date: string; words: string }> = {
   U1: {
@@ -37,6 +36,22 @@ const CONFIRMED: Record<string, { kind: string; source: string; date: string; wo
     source: "Groq Trust Center (trust.groq.com/faq), answer to 'Where are Groq’s data centers located?'",
     date: "2026-12-04",
     words: "Groq currently has data centers in the United States, Australia, Canada, Finland, and Saudi Arabia.",
+  },
+  U3b: {
+    kind: "observed",
+    source:
+      "Groq Trust Center (trust.groq.com/faq), answer to 'Does Groq agree to data residency or data processing in a particular country or region only?'; the Groq console, Settings, Billing, Plans, shows Free as the current plan",
+    date: "2026-12-04",
+    words:
+      "Groq’s Trust Center says that “Enterprise tier customers can work with Groq to call regional API endpoints to process customer data in available countries or regions.” This site uses Groq’s free plan, so it cannot choose which of these data centers handles your text.",
+  },
+  U4c: {
+    kind: "observed",
+    source:
+      "Vercel dashboard, project career-copilot, Firewall, time range menu (Live, Past Hour, Past Day; Past 3, 7, 14 and 30 Days marked Observability Plus, a paid add-on); Vercel documentation, Firewall Observability (vercel.com/docs/vercel-firewall/firewall-observability, last updated 2026-09-10), which gives no retention period",
+    date: "2026-12-04",
+    words:
+      "On the plan this site uses, the hosting service’s firewall view shows at most the past day; longer views, up to 30 days, need a paid add-on this site does not have. Its documentation on this view does not say how long it keeps these records.",
   },
   U4b: {
     kind: "observed",
@@ -103,7 +118,7 @@ describe("the facts the privacy page may state (PLAN-9.3 section 3, A2, A3, A13)
 
   it("F2: a not-confirmed fact has the fixed sentence and nothing else; a confirmed fact has kind, words, source and a real date", () => {
     const confirmed = FACTS.filter((f) => f.status === "confirmed").map((f) => f.id);
-    expect(confirmed).toEqual(["U1", "U2a", "U2b", "U3", "U4a", "U4b", "U5", "U6", "U9"]);
+    expect(confirmed).toEqual(["U1", "U2a", "U2b", "U3", "U3b", "U4a", "U4b", "U4c", "U5", "U6", "U9"]);
     for (const f of FACTS as Fact[]) {
       if (f.status === "not-confirmed") {
         expect(f.words, `${f.id} words`).toBe(NOT_CONFIRMED[f.id]);

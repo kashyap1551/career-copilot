@@ -30,6 +30,8 @@ import * as messages from "@/lib/privacy/messages";
 //
 //  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
 //  CR-14: two facts are open again (U3b, U4c), so the plural sentence approved before CR-13 is back, word for word.
+//  CR-16: no fact is open (U3b and U4c are confirmed, observed), so PRIVACY_DESCRIPTION no longer ends with "and what is not confirmed yet" (DRAFT
+//  for the owner). NOT_CONFIRMED_POINTER keeps its words; the page shows it only while a fact is open (tests/privacyOpenFacts.test.ts).
 //
 // COUNTS: this file has 2 tests (M3, M5), both pass.
 
@@ -68,7 +70,7 @@ const PINNED: Record<string, string> = {
   HEADING_DEMO: "The demo",
   HEADING_NOT_CONFIRMED: "Not confirmed yet",
   PRIVACY_TITLE: "Privacy",
-  PRIVACY_DESCRIPTION: "What leaves your browser, what is kept where, and what is not confirmed yet.",
+  PRIVACY_DESCRIPTION: "What leaves your browser, and what is kept where.", // CR-16: DRAFT
   LABEL_SOURCE: "Source",
   LABEL_CHECKED_ON: "Checked on",
   LABEL_BACK_TO_APP: "Back to the app",

@@ -112,21 +112,38 @@ For each step: "passed", or the step number and what you saw instead. For steps 
 
 ## Manual check log
 
-Results are recorded with the commit of the preview you used: commit ______ .
+Results are recorded with the commit of the preview you used: commit 789d42b (the live site, production of main, not a preview).
 
 | Step | Result | What was seen |
 |---|---|---|
-| 1 | NOT RUN YET | |
-| 2 | NOT RUN YET | |
-| 3 | NOT RUN YET | |
-| 4 | NOT RUN YET | |
-| 5 | NOT RUN YET | |
-| 6 | NOT RUN YET | |
-| 7 | NOT RUN YET | |
-| 8 | NOT RUN YET | |
-| 9 | NOT RUN YET | |
-| 10 | NOT RUN YET | |
-| 11 | NOT RUN YET | |
-| 12 | NOT RUN YET (optional) | |
-| 13 | NOT RUN YET | |
-| 14 | NOT RUN YET | |
+| 1 | passed | Every row `Fit: Strong`. |
+| 2 | passed | As expected. |
+| 3 | passed | The lines exactly as written; no job title or company name in the analytics. |
+| 4 | passed (see (3)) | Strong bar `data-bar` "10/10", width 100%, `aria-hidden` "true"; Good "0/10", width 0%; the Strong bar full, the others empty. |
+| 5 | passed | As expected. |
+| 6 | passed | Exactly the lines as written (Good 10, the SQL row with 2027-06-01, `Skills of yours that are asked for in your 10 saved ads: none.`); the Good bar full. |
+| 7 | passed | All four pairs (every saved row `Fit: Good`). |
+| 8 | passed | Only the SQL row changed to 2027-03-01. |
+| 9 | partly (see (5)) | Not run at 375 px. In Dark and Light the text is readable and the Good bar is clearly visible against its track. |
+| 10 | passed | Both buttons absent before "Use this profile"; after it the analytics closed; opened, the lines of step 6. |
+| 11 | passed | As expected. |
+| 12 | skipped (see (6)) |  |
+| 13 | passed (see (1)) | No. |
+| 14 | passed (see (2)) | No errors in what was captured. |
+
+## Run of 2026-12-04
+
+- Run by the reviewer in the owner's Chrome (a normal window, not a private one), on the LIVE site (career-copilot-theta-seven.vercel.app, production of main 789d42b), 2026-12-04 about 23:17 to 23:45 Berlin time. Run as ONE sitting for 7.3, 8.1 and 8.2, in the order of `docs/MANUAL-CHECK-8.1.md` ("One sitting", with the 8.2 insertions).
+- The owner typed the access code once into the app's code box; the reviewer never saw it.
+- 11 AI reads as planned (CV 1, ads 10, one at a time, about a minute apart): all answered, no error line.
+- Afterwards the reviewer deleted the test data with the app's own "Delete everything saved on this device" (IndexedDB career-copilot: jobs 0, profile 0) and closed the tab, so the kept code is gone.
+
+Done differently (the numbers are the same in the three documents; only those that touch this one are listed):
+
+- (1) Network: Claude in Chrome's network log of the tab instead of the developer tools' Network tab; it was started at the Network setup (item 3 of the sitting) and kept through the reloads (it listed the reload's own requests, so it was running): no `/api/` request from item 3 to the end.
+- (2) Console: Claude in Chrome's console log, read from the deletion step on and after one more fresh reload: no errors. Errors in the earlier steps would not have been captured.
+- (3) 8.2 step 4: the bars were checked in the page's elements, not with the Elements picker.
+- (5) 8.2 step 9: not run at 375 px (the window could not be narrowed); Light and Dark were looked at.
+- (6) The optional re-read (8.1 step 7, 8.2 step 12) was skipped.
+
+**Result of this document: passed, with the steps done differently as written above.**
