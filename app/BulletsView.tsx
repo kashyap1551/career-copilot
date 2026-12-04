@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { BuiltProfile } from "@/lib/cv/profile";
 import { MAX_PAIRS } from "@/lib/engine/bulletPairs";
 import type { Job } from "@/lib/engine/types";
@@ -29,8 +29,14 @@ import { copyReport, shownCopyStatus, type CopyRecord, type CopyStatus } from ".
 // the bullets themselves; nothing is written here. One click is one call, nothing is stored, the bullets are shown with the CV line they came from, and the person copies them
 // only by pressing the button (the clipboard is written in `onCopy` below and nowhere else).
 
-const quiet = "text-sm text-zinc-600 dark:text-zinc-400";
-const button = "rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40";
+// CR-12: the ST-8 look (the shared classes and colour tokens of app/globals.css, so light and dark follow the page from its first drawing), with the card, the
+// buttons and the disclosure pattern of the roadmap report (app/RoadmapReportView.tsx). The button that writes sends text to the AI, so it is the primary one
+// (ST-7a); Hide and Copy send nothing.
+const quiet = "muted small";
+const sends = "btn btn-primary";
+const stays = "btn btn-secondary";
+const block = "bullets-block stack";
+const row = "flex flex-col gap-1 border-t border-[var(--line-soft)] pt-3";
 
 export function BulletsBody({
   phase,
@@ -45,76 +51,79 @@ export function BulletsBody({
   onHide: () => void;
   onCopy: () => void;
 }) {
+  const cardId = useId();
   if (phase.kind === "waiting") {
     return (
-      <div>
-        <button className={button} disabled>
-          {BULLETS_BUTTON_WAITING}
-        </button>
+      <div className={block}>
+        <div>
+          <button className={sends} disabled>
+            {BULLETS_BUTTON_WAITING}
+          </button>
+        </div>
       </div>
     );
   }
   if (phase.kind === "shown") {
     return (
-      <section aria-label={BULLETS_TITLE} className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
-        <p className="font-medium">{BULLETS_TITLE}</p>
+      <div className={block}>
         <div>
-          <button className={button} onClick={onHide}>
+          <button className={stays} aria-expanded="true" aria-controls={cardId} onClick={onHide}>
             {BULLETS_BUTTON_CLOSE}
           </button>
         </div>
-        <p className={quiet}>{BULLETS_INTRO}</p>
-        <ul className="flex flex-col gap-2">
-          {phase.bullets.map((b, i) => (
-            <li key={`${i}-${b.pair}`} data-pair={b.pair} className="flex flex-col gap-1">
-              <p className="break-words">{b.text}</p>
-              <p data-source className={`break-words pl-4 ${quiet}`}>
-                {b.source}
-              </p>
-            </li>
-          ))}
-        </ul>
-        {phase.dropped > 0 && <p className={quiet}>{droppedLine(phase.dropped)}</p>}
-        <div>
-          <button className={button} onClick={onCopy}>
-            {BULLETS_COPY}
-          </button>
-        </div>
-        {copyStatus === "copied" && (
-          <p role="status" className={quiet}>
-            {REPORT_COPIED}
+        <section id={cardId} aria-label={BULLETS_TITLE} className="card stack">
+          {/* a heading by its role: the words of the block are paragraphs (tests/bulletsView.test.ts reads them so) */}
+          <p role="heading" aria-level={2} className="section-title">
+            {BULLETS_TITLE}
           </p>
-        )}
-        {copyStatus === "failed" && (
-          <p role="status" className={quiet}>
-            {REPORT_COPY_FAILED}
-          </p>
-        )}
-      </section>
+          <p className={quiet}>{BULLETS_INTRO}</p>
+          <ul className="flex flex-col gap-3">
+            {phase.bullets.map((b, i) => (
+              <li key={`${i}-${b.pair}`} data-pair={b.pair} className={row}>
+                <p>{b.text}</p>
+                <p data-source className={`pl-4 ${quiet}`}>
+                  {b.source}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {phase.dropped > 0 && <p className={quiet}>{droppedLine(phase.dropped)}</p>}
+          {/* the status line is always there, empty until a copy, so that a screen reader hears it appear */}
+          <div className="items-center gap-3 flex flex-wrap">
+            <button className={stays} onClick={onCopy}>
+              {BULLETS_COPY}
+            </button>
+            <div role="status" className={quiet}>
+              {copyStatus === "copied" ? <p>{REPORT_COPIED}</p> : copyStatus === "failed" ? <p>{REPORT_COPY_FAILED}</p> : null}
+            </div>
+          </div>
+        </section>
+      </div>
     );
   }
-  // closed, after nothing passed, after a failure, or after a press without the tick: the closed block (a new press is a new, visible call)
+  // closed, after nothing passed, after a failure, or after a press without the tick: the closed block (a new press is a new, visible call). The notice and
+  // its link stand right above the button, as at the check button.
   return (
-    <div className="flex flex-col gap-2">
+    <div className={block}>
       {phase.kind === "none-passed" && <p className={quiet}>{BULLETS_NONE_PASSED}</p>}
       {phase.kind === "failed" && (
-        <p role="alert" className={quiet}>
+        <p role="alert" className="callout callout-error">
           {phase.line}
         </p>
       )}
       {phase.kind === "tick" && (
-        <p role="alert" className={quiet}>
+        <p role="alert" className="small error-text">
           {BULLETS_TICK_NEEDED}
         </p>
       )}
       <div className={quiet}>
         <p className="inline">{bulletsNotice(MAX_PAIRS)}</p>{" "}
-        <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline">
+        <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
           {LINK_PRIVACY_NOTICE}
         </Link>
       </div>
       <div>
-        <button className={button} onClick={onPress}>
+        <button className={sends} aria-expanded="false" onClick={onPress}>
           {BULLETS_BUTTON_OPEN}
         </button>
       </div>
@@ -134,12 +143,20 @@ export default function BulletsView({ job, built }: { job: Job; built: BuiltProf
 
   if (candidates.kind === "failed") {
     return (
-      <p role="alert" className={quiet}>
-        {BULLETS_FAILED_LINE}
-      </p>
+      <div className={block}>
+        <p role="alert" className={quiet}>
+          {BULLETS_FAILED_LINE}
+        </p>
+      </div>
     );
   }
-  if (candidates.pairs.length === 0) return <p className={quiet}>{BULLETS_NOTHING_TO_WRITE}</p>;
+  if (candidates.pairs.length === 0) {
+    return (
+      <div className={block}>
+        <p className={quiet}>{BULLETS_NOTHING_TO_WRITE}</p>
+      </div>
+    );
+  }
   const pairs = candidates.pairs;
 
   const text = phase.kind === "shown" ? bulletsAsText(phase.bullets) : "";
