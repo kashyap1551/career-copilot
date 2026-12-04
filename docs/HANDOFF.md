@@ -1,4 +1,22 @@
-## START HERE (next chat, written 2026-12-03, after counted run 1)
+## START HERE (next chat, written 2026-12-04, after counted run 2)
+
+- **The every-CV goal is done (2026-12-04):** both counted runs met the bar with the same fingerprint c0f9620f98: run 1 2026-12-03T06-40-58-037Z (AM38), run 2 2026-12-04T00-53-07-435Z (AM39, TWO IN A ROW: yes).
+
+| Bar item | Run 1 | Run 2 | Bar |
+|---|---|---|---|
+| 1 False met on must-have rows | 0 | 0 | 0 |
+| 2 Levels, range rule (stronger / equal / weaker / ceiling) | 0 / 8 / 1 / 1 | 0 / 9 / 1 / 0 | 0 stronger, at least 8 equal of 10 |
+| 3 Answered | 45 of 46 | 46 of 46 | at least 90% |
+| 4 Key met found | 41 of 44 | 41 of 44 | at least 80% |
+| 5 429 seen | 0 | 0 | none |
+| 6 Biggest call (tokens) | 6,684 | 5,916 | at most 7,000 |
+| 7 Thrown away | 1 of 46 | 0 of 46 | at most 10% |
+
+- **The freeze on step-every-cv ended with round EC-close (2026-12-04).** The check text itself is still the owner-approved one (request d8d0785f78, 3,883 characters); a change to it needs the owner's go and a new calibration (AM30).
+- **Unexplained, once (2026-12-04, about 00:42 UTC):** the run command showed run 1's report again and saved nothing. The code does not explain it (it prints only what the same process has just built). Cause unknown.
+- **For the case study:** the real run times (saved 2026-12-03 07:40 and 2026-12-04 01:53, Berlin time; AM35) and the late bar change (AM30).
+
+## History: written 2026-12-03, after counted run 1 (superseded by the block above)
 
 - **Branch:** step-every-cv, in ~/Desktop/career-copilot. HEAD = the CR-3 commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
 - **Counted run 1: BAR MET** (row AM38). Folder eval-runs/every-cv-check/2026-12-03T06-40-58-037Z (saved 07:40 Berlin time), COUNTED, fingerprint c0f9620f98, git HEAD 7c51ccb, --confirm=all.
