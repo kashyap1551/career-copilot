@@ -6,6 +6,8 @@ Written in night round CR-N2 (2026-12-04). **Nothing was merged.** Method: `git 
 
 **Update (CR-12, 2026-12-04):** step-8.3 (acc97fd) is merged into step-cv-bullets, which starts from main (e7ae6fd; PR #2 is merged). With that, every step of the chain below has been brought in; step-cv-bullets is not merged into main. Conflicts were in three files only: app/accessFetch.ts, lib/ai/errors.ts and app/page.tsx.
 
+**Update (CR-16, 2026-12-04):** step-cv-bullets is merged into main by pull request #3 (merge commit 789d42b). With that, every step of the chain is on main.
+
 ## Summary
 
 - **Five branches hold nothing that step-every-cv lacks:** step-7.1, step-9.1, step-9.3, step-fit-levels, integration-check.

@@ -663,7 +663,7 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-**Waiting now: only `README.md` (CR-13, listed first below).** Nothing from CR-12 or earlier is waiting. CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
+**Waiting now: `README.md` (CR-13) and `PRIVACY_DESCRIPTION` (CR-16), both listed first below.** Nothing else is waiting. CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
 1. `CONTACT_REFUSAL` and its copy `CHECK_CONTACT`: now say to take the detail out of the CV text, press 'Send for reading' again, then run the check.
 2. `CHECK_NOT_CHECKED`: now says the requirements are left out of this check (no past tense).
 3. `levelCountLine`: now also says how many of a level's ads are "At best", when there is at least one.
@@ -682,6 +682,12 @@ Step 8.3's own sentences, which reach this product for the first time and were n
 - `lib/ai/errors.ts`: the sentence for an unexpected error while writing the bullets, inline in `toReadError` (shown in the bullets block).
 - `app/api/bullets/route.ts`: the "Send JSON like" sentence of a refused request (the page never sends such a request).
 - `lib/schemas/bullets.ts`: the refusal sentences of a request with wrong fields or limits (the page never sends such a request).
+
+From CR-16 (2026-12-04): DRAFT, waiting:
+- `lib/privacy/messages.ts`, PRIVACY: `PRIVACY_DESCRIPTION` (changed: the description of /privacy no longer names open facts).
+
+From CR-16 (2026-12-04): APPROVED (2026-12-04) by the owner in chat, so not DRAFT:
+- `lib/privacy/facts.ts`, PRIVACY: the words, sources and dates of U3b and U4c (now confirmed, observed).
 
 From CR-13 (2026-12-04): DRAFT, waiting:
 - `README.md` (the whole file, rewritten for the portfolio, with the three pictures in docs/img/). `docs/CASE-STUDY.md` stays "DRAFT for the owner" too.

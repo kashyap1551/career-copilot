@@ -1,6 +1,6 @@
 # Career Co-pilot: case study (DRAFT)
 
-DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date later the same day (CR-13, CR-15), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
+DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
 
 ## In short
 
@@ -8,7 +8,7 @@ Career Co-pilot lets a person add a CV, confirm their skills, paste a job ad and
 
 The biggest piece of work, "works on every CV", met its pass bar in two counted runs on 2026-12-03 and 2026-12-04 [AM38, AM39]. That bar had been changed late. Under the rules as first accepted, neither run would have passed. Both facts are explained below.
 
-On 2026-12-04 that work, a new look, a privacy page, a roadmap report and analytics were merged into the main branch, which the live site is built from [HANDOFF; merge commits bf52f3b and e7ae6fd]. CV bullets and five newly confirmed privacy facts are built on a branch that was not yet merged when this was written.
+On 2026-12-04 that work, a new look, a privacy page, a roadmap report, analytics, CV bullets and five newly confirmed privacy facts were merged into the main branch, which the live site is built from [HANDOFF; merge commits bf52f3b, e7ae6fd and 789d42b]. The last two privacy facts were confirmed after that, on a branch that was not yet merged when this was written.
 
 ## The problem
 
@@ -107,9 +107,10 @@ Other rules about how rows are counted also changed along the way, each written 
 | The every-CV check | One click asks the AI which CV line shows each requirement the skill list cannot judge; code checks the quote | Live (pull request #1). The live check of that day covered the privacy page, the tick and the demo; no live run of this check is recorded | MANUAL-CHECK-9.3 |
 | The new look | Cards, a progress strip, two columns on a wide screen, light and dark; browser tests guard that no word changed by accident | Live (pull request #1) | DECISIONS 2026-12-03; docs/E2E.md |
 | The privacy page and the tick | Says what leaves the browser, and what is stored and logged; a CV is not sent before a box is ticked | Live (pull request #1), wording approved by me | DECISIONS 2026-12-04 |
-| Roadmap report, dated timeline, analytics | Skills to build in order, what each unlocks, what changes by the date I expect to learn one, fit levels and most-asked skills; all counted by plain code | Merged to main (pull request #2). No separate live check is recorded, and their manual checks are not run | HANDOFF; DECISIONS 2026-12-04, CR-9 |
-| CV bullets | Short bullets for an ad, each written from one CV line that shows a requirement is met | Built on the branch step-cv-bullets; not merged | DECISIONS 2026-12-04, CR-12 |
-| Five more privacy facts | See below | Same branch; not merged | DECISIONS 2026-12-04, CR-13 |
+| Roadmap report, dated timeline, analytics | Skills to build in order, what each unlocks, what changes by the date I expect to learn one, fit levels and most-asked skills; all counted by plain code | Live (pull request #2). Their manual checks were run on the live site and passed, with some steps done differently | DECISIONS 2026-12-04, CR-9 and CR-16; MANUAL-CHECK-7.3, 8.1, 8.2 |
+| CV bullets | Short bullets for an ad, each written from one CV line that shows a requirement is met | Live (pull request #3). Their manual check was run on a preview before the merge; no separate live check of the bullets is recorded | DECISIONS 2026-12-04, CR-12; MANUAL-CHECK-8.3; merge commit 789d42b |
+| Five more privacy facts | See below | Live (pull request #3) | DECISIONS 2026-12-04, CR-13; merge commit 789d42b |
+| The last two privacy facts | See below | On the branch cr-16-privacy-checks; not merged | DECISIONS 2026-12-04, CR-16 |
 
 ### CV bullets: the AI writes, code forbids new words
 
@@ -119,9 +120,18 @@ In its counted run of 2026-11-24 the reviewer read 62 accepted bullets against t
 
 The manual check of the bullets block was run on 2026-12-04 on a preview, by the reviewer in my browser, and passed. Three steps were done differently (a pasted CV instead of a file, a simulated offline press, no phone-width window) and the copied text was not checked. One watch item: after the offline step the access code was refused once; typing it again worked, and the cause is not proven [docs/MANUAL-CHECK-8.3.md].
 
+### The timeline, the roadmap report and the analytics: checked on the live site
+
+Their three manual checks (steps 7.3, 8.1 and 8.2) were run on 2026-12-04 in one sitting on the live site, by the reviewer in my browser, on invented material with 11 AI reads, and passed. Done differently: the network and console logs of the reviewer's browser tool instead of the developer tools (console errors from the earlier steps would not have been captured); the bars read from the page's elements without the element picker; the copied report taken from the page's own copy call instead of being pasted; the phone-width look at the analytics not run (the window could not be narrowed); and the optional re-read skipped [docs/MANUAL-CHECK-7.3, 8.1, 8.2].
+
 ### The privacy page and its facts
 
-The page keeps two kinds of statement apart: claims about our own code, each tied to a test, and facts about the two outside services, each either quoted or observed with a source and a date, or shown as "not confirmed yet". It went live with five points open. On 2026-12-04 five facts were confirmed (no training on our data, data centre countries, log retention, server region, no hosting analytics), checked by the reviewer in my browser and on the services' own pages, and approved by me [DECISIONS 2026-12-04, CR-13; lib/privacy/facts.ts]. Two points are open: which data centre handles the text, and how long the hosting service keeps the records of its firewall view, which shows visitors' IP addresses. The log retention fact is about runtime logs only. A check meant to run before the link is shared for AI use therefore still fails, on those two points [DECISIONS 2026-12-04, CR-14; lib/privacy/facts.ts; tests/privacyFacts.test.ts].
+The page keeps two kinds of statement apart: claims about our own code, each tied to a test, and facts about the two outside services, each either quoted or observed with a source and a date, or shown as "not confirmed yet". It went live with five points open. On 2026-12-04 five facts were confirmed (no training on our data, data centre countries, log retention, server region, no hosting analytics), checked by the reviewer in my browser and on the services' own pages, and approved by me [DECISIONS 2026-12-04, CR-13; lib/privacy/facts.ts]. Confirming them left two narrower points open, which data centre handles the text and how long the hosting service keeps the records of its firewall view, which shows visitors' IP addresses. The log retention fact is about runtime logs only. Both points were closed the same day, again checked by the reviewer in my browser and approved by me, and neither answer is a data centre or a number of days:
+
+- **Data centre:** Groq's Trust Center says enterprise tier customers can work with Groq to call regional endpoints. This site is on the free plan, so it cannot choose which data centre handles the text.
+- **Firewall records:** on this plan the hosting service's view shows at most the past day, longer views need a paid add-on, and its documentation on this view does not say how long it keeps the records.
+
+The page now says what was seen, including what is not said. With no point open, it no longer shows a "Not confirmed yet" list, and the check meant to run before the link is shared for AI use passes on the branch. Until the branch is merged, the live page still lists the two points as not confirmed [DECISIONS 2026-12-04, CR-14 and CR-16; lib/privacy/facts.ts; tests/privacyFacts.test.ts].
 
 ## Mistakes and changed decisions
 
@@ -144,14 +154,14 @@ The page keeps two kinds of statement apart: claims about our own code, each tie
 | The analytics counted an "At best Strong" ad under "Strong", while their note said these were the levels shown on the saved ads. | Each level count now also says how many of its ads are "At best". | DECISIONS 2026-12-04, CR-11 |
 | While the analytics were merged in, new tests found that a skill outside the skill list would be shown by an internal code instead of its name. | Fixed in the merge. | merge commit fa6d790 |
 | The new look was first decided as light only, with no script in the page head. | Both were replaced the same day: dark mode, and one tiny script so a chosen theme does not flash. | DECISIONS 2026-12-03, ST-0 to ST-8b |
-| Once five privacy facts were confirmed, the approved sentence "Some facts ... are not confirmed yet" no longer fitted one open point. | A new singular sentence, shown once; the analytics fact moved under "Cookies and analytics". | DECISIONS 2026-12-04, CR-13 |
+| Once five privacy facts were confirmed, the approved sentence "Some facts ... are not confirmed yet" no longer fitted one open point. | A new singular sentence, shown once; the analytics fact moved under "Cookies and analytics". Later, with two points open, the plural sentence returned; with none open, the page shows neither the sentence nor an empty list. | DECISIONS 2026-12-04, CR-13, CR-14 and CR-16 |
 
 ## What is not done yet
 
-- CV bullets and the five new privacy facts are not on the main branch yet [HANDOFF, top block].
+- The last two privacy facts, and the page change that goes with them, are not on the main branch yet [HANDOFF, top block].
 - The live page still asks visitors to use a made-up CV only, and reading your own text needs an access code [app/CvBox.tsx; docs/PLAN-ACCESS-CODE.md].
-- Manual checks not run: the timeline, the roadmap report and the analytics. On the live site, three steps of the privacy check are still to do [docs/MANUAL-CHECK-7.3, 8.1, 8.2, 9.3; HANDOFF].
-- Two privacy points are open: which data centre handles the text, and how long the hosting service keeps its firewall records [lib/privacy/facts.ts].
+- On the live site, three steps of the privacy check are still to do (F1, F2 and B8) [docs/MANUAL-CHECK-9.3; HANDOFF].
+- The analytics were not looked at by hand at phone width; the browser tests do run them at phone size [docs/MANUAL-CHECK-8.2; docs/E2E.md].
 - CV bullets use requirements marked met by the skill list or a same-name skill, not those only the AI check judged met [HANDOFF].
 - Not ticked in the sprint plan, although several are partly or wholly built: 6.1b, 6.2, 6.3, 7.2, 7.3, 8.1, 8.2, 8.3, 9.2, 9.3, 9.4 and all of Day 10 [SPRINT].
 - The roadmap report is counted and worded by code; the AI-written sentences planned for it are not built [SPRINT 8.1; docs/BRANCH-INVENTORY.md].
@@ -162,7 +172,7 @@ The page keeps two kinds of statement apart: claims about our own code, each tie
 
 ## Where the build stands
 
-On the branch with the CV bullets and the new privacy facts, on 2026-12-04: 3,068 tests passed and 2 were skipped (213 test files), 182 browser tests passed on desktop and phone in light and dark with every AI answer faked, and the accessibility scan found 0 serious and 0 critical problems [HANDOFF, top block].
+On the branch with the last two privacy facts (cr-16-privacy-checks): 3,071 tests passed and 2 were skipped (214 test files), 182 browser tests passed on desktop and phone in light and dark with every AI answer faked, and the accessibility scan found 0 serious and 0 critical problems [HANDOFF, top block].
 
 ## The timeline
 
@@ -175,6 +185,7 @@ On the branch with the CV bullets and the new privacy facts, on 2026-12-04: 3,06
 | 2026-12-03, 12-04 | Counted runs 1 and 2 | AM38, AM39 |
 | 2026-12-03 | Browser tests and the new look | DECISIONS |
 | 2026-12-04 | Merged to main: the every-CV check, the look and the privacy page; then the roadmap report, timeline and analytics | merge commits bf52f3b, e7ae6fd |
-| 2026-12-04 | On a branch: CV bullets and five confirmed privacy facts | DECISIONS, CR-12 and CR-13 |
+| 2026-12-04 | Merged to main: CV bullets and five confirmed privacy facts | DECISIONS, CR-12 and CR-13; merge commit 789d42b |
+| 2026-12-04 | Manual checks of the timeline, report and analytics passed on the live site; on a branch, the last two privacy facts | MANUAL-CHECK-7.3, 8.1, 8.2; DECISIONS, CR-16 |
 
 The plan said 10 build days to a live product [SPRINT]. A live page came early; the full plan is not finished.
