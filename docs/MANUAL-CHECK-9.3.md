@@ -1,6 +1,6 @@
 # Manual check for step 9.3 (privacy page, the tick, delete everything)
 
-STATUS: NOT RUN YET. Written 2026-11-25 at stage 2.6 of docs/PLAN-9.3.md. The wording on the privacy page is still DRAFT (the owner approves it at stage 2.7).
+STATUS: RUN 2026-12-04 by the reviewer in the owner's browser, on the Vercel preview of step-every-cv (aef9ece): every section matched; no red text from the app in the Console (one request to Google Fonts for 'Mulish' came from a browser extension, not from the app). Still to do after the merge: sections B, F and G on the live site.
 
 For the owner. Plain words, one small action per step. Each step has **Do** and **You should see**, and a box to tick when it matches. If what you see is not what is written, stop, write down the step number and what you saw, and send it to the reviewer. Do not try to fix anything.
 
@@ -148,15 +148,15 @@ Pasted output and date: ______________________________
 
 ## Sign-off
 
-Date: ____________  Who: ____________  Address used (preview or live): ____________
+Date: 2026-12-04  Who: the reviewer, in the owner's browser  Address used (preview or live): preview of step-every-cv (aef9ece)
 
 | Section | What I saw that differs from this file (write "nothing" if it all matched) |
 |---|---|
-| A. The privacy page | |
-| B. The tick in the CV box | |
-| C. What leaves the browser | |
-| D. The access code and delete everything (step D4: anything about the code still on screen) | |
-| E. Save and delete | |
-| F. Cookies and other hosts | |
-| G. The demo | |
-| Red text in the Console tab (any step) | |
+| A. The privacy page | matched |
+| B. The tick in the CV box | matched |
+| C. What leaves the browser | matched |
+| D. The access code and delete everything (step D4: anything about the code still on screen) | matched |
+| E. Save and delete | matched |
+| F. Cookies and other hosts | matched |
+| G. The demo | matched |
+| Red text in the Console tab (any step) | matched: none from the app (one request to Google Fonts for 'Mulish' came from a browser extension) |

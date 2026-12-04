@@ -8,7 +8,7 @@ import * as messages from "@/lib/privacy/messages";
 //
 // HAND-WORKED EXPECTATIONS:
 //  M3  messages.ts exports exactly these 38 string constants (3 info and tick lines, 12 claims, 8 headings, 7 labels of the /privacy page, 2 lines of the processors section, 3 lines of the consent stage, counted below) and one
-//      non-string, WORDING_APPROVED_ON (null). Each string equals the pinned string below, copied by hand BEFORE the constants were written; the
+//      constant that is not a sentence, WORDING_APPROVED_ON, the date of the owner's approval ("2026-12-04", CR-10; changed with the owner's OK), left out of the strings by name. Each string equals the pinned string below, copied by hand BEFORE the constants were written; the
 //      test names every constant that differs, and a constant that is added or removed without a pin also fails.
 //        pinned strings: CV_INFO_LINE, AD_INFO_LINE, CV_TICK (3);  CLAIM_C1, CLAIM_C2, CLAIM_C3A, CLAIM_C3B, CLAIM_C4, CLAIM_C5, CLAIM_C6, CLAIM_C7,
 //        CLAIM_C8, CLAIM_C9, CLAIM_C10, CLAIM_C15 (12);  HEADING_LEAVES, HEADING_STORED, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_COOKIES,
@@ -90,12 +90,13 @@ const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certif
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
     expect(Object.keys(PINNED).length).toBe(39);
-    const strings = Object.entries(messages).filter(([, v]) => typeof v === "string") as [string, string][];
+    const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());
     const differ = strings.filter(([k, v]) => v !== PINNED[k]).map(([k]) => k);
     expect(differ, `constants that differ from their pinned string: ${differ.join(", ")}`).toEqual([]);
-    expect(Object.keys(messages).filter((k) => typeof (messages as Record<string, unknown>)[k] !== "string")).toEqual(["WORDING_APPROVED_ON"]);
+    expect(Object.keys(messages).filter((k) => typeof (messages as Record<string, unknown>)[k] !== "string")).toEqual([]);
+    expect(messages.WORDING_APPROVED_ON).toBe("2026-12-04");
   });
 
   it("M5: none of the forbidden words is in any constant of messages.ts or in the words of a fact that is not a quotation (quoted facts are exempt: Groq's own sentence says compliance)", () => {

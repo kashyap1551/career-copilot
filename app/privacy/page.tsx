@@ -40,7 +40,7 @@ import {
 // types no sentence (tests/privacyPage.test.ts M1, M4, M8). Each fact is shown once: a confirmed fact under its topic, a not-confirmed fact only
 // under the last heading, as its fixed sentence. A quoted fact is shown in quotation marks (the <q> element) with its source and date; an observed
 // fact as a plain statement with its source and date. The rate limit (claim C14) is fact U9. No Impressum and no contact line: the owner decides
-// (PLAN-9.3 section 7). The wording is DRAFT until the owner approves it (WORDING_APPROVED_ON).
+// (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON).
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
