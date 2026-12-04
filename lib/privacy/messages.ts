@@ -109,7 +109,7 @@ export const HEADING_NOT_CONFIRMED = "Not confirmed yet";
 // ---- the labels of the /privacy page (stage 2.3): no word of the page is typed in its component --------------------------------------------------
 
 export const PRIVACY_TITLE = "Privacy";
-// CR-16: DRAFT (waiting for the owner). With no open fact the old ending, "and what is not confirmed yet", was no longer true.
+// CR-16, APPROVED by the owner on 2026-12-05 (in chat, CR-17). With no open fact the old ending, "and what is not confirmed yet", was no longer true.
 export const PRIVACY_DESCRIPTION = "What leaves your browser, and what is kept where.";
 export const LABEL_SOURCE = "Source";
 export const LABEL_CHECKED_ON = "Checked on";
