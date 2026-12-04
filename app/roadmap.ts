@@ -1,10 +1,10 @@
-import { engineView } from "@/lib/cv/engineView";
+import { engineView, type EngineView } from "@/lib/cv/engineView";
 import { KIND_WORDS, type BuiltProfile } from "@/lib/cv/profile";
 import { blockedHeader, conflictLine, explainRankedSkill, jobLabel, YEARS_NOTE } from "@/lib/engine/explain";
 import { gapList, type HeldBack } from "@/lib/engine/gaps";
 import { match } from "@/lib/engine/match";
 import { listedAlternatives, ROADMAP_FROM_JOBS, roadmapBasis } from "@/lib/engine/roadmapJobs";
-import type { Job, Skill } from "@/lib/engine/types";
+import type { Job, Profile, Skill } from "@/lib/engine/types";
 import { classifyJobs, jobsBroughtCloser, rankMissingSkills } from "@/lib/engine/unlock";
 import {
   alreadyStrongLine,
@@ -62,6 +62,21 @@ export type RoadmapBox = {
 
 const EMPTY: RoadmapBox = { noProfile: null, partA: [], partB: [], counted: 0, alreadyStrongIds: [] };
 
+// The ONE profile the box counts every ad against. `engineView` adds to each ad's profile the same-name skills (kept:<slug>) that ad uses, so the
+// profile of one view misses those of the other ads: they would be counted as missing and named by their internal id (CR-N2 A). Everything else in the
+// profile is the same in every view. Here: the first view's profile, plus each skill another view added, once.
+function profileForAll(views: EngineView[]): Profile {
+  const first = views[0].engineProfile;
+  const skills = [...first.skills];
+  const seen = new Set(skills.map((s) => s.skillId));
+  for (const skill of views.flatMap((v) => v.engineProfile.skills)) {
+    if (seen.has(skill.skillId)) continue;
+    seen.add(skill.skillId);
+    skills.push(skill);
+  }
+  return { ...first, skills };
+}
+
 // `built` is the profile in use (null = none). `ads` are the saved ads as opened by 6.2 (the same readings the fit levels use).
 export function roadmapBox(
   built: BuiltProfile | null,
@@ -88,7 +103,7 @@ export function roadmapBox(
   }
 
   const views = counted.map((c) => engineView(c.ad.job, built));
-  const engineProfile = views[0].engineProfile;
+  const engineProfile = profileForAll(views);
   // Amendment 6 (2): an unlisted alternative is dropped from each requirement before anything is counted or ranked. The numbers of
   // requirements not judged and the caveats still come from `views` and `counted`, not from these jobs.
   // Amendment 7: every opened reading carries the job id "pasted-ad", and the engine keys on job id. Each counted ad's job takes the
