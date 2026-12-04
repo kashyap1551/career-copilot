@@ -89,7 +89,7 @@ export const CLAIM_C17 =
   "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.";
 
 // C13 (CR-12: step 8.3 is merged; APPROVED 2026-12-04). Code: app/bullets.ts (bulletCandidates: only a requirement the engine says is met, with
-// its evidence line; a pair the route would refuse is left out), lib/engine/bulletPairs.ts (MAX_PAIRS 5), lib/schemas/bullets.ts (300 and 1,000 characters,
+// its evidence line, or, CR-17, one the AI check judged met, with the CV line it cited and code verified; a pair the route would refuse is left out), lib/engine/bulletPairs.ts (MAX_PAIRS 5), lib/schemas/bullets.ts (300 and 1,000 characters,
 // no contact details in a CV line; the requirement is not cleaned), app/api/bullets/route.ts (no cache, no file, no database), app/BulletsView.tsx (the bullets
 // stay in memory). Tests: bulletsPage T37, bulletsRoute T17 to T19, bulletsAsk T39, privacyInventory I1, I4, I8.
 export const CLAIM_C13 =

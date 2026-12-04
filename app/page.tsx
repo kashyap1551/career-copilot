@@ -27,7 +27,7 @@ import { roadmapAds } from "./roadmap";
 import RoadmapReportView from "./RoadmapReportView";
 import { screenOutcomes } from "./screenOutcomes";
 import AnalyticsView from "./AnalyticsView";
-import BulletsView from "./BulletsView";
+import BulletsView, { CheckAnswers } from "./BulletsView";
 import { blockKey } from "./bullets";
 import RoadmapView from "./RoadmapView";
 import { openedReadings, reportFor } from "./savedAdRows";
@@ -197,6 +197,9 @@ export default function Home() {
       view: { ...skillsOnlyReport(result.job, list.cvLines, list.lines, skills, result.unlisted), conflicts: [] as string[] },
     };
   }, [result, profile, cvRead, list, plan, checked]);
+
+  // CR-17: the check's answers for the CV bullets, by the rule the report uses (only while they belong to the plan of the ad and profile on screen).
+  const checkAnswers = plan ? extrasFor(checked, plan)?.answers : undefined;
 
   // Step 7.1: the "What to learn" box. It reads only what the page already holds (the saved ads from the single read at load, and
   // the profile in use): no storage read, no AI call. It recomputes when the ads or the profile change.
@@ -398,7 +401,11 @@ export default function Home() {
 
           {/* Step 8.3: the CV bullets for the ad on screen; mounted with a key so it starts closed for every ad and every profile. CR-12: the generation is in
               the key too, so whatever drops the check's answers (also "Yes, delete everything") drops the bullets on screen. */}
-          {profile && <BulletsView key={`${generation}|${blockKey(result.job, profile)}`} job={result.job} built={profile} />}
+          {profile && (
+            <CheckAnswers.Provider value={checkAnswers}>
+              <BulletsView key={`${generation}|${blockKey(result.job, profile)}`} job={result.job} built={profile} />
+            </CheckAnswers.Provider>
+          )}
 
           <section className="card read-card stack">
             <h2 className="section-title">What the AI read</h2>

@@ -75,6 +75,14 @@
     "19-bullets-error": {
       "serious": 0,
       "critical": 0
+    },
+    "20-bullets-check-met": {
+      "serious": 0,
+      "critical": 0
+    },
+    "21-bullets-check-written": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -151,6 +159,14 @@
       "critical": 0
     },
     "19-bullets-error": {
+      "serious": 0,
+      "critical": 0
+    },
+    "20-bullets-check-met": {
+      "serious": 0,
+      "critical": 0
+    },
+    "21-bullets-check-written": {
       "serious": 0,
       "critical": 0
     }
