@@ -41,6 +41,10 @@ A test fails on any console error, any page error, and any `/api` call it did no
 
 `e2e/bullets.e2e.ts`, in all four projects, with the answers of `/api/bullets` given by the test: closed, the press without the tick (nothing sent), the written bullet with its CV line, copy, hide, an error answer (BB1); "Yes, delete everything" takes the bullets and the tick away (BB2); the demo has no bullets block (BB3). Accessibility 0 serious and 0 critical in states 16 to 19. The stored words were recorded again only for 08-ad-report and 10-keyboard (the block's notice, link and button), 11-privacy (the new and changed privacy sentences) and the new states 16 to 19. Review pictures: `e2e/screenshots/review-crops/cr12/` (not committed).
 
+## The README pictures (CR-13)
+
+`npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.
+
 ## The manual check of step 9.3, step by step (`docs/MANUAL-CHECK-9.3.md`)
 
 Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked answers) · **needs the owner's eyes** · **needs real AI, not automatable** · **feature not on this branch yet** (none).

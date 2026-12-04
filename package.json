@@ -12,6 +12,7 @@
     "e2e:install": "playwright install chromium",
     "e2e:sheets": "tsx e2e/contactSheet.ts",
     "e2e:crops": "playwright test -c playwright.crops.config.ts",
+    "readme:shots": "playwright test -c playwright.readme.config.ts",
     "test": "vitest run",
     "report": "tsx scripts/report.ts",
     "eval": "tsx scripts/eval.ts",
