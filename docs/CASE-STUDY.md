@@ -1,6 +1,6 @@
 # Career Co-pilot: case study (DRAFT)
 
-DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date later the same day (CR-13), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
+DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date later the same day (CR-13, CR-15), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
 
 ## In short
 
@@ -117,9 +117,11 @@ Code cannot recognise an invented employer or job title, so it forbids every new
 
 In its counted run of 2026-11-24 the reviewer read 62 accepted bullets against their CV lines and found 0 invented. Code had accepted 56 of 61 in the main runs. The limits, from the same record: invented material, one reader; zero in 62 still allows a true rate of up to about 5%; one rule was built from the practice run on the same material; 19 of the 56 simply repeat their line [docs/PLAN-8.3.md 0.35]. The run was also made before skills outside the skill list could lead to a bullet [HANDOFF].
 
+The manual check of the bullets block was run on 2026-12-04 on a preview, by the reviewer in my browser, and passed. Three steps were done differently (a pasted CV instead of a file, a simulated offline press, no phone-width window) and the copied text was not checked. One watch item: after the offline step the access code was refused once; typing it again worked, and the cause is not proven [docs/MANUAL-CHECK-8.3.md].
+
 ### The privacy page and its facts
 
-The page keeps two kinds of statement apart: claims about our own code, each tied to a test, and facts about the two outside services, each either quoted or observed with a source and a date, or shown as "not confirmed yet". It went live with five points open. On 2026-12-04 five facts were confirmed (no training on our data, data centre countries, log retention, server region, no hosting analytics), checked by the reviewer in my browser and on the services' own pages, and approved by me [DECISIONS 2026-12-04, CR-13; lib/privacy/facts.ts]. One new point is open: which data centre handles the text. The log retention fact is about runtime logs; no fact says how long the firewall view's data is kept. A check meant to run before the link is shared for AI use therefore still fails, on that one open point [tests/privacyFacts.test.ts].
+The page keeps two kinds of statement apart: claims about our own code, each tied to a test, and facts about the two outside services, each either quoted or observed with a source and a date, or shown as "not confirmed yet". It went live with five points open. On 2026-12-04 five facts were confirmed (no training on our data, data centre countries, log retention, server region, no hosting analytics), checked by the reviewer in my browser and on the services' own pages, and approved by me [DECISIONS 2026-12-04, CR-13; lib/privacy/facts.ts]. Two points are open: which data centre handles the text, and how long the hosting service keeps the records of its firewall view, which shows visitors' IP addresses. The log retention fact is about runtime logs only. A check meant to run before the link is shared for AI use therefore still fails, on those two points [DECISIONS 2026-12-04, CR-14; lib/privacy/facts.ts; tests/privacyFacts.test.ts].
 
 ## Mistakes and changed decisions
 
@@ -148,8 +150,8 @@ The page keeps two kinds of statement apart: claims about our own code, each tie
 
 - CV bullets and the five new privacy facts are not on the main branch yet [HANDOFF, top block].
 - The live page still asks visitors to use a made-up CV only, and reading your own text needs an access code [app/CvBox.tsx; docs/PLAN-ACCESS-CODE.md].
-- Manual checks not run: the timeline, the roadmap report, the analytics and the CV bullets. On the live site, three steps of the privacy check are still to do [docs/MANUAL-CHECK-7.3, 8.1, 8.2, 8.3, 9.3; HANDOFF].
-- One privacy point is open: which data centre handles the text [lib/privacy/facts.ts].
+- Manual checks not run: the timeline, the roadmap report and the analytics. On the live site, three steps of the privacy check are still to do [docs/MANUAL-CHECK-7.3, 8.1, 8.2, 9.3; HANDOFF].
+- Two privacy points are open: which data centre handles the text, and how long the hosting service keeps its firewall records [lib/privacy/facts.ts].
 - CV bullets use requirements marked met by the skill list or a same-name skill, not those only the AI check judged met [HANDOFF].
 - Not ticked in the sprint plan, although several are partly or wholly built: 6.1b, 6.2, 6.3, 7.2, 7.3, 8.1, 8.2, 8.3, 9.2, 9.3, 9.4 and all of Day 10 [SPRINT].
 - The roadmap report is counted and worded by code; the AI-written sentences planned for it are not built [SPRINT 8.1; docs/BRANCH-INVENTORY.md].

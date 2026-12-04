@@ -1,6 +1,6 @@
 # Manual check for step 8.3 (CV bullets for the ad on screen)
 
-Updated on 2026-12-04 (CR-12) to today's page: the tick before the bullets button, the new look and the access code box. Not run yet.
+Updated on 2026-12-04 (CR-12) to today's page: the tick before the bullets button, the new look and the access code box. Run on 2026-12-04: passed, with one watch item (see Result and the run section at the end).
 
 For the owner. Plain words, one small action per step. Each step has **Do**, **Expect** and **Send back**. If what you see is not what is written under Expect, stop, write down the step number and what you saw, and send it to the reviewer. Do not try to fix anything. The design is `docs/PLAN-8.3.md` (sections 2, 5 and 12).
 
@@ -247,9 +247,40 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
 
 ## Result
 
-Results are recorded with the commit of the preview you used: commit ______ .
+Results are recorded with the commit of the preview you used: commit b392ce6 .
 
-- [ ] All 19 steps passed
-- [ ] Every bullet answered (a) yes, (b) yes, (c) no, (d) no
-- [ ] Findings to send back (list the step numbers): ______
-- [ ] Not run (say why): ______
+- [ ] All 19 steps passed (not ticked: steps 2, 12 and 15 were done differently and step 9 only partly, see below)
+- [x] Every bullet answered (a) yes, (b) yes, (c) no, (d) no
+- [x] Findings to send back (list the step numbers): none; step 13 is a watch item, not a finding
+- [x] Not run (say why): step 15 at 375 px (the reviewer cannot narrow the window); in step 9 the pasted text was not checked (the reviewer cannot paste into a notes app)
+
+**Result: passed**, with the step 13 watch item and the three steps done differently (2, 12, 15) as written below.
+
+## Run of 2026-12-04
+
+Run by the reviewer in the owner's Chrome (a normal window, not a private one), on the preview of commit b392ce6 (Vercel deployment 70k687yid; its full address is in docs/HANDOFF.md), 2026-12-04 about 22:27 to 22:37 Berlin time. The owner typed the access code himself into the app's code box each time; the reviewer never saw it. 5 AI calls as planned (cv 1, read 2, bullets 2).
+
+- **Step 1:** passed.
+- **Step 2:** passed with one difference: the CV was pasted into the box, not chosen as a file; the 12 lines and line 2 "[email removed] | [phone removed]" matched.
+- **Step 3:** passed: 7 skills found (User Stories 4, Customer Interviews 5, Figma 6, Jira 7, Looker 10; from your wording: A/B testing 8, Roadmap Presentation 9, both ticked by the reviewer).
+- **Step 4:** passed. The report: user stories met by line 4; "Own the product backlog" Missing (product backlog not in our skill list; Prioritisation not on the profile); stakeholders Missing (Stakeholder management not on the profile); nice-to-haves A/B testing line 8 and Figma line 6 met. So the page asked for 3 pairs (lines 4, 8, 6), not the 5 of the hand table; the page's report is the reference, as this document says.
+- **Step 5:** passed: the notice, the link and the button word for word; the privacy paragraph present.
+- **Step 6:** passed: "Tick the box before you write the bullets." and no request without the tick; "Writing bullets..." greyed out; exactly 1 bullets request for 3 quick presses.
+- **Step 7:** passed: 3 bullets, no dropped sentence:
+  - "Wrote user stories and acceptance criteria" (from your CV line 4, with the line)
+  - "Ran A/B tests on sign-up pages" (from your CV line 8, the same as the line)
+  - "Helped the designers build clickable prototypes in Figma" (from your CV line 6, the same as the line)
+- **Step 8:** passed: every bullet yes, yes, no, no; the line numbers agree with the report.
+- **Step 9:** partly: "Copied." shown; the pasted text was not checked (the reviewer cannot paste into a notes app).
+- **Step 10:** passed.
+- **Step 11:** passed: "The access code was forgotten.", the need-code line, "That access code was not accepted. Check it and try again.", nothing lost, two 401 lines; after the owner's real code the box said "Access code kept in this tab until you close it."
+- **Step 12:** passed, simulated: the reviewer cannot switch the developer tools to Offline, so the page's fetch was made to fail for /api/bullets once in the page itself; "Could not reach the server. Check your connection and try again." shown, the button stayed, nothing else changed; therefore no red failed line in the Network list.
+- **Step 13:** the first press after step 12 was answered 401 ("That access code was not accepted") although the box had said the code was kept. The owner typed the code again; the next press answered 200 with the same 3 bullets, all yes, yes, no, no. Cause not proven: most likely a mistyped code; a code lost after the simulated offline press is not ruled out. **A watch item, not a finding.**
+- **Step 14:** passed: none of the guard words in the block.
+- **Step 15:** not run at 375 px (the reviewer cannot narrow the window); Light and Dark were switched without a visible problem; the browser tests cover phone width and dark.
+- **Step 16:** passed: "No requirement of this ad is met by a line of your CV, so there is nothing to write from.", no button, the old bullets gone.
+- **Step 17:** cv 401 and 200; read 200 and 200; check 0; bullets 200 twice and 401 three times (one more than planned, from step 13); no failed line (step 12 was simulated).
+- **Step 18:** passed: the page empty after reload; IndexedDB career-copilot: jobs 0, profile 0; the tick still ticked (kept for the tab).
+- **Step 19:** passed: no console errors.
+
+Afterwards the reviewer closed the tab, so the kept code is gone.
