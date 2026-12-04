@@ -1,5 +1,6 @@
-## START HERE (next chat, written 2026-12-04, after CR-13)
+## START HERE (next chat, written 2026-12-04, after CR-14)
 
+- **CR-14 (2026-12-04, no AI call):** U4b is shown as observed; new open fact U4c (firewall records); the pointer on /privacy is plural again. Two facts are open (U3b, U4c), so PRIVACY_GATE=1 F3 names both. npm run verify green (213 test files, 3,068 passed, 2 skipped; lint 0 errors, the 3 old warnings); npm run e2e green (182). docs/CASE-STUDY.md was not changed and still says one privacy point is open. Where the CR-13 lines below differ (one open fact, singular pointer, the U4b point under "To look at"), this line wins.
 - **Branch:** step-cv-bullets, pushed, NOT merged into main. The pull request to main is the next step and needs the owner's go.
 - **CR-13 (2026-12-04, no AI call):** the owner approved the CR-12 words; five privacy facts are confirmed (U1, U3, U4b, U5, U6) and U3b (which data centre) is new and open; the pointer on /privacy is singular and shown once; U6 stands under "Cookies and analytics"; README rewritten for the portfolio with three demo pictures (`npm run readme:shots`); docs/CASE-STUDY.md brought up to date.
 - **Gates:** npm run verify green (213 test files, 3,068 passed, 2 skipped; lint 0 errors, the 3 old warnings); npm run e2e green (182, accessibility 0 serious and 0 critical). PRIVACY_GATE=1: F3 fails naming only U3b; F4 passes.

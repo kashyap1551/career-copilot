@@ -9,7 +9,9 @@
 // PRIVACY_GATE=1 (before any other person's CV goes through the live page, and before the link is shared for AI use).
 //
 // CR-13 (2026-12-04): U1, U3, U4b, U5 and U6 are confirmed; the reviewer checked them that day in the owner's browser and on the services' own pages,
-// and the owner approved the words as written. U3b (which data centre) is new and open, so it is now the only fact the gate names.
+// and the owner approved the words as written. U3b (which data centre) is new and open.
+// CR-14 (2026-12-04, the owner's decision): U4b is "observed", so the page no longer shows our sentence as Vercel's words (only the part in curly
+// quotes is theirs). U4c (how long the firewall view's records are kept) is new and open. The gate names U3b and U4c.
 
 export type Fact =
   | { id: string; status: "not-confirmed"; words: string; source: ""; date: "" }
@@ -62,11 +64,12 @@ export const FACTS: Fact[] = [
   {
     id: "U4b",
     status: "confirmed",
-    kind: "quoted",
+    kind: "observed",
     words: "The hosting service’s documentation lists the retention of runtime logs as “1 hour of logs” on the Hobby plan, the plan this site uses.",
     source: "Vercel documentation, Runtime Logs, section Limits (vercel.com/docs/logs/runtime, last updated 2026-08-28); the plan is shown as Hobby in the Vercel dashboard",
     date: "2026-12-04",
   },
+  { id: "U4c", status: "not-confirmed", words: "Not confirmed yet: how long the hosting service keeps the records of its firewall view.", source: "", date: "" },
   {
     id: "U5",
     status: "confirmed",

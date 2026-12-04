@@ -19,8 +19,8 @@ import * as messages from "@/lib/privacy/messages";
 //        the claim about the tick). 3 + 12 + 8 + 7 + 2 + 3 = 35 strings; EC-3b adds 3 more (CHECK_INFO_LINE, CLAIM_C17, CHECK_TICK_NEEDED): 38.
 //  M5  none of GDPR, DSGVO, compliant, compliance, lawful, certified, guarantee, legally, secure, consent appears (case-insensitive) in
 //      (a) any exported string constant of messages.ts, and (b) the `words` of every fact in lib/privacy/facts.ts whose kind is NOT "quoted": the
-//      observed facts and the not-confirmed sentence (CR-13: U2b, U3b, U4a, U5, U6, U9: six facts). Read by hand, none of the six contains
-//      any of the ten words, so M5 stays green. NOT covered, on purpose (A4): the `words` of a QUOTED fact (U1, U2a, U3, U4b). U2a, Groq's own sentence,
+//      observed facts and the not-confirmed sentences (CR-14: U2b, U3b, U4a, U4b, U4c, U5, U6, U9: eight facts). Read by hand, none of the eight contains
+//      any of the ten words, so M5 stays green. NOT covered, on purpose (A4): the `words` of a QUOTED fact (U1, U2a, U3). U2a, Groq's own sentence,
 //      contains "compliance"; it is a quotation, shown in quotation marks with its source, and must not trip this test. (Stage 2.2b: the first version of
 //      M5 read messages.ts only, so break B18 proved nothing about facts.ts; the facts are now read too.)
 //
@@ -29,6 +29,7 @@ import * as messages from "@/lib/privacy/messages";
 //  CR-12 B2: the bullets button is gated by the same tick: BULLETS_TICK_NEEDED is added and CLAIM_C16 also names the bullets: 41.
 //
 //  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
+//  CR-14: two facts are open again (U3b, U4c), so the plural sentence approved before CR-13 is back, word for word.
 //
 // COUNTS: this file has 2 tests (M3, M5), both pass.
 
@@ -74,7 +75,7 @@ const PINNED: Record<string, string> = {
   LABEL_TO_DEMO: "Try the demo with invented data",
   LINK_PRIVACY: "Privacy",
   PROCESSORS_INTRO: "We use two services that handle your text. Groq runs the AI service that reads it. Vercel hosts our server, which receives it first.",
-  NOT_CONFIRMED_POINTER: "One fact about these services is not confirmed yet. It is listed under 'Not confirmed yet' at the end of this page.",
+  NOT_CONFIRMED_POINTER: "Some facts about these services are not confirmed yet. They are listed under 'Not confirmed yet' at the end of this page.",
   CV_TICK_NEEDED: "Tick the box before you send your CV.",
   LINK_PRIVACY_NOTICE: "Open the privacy page in a new tab",
   CLAIM_C16:
@@ -114,7 +115,7 @@ describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A1
       if (typeof value === "string") found.push(...hits(name, value));
     }
     const ours = FACTS.filter((f) => f.status === "not-confirmed" || f.kind !== "quoted");
-    expect(ours.map((f) => f.id)).toEqual(["U2b", "U3b", "U4a", "U5", "U6", "U9"]);
+    expect(ours.map((f) => f.id)).toEqual(["U2b", "U3b", "U4a", "U4b", "U4c", "U5", "U6", "U9"]);
     for (const f of ours) found.push(...hits(`fact ${f.id}`, f.words));
     expect(found).toEqual([]);
   });

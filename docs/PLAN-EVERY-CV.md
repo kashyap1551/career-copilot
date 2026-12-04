@@ -690,6 +690,10 @@ From CR-13 (2026-12-04): APPROVED (2026-12-04) by the owner in chat, so not DRAF
 - `lib/privacy/facts.ts`, PRIVACY: the words, sources and dates of facts U1, U3, U4b, U5 and U6 (confirmed) and the words of U3b (new, not confirmed).
 - `lib/privacy/messages.ts`, PRIVACY: `NOT_CONFIRMED_POINTER` (changed: singular, one open fact; shown only under "Who processes your text").
 
+From CR-14 (2026-12-04): APPROVED (2026-12-04) by the owner in chat, so not DRAFT:
+- `lib/privacy/facts.ts`, PRIVACY: the words of U4c (new, not confirmed); U4b is now shown as observed, its words unchanged.
+- `lib/privacy/messages.ts`, PRIVACY: `NOT_CONFIRMED_POINTER` (back to the plural sentence approved before CR-13).
+
 A new or changed sentence is DRAFT again until the owner approves it, and is added to this list. Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). `WORDING_APPROVED_ON` is 2026-12-04 and is the date of the /privacy page's approval.
 
 APPROVED by the owner on 2026-12-04 with the /privacy page (CR-10), so no longer DRAFT: every word of `lib/privacy/messages.ts` and `lib/privacy/facts.ts` that /privacy shows, among them `CLAIM_C3B`, `CLAIM_C4`, `CLAIM_C16`, `CLAIM_C17` and `PROCESSORS_INTRO`.
