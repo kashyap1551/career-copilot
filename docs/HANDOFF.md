@@ -1,4 +1,9 @@
-## START HERE (next chat, written 2026-12-04, after counted run 2)
+## START HERE (next chat, written 2026-12-04, after CR-9)
+
+- **Branch:** step-roadmap-analytics (from step-night-fixes). It brings in step-7.3 (dated timeline), step-8.1 (roadmap report) and step-8.2 (analytics), all plain code, in the ST-8 look, and shows them in the demo. step-8.3 (CV bullets, new AI route) is NOT in. Nothing is merged into step-every-cv or main.
+- **Open:** approval of the new DRAFT words (end of docs/PLAN-EVERY-CV.md); the manual checks 7.3, 8.1 and 8.2 (docs/MANUAL-CHECK-*.md, written before the new look); the analytics counting "At best" ads under their level; sentences counted piece by piece in the box and report (EC-11c).
+
+## Before CR-9 (written 2026-12-04, after counted run 2)
 
 - **The every-CV goal is done (2026-12-04):** both counted runs met the bar with the same fingerprint c0f9620f98: run 1 2026-12-03T06-40-58-037Z (AM38), run 2 2026-12-04T00-53-07-435Z (AM39, TWO IN A ROW: yes).
 

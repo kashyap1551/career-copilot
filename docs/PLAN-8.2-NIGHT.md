@@ -1,5 +1,7 @@
 # Plan for step 8.2: analytics, reusing what exists (DRAFT)
 
+RECORD (CR-9, 2026-12-04): the chain's work is merged into step-roadmap-analytics. This night draft was written before the merge and is kept for its list of gaps; docs/PLAN-8.2.md is the plan that came with the code.
+
 STATUS: DRAFT, not approved. Revised 2026-12-04 (night round CR-N2) after the branch inventory (docs/BRANCH-INVENTORY.md). All example data is invented. All new wording is DRAFT.
 
 SPRINT 8.2: "Analytics page: fit levels across saved jobs, the most-asked skills, your skills employers ask for most. Check: each chart has a table view that matches the data." This plan also covers "N more ads become Strong if you learn X".
@@ -21,7 +23,7 @@ Plain code only: **no AI call, no network, no new storage, no new dependency.** 
 | Tests | tests/analytics.test.ts, analyticsEngine.test.ts, analyticsView.test.ts, screenOutcomes.test.ts, additions to roadmapGuards.test.ts |
 | Documents | its own docs/PLAN-8.2.md (owner's answers recorded in a commit) and docs/MANUAL-CHECK-8.2.md |
 
-**So 8.2 is: merge it, then close the gaps. Do not rebuild it.** First step after the merge: read its plan. Where it holds an answer of yours, that answer stands unless you change it. This draft should be renamed docs/PLAN-8.2-NEXT.md before the merge.
+**So 8.2 is: merge it, then close the gaps. Do not rebuild it.** First step after the merge: read its plan. Where it holds an answer of yours, that answer stands unless you change it. This draft should be renamed docs/PLAN-8.2-NIGHT.md before the merge.
 
 **0b. The same-name bug is fixed here** (CR-N2 A: app/roadmap.ts, tests/roadmapKept.test.ts K0 to K5). The chain moved the roadmap inputs into a shared function that I have not read; the fix has to be carried into it at merge (case AK1).
 

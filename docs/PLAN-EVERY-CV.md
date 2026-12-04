@@ -712,6 +712,13 @@ From ST-8 and ST-8b (the page shell): APPROVED by the owner in chat on 2026-12-0
 - Note for the approval: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM` and `TAB_ONLY_DONE` (app/deleteAll.ts) do not name the Light/Dark choice, which that button now removes too (`CLAIM_C18` says so); and `CLAIM_C9` does not name it either. No sentence was changed.
 - Still open for the privacy-page approval: `CLAIM_C9` does not name the Light/Dark choice. (The delete question and its two answers are covered since ST-8b by `THEME_REMOVED_TOO`.)
 
+From CR-9 (the dated timeline, the roadmap report and the analytics, brought in from step-7.3, 8.1 and 8.2; all DRAFT):
+- `lib/saved/messages.ts` (timeline): `TIMELINE_HEADER`, `TIMELINE_FRAMING`, `TIMELINE_NONE`.
+- `lib/engine/explain.ts`: `explainTimelineEntry` (the "By <date> (...)" lines, until now only in the command-line report).
+- `lib/saved/messages.ts` (report): `REPORT_BUTTON_OPEN`, `REPORT_BUTTON_CLOSE`, `REPORT_TITLE`, `reportBasisLine`, `reportAskedLine`, `REPORT_FOOTNOTE`, `REPORT_COPY`, `REPORT_COPIED`, `REPORT_COPY_FAILED`, `REPORT_FAILED_LINE`.
+- `lib/saved/messages.ts` (analytics): `ANALYTICS_BUTTON_OPEN`, `ANALYTICS_BUTTON_CLOSE`, `ANALYTICS_TITLE`, `LEVELS_TITLE`, `LEVELS_NOTE`, `levelCountLine`, `NO_LEVEL_NAME`, `NO_LEVEL_NOTE`, `askedTitle`, `ON_PROFILE_NOTE`, `NOT_ON_PROFILE_NOTE`, `moreSkillsLine`, `yoursTitle`, `yoursNoneLine`, `ANALYTICS_FAILED_LINE`.
+- Note for the approval: the analytics level counts drop "At best" (an "At best Strong" ad counts under "Strong"), while `LEVELS_NOTE` says these are the levels shown on the saved ads. Decide before approving. The report, like the box, still counts an ad sentence read as several pieces piece by piece.
+
 Known limits of the check eval (EC-5):
 - The eval runs the route in this process, so it measures the model's time plus our code, not Vercel's network or time limit; one real click on the deployed site is timed later.
 - The caps of 30 requirements and 120 entries (EC-8a: the entries are CV lines) drop the rest; the report shows, for each pair, how many entries the cap dropped and how many open requirements stay not judged.

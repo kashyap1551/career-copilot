@@ -2,6 +2,8 @@
 
 Written in night round CR-N2 (2026-12-04). **Nothing was merged.** Method: `git log` and `git diff --stat` only, comparing with step-every-cv at aef9ece. No file content on another branch was read, nothing was fetched, and no merge was tried. Anything below about behaviour comes from file names and commit messages.
 
+**Update (CR-9, 2026-12-04):** step-7.3, step-8.1 and step-8.2 are merged into step-roadmap-analytics, which starts from step-night-fixes; step-8.3 is not. The night plan drafts are now docs/PLAN-8.1-NIGHT.md and docs/PLAN-8.2-NIGHT.md. The text below is as written before the merge.
+
 ## Summary
 
 - **Five branches hold nothing that step-every-cv lacks:** step-7.1, step-9.1, step-9.3, step-fit-levels, integration-check.

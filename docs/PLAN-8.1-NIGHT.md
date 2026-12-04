@@ -1,5 +1,7 @@
 # Plan for step 8.1: the roadmap report, reusing what exists (DRAFT)
 
+RECORD (CR-9, 2026-12-04): the chain's work is merged into step-roadmap-analytics. This night draft was written before the merge and is kept for its list of gaps; docs/PLAN-8.1.md is the plan that came with the code.
+
 STATUS: DRAFT, not approved. Revised 2026-12-04 (night round CR-N2) after the branch inventory (docs/BRANCH-INVENTORY.md). No AI was called. All example data is invented.
 
 SPRINT 8.1: "Roadmap report on request: skills in order, why each, the roles each unlocks; the AI writes only the words around numbers the code computed. Check: a check confirms every number matches the engine."
@@ -22,7 +24,7 @@ Known from `git log` and `git diff --stat` only; the files were not read.
 | Tests | tests/roadmapReport.test.ts, roadmapReportView.test.ts, roadmapCopy.test.ts, roadmapGuards.test.ts, support/reportNumbers.ts, support/tenAds.ts |
 | Documents | its own docs/PLAN-8.1.md and docs/MANUAL-CHECK-8.1.md |
 
-**So 8.1a is: merge it, then close the gaps. Do not rebuild it.** After the merge, read its plan first. This draft should be renamed docs/PLAN-8.1-NEXT.md before the merge.
+**So 8.1a is: merge it, then close the gaps. Do not rebuild it.** After the merge, read its plan first. This draft should be renamed docs/PLAN-8.1-NIGHT.md before the merge.
 
 - DECISIONS 2026-11-26 says "Groq 8.1b only after the D2 answer". I could not find in the files on this branch which D2 question that is; the chain's docs/PLAN-8.1.md is the first place to look. **It must be answered before any AI part is built.**
 
@@ -33,7 +35,7 @@ The chain's report is dated 2026-11-18, before the privacy page, the new look an
 | Gap | What is needed |
 |---|---|
 | F1 Same-name bug (fixed here in CR-N2 A) | Carry the fix into the shared inputs; add a report test with different ads where a kept skill matches only a later ad |
-| F2 Sentences counted as pieces | The same input rule as docs/PLAN-8.2-NEXT.md section 3.2 |
+| F2 Sentences counted as pieces | The same input rule as docs/PLAN-8.2-NIGHT.md section 3.2 |
 | F3 "At best" in "Already Strong" | Your decision, listed in DECISIONS 2026-11-26 as LATER |
 | F4 Kept unlisted skills | Their names, never internal ids |
 | F5 Delete everything, profile or ad changes | The report must not stay on screen stale |
