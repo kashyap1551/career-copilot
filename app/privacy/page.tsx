@@ -4,6 +4,7 @@ import { FACTS } from "@/lib/privacy/facts";
 import {
   CLAIM_C1,
   CLAIM_C10,
+  CLAIM_C13,
   CLAIM_C15,
   CLAIM_C16,
   CLAIM_C17,
@@ -40,7 +41,8 @@ import {
 // types no sentence (tests/privacyPage.test.ts M1, M4, M8). Each fact is shown once: a confirmed fact under its topic, a not-confirmed fact only
 // under the last heading, as its fixed sentence. A quoted fact is shown in quotation marks (the <q> element) with its source and date; an observed
 // fact as a plain statement with its source and date. The rate limit (claim C14) is fact U9. No Impressum and no contact line: the owner decides
-// (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON).
+// (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
+// CLAIM_C13 and the changes to C3b made since then (CR-12, the CV bullets) are DRAFT until he approves them.
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
@@ -65,6 +67,7 @@ export default function PrivacyPage() {
         <p>{CLAIM_C3A}</p>
         <p>{CLAIM_C15}</p>
         <p>{CLAIM_C17}</p>
+        <p>{CLAIM_C13}</p>
       </section>
 
       <section className="stack">

@@ -51,6 +51,7 @@ import * as messages from "@/lib/privacy/messages";
 //
 //  ST-8 (hand-updated with the owner's approval): CLAIM_C18 (the Light/Dark choice kept in this browser) is rendered under HEADING_STORED after
 //  CLAIM_C16: 39 string constants - 9 exempt = 30 rendered.
+//  CR-12: CLAIM_C13 (the CV bullets) is rendered under HEADING_LEAVES after CLAIM_C17: 40 string constants - 9 exempt = 31 rendered.
 //
 // COUNTS: this file has 5 tests (M1, M2, M4, M7, M8).
 
@@ -68,7 +69,7 @@ const code = (): string =>
 const EXEMPT = ["CV_INFO_LINE", "AD_INFO_LINE", "CV_TICK", "CV_TICK_NEEDED", "LINK_PRIVACY", "LINK_PRIVACY_NOTICE", "PRIVACY_DESCRIPTION", "CHECK_INFO_LINE", "CHECK_TICK_NEEDED"];
 const HEADINGS = ["HEADING_LEAVES", "HEADING_STORED", "HEADING_LOGGED", "HEADING_PROCESSORS", "HEADING_COOKIES", "HEADING_CONTROLS", "HEADING_DEMO", "HEADING_NOT_CONFIRMED"];
 const TOKENS_UNDER: Record<string, string[]> = {
-  HEADING_LEAVES: ["CLAIM_C1", "CLAIM_C2", "CLAIM_C3A", "CLAIM_C15", "CLAIM_C17"],
+  HEADING_LEAVES: ["CLAIM_C1", "CLAIM_C2", "CLAIM_C3A", "CLAIM_C15", "CLAIM_C17", "CLAIM_C13"],
   HEADING_STORED: ["CLAIM_C3B", "CLAIM_C4", "CLAIM_C5", "CLAIM_C16", "CLAIM_C18", "CLAIM_C10"],
   HEADING_LOGGED: ["CLAIM_C6"],
   HEADING_PROCESSORS: ["PROCESSORS_INTRO", "CONFIRMED.map(", "NOT_CONFIRMED_POINTER"],
@@ -99,10 +100,10 @@ describe("the /privacy page (PLAN-9.3 sections 6 and 9; A8, A10, A13)", () => {
 
     // CR-10 (changed with the owner's OK): WORDING_APPROVED_ON is the date of the approval, not a sentence of the page
     const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string").map(([k]) => k);
-    expect(strings.length).toBe(39);
+    expect(strings.length).toBe(40);
     expect(EXEMPT.every((n) => strings.includes(n))).toBe(true);
     const rendered = strings.filter((n) => !EXEMPT.includes(n));
-    expect(rendered.length).toBe(30);
+    expect(rendered.length).toBe(31);
     for (const n of rendered) expect(src.includes(`{${n}}`), `${n} is rendered as {${n}}`).toBe(true);
     // found by break d (EC-3b): the exempt constants are the notices at the buttons and the links; none of them is rendered on the /privacy page itself
     for (const n of EXEMPT) expect(src.includes(`{${n}}`), `${n} must not be rendered on the page`).toBe(false);

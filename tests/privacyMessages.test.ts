@@ -25,6 +25,7 @@ import * as messages from "@/lib/privacy/messages";
 //      M5 read messages.ts only, so break B18 proved nothing about facts.ts; the facts are now read too.)
 //
 //  ST-8: one more, CLAIM_C18: 39.
+//  CR-12 (step 8.3 merged; DRAFT until the owner approves): CLAIM_C13, the claim about the CV bullets, is added and CLAIM_C3B also names them: 40.
 //
 // COUNTS: this file has 2 tests (M3, M5), both pass.
 
@@ -39,7 +40,7 @@ const PINNED: Record<string, string> = {
     "'Send for reading' sends the numbered lines shown on the page. Before that, an automatic check takes out email addresses, most phone numbers and some web links. It can miss some formats. It does not remove your name or address.",
   CLAIM_C3A: "'Read this ad' sends the whole ad text from the box. It is not cleaned: an email address or phone number in it is sent as it is.",
   CLAIM_C3B:
-    "Our server code has no database and writes no file. For an ad, the server keeps the reading of the ad (it holds short quotes from the ad, not the whole text) in its memory for a while, up to 20 ads, so the same ad is not read twice. For a CV and for the check it keeps nothing.",
+    "Our server code has no database and writes no file. For an ad, the server keeps the reading of the ad (it holds short quotes from the ad, not the whole text) in its memory for a while, up to 20 ads, so the same ad is not read twice. For a CV, for the check and for the CV bullets it keeps nothing.",
   CLAIM_C4:
     "A saved ad and a saved profile stay in this browser (IndexedDB). Saving sends nothing. A saved ad holds the whole ad text and the AI's reading of it. A saved profile holds the skills you confirmed, with the CV line each one was found on (word for word; this includes skills that are not in our skill list yet, and a note of which ones the AI read from your wording rather than from a name written in the line), the skills you added by hand, the skills you are learning with the date you expect them, and the cities, languages, work modes, years of experience and start date you entered. It also holds the date you saved it. It does not hold your whole CV.",
   CLAIM_C5:
@@ -82,6 +83,9 @@ const PINNED: Record<string, string> = {
     "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CHECK_TICK_NEEDED: "Tick the box before you run the check.",
   // ST-8 (this sentence approved by the owner on 2026-12-04): the Light/Dark choice is a new browser-storage key, so the page says it.
+  // CR-12 (DRAFT): the CV bullets are a new data flow (/api/bullets).
+  CLAIM_C13:
+    "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with one line of your CV that shows you meet it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CLAIM_C18: "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.",
 };
 
@@ -89,7 +93,7 @@ const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certif
 
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
-    expect(Object.keys(PINNED).length).toBe(39);
+    expect(Object.keys(PINNED).length).toBe(40);
     const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());
