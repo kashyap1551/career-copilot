@@ -5,6 +5,7 @@ import type { RoadmapBox } from "./roadmap";
 // written here, there is no button, no form, no effect and no storage or network call. It reads nothing but its prop.
 
 const quiet = "muted";
+const rule = "border-t border-[var(--line-soft)] pt-4"; // CR-9: the roadmap and the timeline each stand under a hairline
 
 export default function RoadmapView({ box }: { box: RoadmapBox }) {
   const hasNote = box.noProfile !== null;
@@ -25,16 +26,19 @@ export default function RoadmapView({ box }: { box: RoadmapBox }) {
         </ul>
       )}
       {hasPartB && (
-        <ul className="flex flex-col gap-2">
+        <ul className={`flex flex-col gap-2 ${rule}`}>
           {box.partB.map((line, i) => (
             <li key={`${i}-${line}`}>{line}</li>
           ))}
         </ul>
       )}
       {hasTimeline && (
-        <ul className="flex flex-col gap-1">
+        <ul className={`flex flex-col gap-2 ${rule}`}>
           {box.timeline.map((line, i) => (
-            <li key={`${i}-${line}`}>{line}</li>
+            // with a date to show, the first line is the list's heading and the second says what the dates assume
+            <li key={`${i}-${line}`} className={box.timeline.length === 1 ? undefined : i === 0 ? "font-semibold" : i === 1 ? "muted small" : undefined}>
+              {line}
+            </li>
           ))}
         </ul>
       )}

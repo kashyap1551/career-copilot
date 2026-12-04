@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { REPORT_BUTTON_CLOSE, REPORT_BUTTON_OPEN, REPORT_COPIED, REPORT_COPY, REPORT_COPY_FAILED } from "@/lib/saved/messages";
 import { copyReport, reportAsText, shownCopyStatus, type CopyRecord, type CopyStatus, type ReportOutcome, type RoadmapReport } from "./roadmapReport";
 
@@ -11,36 +11,33 @@ import { copyReport, reportAsText, shownCopyStatus, type CopyRecord, type CopySt
 
 export type { CopyStatus } from "./roadmapReport";
 
-const quiet = "text-sm text-zinc-600 dark:text-zinc-400";
-const button = "rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40";
+// CR-9: the ST-8 look (the shared classes and colour tokens of app/globals.css, so light and dark follow the page from its first drawing).
+const quiet = "muted small";
+const button = "btn btn-secondary";
+const row = "border-t border-[var(--line-soft)] pt-3";
+const subRow = `-mt-2 pl-4 ${quiet}`; // belongs to the line above it
 
 // The open report: the title, one list of lines (a sub line is marked and indented), the copy button, and, after a copy, its status.
-export function RoadmapReportOpen({ report, copyStatus, onCopy }: { report: RoadmapReport; copyStatus: CopyStatus; onCopy: () => void }) {
+export function RoadmapReportOpen({ report, copyStatus, onCopy, id }: { report: RoadmapReport; copyStatus: CopyStatus; onCopy: () => void; id?: string }) {
   return (
-    <section aria-label={report.title} className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
-      <p className="font-medium">{report.title}</p>
-      <ul className="flex flex-col gap-1">
+    <section id={id} aria-label={report.title} className="card stack">
+      <h2 className="section-title">{report.title}</h2>
+      <ul className="flex flex-col gap-3">
         {report.lines.map((line, i) => (
-          <li key={`${i}-${line.text}`} data-sub={line.sub ? "true" : undefined} className={line.sub ? `break-words pl-4 ${quiet}` : "break-words"}>
+          <li key={`${i}-${line.text}`} data-sub={line.sub ? "true" : undefined} className={line.sub ? subRow : row}>
             {line.text}
           </li>
         ))}
       </ul>
-      <div>
+      {/* the status line is always there, empty until a copy, so that a screen reader hears it appear */}
+      <div className="items-center gap-3 flex flex-wrap">
         <button className={button} onClick={onCopy}>
           {REPORT_COPY}
         </button>
+        <p role="status" className={quiet}>
+          {copyStatus === "copied" ? REPORT_COPIED : copyStatus === "failed" ? REPORT_COPY_FAILED : null}
+        </p>
       </div>
-      {copyStatus === "copied" && (
-        <p role="status" className={quiet}>
-          {REPORT_COPIED}
-        </p>
-      )}
-      {copyStatus === "failed" && (
-        <p role="status" className={quiet}>
-          {REPORT_COPY_FAILED}
-        </p>
-      )}
     </section>
   );
 }
@@ -49,6 +46,7 @@ export function RoadmapReportOpen({ report, copyStatus, onCopy }: { report: Road
 export default function RoadmapReportView({ outcome }: { outcome: ReportOutcome }) {
   const [open, setOpen] = useState(false);
   const [record, setRecord] = useState<CopyRecord | null>(null);
+  const id = useId();
 
   if (outcome.kind === "none") {
     return null;
@@ -72,6 +70,8 @@ export default function RoadmapReportView({ outcome }: { outcome: ReportOutcome 
       <div>
         <button
           className={button}
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
           onClick={() => {
             if (open) setRecord(null); // hiding resets the status
             setOpen(!open);
@@ -80,7 +80,7 @@ export default function RoadmapReportView({ outcome }: { outcome: ReportOutcome 
           {open ? REPORT_BUTTON_CLOSE : REPORT_BUTTON_OPEN}
         </button>
       </div>
-      {open && <RoadmapReportOpen report={report} copyStatus={shownCopyStatus(record, text)} onCopy={onCopy} />}
+      {open && <RoadmapReportOpen id={id} report={report} copyStatus={shownCopyStatus(record, text)} onCopy={onCopy} />}
     </div>
   );
 }
