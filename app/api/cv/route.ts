@@ -3,9 +3,11 @@ import { aiPaused, PAUSED_MESSAGE, PAUSED_STATUS } from "@/lib/ai/enabled";
 import { jsonNoStore } from "@/lib/ai/noStore";
 import { ReadAdError } from "@/lib/ai/errors";
 import { readCvLines } from "@/lib/ai/readCv";
+import { firstLineOf } from "@/lib/cv/parts";
 import { readCvRequestSchema } from "@/lib/schemas/cv";
 
-// POST { lines } -> { skills, removed, duplicates, unlisted }, or { error }.
+// POST { lines } -> { skills, removed, duplicates, unlisted }, or { error }. A later part of a long CV also names the number of its first line,
+// { lines, firstLine } (EC-7, lib/cv/parts.ts).
 // The lines are the CV as the person saw it, with contact details already
 // removed in the browser. This route never edits a line: it only refuses a
 // request that is too big or still holds contact details. It stores nothing
@@ -32,8 +34,13 @@ export async function POST(request: Request) {
     return jsonNoStore({ error: parsed.error.issues[0]?.message ?? "Invalid request." }, { status: 400 });
   }
 
+  const firstLine = firstLineOf(body, parsed.data.lines.length);
+  if (firstLine === null) {
+    return jsonNoStore({ error: "Invalid request." }, { status: 400 });
+  }
+
   try {
-    const { skills, removed, duplicates, unlisted } = await readCvLines(parsed.data.lines);
+    const { skills, removed, duplicates, unlisted } = await (firstLine === 1 ? readCvLines(parsed.data.lines) : readCvLines(parsed.data.lines, firstLine));
     return jsonNoStore({ skills, removed, duplicates, unlisted });
   } catch (error) {
     if (error instanceof ReadAdError) {

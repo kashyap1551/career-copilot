@@ -103,13 +103,15 @@ describe("fromCv", () => {
     expect(r.skills.length).toBe(1);
   });
 
-  it("C14: at most 60 skills are kept; the 61st valid one is removed as too-many", () => {
-    const lines = Array.from({ length: 61 }, (_, i) => `Worked with tool${String.fromCharCode(97 + (i % 26))}${Math.floor(i / 26)} daily`);
+  // AM33 (2026-12-03): the cap is 150 (it was 60). The case stays "one over the cap".
+  it("C14: at most MAX_SKILLS skills are kept; the one over the cap (the 151st) is removed as too-many", () => {
+    const lines = Array.from({ length: MAX_SKILLS + 1 }, (_, i) => `Worked with tool${String.fromCharCode(97 + (i % 26))}${Math.floor(i / 26)} daily`);
     const items = lines.map((l, i) => item(`Tool ${i}`, i + 1, l));
     const r = run(items, lines);
-    expect(MAX_SKILLS).toBe(60);
-    expect(r.skills.length).toBe(60);
+    expect(MAX_SKILLS).toBe(150);
+    expect(r.skills.length).toBe(MAX_SKILLS);
     expect(why(r)).toEqual(["too-many"]);
+    expect(r.removed[0].line).toBe(151);
   });
 
   it("C15: a quote that spans two lines (a wrapped PDF line) is removed", () => {

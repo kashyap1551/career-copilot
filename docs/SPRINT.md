@@ -2,6 +2,60 @@
 
 About 4 to 5 focused hours a day. Every day ends with a deploy. Start the next step only when the current step's check passes, and tick each step when it's done.
 
+**2026-11-30, EC-9e (D-U1):** the level comparison uses the range rule for unsure must rows; the strict numbers are printed beside it.
+
+**2026-11-30, EC-10a:** the AI may cite up to 3 CV lines per answer; new pins b5a3157cd5 and 3,636 characters; EC-10b: the page, the check report and the eval show and score several cited lines (found = ALL cited lines in the key's lines; candidate = ANY outside); next the owner's go for ONE real pair (pair-07), then nine pairs.
+
+**2026-12-01, EC-10c:** first real run of the new prompt, pair-07 only: Groq accepted the schema (no 400, no 429, no false met); the AI cited lines 8 and 14 and answered met; the sentence is still partly (cause under diagnosis in EC-10c Part 1); report table fix (quotes joined with " ; ", "|" in a cell written "/").
+
+**2026-12-01, EC-11a:** one sentence added to rule 2 of the check's instructions (owner approved); new pins: request 5d8239bb78, 3,739 characters; fingerprint of the nine pairs 98324a805f; the next real run needs the owner's go.
+
+**2026-12-01, EC-11b:** the check's answer also decides listed pieces the list judged none in a sent sentence (owner decision, AM25); replay: pair-07 R4 becomes met and its level Good; no false met.
+
+**Calibration run 2026-12-01T01-17-35-662Z (pair-07, not counted):** false met 0; key met found 5 of 6; biggest call 3,190 tokens; no 429.
+
+**Calibration run 2026-12-01T02-27-22-215Z (pairs 01 and 02, not counted):** false met 1 (pair-02 R7, EC-11a); key met found 8 of 8; biggest call 3,627 tokens; no 429; 2 multi-line answers, both met; levels equal on the range rule, strict stronger for pair-02 only because of its unsure R1.
+
+**2026-12-01, EC-11c:** AM17 rows logged (pair-01 R2 and R4, pair-02 R1 and R7); the roadmap box and the typed-skills-list report still count pieces (see HANDOFF).
+
+**2026-12-01, EC-12a:** rule 3 of the check's instructions replaced (owner approved); pins at that time (history, superseded by EC-14a below): request cf7e124a91, 3,878 characters; fingerprint of the nine pairs 92e8b145ef.
+
+**Calibration run 2026-12-01T03-07-42-030Z (pairs 01 to 07, not counted):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have); levels equal in 7 of 7 on the range rule (strict: pair-02 stronger only because of its unsure R1); key met found 29 of 30 (the miss is pair-02 R6, AM17, key unchanged); biggest call 3,522 tokens; 0 429; 3 multi-line answers, all met; unsure rows where the AI said met: pair-02 R1, pair-05 R6, pair-06 R7.
+
+**2026-12-01, EC-13a:** three made-up lines added to the example of the check's instructions (owner approved; first wording stopped by the hygiene test, second passed); pins at that time (HISTORY, taken out again by EC-13b below): request 83732cc516, 4,166 characters; fingerprint of the nine pairs d5afd00a1f.
+
+**Calibration run 2026-12-01T04-49-50-123Z (pairs 01 to 07, not counted):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have; the EC-12a rule 3 did not move them); levels equal to the key in 7 of 7 on the range rule (strict: pair-02 and pair-04 stronger only because of their unsure rows R1 and R2); key met found 30 of 30 (pair-02 R6 now agrees); biggest call 4,238 tokens; 0 429; 4 multi-line answers, 3 met (the fourth is pair-04 R1, an unsure row, not met); unsure key rows where the AI said met: pair-02 R1, pair-04 R2, pair-05 R6, pair-06 R7 (not counted, keys unchanged).
+
+**2026-12-01, EC-13b:** the three example lines of EC-13a taken out again (owner decided); pins back at that time (history, superseded by EC-14a below): request cf7e124a91, 3,878 characters; fingerprint of the nine pairs 92e8b145ef. The owner reads pair-02 R7 and pair-04 R7 next; nothing decided yet about the keys or the bar.
+
+**Calibration run 2026-12-01T17-18-30-004Z (pairs 01 to 07, not counted, request 83732cc516, 4,166 characters, fingerprint 3a0cf14e8d):** false met 2 (pair-02 R7, pair-04 R7); levels equal 5 / weaker 2 (strict the same); key met found 26 of 30 (lost: pair-01 R2 and R4, pair-02 R6, pair-07 R4, all four now partly); 34 of 34 answered; 0 thrown away; 0 429; biggest call 4,720 tokens; 3 multi-line answers, 1 met (pair-02 R4); unsure key rows where the AI said met: pair-05 R6 and pair-06 R7 (not counted, keys unchanged).
+
+**2026-12-01, EC-14a:** one word added to rule 2 of the check's instructions ("reads only the cited line or lines"; owner decided after a free pre-check of all saved runs: pair-02 R7 and pair-04 R7 not met in 3 of 3 old-text runs, met in every run since EC-10a; EC-11a, EC-12a and EC-13a did not move them). New pins (current): request d8d0785f78, 3,883 characters; fingerprint of the nine pairs b14b634c57. Watch pair-01 R2 and R4, pair-02 R6 and pair-07 R4; the aim is not certain. The next real run needs the owner's go.
+
+**2026-12-01, EC-15:** the pass bar changed (owner decided, late, before any counted run): item 1 is 0 false met on must-have rows; false met on nice-to-have rows is reported in every report, not pass/fail; the check's text is frozen at request d8d0785f78 (3,883 characters) for the counted runs. No pin moved.
+
+**2026-12-03, EC-7:** a long CV is read in parts, on the page and in the baseline script (AM32); no pin moved, no AI call. pair-08 is 7 parts, the other nine pairs one part. Next: the owner's page check of pair-08 and his decisions on the 60-skill cap, the gap between parts and the DRAFT wording.
+
+**2026-12-03, EC-7c (AM33):** the owner decided the skill cap is 150 (it replaces the 2026-11-25 "keep 60"). Also: better list-line rules, at most 10 parts, R, C and Go can be kept. pair-08 is 6 parts, the other nine pairs one. No pin moved, no AI call. The baseline waits between parts by tokens and its fingerprint now holds the split settings (it changes once). Next: the owner's fresh ten-pair baseline.
+
+**2026-12-03, EC-7d:** the next-part estimate is 170 output tokens a skill (was 40) and the split rules have a version, "1"; the baseline fingerprint of the ten pairs is now e4282037e8. No pinned hash moved, no AI call. Next: the owner's fresh ten-pair baseline, then a calibration run on all ten (not counted).
+
+**2026-12-03, CR-2:** docs only, no AI call. The calibration 2026-12-03T03-18-54-923Z on all ten pairs met the bar (not counted, AM36). Decided: both counted runs use --confirm=all (AM34), the four-day plan is replaced (AM35), at most two counted attempts (AM37). Next: counted run 1, then counted run 2 on 2026-12-04 or later.
+
+**Parallel branch step-automation (not merged; AU-1 on GitHub at 077d7eb, AU-2 to AU-4 local only at b1a42b1):** npm run verify, a CI workflow, CLAUDE.md and permission rules, browser tests.
+
+**Parallel branch step-ui-polish (not merged, local only, 0a4e1b0):** the "Clean and calm" styling with a guard that keeps the page's words (ST-0 to ST-7).
+
+**Calibration run 2026-12-01T18-17-03-843Z (pairs 01 to 07, not counted, request d8d0785f78, 3,883 characters):** false met 2 (pair-02 R7, pair-04 R7, both nice-to-have; must rows 0); levels equal 7 of 7 on the range rule (strict: pair-02 stronger only because of its unsure R1); key met found 29 of 30 (lost: pair-02 R6); 34 of 34 answered; 0 thrown away; 0 429; biggest call 3,986 tokens; 4 multi-line answers, 3 met; unsure key rows where the AI said met: pair-02 R1, pair-05 R6, pair-06 R7 (not counted, keys unchanged).
+
+**2026-12-02, EC-15c:** closing notes (docs only, no pin moved). The owner's own call on the local page showed why pair-08's CV read fails: the provider answered 400 "Failed to validate JSON" (the answer failed the structured-output check; not size or rate limit; likeliest cause not proven: too many skills for the strict schema). Owner decisions AM31: keys pair-02 R1, pair-01 R2 and pair-01 R4 stay; pair-08 is diagnosed on the local page. Next: the half test by the owner, then EC-7, a fresh ten-pair baseline, one calibration run, two counted runs.
+
+**Calibration run 2026-11-30T18-51-05 (fingerprint 52c1cf82ee, nine pairs, not counted):** false met 0; levels stronger 1 / equal 5 / weaker 3; key met found 33 of 38; no 429; biggest call 3,170 tokens. Open: four must rows where the AI says partly but the key says met (pair-01 R2 and R4, pair-02 R4, pair-07 R4) and the unsure row pair-09 R4. Next: decide the level fix after the printout of the scorer rules. The roadmap box and the typed-skills-list report still count pieces (left for the next stage).
+
+**Every-CV, 2026-11-30:** D-S1 decided (option A) and built as EC-9a, EC-9b, EC-9c; next the owner's AM17 re-read and a free calibration re-run of pairs 02, 06, 07, 09.
+
+**Every-CV work (2026-11-26, branch step-every-cv, outside the day plan below):** built and pushed up to EC-8e: the check on the page reads the CV's own lines (EC-8a), the level counts what the check judged (EC-8b), condition rows apart and a CV-read estimate that counts lines (EC-8c), extra rows and missing musts in the check report (EC-8d), a rolling token window in the check eval (EC-8e). Real runs so far, none counted: the baseline (18 of 20 reads; pair-08 has no CV reading) and three calibration check runs (nine pairs: 0 false met, 32 of 38 key-met rows found, level equal to the key in 5 of 9). NOT done: the counted runs (each needs the owner's go on its own day) and the owner's decision on split requirements. Read the top of docs/PLAN-EVERY-CV.md (WHERE WE STOPPED).
+
 ## Fit levels (first version; tune them as real ads come in)
 
 - **Strong:** every must-have we can judge is met, and there is no conflict (not even one that could be closed).

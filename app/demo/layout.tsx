@@ -9,12 +9,14 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
     <>
       <div
         role="status"
-        className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-amber-500 bg-amber-100 px-6 py-3 text-sm text-zinc-900 dark:bg-amber-950 dark:text-zinc-100"
+        className="small sticky top-0 z-10 border-b border-[var(--warn-line)] bg-[var(--warn-bg)] px-4 py-3"
       >
-        <p className="flex-1 font-medium">{DEMO_BANNER}</p>
-        <Link href="/" prefetch={false} className="rounded border border-zinc-500 px-3 py-1 font-medium">
-          {DEMO_EXIT}
-        </Link>
+        <div className="column flex flex-wrap items-center gap-3">
+          <p className="min-w-0 flex-1 basis-60 font-medium">{DEMO_BANNER}</p>
+          <Link href="/" prefetch={false} className="btn btn-secondary ml-auto">
+            {DEMO_EXIT}
+          </Link>
+        </div>
       </div>
       {children}
     </>

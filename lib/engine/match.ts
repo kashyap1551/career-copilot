@@ -58,7 +58,8 @@ function citesCvLine(profile: Profile, evidence: Evidence): boolean {
   return profile.cvLines[evidence.line - 1] === evidence.text;
 }
 
-function checkRequirement(
+// Exported for EC-9a: the pieces of one ad sentence are judged by the page's view with this very same rule.
+export function checkRequirement(
   profile: Profile,
   requirement: Requirement,
 ): RequirementResult {

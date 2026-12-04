@@ -1,1 +1,60 @@
-{"permissions": {"deny": ["Read(./.env)", "Read(./.env.*)"]}}
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(.env*)",
+
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset * --hard*)",
+      "Bash(git stash)",
+      "Bash(git stash -*)",
+      "Bash(git stash push*)",
+      "Bash(git stash save*)",
+      "Bash(git stash pop*)",
+      "Bash(git stash apply*)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git stash branch*)",
+      "Bash(git stash create*)",
+      "Bash(git stash store*)",
+      "Bash(git checkout .)",
+      "Bash(git checkout -- .)",
+      "Bash(git checkout * -- .)",
+      "Bash(git branch -d*)",
+      "Bash(git branch -D*)",
+      "Bash(git branch * -d *)",
+      "Bash(git branch * -D *)",
+      "Bash(git branch --delete*)",
+      "Bash(git clean*)",
+
+      "Edit(eval-runs/**)",
+      "Edit(~/Desktop/career-copilot/eval-runs/**)",
+      "Bash(rm *eval-runs*)",
+      "Bash(rmdir *eval-runs*)",
+      "Bash(mv *eval-runs*)",
+      "Bash(find *eval-runs* -delete*)",
+
+      "Bash(*EVERY_CV_GO=*)",
+      "Bash(npm run every-cv:baseline)",
+      "Bash(npm run -s every-cv:baseline)",
+      "Bash(npm run every-cv:baseline -- --pairs*)",
+      "Bash(npm run eval-check)",
+      "Bash(npm run -s eval-check)",
+      "Bash(npm run eval-check -- --calibration*)",
+      "Bash(npm run eval-check -- --pairs*)"
+    ],
+    "ask": [
+      "Edit(/lib/privacy/**)",
+      "Edit(/lib/cv/checkWording.ts)",
+      "Edit(/app/privacy/**)"
+    ]
+  }
+}

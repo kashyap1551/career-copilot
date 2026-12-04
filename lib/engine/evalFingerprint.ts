@@ -28,6 +28,7 @@ export type FingerprintInput = {
   request: unknown; // the request body sent to Groq
   ads: { id: string; text: string; key: unknown }[];
   vocabulary: string; // vocabularyHash(...) of the vocabulary in use (format 3 and later)
+  split?: unknown; // EC-7c: how a long CV is cut into parts (the every-CV baseline only); absent for every other eval, whose stamps are unchanged
 };
 
 // A hash of the vocabulary data (the skills, the not-a-skill phrases, the names left unlisted on purpose).
@@ -45,6 +46,7 @@ export function evalFingerprint(input: FingerprintInput, format: number = FINGER
       `fingerprint format ${format}`,
       stableStringify(input.request),
       ...(format >= 3 ? [`vocabulary ${input.vocabulary}`] : []),
+      ...(input.split === undefined ? [] : [`split ${stableStringify(input.split)}`]),
       ...input.ads.map((a) => `${a.id}:${sha(a.text)}:${sha(stableStringify(a.key))}`),
     ].join("\n"),
   );

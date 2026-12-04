@@ -1,5 +1,9 @@
 import type { NotCounted } from "@/lib/engine/fromAd";
+import { AI_BLOCK_TITLE } from "@/lib/engine/evidenceText";
+import type { AiRow } from "./fitReport";
 import { checkYourselfRows, couldNotJudgeCounts, couldNotJudgeNote, notCountedSentence } from "./reportText";
+import { toneOfLabel, toneOfStatus } from "./tone";
+import ToneIcon from "./ToneIcon";
 import type { RequirementRow } from "./skillsOnly";
 
 // The fit report as shown on the page: the same for a confirmed CV profile and
@@ -18,19 +22,28 @@ export type ReportViewData = {
   satisfied?: string[]; // "Location: fine. ..." one line for each judged kind without a conflict
 
   checkYourself: string[];
+  // EC-4a: present only when the answers of a check were handed to the report (app/fitReport.ts). Absent for the demo and for a report before any check.
+  aiRows?: AiRow[];
+  thrownAwayLine?: string | null;
 };
+
+// ST-7: a hyphenated word is never cut at its hyphen (the counts line broke "nice-to-/haves"). Spans only: the words and their order are the same.
+const wholeWords = (text: string) =>
+  text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
 
 export default function ReportView({
   title,
   report,
   note,
   extra,
+  side,
   notCounted = [],
 }: {
   title: string;
   report: ReportViewData;
   note: string;
-  extra?: React.ReactNode;
+  extra?: React.ReactNode; // the check: below both columns of a wide report
+  side?: React.ReactNode; // a short box that stays in the right column of a wide report
   notCounted?: NotCounted[];
 }) {
   const notCountedText = notCountedSentence(notCounted.length);
@@ -38,23 +51,30 @@ export default function ReportView({
   const couldNotJudgeAmber = couldNotJudgeNote(report.unlistedRequirements);
   const checkRows = checkYourselfRows(report.checkYourself, notCounted);
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="font-semibold">Fit: {report.fitLabel}</p>
-      <p>{report.explanation}</p>
-      <p className="text-sm">
-        Must-haves met: {report.counts.mustsMet} of {report.counts.mustsTotal}. Nice-to-haves met:{" "}
-        {report.counts.nicesMet} of {report.counts.nicesTotal}.
-        {couldNotJudgeText ? ` ${couldNotJudgeText}` : ""}
-        {notCountedText ? ` ${notCountedText}` : ""}
-      </p>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{note}</p>
+    <section className="card report flex min-w-0 flex-col gap-6">
+      <div className="report-band">
+        <h2 className="section-title">{title}</h2>
+        <p className="font-semibold">Fit: <span className={`chip tone-${toneOfLabel(report.fitLabel)}`}><ToneIcon tone={toneOfLabel(report.fitLabel)} />{report.fitLabel}</span></p>
+        <p>{wholeWords(report.explanation)}</p>
+        <p className="small">
+          {wholeWords(
+            `Must-haves met: ${report.counts.mustsMet} of ${report.counts.mustsTotal}. Nice-to-haves met: ${report.counts.nicesMet} of ${report.counts.nicesTotal}.` +
+              (couldNotJudgeText ? ` ${couldNotJudgeText}` : "") +
+              (notCountedText ? ` ${notCountedText}` : ""),
+          )}
+        </p>
+      </div>
+      {/* ST-8b: four groups in reading order; in a wide report the requirements stand left of the note and the side box, and the last group is below
+          both (app/globals.css) */}
+      <div className="report-body">
+      <div className="report-intro">
+      <p className="muted small">{note}</p>
 
-      {couldNotJudgeAmber && <p className="rounded border border-amber-500 p-3 text-sm">{couldNotJudgeAmber}</p>}
+      {couldNotJudgeAmber && <p className="callout callout-warn">{couldNotJudgeAmber}</p>}
 
       {report.conflicts.length > 0 && (
-        <div className="text-sm">
-          <p className="font-medium">Conflicts found in what you set:</p>
+        <div className="callout callout-warn">
+          <p className="font-semibold">Conflicts found in what you set:</p>
           <ul className="list-disc pl-5">
             {report.conflicts.map((c, i) => (
               <li key={i}>{c}</li>
@@ -64,8 +84,8 @@ export default function ReportView({
       )}
 
       {report.satisfied && report.satisfied.length > 0 && (
-        <div className="text-sm">
-          <p className="font-medium">Checked and fine:</p>
+        <div className="small">
+          <p className="font-semibold">Checked and fine:</p>
           <ul className="list-disc pl-5">
             {report.satisfied.map((l, i) => (
               <li key={i}>{l}</li>
@@ -74,21 +94,25 @@ export default function ReportView({
         </div>
       )}
 
+      </div>
+
+      <div className="report-main">
       {(["must", "nice"] as const).map((kind) => {
         const rows = report.rows.filter((r) => r.importance === kind);
         if (rows.length === 0) return null;
         return (
           <div key={kind}>
             <h3 className="font-semibold">{kind === "must" ? "Must-haves" : "Nice-to-haves"}</h3>
-            <ul className="mt-1 flex flex-col gap-3">
+            <ul className="flex flex-col">
               {rows.map((r, i) => (
-                <li key={i} className="border-l-2 border-zinc-300 pl-3 dark:border-zinc-700">
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">&ldquo;{r.quote}&rdquo;</p>
-                  <p className="text-sm">
-                    <span className="font-medium">
+                <li key={i} className="row row-judged">
+                  <p className="need">&ldquo;{r.quote}&rdquo;</p>
+                  <p className="verdict small">
+                    <span className={`chip tone-${toneOfStatus(r.status)}`}>
+                      <ToneIcon tone={toneOfStatus(r.status)} />
                       {r.status === "met" ? "Met" : r.status === "unlisted" ? "Could not judge" : "Missing"}
                     </span>{" "}
-                    &mdash; {r.detail}
+                    <span className={r.status === "met" ? "detail detail-cited" : "detail"}>&mdash; {r.detail}</span>
                   </p>
                 </li>
               ))}
@@ -97,11 +121,32 @@ export default function ReportView({
         );
       })}
 
+      {report.aiRows && report.aiRows.length > 0 && (
+        <div>
+          <h3 className="font-semibold">{AI_BLOCK_TITLE}</h3>
+          <ul className="flex flex-col">
+            {report.aiRows.map((r, i) => (
+              <li key={i} className="row">
+                <p>&ldquo;{r.quote}&rdquo;</p>
+                <p className="detail detail-cited small">{r.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      </div>
+
+      {side && <div className="report-side">{side}</div>}
+
+      <div className="report-below">
+      {report.thrownAwayLine && <p className="muted small">{report.thrownAwayLine}</p>}
+
       {extra}
 
       {report.notJudged.length > 0 && (
-        <div className="text-sm">
-          <p className="font-medium">Not judged:</p>
+        <div className="muted small">
+          <p className="font-semibold">Not judged:</p>
           <ul className="list-disc pl-5">
             {report.notJudged.map((n, i) => (
               <li key={i}>{n}</li>
@@ -111,18 +156,20 @@ export default function ReportView({
       )}
 
       {checkRows.length > 0 && (
-        <div className="text-sm">
-          <p className="font-medium">Check this yourself:</p>
+        <div className="small">
+          <p className="font-semibold">Check this yourself:</p>
           <ul className="list-disc pl-5">
             {checkRows.map((r, i) => (
               <li key={i}>
                 &ldquo;{r.quote}&rdquo;
-                {r.note ? <span className="text-zinc-600 dark:text-zinc-400"> ({r.note})</span> : null}
+                {r.note ? <span className="muted"> ({r.note})</span> : null}
               </li>
             ))}
           </ul>
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }

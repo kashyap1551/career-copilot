@@ -8,5 +8,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    // The tests must not depend on the shell they run in (AU-2).
+    setupFiles: ["./tests/setup/cleanEnv.ts"],
   },
 });

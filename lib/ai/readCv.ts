@@ -40,7 +40,8 @@ export type ReadCvResult = CvBuildResult & {
 
 // The lines are the ones the person saw (contact details already removed).
 // Until Day 5's vocabulary exists, the skill list is the one the fixtures use.
-export async function readCvLines(lines: string[]): Promise<ReadCvResult> {
+// firstLine: the number of the first line (EC-7: a later part of a long CV is numbered as the page numbers it).
+export async function readCvLines(lines: string[], firstLine = 1): Promise<ReadCvResult> {
   let output: ExtractedCv;
   let usage: ReadCvResult["usage"];
   let limits: ReadCvResult["limits"];
@@ -50,7 +51,7 @@ export async function readCvLines(lines: string[]): Promise<ReadCvResult> {
       instructions: INSTRUCTIONS_CV,
       output: Output.object({ schema: extractedCvSchema }),
       ...GENERATION_SETTINGS,
-      prompt: `Read this CV.\n\n<cv>\n${formatNumbered(lines)}\n</cv>`,
+      prompt: `Read this CV.\n\n<cv>\n${formatNumbered(lines, firstLine)}\n</cv>`,
     });
     output = result.output;
     usage = {
@@ -61,5 +62,5 @@ export async function readCvLines(lines: string[]): Promise<ReadCvResult> {
   } catch (error) {
     throw toReadError(error, "cv");
   }
-  return { ...fromCv(output, lines, skills), usage, limits };
+  return { ...fromCv(output, lines, skills, firstLine), usage, limits };
 }

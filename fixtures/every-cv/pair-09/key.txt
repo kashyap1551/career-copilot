@@ -1,0 +1,43 @@
+# KEY SHEET. Written by you, before any run. Guide: docs/EVERY-CV-KEY-GUIDE.md
+# Under each R block fill in the four lines. The guide lists the three allowed words for the first line
+# and shows how to write line numbers (they come from cv.numbered.txt). Write yes on the unsure line only
+# when you are truly torn. The why line is optional. Leave the blocks marked trait alone.
+# Do not run the product while you write this key.
+
+R1 [must] "Experience picking and packing orders in a warehouse."
+verdict: met
+cv line(s): 4
+unsure:
+why: Line 4 says he picked and packed orders as a warehouse assistant from 2023 to 2025.
+
+R2 [must] "Ability to operate a forklift or a pallet truck, with a valid licence."
+verdict: met
+cv line(s): 7
+unsure:
+why: Line 7 lists a forklift licence class B.
+
+R3 [must] "Experience using a handheld scanner or a warehouse management system."
+verdict: met
+cv line(s): 4, 7
+unsure:
+why: Line 4 says he scanned items with a handheld scanner, and line 7 lists it as a skill.
+
+R4 [must] "Able to lift and move goods safely."
+verdict: partly
+cv line(s): 4, 5
+unsure: yes
+why: Line 5 says he loaded and unloaded a van, but nothing says he did it safely or was trained in it.
+
+R5 [must] "Basic numeracy and accurate record keeping."
+verdict: partly
+cv line(s): 4, 5
+unsure:
+why: Line 5 says he checked delivery notes and line 4 says he scanned items, but numeracy and record keeping are not mentioned.
+
+R6 [nice] "Experience with stock counts and inventory checks."
+verdict: none
+cv line(s):
+unsure:
+why: No stock counts or inventory checks are mentioned.
+
+T1 [trait, not counted] "You are punctual, reliable and a good team player."

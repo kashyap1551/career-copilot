@@ -14,7 +14,7 @@ export const AD_GONE = "That saved ad is no longer there.";
 // (6.1 part 3c fix: the shared-computer sentence is the reviewer's privacy decision: anyone who can use this browser can
 // open the site and see what is saved.)
 export const SAVE_NOTICE =
-  "Saved on this device, in this browser only. It is not sent anywhere, and anyone who can use this browser can see it. You can delete it at any time. In a private window it is deleted when you close the window.";
+  "Saved on this device, in this browser only. Saving does not send it anywhere, and anyone who can use this browser can see it. You can delete it at any time. In a private window it is deleted when you close the window.";
 
 const MESSAGES: Record<FailureReason, string> = {
   unavailable: "Saving is not available in this browser (private mode, blocked storage, or a page that is not secure). Everything else still works.",
@@ -100,6 +100,8 @@ export function gapRowText(name: string, note: string, mustAds: number, niceAds:
 export const ALTERNATIVES_NOTE = "A requirement that accepts several skills is counted once for each of them.";
 export const meetEveryLine = (counted: number) =>
   `You meet every requirement we could judge in your ${counted} saved ${noun(counted, "ad", "ads")}.`;
+// Shown when an opened saved profile has no `unlistedKept` field at all: it was saved before unlisted skills were kept. DRAFT: the owner approves it.
+export const OLD_PROFILE_NOTE = "This saved profile was saved before unlisted skills were kept. Read your CV again to add them.";
 export const couldNotJudgeLine = (n: number) =>
   n === 1
     ? "1 requirement in your saved ads is not in our skill list yet, so we could not judge it. It is not counted."
