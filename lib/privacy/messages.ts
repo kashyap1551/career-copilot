@@ -7,7 +7,8 @@
 // CV_TICK_NEEDED, CHECK_TICK_NEEDED and LINK_PRIVACY_NOTICE.
 // An owner edit changes the constant and its pinned string in the test in ONE commit. Plain words; no legal claim of any kind. The word "consent" is
 // not used: the tick is an acknowledgement.
-// DRAFT since CR-12 (2026-12-04), NOT covered by WORDING_APPROVED_ON: CLAIM_C13 (new) and CLAIM_C3B (changed). docs/PLAN-EVERY-CV.md lists them.
+// DRAFT since CR-12 (2026-12-04), NOT covered by WORDING_APPROVED_ON: CLAIM_C13 and BULLETS_TICK_NEEDED (new), CLAIM_C3B and CLAIM_C16 (changed).
+// docs/PLAN-EVERY-CV.md lists them.
 //
 // Every sentence is a claim about OUR code and is tied to a place in the code and to a test (PLAN-9.3 section 2). What the AI service and the hosting
 // service do comes only from lib/privacy/facts.ts, never from here. The claims C11 and C12 are not here.
@@ -135,13 +136,17 @@ export const CV_TICK_NEEDED = "Tick the box before you send your CV.";
 // Shown next to the check button when it is pressed with the box unticked (EC-3b; the button comes with EC-4).
 export const CHECK_TICK_NEEDED = "Tick the box before you run the check.";
 
+// CR-12 (DRAFT): shown at the bullets button when it is pressed with the box unticked. Code: app/bullets.ts (askBulletsIfTicked), app/BulletsView.tsx.
+export const BULLETS_TICK_NEEDED = "Tick the box before you write the bullets.";
+
 // The text of the link in the two notices (it opens the privacy page in a NEW tab, so the CV and the reading on the screen stay as they are).
 export const LINK_PRIVACY_NOTICE = "Open the privacy page in a new tab";
 
 // C16, rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow: PLAN-9.3 section 8). Code: app/consent.ts. Tests: C3, C4, I5.
 // Stage 2.5 added "and when you press 'Yes, delete everything'", in the same commit as the code that does it (app/SavedControls.tsx onDeleteAll).
+// CR-12 (DRAFT): it also names the CV bullets, which the same tick gates (app/bullets.ts).
 export const CLAIM_C16 =
-  "When you tick the box before sending your CV or running the check, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.";
+  "When you tick the box before sending your CV, running the check or writing CV bullets, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.";
 
 // C18 (ST-8; this sentence approved by the owner on 2026-12-04), rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow).
 // Code: app/theme.ts, app/SavedControls.tsx (onDeleteAll). Tests: theme.test.ts, I5.

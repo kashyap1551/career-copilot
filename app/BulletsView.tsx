@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { BuiltProfile } from "@/lib/cv/profile";
 import { MAX_PAIRS } from "@/lib/engine/bulletPairs";
 import type { Job } from "@/lib/engine/types";
+import { BULLETS_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import {
   BULLETS_BUTTON_CLOSE,
   BULLETS_BUTTON_OPEN,
@@ -91,7 +93,7 @@ export function BulletsBody({
       </section>
     );
   }
-  // closed, after nothing passed, or after a failure: the closed block (a new press is a new, visible call)
+  // closed, after nothing passed, after a failure, or after a press without the tick: the closed block (a new press is a new, visible call)
   return (
     <div className="flex flex-col gap-2">
       {phase.kind === "none-passed" && <p className={quiet}>{BULLETS_NONE_PASSED}</p>}
@@ -100,12 +102,22 @@ export function BulletsBody({
           {phase.line}
         </p>
       )}
+      {phase.kind === "tick" && (
+        <p role="alert" className={quiet}>
+          {BULLETS_TICK_NEEDED}
+        </p>
+      )}
+      <div className={quiet}>
+        <p className="inline">{bulletsNotice(MAX_PAIRS)}</p>{" "}
+        <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline">
+          {LINK_PRIVACY_NOTICE}
+        </Link>
+      </div>
       <div>
         <button className={button} onClick={onPress}>
           {BULLETS_BUTTON_OPEN}
         </button>
       </div>
-      <p className={quiet}>{bulletsNotice(MAX_PAIRS)}</p>
       <AccessBox source="bullets" />
     </div>
   );

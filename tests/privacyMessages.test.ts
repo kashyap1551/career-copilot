@@ -26,6 +26,7 @@ import * as messages from "@/lib/privacy/messages";
 //
 //  ST-8: one more, CLAIM_C18: 39.
 //  CR-12 (step 8.3 merged; DRAFT until the owner approves): CLAIM_C13, the claim about the CV bullets, is added and CLAIM_C3B also names them: 40.
+//  CR-12 B2 (DRAFT): the bullets button is gated by the same tick: BULLETS_TICK_NEEDED is added and CLAIM_C16 also names the bullets: 41.
 //
 // COUNTS: this file has 2 tests (M3, M5), both pass.
 
@@ -75,13 +76,14 @@ const PINNED: Record<string, string> = {
   CV_TICK_NEEDED: "Tick the box before you send your CV.",
   LINK_PRIVACY_NOTICE: "Open the privacy page in a new tab",
   CLAIM_C16:
-    "When you tick the box before sending your CV or running the check, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.",
+    "When you tick the box before sending your CV, running the check or writing CV bullets, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.",
   // EC-3b (DRAFT, the owner approves at the end): the check button's notice, its claim, and the message when the tick is missing.
   CHECK_INFO_LINE:
     "When you press the check button, the requirement lines of the ad and the lines of your CV, each with its line number, leave your device. They go to our server and on to an AI service (Groq) that says which CV line shows which requirement. The CV lines are the same text that was already sent when your CV was read, cleaned of email addresses and most phone numbers. The check looks at them again with the same automatic check and sends nothing if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. Long lines are cut short. The privacy page says what is kept.",
   CLAIM_C17:
     "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CHECK_TICK_NEEDED: "Tick the box before you run the check.",
+  BULLETS_TICK_NEEDED: "Tick the box before you write the bullets.", // CR-12 (DRAFT)
   // ST-8 (this sentence approved by the owner on 2026-12-04): the Light/Dark choice is a new browser-storage key, so the page says it.
   // CR-12 (DRAFT): the CV bullets are a new data flow (/api/bullets).
   CLAIM_C13:
@@ -93,7 +95,7 @@ const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certif
 
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
-    expect(Object.keys(PINNED).length).toBe(40);
+    expect(Object.keys(PINNED).length).toBe(41);
     const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());

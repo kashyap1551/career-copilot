@@ -15,6 +15,7 @@ import {
 } from "@/lib/saved/messages";
 import { bulletRequestPairSchema, bulletsResponseSchema } from "@/lib/schemas/bullets";
 import { postJson, type PostResult } from "./accessFetch";
+import { sendIfAcknowledged, type TabStore } from "./consent";
 import { fetchWithSignal } from "./timedFetch";
 
 // Step 8.3 (docs/PLAN-8.3.md v2, stage 4, 0.26): the logic of the "CV bullets" block, in plain functions the view only wires. No AI here, no store, no clock; the one
@@ -97,14 +98,16 @@ export type BulletsOutcome =
   | { kind: "shown"; bullets: ShownBullet[]; dropped: number }
   | { kind: "none-passed" }
   | { kind: "failed"; line: string }
-  | { kind: "access" }; // postJson has opened the access code box; the block goes back to its closed state
+  | { kind: "access" } // postJson has opened the access code box; the block goes back to its closed state
+  | { kind: "tick" }; // the box was not ticked: nothing was sent
 
 export type BulletsPhase =
   | { kind: "idle" }
   | { kind: "waiting" }
   | { kind: "shown"; bullets: ShownBullet[]; dropped: number }
   | { kind: "none-passed" }
-  | { kind: "failed"; line: string };
+  | { kind: "failed"; line: string }
+  | { kind: "tick" };
 
 type Post = (body: unknown, signal: AbortSignal) => Promise<PostResult>;
 
@@ -158,8 +161,15 @@ export async function askBullets(pairs: BulletPair[], deps: { post?: Post; timeo
   }
 }
 
+// CR-12: the click of the button, gated like the check button (EC-3b). The tick is asked FIRST (the CV box's own, app/consent.ts; there is no second one):
+// unticked, nothing below runs and nothing is sent. The person presses the button again after ticking.
+export async function askBulletsIfTicked(pairs: BulletPair[], deps: { post?: Post; timeoutMs?: number; consentStore?: TabStore | null } = {}): Promise<BulletsOutcome> {
+  const gated = await sendIfAcknowledged(() => askBullets(pairs, deps), deps.consentStore);
+  return gated.sent ? gated.value : { kind: "tick" };
+}
+
 // One call per press and none while one is waiting.
-export function createBulletsRunner(ask: (pairs: BulletPair[]) => Promise<BulletsOutcome> = (pairs) => askBullets(pairs)) {
+export function createBulletsRunner(ask: (pairs: BulletPair[]) => Promise<BulletsOutcome> = (pairs) => askBulletsIfTicked(pairs)) {
   let busy = false;
   return {
     get busy() {

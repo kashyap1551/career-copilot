@@ -87,6 +87,7 @@ import { MemoryStore } from "@/lib/saved/store";
 //       fetchWithSignal) and on 2 of app/timedFetch.ts (its signature and its one return line). It sends nothing of its own: it is handed to postJson.
 //       I4: an eighth console line, app/api/bullets/route.ts: console.error("bullets: unexpected error in route").
 //       I8: the bullets route has no cache either.
+//       I3 (CR-12 B2): the notice link at the bullets button: app/BulletsView.tsx "/privacy" once.
 //
 // COUNTS: this file has 14 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11).
 
@@ -174,6 +175,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/demo/layout.tsx": ["/"],
       "app/CvBox.tsx": ["/privacy"],
       "app/CheckBox.tsx": ["/privacy"], // EC-4b: the notice link at the check button
+      "app/BulletsView.tsx": ["/privacy"], // CR-12: the notice link at the bullets button
       "app/page.tsx": ["/privacy", "/privacy"],
       "app/privacy/page.tsx": ["/", "/demo"],
       "app/TopBar.tsx": ["/demo", "/privacy"], // ST-8

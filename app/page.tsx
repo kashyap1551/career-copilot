@@ -396,8 +396,9 @@ export default function Home() {
             }
           />
 
-          {/* Step 8.3: the CV bullets for the ad on screen; mounted with a key so it starts closed for every ad and every profile. */}
-          {profile && <BulletsView key={blockKey(result.job, profile)} job={result.job} built={profile} />}
+          {/* Step 8.3: the CV bullets for the ad on screen; mounted with a key so it starts closed for every ad and every profile. CR-12: the generation is in
+              the key too, so whatever drops the check's answers (also "Yes, delete everything") drops the bullets on screen. */}
+          {profile && <BulletsView key={`${generation}|${blockKey(result.job, profile)}`} job={result.job} built={profile} />}
 
           <section className="card read-card stack">
             <h2 className="section-title">What the AI read</h2>
