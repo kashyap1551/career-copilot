@@ -17,6 +17,8 @@ A test fails on any console error, any page error, and any `/api` call it did no
 - Dark pictures: `E2E_SCHEME=dark npm run e2e:crops` and `E2E_SCHEME=dark npm run e2e:sheets`.
 - Colours: `npx tsx scripts/contrast.ts` prints every pair in both modes; the dark tokens are written twice in `app/globals.css` and must be the same (tests/contrastDark.test.ts).
 
+- CR-10: CI's browser uses the Linux font DejaVu Sans, wider than the Mac and phone fonts. S13 measures 390, 360 and 320 px. Below 480px the name may end in "…"; the links and the theme control never are cut.
+
 ## The guards for the look (ST-0 to ST-5)
 
 - **The words may not change.** At every screenshot the visible text, every aria-label, alt, title and placeholder, the text of closed "details", the document title and the description are compared with `e2e/text-baseline.json`, recorded on the unstyled page. `UPDATE_TEXT_BASELINE=1` rewrites it: only after the owner approved a change of words.

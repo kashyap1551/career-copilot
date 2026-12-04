@@ -216,11 +216,14 @@ test("S11: a long report keeps the same places, and nothing stands under the req
 });
 
 test("S13: on a narrow phone the top bar is one row, and the theme control is at least 44px, named, and shows the focus", async ({ page }) => {
-  for (const width of [390, 360]) {
+  for (const width of [390, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const whole = (await bar(page).boundingBox())!;
     expect(whole.height, `${width}px`).toBeLessThanOrEqual(56);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBeLessThanOrEqual(width);
+    // the two links are never cut; only the name may end in "…" when a wide font leaves no room
+    expect(await bar(page).locator(".topbar-link").evaluateAll((links) => links.every((l) => l.scrollWidth <= l.clientWidth)), `${width}px`).toBe(true);
     const control = (await picker(page).boundingBox())!;
     expect(Math.min(control.width, control.height), `${width}px`).toBeGreaterThanOrEqual(44);
     expect(control.x + control.width, `${width}px`).toBeLessThanOrEqual(width);

@@ -17,7 +17,7 @@ export default function TopBar() {
       <div className="shell topbar-inner">
         <span className="brand">
           <BrandMark size={24} />
-          Career Co-pilot
+          <span className="brand-name">Career Co-pilot</span>
         </span>
         <nav className="topbar-links">
           <Link href="/demo" prefetch={false} className="topbar-link">
