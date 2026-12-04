@@ -7,9 +7,10 @@
 // CV_TICK_NEEDED, CHECK_TICK_NEEDED and LINK_PRIVACY_NOTICE.
 // An owner edit changes the constant and its pinned string in the test in ONE commit. Plain words; no legal claim of any kind. The word "consent" is
 // not used: the tick is an acknowledgement.
+// APPROVED by the owner on 2026-12-04 too (CR-13), as written in CR-12: CLAIM_C13 and BULLETS_TICK_NEEDED (new), CLAIM_C3B and CLAIM_C16 (changed).
 //
 // Every sentence is a claim about OUR code and is tied to a place in the code and to a test (PLAN-9.3 section 2). What the AI service and the hosting
-// service do comes only from lib/privacy/facts.ts, never from here. The claims C11 to C13 are not here: they are not on main yet.
+// service do comes only from lib/privacy/facts.ts, never from here. The claims C11 and C12 are not here.
 
 export const WORDING_APPROVED_ON: string | null = "2026-12-04";
 
@@ -44,8 +45,9 @@ export const CLAIM_C2 =
 export const CLAIM_C3A = "'Read this ad' sends the whole ad text from the box. It is not cleaned: an email address or phone number in it is sent as it is.";
 
 // C3b. Code: lib/ai/readCache.ts:19, :39, :79 (up to 20 readings, in memory, quotes only); app/api/cv/route.ts has no cache. Tests: readCache N1, N2; I8.
+// CR-12: it also names the CV bullets (app/api/bullets/route.ts has no cache either).
 export const CLAIM_C3B =
-  "Our server code has no database and writes no file. For an ad, the server keeps the reading of the ad (it holds short quotes from the ad, not the whole text) in its memory for a while, up to 20 ads, so the same ad is not read twice. For a CV and for the check it keeps nothing.";
+  "Our server code has no database and writes no file. For an ad, the server keeps the reading of the ad (it holds short quotes from the ad, not the whole text) in its memory for a while, up to 20 ads, so the same ad is not read twice. For a CV, for the check and for the CV bullets it keeps nothing.";
 
 // C4. Code: lib/saved/types.ts (SavedProfile, SavedJob), lib/saved/profile.ts, lib/cv/profile.ts (ConfirmState), lib/saved/idbStore.ts. Tests: I1b, S1b.
 export const CLAIM_C4 =
@@ -86,6 +88,13 @@ export const CLAIM_C15 =
 export const CLAIM_C17 =
   "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.";
 
+// C13 (CR-12: step 8.3 is merged; APPROVED 2026-12-04). Code: app/bullets.ts (bulletCandidates: only a requirement the engine says is met, with
+// its evidence line; a pair the route would refuse is left out), lib/engine/bulletPairs.ts (MAX_PAIRS 5), lib/schemas/bullets.ts (300 and 1,000 characters,
+// no contact details in a CV line; the requirement is not cleaned), app/api/bullets/route.ts (no cache, no file, no database), app/BulletsView.tsx (the bullets
+// stay in memory). Tests: bulletsPage T37, bulletsRoute T17 to T19, bulletsAsk T39, privacyInventory I1, I4, I8.
+export const CLAIM_C13 =
+  "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with one line of your CV that shows you meet it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.";
+
 // ---- the headings of the /privacy page, in the order of section 6 --------------------------------------------------------------------------
 
 export const HEADING_LEAVES = "What leaves your browser, and when";
@@ -114,7 +123,9 @@ export const LINK_PRIVACY = "Privacy";
 export const PROCESSORS_INTRO =
   "We use two services that handle your text. Groq runs the AI service that reads it. Vercel hosts our server, which receives it first.";
 
-// Last line under HEADING_PROCESSORS and under HEADING_COOKIES: points to the not-confirmed list at the end of the page.
+// Last line under HEADING_PROCESSORS: points to the not-confirmed list at the end of the page. CR-14 (2026-12-04): two facts are open (U3b, U4c), so the
+// plural sentence the owner approved with the page is back. CR-13: it no longer stands under HEADING_COOKIES. If the number of open facts changes, check
+// that this sentence still fits.
 export const NOT_CONFIRMED_POINTER =
   "Some facts about these services are not confirmed yet. They are listed under 'Not confirmed yet' at the end of this page.";
 
@@ -126,13 +137,17 @@ export const CV_TICK_NEEDED = "Tick the box before you send your CV.";
 // Shown next to the check button when it is pressed with the box unticked (EC-3b; the button comes with EC-4).
 export const CHECK_TICK_NEEDED = "Tick the box before you run the check.";
 
+// CR-12: shown at the bullets button when it is pressed with the box unticked. Code: app/bullets.ts (askBulletsIfTicked), app/BulletsView.tsx.
+export const BULLETS_TICK_NEEDED = "Tick the box before you write the bullets.";
+
 // The text of the link in the two notices (it opens the privacy page in a NEW tab, so the CV and the reading on the screen stay as they are).
 export const LINK_PRIVACY_NOTICE = "Open the privacy page in a new tab";
 
 // C16, rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow: PLAN-9.3 section 8). Code: app/consent.ts. Tests: C3, C4, I5.
 // Stage 2.5 added "and when you press 'Yes, delete everything'", in the same commit as the code that does it (app/SavedControls.tsx onDeleteAll).
+// CR-12: it also names the CV bullets, which the same tick gates (app/bullets.ts).
 export const CLAIM_C16 =
-  "When you tick the box before sending your CV or running the check, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.";
+  "When you tick the box before sending your CV, running the check or writing CV bullets, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.";
 
 // C18 (ST-8; this sentence approved by the owner on 2026-12-04), rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow).
 // Code: app/theme.ts, app/SavedControls.tsx (onDeleteAll). Tests: theme.test.ts, I5.

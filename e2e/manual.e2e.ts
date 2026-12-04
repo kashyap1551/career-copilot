@@ -51,9 +51,11 @@ test("A1 to A4: the privacy page", async ({ page, context, api }, info) => {
   ]);
   // ST-4: a readable article, about 42rem wide; a quotation stands as a block of its own and keeps its quotation marks (the q element).
   expect((await page.locator("main:visible").boundingBox())!.width).toBeLessThanOrEqual(672);
-  await expect(page.locator("main:visible q")).toHaveCSS("display", "block");
+  const quotes = page.locator("main:visible q");
+  await expect(quotes).toHaveCount(3); // CR-14: U1, U2a and U3 are quotations
+  for (const quote of await quotes.all()) await expect(quote).toHaveCSS("display", "block");
   const open = FACTS.filter((f) => f.status === "not-confirmed");
-  expect(open).toHaveLength(5);
+  expect(open).toHaveLength(2); // CR-14: U3b and U4c
   for (const fact of open) await expect(page.getByText(fact.words)).toBeVisible();
   const text = await page.locator("main:visible").innerText(); // Next keeps the first screen in the page, hidden
   expect(text).not.toMatch(/Impressum|[\w.+-]+@[\w-]+\.\w+|\+\d{2}[ \d]{6,}/);

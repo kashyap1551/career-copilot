@@ -287,8 +287,9 @@
       max-width: 40rem;
     }
 
-    /* the notes of the reading are short lists: they keep the width of one column of text */
-    .read-card {
+    /* the notes of the reading are short lists, and the CV bullets are a few lines: both keep the width of one column of text */
+    .read-card,
+    .report-zone > .bullets-block {
       align-self: center;
       width: 100%;
       max-width: 44rem;

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FACTS } from "@/lib/privacy/facts";
+import { COOKIE_FACT_IDS, FACTS } from "@/lib/privacy/facts";
 import {
   CLAIM_C1,
   CLAIM_C10,
+  CLAIM_C13,
   CLAIM_C15,
   CLAIM_C16,
   CLAIM_C17,
@@ -37,10 +38,11 @@ import {
 
 // Step 9.3, stage 2.3 (docs/PLAN-9.3.md section 6, amendments A10 and A13): the privacy page. A static server component: no client code, no request,
 // no clock, no storage. EVERY visible word comes from lib/privacy/messages.ts or from the words, source and date of lib/privacy/facts.ts; this file
-// types no sentence (tests/privacyPage.test.ts M1, M4, M8). Each fact is shown once: a confirmed fact under its topic, a not-confirmed fact only
+// types no sentence (tests/privacyPage.test.ts M1, M4, M8). Each fact is shown once: a confirmed fact under its topic (CR-13: COOKIE_FACT_IDS), a not-confirmed fact only
 // under the last heading, as its fixed sentence. A quoted fact is shown in quotation marks (the <q> element) with its source and date; an observed
 // fact as a plain statement with its source and date. The rate limit (claim C14) is fact U9. No Impressum and no contact line: the owner decides
-// (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON).
+// (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
+// CLAIM_C13 and the changes to C3b and C16 made since then (CR-12, the CV bullets) were approved by the owner the same day (CR-13).
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
@@ -52,6 +54,19 @@ export const ensureStatic = "navigation";
 
 const CONFIRMED = FACTS.filter((f) => f.status === "confirmed");
 const OPEN = FACTS.filter((f) => f.status === "not-confirmed");
+const COOKIE_FACTS = CONFIRMED.filter((f) => COOKIE_FACT_IDS.includes(f.id));
+const PROCESSOR_FACTS = CONFIRMED.filter((f) => !COOKIE_FACT_IDS.includes(f.id));
+
+function confirmedFact(f: (typeof CONFIRMED)[number]) {
+  return (
+    <div key={f.id} className="flex flex-col gap-2">
+      <p>{f.kind === "quoted" ? <q>{f.words}</q> : f.words}</p>
+      <p className="muted small">
+        {LABEL_SOURCE}: {f.source}. {LABEL_CHECKED_ON}: {f.date}.
+      </p>
+    </div>
+  );
+}
 
 export default function PrivacyPage() {
   return (
@@ -65,6 +80,7 @@ export default function PrivacyPage() {
         <p>{CLAIM_C3A}</p>
         <p>{CLAIM_C15}</p>
         <p>{CLAIM_C17}</p>
+        <p>{CLAIM_C13}</p>
       </section>
 
       <section className="stack">
@@ -85,21 +101,14 @@ export default function PrivacyPage() {
       <section className="stack">
         <h2 className="section-title">{HEADING_PROCESSORS}</h2>
         <p>{PROCESSORS_INTRO}</p>
-        {CONFIRMED.map((f) => (
-          <div key={f.id} className="flex flex-col gap-2">
-            <p>{f.kind === "quoted" ? <q>{f.words}</q> : f.words}</p>
-            <p className="muted small">
-              {LABEL_SOURCE}: {f.source}. {LABEL_CHECKED_ON}: {f.date}.
-            </p>
-          </div>
-        ))}
+        {PROCESSOR_FACTS.map(confirmedFact)}
         <p>{NOT_CONFIRMED_POINTER}</p>
       </section>
 
       <section className="stack">
         <h2 className="section-title">{HEADING_COOKIES}</h2>
         <p>{CLAIM_C7}</p>
-        <p>{NOT_CONFIRMED_POINTER}</p>
+        {COOKIE_FACTS.map(confirmedFact)}
       </section>
 
       <section className="stack">

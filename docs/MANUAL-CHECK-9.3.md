@@ -144,6 +144,10 @@ To apply, write to recruiter@example.org.
 
 The command is `PRIVACY_GATE=1 npx vitest run tests/privacyFacts.test.ts`. Expected today (2026-11-25): F1 and F2 pass; **F3 fails** naming the facts not yet confirmed (U1, U3, U4b, U5, U6); **F4 fails** because `WORDING_APPROVED_ON` is null. Without `PRIVACY_GATE` the same file passes with F3 and F4 skipped. After stage 2.7 the gate command must pass.
 
+**Since CR-13 (2026-12-04):** five of those facts are confirmed and one new point is open. The gate now fails on **F3 naming only U3b** (which data centre handles the text), and F4 passes. On /privacy, "Not confirmed yet" holds one sentence, the line pointing to it stands only under "Who processes your text", and the analytics fact is under "Cookies and analytics". The run recorded below saw the page as it was before.
+
+**Since CR-14 (2026-12-04):** a second point is open (U4c, how long the firewall view's records are kept), so **F3 names U3b and U4c**, "Not confirmed yet" holds two sentences and the line pointing to them is plural again. The log retention fact (U4b) is no longer shown in quotation marks as a whole.
+
 Pasted output and date: ______________________________
 
 ## Sign-off

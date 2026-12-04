@@ -37,6 +37,14 @@ A test fails on any console error, any page error, and any `/api` call it did no
 
 `e2e/roadmap.e2e.ts`, on the demo's ten invented ads, in all four projects: the report line by line, opened, copied and closed with the keyboard (R1); the analytics, with the bars hidden from screen readers and nothing sent or stored (R2); a skill in progress and its dated timeline (R3); a chosen theme against the system's (R4). Expected lines are worked out by hand. Review pictures: `e2e/screenshots/review-crops/cr9/` (not committed).
 
+## The CV bullets (CR-12)
+
+`e2e/bullets.e2e.ts`, in all four projects, with the answers of `/api/bullets` given by the test: closed, the press without the tick (nothing sent), the written bullet with its CV line, copy, hide, an error answer (BB1); "Yes, delete everything" takes the bullets and the tick away (BB2); the demo has no bullets block (BB3). Accessibility 0 serious and 0 critical in states 16 to 19. The stored words were recorded again only for 08-ad-report and 10-keyboard (the block's notice, link and button), 11-privacy (the new and changed privacy sentences) and the new states 16 to 19. Review pictures: `e2e/screenshots/review-crops/cr12/` (not committed).
+
+## The README pictures (CR-13)
+
+`npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.
+
 ## The manual check of step 9.3, step by step (`docs/MANUAL-CHECK-9.3.md`)
 
 Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked answers) · **needs the owner's eyes** · **needs real AI, not automatable** · **feature not on this branch yet** (none).
@@ -45,7 +53,7 @@ Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked
 |---|---|---|
 | Before you start: preview and live site, Vercel sign-in | needs the owner's eyes | |
 | A1 the footer link opens the privacy page, no server call | automated | |
-| A2 the eight headings and the five "not confirmed" sentences | automated | how quotations and their sources look |
+| A2 the eight headings, the two "not confirmed" sentences (CR-14) and the three quotations | automated | how quotations and their sources look |
 | A3 no Impressum, email or phone on the privacy page | automated | a postal address |
 | A4 the notice link opens a new tab, the CV text stays | automated | |
 | B1 the notice and the unticked box | automated | their order on screen (a unit test reads it from the code) |
@@ -68,6 +76,6 @@ Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked
 | G2 the demo offers no saving and no CV or ad box | automated | |
 | G3 untick, open an ad, tick again | automated | that the levels change |
 | Sign-off row "red text in the Console tab" | automated | |
-| I the privacy gate | needs the owner's eyes | it fails today on purpose (facts not confirmed, wording not approved) |
+| I the privacy gate | needs the owner's eyes | it fails today on purpose, naming facts U3b and U4c (CR-14); the wording check passes |
 
 Section H lists what cannot be checked by hand; it is covered by unit tests, not here.

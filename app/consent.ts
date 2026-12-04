@@ -7,7 +7,7 @@ import { CV_TICK_NEEDED } from "@/lib/privacy/messages";
 //    throws, the tick is kept in the page's memory until reload; the app still works.
 //  - sendIfAcknowledged is the gate: the CV send runs only when the box is ticked; otherwise NOTHING runs and the message says what to do.
 //    The person presses the button again after ticking (a real AI call is never repeated behind their back).
-//  - Only the CV send is gated. The ad send is not (the ad box has an info line and a link, no tick).
+//  - The CV send, the check and the CV bullets are gated, all by this one tick. The ad send is not (the ad box has an info line and a link, no tick).
 //  - Nothing under app/demo, lib/demo or app/DemoEntry.tsx imports this file (tests/demoView.test.ts V7).
 
 export type TabStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;

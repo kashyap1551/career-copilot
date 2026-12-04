@@ -59,6 +59,22 @@
     "15-demo-timeline": {
       "serious": 0,
       "critical": 0
+    },
+    "16-bullets-closed": {
+      "serious": 0,
+      "critical": 0
+    },
+    "17-bullets-tick": {
+      "serious": 0,
+      "critical": 0
+    },
+    "18-bullets-shown": {
+      "serious": 0,
+      "critical": 0
+    },
+    "19-bullets-error": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -119,6 +135,22 @@
       "critical": 0
     },
     "15-demo-timeline": {
+      "serious": 0,
+      "critical": 0
+    },
+    "16-bullets-closed": {
+      "serious": 0,
+      "critical": 0
+    },
+    "17-bullets-tick": {
+      "serious": 0,
+      "critical": 0
+    },
+    "18-bullets-shown": {
+      "serious": 0,
+      "critical": 0
+    },
+    "19-bullets-error": {
       "serious": 0,
       "critical": 0
     }
