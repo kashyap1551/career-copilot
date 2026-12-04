@@ -90,15 +90,31 @@ For each step: "passed", or the step number and what you saw instead. For steps 
 
 | Step | Result | What was seen |
 |---|---|---|
-| 1 | NOT RUN YET | |
-| 2 | NOT RUN YET | |
-| 3 | NOT RUN YET | |
-| 4 | NOT RUN YET | |
-| 5 | NOT RUN YET | |
-| 6 | NOT RUN YET | |
-| 7 | NOT RUN YET | |
-| 8 | NOT RUN YET | |
-| 9 | NOT RUN YET | |
+| 1 | passed | As expected. |
+| 2 | passed | With 8.2 in, the second button `Show my analytics` stands under it, as 8.2 step 2 expects. |
+| 3 | passed | The report exactly as written; its ranking line and timeline line are the same sentences as in the box. |
+| 4 | passed | As expected. |
+| 5 | passed (see (4)) | `Copied.` shown. The copied text equals the report on screen, title first, the `Asked as a must-have in 10 of your 10 saved ads.` line indented by four spaces, no empty line at the end. After Hide and Make the report is back without `Copied.` |
+| 6 | passed | Only the ranking and timeline lines changed to 2027-03-01; `Copied.` gone. |
+| 7 | passed (optional part skipped, see (6)) | As expected. |
+| 8 | passed (see (1)) | No and no. |
+| 9 | passed (see (2)) | No errors in what was captured. |
+
+## Run of 2026-12-04
+
+- Run by the reviewer in the owner's Chrome (a normal window, not a private one), on the LIVE site (career-copilot-theta-seven.vercel.app, production of main 789d42b), 2026-12-04 about 23:17 to 23:45 Berlin time. Run as ONE sitting for 7.3, 8.1 and 8.2, in the order of this document ("One sitting", with the 8.2 insertions).
+- The owner typed the access code once into the app's code box; the reviewer never saw it.
+- 11 AI reads as planned (CV 1, ads 10, one at a time, about a minute apart): all answered, no error line.
+- Afterwards the reviewer deleted the test data with the app's own "Delete everything saved on this device" (IndexedDB career-copilot: jobs 0, profile 0) and closed the tab, so the kept code is gone.
+
+Done differently (the numbers are the same in the three documents; only those that touch this one are listed):
+
+- (1) Network: Claude in Chrome's network log of the tab instead of the developer tools' Network tab; it was started at the Network setup (item 3 of the sitting) and kept through the reloads (it listed the reload's own requests, so it was running): no `/api/` request from item 3 to the end.
+- (2) Console: Claude in Chrome's console log, read from the deletion step on and after one more fresh reload: no errors. Errors in the earlier steps would not have been captured.
+- (4) 8.1 step 5: `Copied.` was shown on a real press; the copied text was taken from the page's own copy call instead of being pasted into a notes app.
+- (6) The optional re-read (8.1 step 7, 8.2 step 12) was skipped.
+
+**Result of this document: passed, with the steps done differently as written above.**
 
 ## One sitting for 7.3 and 8.1
 
