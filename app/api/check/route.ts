@@ -13,10 +13,10 @@ import { checkRequestSchema } from "@/lib/schemas/check";
 // thrown away: no entry name, no CV line, no usage, no rate-limit header. The same order as /api/cv. It stores nothing and logs nothing about the CV
 // or the ad (docs/PLAN-EVERY-CV.md 4.3).
 
-const SEND_JSON = 'Send JSON like { "requirements": ["first requirement"], "entries": [{ "name": "skill name", "text": "the CV line" }] }.';
+const SEND_JSON = 'Send JSON like { "requirements": ["first requirement"], "entries": [{ "name": "CV line 1", "text": "the CV line" }] }.';
 const WRONG_FIELDS = "Send 1 to 30 requirements as texts, and 1 to 120 CV entries, each with a name and the CV line text.";
-// DRAFT: the owner approves this sentence at EC-4.
-const CONTACT_REFUSAL = "Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Take it out and try again.";
+// The three sentences above and below were approved by the owner on 2026-12-04 (CR-11). CHECK_CONTACT (lib/cv/checkWording.ts) is a copy of this one.
+const CONTACT_REFUSAL = "Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Remove it from your CV text, press 'Send for reading' again, then run the check.";
 
 export async function POST(request: Request) {
   if (aiPaused()) {

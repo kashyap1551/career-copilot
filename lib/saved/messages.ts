@@ -100,7 +100,7 @@ export function gapRowText(name: string, note: string, mustAds: number, niceAds:
 export const ALTERNATIVES_NOTE = "A requirement that accepts several skills is counted once for each of them.";
 export const meetEveryLine = (counted: number) =>
   `You meet every requirement we could judge in your ${counted} saved ${noun(counted, "ad", "ads")}.`;
-// Shown when an opened saved profile has no `unlistedKept` field at all: it was saved before unlisted skills were kept. DRAFT: the owner approves it.
+// Shown when an opened saved profile has no `unlistedKept` field at all: it was saved before unlisted skills were kept. Approved by the owner on 2026-12-04 (CR-11).
 export const OLD_PROFILE_NOTE = "This saved profile was saved before unlisted skills were kept. Read your CV again to add them.";
 export const couldNotJudgeLine = (n: number) =>
   n === 1
@@ -170,7 +170,9 @@ export const ANALYTICS_BUTTON_CLOSE = "Hide the analytics";
 export const ANALYTICS_TITLE = "Your analytics";
 export const LEVELS_TITLE = "Fit levels across your saved ads";
 export const LEVELS_NOTE = "(These are the levels shown on your saved ads, counted against the profile in use.)";
-export const levelCountLine = (name: string, n: number, counted: number): string => `${name}: ${n} of your ${counted} saved ${noun(counted, "ad", "ads")}`;
+// `atBest`: how many of those `n` ads read "At best <level>" on the page (a must-have is not judged); named only when there is one.
+export const levelCountLine = (name: string, n: number, counted: number, atBest = 0): string =>
+  `${name}: ${n} of your ${counted} saved ${noun(counted, "ad", "ads")}${atBest > 0 ? ` (${atBest} of them “At best”)` : ""}`;
 export const NO_LEVEL_NAME = "No level";
 export const NO_LEVEL_NOTE = "No level means the app could not judge those ads; the saved ads list says why for each.";
 export const askedTitle = (counted: number): string => `Skills asked across your ${counted} saved ${noun(counted, "ad", "ads")}`;

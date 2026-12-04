@@ -54,22 +54,22 @@ const R1_ASKED: Row[] = [H(ASK4), K(S_SQL), K(S_PY), K(S_TAB), K(S_EXC), K(S_PBI
 const R1: Row[] = [
   ...R1_HEAD,
   V("Strong: 1 of your 4 saved ads", 1, 4),
-  V("Good: 3 of your 4 saved ads", 3, 4),
+  V("Good: 3 of your 4 saved ads (1 of them “At best”)", 3, 4),
   V("Stretch: 0 of your 4 saved ads", 0, 4),
   V("Long shot: 0 of your 4 saved ads", 0, 4),
   ...R1_ASKED,
 ];
-const R1_NUMBERS = [4, 1, 4, 3, 4, 0, 4, 0, 4, 4, 3, 2, 1, 1, 2, 1, 1, 1, 4, 3, 1, 1];
+const R1_NUMBERS = [4, 1, 4, 3, 4, 1, 0, 4, 0, 4, 4, 3, 2, 1, 1, 2, 1, 1, 1, 4, 3, 1, 1];
 
 const R2: Row[] = [
   ...R1_HEAD,
   V("Strong: 1 of your 4 saved ads", 1, 4),
-  V("Good: 2 of your 4 saved ads", 2, 4),
+  V("Good: 2 of your 4 saved ads (1 of them “At best”)", 2, 4),
   V("Stretch: 0 of your 4 saved ads", 0, 4),
   V("Long shot: 1 of your 4 saved ads", 1, 4),
   ...R1_ASKED,
 ];
-const R2_NUMBERS = [4, 1, 4, 2, 4, 0, 4, 1, 4, 4, 3, 2, 1, 1, 2, 1, 1, 1, 4, 3, 1, 1];
+const R2_NUMBERS = [4, 1, 4, 2, 4, 1, 0, 4, 1, 4, 4, 3, 2, 1, 1, 2, 1, 1, 1, 4, 3, 1, 1];
 
 const R3_HEAD: Row[] = [B("Based on 10 saved ads we could judge and the profile in use." + TAIL), H(LEVELS_HEAD), N(LEVELS_NOTE)];
 const R3: Row[] = [
@@ -287,7 +287,7 @@ const levelCounts = (a: Analytics) => {
   const out: Record<string, number> = {};
   let of = 0;
   for (const l of a.lines.filter((x) => x.kind === "level")) {
-    const m = /^(.+): (\d+) of your (\d+) saved ads?$/.exec(l.text);
+    const m = /^(.+): (\d+) of your (\d+) saved ads?(?: \(\d+ of them “At best”\))?$/.exec(l.text);
     expect(m, `a level line was expected: ${l.text}`).not.toBeNull();
     out[(m as RegExpExecArray)[1]] = Number((m as RegExpExecArray)[2]);
     of = Number((m as RegExpExecArray)[3]);

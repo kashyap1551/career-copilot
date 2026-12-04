@@ -24,6 +24,7 @@ import {
 } from "@/lib/saved/messages";
 import { profileReport } from "./fitReport";
 import type { RoadmapInputs } from "./roadmap";
+import { AT_BEST_PREFIX } from "./skillsOnly";
 
 // Step 8.2 (docs/PLAN-8.2.md sections 2 and 6): the analytics block, built by pure code. No AI, no network, no store, no clock. The counts come from
 // lib/engine/analytics.ts and from the box's own inputs (`roadmapInputs`); the level of each counted ad is `profileReport(...).level`, the value the
@@ -67,18 +68,25 @@ export function analyticsFrom(
   if (built === null || inputs.kind !== "ready" || inputs.M < fromJobs) return null;
   const { M, counted, notCounted, nameOf, engineProfile, engineJobs } = inputs;
 
-  const tally = tallyLevels(counted.map((c) => profileReport(c.ad.job, built, skills, []).level));
+  const reports = counted.map((c) => profileReport(c.ad.job, built, skills, []));
+  const tally = tallyLevels(reports.map((r) => r.level));
+  const atBest = tallyLevels(reports.filter((r) => r.fitLabel.startsWith(AT_BEST_PREFIX)).map((r) => r.level)); // those of them that read "At best"
   const rows = askedSkills(engineProfile, engineJobs, nameOf);
   const yours = rows.filter((r) => r.standing === "have");
   const skillLine = (r: AskedRow) => line(gapRowText(nameOf(r.skillId), standingNote(r.standing), r.mustAds, r.niceAds), "skill");
-  const level = (name: string, n: number): AnalyticsLine => ({ text: levelCountLine(name, n, M), kind: "level", bar: { n, of: M } });
+  const level = (name: string, n: number, best = 0): AnalyticsLine => ({ text: levelCountLine(name, n, M, best), kind: "level", bar: { n, of: M } });
 
   const lines: AnalyticsLine[] = [line(reportBasisLine(M), "basis")];
   if (notCounted) lines.push(line(notCounted, "plain"));
 
   // The fit levels: the four levels always, "No level" and its note only when some ad has none.
   lines.push(line(LEVELS_TITLE, "heading"), line(LEVELS_NOTE, "note"));
-  lines.push(level(levelName("strong"), tally.strong), level(levelName("good"), tally.good), level(levelName("stretch"), tally.stretch), level(levelName("longShot"), tally.longShot));
+  lines.push(
+    level(levelName("strong"), tally.strong, atBest.strong),
+    level(levelName("good"), tally.good, atBest.good),
+    level(levelName("stretch"), tally.stretch, atBest.stretch),
+    level(levelName("longShot"), tally.longShot, atBest.longShot),
+  );
   if (tally.none > 0) lines.push(level(NO_LEVEL_NAME, tally.none), line(NO_LEVEL_NOTE, "note"));
 
   // The asked skills: heading, rows, the more-skills line, then the several-skills note (plan section 2, rule 1).

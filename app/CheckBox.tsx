@@ -10,7 +10,7 @@ import { CHECK_INFO_LINE, CHECK_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "@/lib/p
 
 // EC-4b (docs/PLAN-EVERY-CV.md, EC-4 proposal): the button that checks the ad's open requirements against the CV lines the person confirmed. It is drawn
 // inside the report (ReportView's `extra`). The tick is the CV box's own: there is no second tick here, and a click with no tick shows CHECK_TICK_NEEDED.
-// Nothing is sent until the click; the click logic is app/runCheck.ts. The words are in lib/cv/checkWording.ts (DRAFT) and lib/privacy/messages.ts.
+// Nothing is sent until the click; the click logic is app/runCheck.ts. The words are in lib/cv/checkWording.ts and lib/privacy/messages.ts.
 // The answers live in the PAGE's memory (app/page.tsx), never here, and never in storage.
 
 export default function CheckBox({

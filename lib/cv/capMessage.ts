@@ -2,7 +2,7 @@ import { MAX_SKILLS, type CvRemoval } from "../engine/fromCv";
 
 // The skill cap (MAX_SKILLS), as its own line (docs/PLAN-EVERY-CV.md 4.1). The CV reading keeps the first MAX_SKILLS skills in the AI's order (lib/engine/fromCv.ts);
 // the rest are removed as "too-many". That is not a failed check, so it is told apart from the failed checks and it names what was left out.
-// DRAFT wording: the owner approves it. Pure text.
+// Wording approved by the owner on 2026-12-04 (CR-11). Pure text.
 
 const NAMES_SHOWN = 20;
 

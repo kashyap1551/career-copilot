@@ -1,5 +1,5 @@
-// The words of the evidence check that a person reads (docs/PLAN-EVERY-CV.md 4.4 and 4.5). Pure strings: no screen, no AI. EVERY text here is a
-// DRAFT until the owner approves it (plan section 6); an approved change goes in with its pinned test in one commit.
+// The words of the evidence check that a person reads (docs/PLAN-EVERY-CV.md 4.4 and 4.5). Pure strings: no screen, no AI. The texts here were
+// approved by the owner on 2026-12-04 (CR-11); a change needs the owner's approval and goes in with its pinned test in one commit.
 
 // The title of the block of AI-judged rows, shown apart from the rows judged by the skill list.
 export const AI_BLOCK_TITLE = "Judged by the AI from your CV lines (read each quote)";
