@@ -1,0 +1,32 @@
+import { defineConfig } from "@playwright/test";
+
+// AU-4: the whole page in a real browser. The PRODUCTION build is served on port 3100 (3000 is the owner's own `npm run dev`), with the AI switched
+// off in the server, and every /api call is answered by the test itself (e2e/support.ts), so no AI and no key is ever used. The specs are
+// e2e/*.e2e.ts: vitest only looks in tests/, so it never picks them up. docs/E2E.md says what they cover.
+
+const PORT = 3100;
+
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: "**/*.e2e.ts",
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
+  outputDir: "test-results",
+  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
+  projects: [
+    { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },
+    { name: "phone", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+    // ST-8: the same specs with a dark system. look.e2e.ts pins the light colours, so it runs in the light projects only.
+    { name: "desktop-dark", testIgnore: "**/look.e2e.ts", use: { browserName: "chromium", viewport: { width: 1280, height: 800 }, colorScheme: "dark" } },
+    { name: "phone-dark", testIgnore: "**/look.e2e.ts", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: "dark" } },
+  ],
+  webServer: {
+    command: `npm run build && npm run start -- -p ${PORT}`,
+    url: `http://127.0.0.1:${PORT}`,
+    reuseExistingServer: false,
+    timeout: 300_000,
+    env: { AI_ENABLED: "false" },
+  },
+});

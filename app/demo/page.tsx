@@ -25,7 +25,7 @@ import type { Saved } from "../useSaved";
 // nothing and writes no label of its own. There is no text box, no button that reads, no save and no access code here.
 
 const CITY = "Berlin";
-const quiet = "text-sm text-zinc-600 dark:text-zinc-400";
+const quiet = "muted small";
 
 export default function DemoPage() {
   const [demo, setDemo] = useState<DemoState | null>(null);
@@ -97,8 +97,8 @@ export default function DemoPage() {
 
   if (failed) {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-8">
-        <p role="alert" className="rounded border border-red-400 p-3 text-red-600 dark:text-red-400">
+      <main className="page">
+        <p role="alert" className="callout callout-error">
           {DEMO_FAILED}
         </p>
       </main>
@@ -106,23 +106,23 @@ export default function DemoPage() {
   }
   if (!demo || !confirm || !built || !saved) {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-8">
+      <main className="page">
         <p className={quiet}>{DEMO_LOADING}</p>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Career Co-pilot demo</h1>
+    <main className="page">
+      <h1 className="title">Career Co-pilot demo</h1>
       <p className={quiet}>{DEMO_PREPARED}</p>
-      <p className="text-sm">{DEMO_TRY}</p>
+      <p className="callout">{DEMO_TRY}</p>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">The invented CV</h2>
-        <details className="text-sm">
-          <summary className="cursor-pointer">Show the eight lines of the invented CV</summary>
-          <ol className="mt-2 list-decimal pl-5 font-mono">
+      <section className="stack">
+        <h2 className="section-title">The invented CV</h2>
+        <details className="card small">
+          <summary className="py-1">Show the eight lines of the invented CV</summary>
+          <ol className="mt-2 list-decimal pl-6 font-mono">
             {demo.cv.lines.map((line, i) => (
               <li key={i}>{line}</li>
             ))}

@@ -6,7 +6,9 @@ import { KINDS, KIND_WORDS } from "@/lib/cv/profile";
 import { skills } from "@/fixtures/skills";
 import { forgetCodeOnDeleteAll } from "./accessFetch";
 import { forgetConsent } from "./consent";
-import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows } from "./deleteAll";
+import { forgetTheme } from "./theme";
+import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows, isDeleteAllDone } from "./deleteAll";
+import { THEME_REMOVED_TOO } from "@/lib/shell/wording";
 import { deleteStatus, SAVE_NOTICE, saveStatus } from "@/lib/saved/messages";
 import { summarizeProfile } from "@/lib/saved/profile";
 import type { SavedReading } from "@/lib/saved/types";
@@ -16,6 +18,8 @@ import type { ExtractedAd } from "@/lib/schemas/job";
 import type { SavedProfile } from "@/lib/saved/types";
 import type { Skill } from "@/lib/engine/types";
 import { openedReadings, rankedAdRows } from "./savedAdRows";
+import { toneOfLabel } from "./tone";
+import ToneIcon from "./ToneIcon";
 import { NO_ADS, type Saved } from "./useSaved";
 
 // 6.1 part 3b: the profile controls on the page, in the style of the existing page. Display and wiring only: every decision
@@ -24,8 +28,9 @@ import { NO_ADS, type Saved } from "./useSaved";
 // onSaveAd, onDeleteProfile, onDeleteAd, onDeleteAll): never from an effect, never while rendering. Nothing is saved
 // without a click. (Opening a saved ad, in app/page.tsx, calls no save function at all.)
 
-const button = "rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40";
-const quiet = "text-sm text-zinc-600 dark:text-zinc-400";
+const button = "btn btn-secondary";
+const danger = "btn-text-danger"; // "delete everything": a quiet text action in the danger colour
+const quiet = "muted small";
 
 // The status line (one place for all messages about saving). A message about a profile is shown only while that same
 // profile is on screen (`currentKey`; lib/saved/ui.ts, statusVisible): "Saved on this device." disappears when the person
@@ -34,6 +39,7 @@ export function SavedStatus({ saved, currentKey }: { saved: Saved; currentKey: s
   return statusVisible(saved.status, currentKey) ? (
     <p role="status" className={quiet}>
       {saved.status?.text}
+      {isDeleteAllDone(saved.status?.text) && ` ${THEME_REMOVED_TOO}`}
     </p>
   ) : null;
 }
@@ -43,8 +49,8 @@ function SavedSummary({ record }: { record: SavedProfile }) {
   const s = summarizeProfile(record, skills);
   const c = s.constraints;
   return (
-    <div className="flex flex-col gap-1 text-sm">
-      <p className="font-medium">Your saved profile (read-only)</p>
+    <div className="small flex flex-col gap-2">
+      <p className="font-semibold">Your saved profile (read-only)</p>
       <ul className="list-disc pl-5">
         {s.have.map((h) => (
           <li key={h.skillId}>
@@ -118,7 +124,7 @@ export function SavedOffer({
 
   if (offer.kind === "problem") {
     return (
-      <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
+      <div className="card small flex flex-col gap-3">
         <p role="alert">{offer.message}</p>
         <div>
           <button className={button} onClick={onDeleteProfile}>
@@ -131,9 +137,9 @@ export function SavedOffer({
 
   if (usingSaved) {
     return (
-      <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 dark:border-zinc-700">
+      <div className="card flex flex-col gap-3">
         <SavedSummary record={usingSaved} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button className={button} onClick={onDeleteProfile}>
             Delete this profile
           </button>
@@ -147,10 +153,10 @@ export function SavedOffer({
 
   if (offer.kind === "offer" && record && !dismissed) {
     return (
-      <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
+      <div className="card small flex flex-col gap-3">
         <p className="font-medium">{offer.headline}</p>
         <p className={quiet}>{offer.details}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {/* Nothing is used until this click. It only reads: it writes nothing. */}
           <button className={button} onClick={() => onUse(record)}>
             Use this profile
@@ -213,6 +219,7 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
     setConfirming(false);
     forgetCodeOnDeleteAll(); // the access code kept in this tab goes first, whether or not the delete works (PLAN-ACCESS-CODE section 3)
     forgetConsent(); // so does the tick kept in this tab (PLAN-9.3 section 5)
+    forgetTheme(); // and the Light/Dark choice kept in this browser (ST-8, CLAIM_C18)
     onWipe(); // and the answers of a check held in the page's memory (EC-4b), whether or not the delete works: no await before this line
     if (tabOnly || !ctx) {
       setStatus(TAB_ONLY_DONE); // saving is not available: nothing saved to delete, so deleteAll is not called
@@ -230,19 +237,21 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="small flex flex-wrap items-center gap-x-4 gap-y-1">
       {confirming ? (
         <>
-          {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>}
-          <button className={button} onClick={onDeleteAll}>
+          <span>
+            {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>} {THEME_REMOVED_TOO}
+          </span>
+          <button className={danger} onClick={onDeleteAll}>
             Yes, delete everything
           </button>
-          <button className={button} onClick={() => setConfirming(false)}>
+          <button className="btn-text" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </>
       ) : (
-        <button className={button} onClick={() => setConfirming(true)}>
+        <button className={danger} onClick={() => setConfirming(true)}>
           Delete everything saved on this device
         </button>
       )}
@@ -342,8 +351,8 @@ export function SavedAdsList({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded border border-zinc-300 p-3 text-sm dark:border-zinc-700">
-      <p className="font-medium">Saved ads</p>
+    <div className="card stack">
+      <p className="section-title">Saved ads</p>
       {view.note && <p className={quiet}>{view.note}</p>}
       {notice && (
         <ul className={`list-disc pl-5 ${quiet}`}>
@@ -352,14 +361,19 @@ export function SavedAdsList({
           ))}
         </ul>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {view.rows.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-col">
+          <li key={r.id} className="flex flex-wrap items-center gap-2 border-t border-[var(--line-soft)] pt-3">
+            <div className="flex min-w-0 flex-1 basis-60 flex-col items-start gap-1">
               <span>
                 {r.titleLine} <span className={quiet}>({r.date})</span>
               </span>
-              {r.levelLine && <span>{r.levelLine}</span>}
+              {r.levelLine && (
+                <span className={`chip tone-${toneOfLabel(r.levelText ?? "")}`}>
+                  <ToneIcon tone={toneOfLabel(r.levelText ?? "")} />
+                  {r.levelLine}
+                </span>
+              )}
               {r.namedReason && <span className={quiet}>{r.namedReason}</span>}
               {r.oldReadingLine && <span className={quiet}>{r.oldReadingLine}</span>}
               {r.errorLine && <span className={quiet}>{r.errorLine}</span>}

@@ -14,7 +14,7 @@ import { ACCESS_LABEL, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from 
 // The small "Access code" box (docs/PLAN-ACCESS-CODE.md, section 3). It appears next to the button that got a 401 (source
 // "cv" or "ad"), and the ad box also shows it while a code is kept, so "Forget the code" is always reachable. The typed
 // code goes to app/accessFetch.ts (tab storage); nothing is sent until the person presses the real button again.
-const button = "rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40";
+const button = "btn btn-secondary";
 const NO_CODE = () => null;
 
 export default function AccessBox({ source }: { source: AccessSource }) {
@@ -31,10 +31,10 @@ export default function AccessBox({ source }: { source: AccessSource }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded border border-amber-500 p-3 text-sm">
+    <div className="callout callout-warn flex flex-col gap-2">
       {ui.source === source && ui.message && <p role="alert">{ui.message}</p>}
       <div className="flex flex-wrap items-end gap-2">
-        <label htmlFor={id} className="font-medium">
+        <label htmlFor={id} className="text-base font-medium">
           {ACCESS_LABEL}
         </label>
         <input
@@ -44,13 +44,13 @@ export default function AccessBox({ source }: { source: AccessSource }) {
           maxLength={MAX_CODE_CHARS}
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
-          className="rounded border border-zinc-400 bg-transparent px-2 py-1 dark:border-zinc-600"
+          className="min-w-0"
         />
         <button className={button} onClick={onUse}>
           {USE_CODE_LABEL}
         </button>
         {kept !== null && (
-          <button className="text-sm underline" onClick={() => forgetTypedCode(source)}>
+          <button className="btn-quiet" onClick={() => forgetTypedCode(source)}>
             {FORGET_CODE_LABEL}
           </button>
         )}

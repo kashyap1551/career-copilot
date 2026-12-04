@@ -45,6 +45,16 @@
 - **Open owner items:** the token permission and then the push; the merges (automation and styling into step-every-cv, then the chain to main); approval of the wording on the DRAFT list; reading the 7 multi-line answers of run 1 in its check.md; later: dark mode and the bigger layout ideas; the case study (it states the real dates and times of both runs, AM35). Low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
 - **Read first:** docs/PLAN-EVERY-CV.md (top block, the checklist, rows AM30 and AM34 to AM38), then docs/DECISIONS.md (last lines).
 
+## History: START HERE (next chat, written 2026-12-03, after EC-7d) (as the styling branch left it; superseded by the blocks above)
+
+- **Branch:** step-every-cv. HEAD = the EC-7d commit (see `git log -1`), equal to origin/step-every-cv. step-9.3 b3c6a21 and main da51b0c are not touched.
+- **Check text FROZEN:** request d8d0785f78, INSTRUCTIONS_CHECK 3,883 characters (AM30). Pass bar: item 1 = 0 false met on must-have rows.
+- **Fingerprints:** baseline of the ten pairs is now e4282037e8 (split settings with SPLIT_RULES_VERSION "1"). The saved run 2026-11-26T15-07-57-782Z is refused, and b14b634c57 no longer applies. No pinned hash moved.
+- **EC-7, EC-7c, EC-7d built (AM32, AM33):** a long CV is read in parts; skill cap 150; at most 10 parts; R, C, Go can be kept. pair-08: 6 parts; the other nine pairs: one part. The baseline's next-part estimate is 170 output tokens a skill (pair-08 parts: 2,520 to 6,594).
+- **Next steps (each needs the OWNER's go):** (1) a fresh baseline of ALL ten pairs (about 25 calls): `npm run every-cv:baseline -- --fingerprint`, then the real run with the four EXPECT values it prints and EVERY_CV_GO=yes; (2) one calibration run on all ten, not counted: EXPECT_CHECK_REQUEST_HASH=d8d0785f78 EXPECT_CHECK_INSTRUCTIONS_LEN=3883 EVERY_CV_GO=yes npm run eval-check -- --calibration --confirm=all; (3) two counted runs on different days.
+- **Open:** the DRAFT wording of EC-7 and EC-7c; low priority: two names once missing from the summary in a half-test (did not recur in the whole-CV run).
+- **Read first:** docs/PLAN-EVERY-CV.md (top block, section 10 EC-7 and EC-7c, row AM33), then docs/DECISIONS.md (last lines).
+
 Scope: the Career Co-pilot is for anyone, in any country. English and German are the two languages tested so far (German because the owner can check it, not because the product targets Germany).
 
 # Handoff

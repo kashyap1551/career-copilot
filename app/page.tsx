@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import DemoEntry from "./DemoEntry";
+import ProgressStrip from "./ProgressStrip";
+import { currentStep } from "./shell";
 import { AD_INFO_LINE, LINK_PRIVACY, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { skills } from "@/fixtures/skills";
 import { uncitedListLines } from "@/lib/cv/parts";
@@ -203,32 +205,52 @@ export default function Home() {
   // Names the reader matched by close spelling (stage 2): one short line each; exact matches show nothing.
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
 
+  // ST-8: the sections the progress strip can point to.
+  const hasProfileSection = usingSaved !== null || Boolean(cvRead && confirm && built);
+  const hasReportSection = Boolean(result && report);
+  const step = currentStep({ cvRead: cvRead !== null, usingSaved: usingSaved !== null, adStarted: text.trim() !== "", hasReport: hasReportSection });
+
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Career Co-pilot</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        Add your CV, confirm your profile, paste a job ad, and see where you stand.
-      </p>
+    <main className="flex flex-1 flex-col">
+      <header className="site-header">
+        <div className="shell flex flex-col gap-5">
+          <h1 className="title">Career Co-pilot</h1>
+          <p className="lede">
+            Add your CV, confirm your profile, paste a job ad, and see where you stand.
+          </p>
 
-      <DemoEntry />
+          <DemoEntry />
 
-      <SavedOffer
-        saved={saved}
-        usingSaved={usingSaved}
-        onUse={onUseProfile}
-        onReadCvAgain={() => setUsingSaved(null)}
-        onForget={() => setUsingSaved(null)}
-      />
+          <ProgressStrip current={step} hasProfile={hasProfileSection} hasReport={hasReportSection} />
+        </div>
+      </header>
+
+      <div className="page page-wide">
+
+      {/* ST-8: on a wide screen the CV side and the job side stand next to each other; the order of the page is unchanged */}
+      <div className="columns">
+      <div className="col">
+      <div id={usingSaved ? "profile" : undefined} className="empty:hidden">
+        <SavedOffer
+          saved={saved}
+          usingSaved={usingSaved}
+          onUse={onUseProfile}
+          onReadCvAgain={() => setUsingSaved(null)}
+          onForget={() => setUsingSaved(null)}
+        />
+      </div>
 
       <CvBox onRead={onCvRead} />
 
       {cvRead && confirm && built && !usingSaved && (
-        <ConfirmBox
-          proposals={cvRead.result.skills}
-          confirm={confirm}
-          onChange={setConfirm}
-          built={built}
-        />
+        <div id="profile">
+          <ConfirmBox
+            proposals={cvRead.result.skills}
+            confirm={confirm}
+            onChange={setConfirm}
+            built={built}
+          />
+        </div>
       )}
 
       {cvRead && confirm && built && !usingSaved && (
@@ -240,9 +262,9 @@ export default function Home() {
       <SavedDeleteAll saved={saved} onForget={() => setUsingSaved(null)} onWipe={dropCheck} />
       <SavedStatus saved={saved} currentKey={profile ? profileKey(profile) : null} />
 
-      <details className="text-sm">
-        <summary className="cursor-pointer font-medium">Or type a list of skills instead</summary>
-        <div className="mt-2 flex flex-col gap-2">
+      <details className="card">
+        <summary className="py-1 font-semibold">Or type a list of skills instead</summary>
+        <div className="mt-3 flex flex-col gap-3">
           <label htmlFor="skills" className="font-medium">
             Your skills, one per line (from your list, not a CV)
           </label>
@@ -252,57 +274,64 @@ export default function Home() {
             onChange={(e) => setSkillText(e.target.value)}
             placeholder={"SQL\nExcel\nPython"}
             rows={6}
-            className="w-full rounded border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
+            className="w-full font-mono"
           />
           {profile && (
-            <p className="text-zinc-600 dark:text-zinc-400">
+            <p className="muted">
               You have a confirmed CV profile, so this list is ignored. Reload the page to use only a list.
             </p>
           )}
         </div>
       </details>
 
-      <h2 className="text-lg font-semibold">The job ad</h2>
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Paste the job ad here…"
-        rows={16}
-        className="w-full rounded border border-zinc-300 bg-transparent p-3 font-mono text-sm dark:border-zinc-700"
-      />
-
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {AD_INFO_LINE}{" "}
-          <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline">
-            {LINK_PRIVACY_NOTICE}
-          </Link>
-        </p>
-        <div>
-          <button
-            onClick={readAd}
-            disabled={loading || text.trim() === ""}
-            className="rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-40"
-          >
-            {loading ? "Reading…" : "Read this ad"}
-          </button>
-        </div>
       </div>
 
-      <AccessBox source="ad" />
+      <div className="col">
+      <section id="job-ad" className="card flex flex-col gap-3">
+        <h2 className="section-title">The job ad</h2>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Paste the job ad here…"
+          rows={12}
+          className="w-full"
+        />
 
-      {error && (
-        <p role="alert" className="rounded border border-red-400 p-3 text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
+        <div className="flex flex-col gap-3">
+          <p className="muted small">
+            {AD_INFO_LINE}{" "}
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
+              {LINK_PRIVACY_NOTICE}
+            </Link>
+          </p>
+          <div>
+            <button
+              onClick={readAd}
+              disabled={loading || text.trim() === ""}
+              className="btn btn-primary"
+            >
+              {loading ? "Reading…" : "Read this ad"}
+            </button>
+          </div>
+        </div>
+
+        <AccessBox source="ad" />
+
+        {error && (
+          <p role="alert" className="callout callout-error">
+            {error}
+          </p>
+        )}
+      </section>
 
       <AdStatus saved={saved} adKey={adStatusKey(text)} />
       <SavedAdsList saved={saved} onOpen={onOpenAd} profile={profile} skills={skills} />
       <RoadmapView box={roadmap} />
+      </div>
+      </div>
 
       {result && report && (
-        <>
+        <div id="report" className="report-zone">
           {fresh && (
             <SaveAdButton
               saved={saved}
@@ -320,7 +349,7 @@ export default function Home() {
                   readAd();
                 }}
                 disabled={loading}
-                className="rounded border border-zinc-400 px-3 py-1 text-sm font-medium dark:border-zinc-600 disabled:opacity-40"
+                className="btn btn-primary"
               >
                 Read it again with the AI
               </button>
@@ -334,9 +363,12 @@ export default function Home() {
             extra={
               report.kind === "cv" && plan ? (
                 <CheckBox key={generation} plan={plan} checked={checked} generation={generation} hasProfile={profile !== null} onChecked={onChecked} />
-              ) : report.kind === "list" && list.lines.some((l) => !l.listed) ? (
-                <div className="text-sm">
-                  <p className="font-medium">On your list, not in our skill list yet:</p>
+              ) : null
+            }
+            side={
+              report.kind === "list" && list.lines.some((l) => !l.listed) ? (
+                <div className="callout">
+                  <p className="font-semibold">On your list, not in our skill list yet:</p>
                   <ul className="list-disc pl-5">
                     {list.lines
                       .filter((l) => !l.listed)
@@ -351,11 +383,11 @@ export default function Home() {
             }
           />
 
-          <section className="flex flex-col gap-3">
-            <h2 className="mt-4 font-semibold">What the AI read</h2>
+          <section className="card read-card stack">
+            <h2 className="section-title">What the AI read</h2>
 
             {result.removed.length > 0 && (
-              <div className="text-sm text-zinc-600 dark:text-zinc-400">
+              <div className="muted small">
                 <p>
                   {result.removed.length} {result.removed.length === 1 ? "item" : "items"} removed
                   because a check failed:
@@ -371,20 +403,20 @@ export default function Home() {
             )}
 
             {result.moved.length > 0 && (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="muted small">
                 {result.moved.length} {result.moved.length === 1 ? "line" : "lines"} moved to
                 &ldquo;check this yourself&rdquo; because it couldn&apos;t be checked.
               </p>
             )}
 
             {result.unlisted.length > 0 && (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="muted small">
                 Not in our skill list yet: {result.unlisted.map((s) => s.name).join(", ")}.
               </p>
             )}
 
             {closeLines.length > 0 && (
-              <ul className="list-disc pl-5 text-sm text-zinc-600 dark:text-zinc-400">
+              <ul className="muted small list-disc pl-5">
                 {closeLines.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -392,20 +424,21 @@ export default function Home() {
             )}
 
             <details>
-              <summary className="cursor-pointer text-sm">The checked reading as JSON</summary>
-              <pre className="mt-2 whitespace-pre-wrap break-words rounded bg-zinc-100 p-3 text-sm dark:bg-zinc-900">
+              <summary className="small py-2">The checked reading as JSON</summary>
+              <pre tabIndex={0} className="code-box mt-2 max-h-96 overflow-auto">
                 {JSON.stringify(result.job, null, 2)}
               </pre>
             </details>
           </section>
-        </>
+        </div>
       )}
 
-      <footer className="mt-6 text-sm">
-        <Link href="/privacy" prefetch={false} className="underline">
+      <footer className="small muted border-t border-[var(--line-soft)] pt-4">
+        <Link href="/privacy" prefetch={false} className="link inline-block py-2">
           {LINK_PRIVACY}
         </Link>
       </footer>
+      </div>
     </main>
   );
 }

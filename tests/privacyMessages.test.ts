@@ -24,6 +24,8 @@ import * as messages from "@/lib/privacy/messages";
 //      "compliance"; it is a quotation, shown in quotation marks with its source, and must not trip this test. (Stage 2.2b: the first version of
 //      M5 read messages.ts only, so break B18 proved nothing about facts.ts; the facts are now read too.)
 //
+//  ST-8: one more, CLAIM_C18: 39.
+//
 // COUNTS: this file has 2 tests (M3, M5), both pass.
 
 const PINNED: Record<string, string> = {
@@ -79,13 +81,15 @@ const PINNED: Record<string, string> = {
   CLAIM_C17:
     "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CHECK_TICK_NEEDED: "Tick the box before you run the check.",
+  // ST-8 (DRAFT; the owner chose this sentence on 2026-12-03): the Light/Dark choice is a new browser-storage key, so the page says it.
+  CLAIM_C18: "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.",
 };
 
 const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certified", "guarantee", "legally", "secure", "consent"];
 
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
-    expect(Object.keys(PINNED).length).toBe(38);
+    expect(Object.keys(PINNED).length).toBe(39);
     const strings = Object.entries(messages).filter(([, v]) => typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());

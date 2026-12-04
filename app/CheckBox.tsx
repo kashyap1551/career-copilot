@@ -31,7 +31,7 @@ export default function CheckBox({
 
   const state = checkBoxState(plan, hasProfile);
   if (state === "hidden") return null;
-  if (state === "no-entries") return <p className="text-sm text-zinc-600 dark:text-zinc-400">{CHECK_NO_ENTRIES}</p>;
+  if (state === "no-entries") return <p className="muted small">{CHECK_NO_ENTRIES}</p>;
 
   async function onCheck() {
     const clickGeneration = generation;
@@ -45,24 +45,24 @@ export default function CheckBox({
   }
 
   return (
-    <section className="flex flex-col gap-2">
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+    <section className="check-box stack border-t border-[var(--line-soft)] pt-4">
+      <p className="muted small">
         {CHECK_INFO_LINE}{" "}
-        <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline">
+        <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
           {LINK_PRIVACY_NOTICE}
         </Link>
       </p>
-      <div>
+      <div className="check-action">
         <button
           onClick={onCheck}
           disabled={running}
-          className="rounded border border-zinc-400 px-4 py-2 text-sm font-medium dark:border-zinc-600 disabled:opacity-40"
+          className="btn btn-primary"
         >
           {running ? CHECK_RUNNING : CHECK_BUTTON(plan.requirements.length)}
         </button>
       </div>
-      {plan.notChecked > 0 && <p className="text-sm text-zinc-600 dark:text-zinc-400">{CHECK_NOT_CHECKED(plan.notChecked)}</p>}
-      <p aria-live="polite" className="text-sm">
+      {plan.notChecked > 0 && <p className="muted small">{CHECK_NOT_CHECKED(plan.notChecked)}</p>}
+      <p aria-live="polite" className="small">
         {liveMessage(last, checked, plan)}
       </p>
       <AccessBox source="check" />

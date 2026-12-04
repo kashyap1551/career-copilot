@@ -1,0 +1,67 @@
+# Browser tests (AU-4)
+
+The whole page in a real browser (chromium), at desktop size (1280 x 800) and phone size (390 x 844, with touch). The production build runs on port 3100 with the AI switched off, and every `/api` call is answered by the test itself: no AI, no key, no real access code. Invented material only (`e2e/material.ts`).
+
+```
+npm run e2e:install     # once: downloads chromium
+npm run e2e             # builds, starts the server, runs everything
+```
+
+A test fails on any console error, any page error, and any `/api` call it did not answer. Screenshots go to `e2e/screenshots/<desktop|phone>/` (not committed). The accessibility scan stores today's counts of serious and critical findings in `e2e/axe-baseline.json` and fails only when a count goes up; `UPDATE_AXE_BASELINE=1 npm run e2e` writes the file again (do that only when a count went down).
+
+## Dark mode and the page shell (ST-8)
+
+- `npm run e2e` runs four projects: `desktop`, `phone`, `desktop-dark` and `phone-dark` (a dark system). The dark ones use the same stored words and accessibility counts, and never write them. `e2e/look.e2e.ts` pins the light colours, so it runs in the light projects only.
+- ST-8b: `app/layout.tsx` has one script in the head (`THEME_BEFORE_PAINT`, app/theme.ts). S10 and S12 answer every script file empty, so only that script can act.
+- `e2e/shell.e2e.ts`: the top bar, Light / Dark / System (kept, removed, blocked storage, "Yes, delete everything"), no bar and no writing on the demo, the progress strip, the wide report.
+- Dark pictures: `E2E_SCHEME=dark npm run e2e:crops` and `E2E_SCHEME=dark npm run e2e:sheets`.
+- Colours: `npx tsx scripts/contrast.ts` prints every pair in both modes; the dark tokens are written twice in `app/globals.css` and must be the same (tests/contrastDark.test.ts).
+
+## The guards for the look (ST-0 to ST-5)
+
+- **The words may not change.** At every screenshot the visible text, every aria-label, alt, title and placeholder, the text of closed "details", the document title and the description are compared with `e2e/text-baseline.json`, recorded on the unstyled page. `UPDATE_TEXT_BASELINE=1` rewrites it: only after the owner approved a change of words.
+- **Layout:** no sideways scroll (measured against the real screen width), fields at least 16px (the CV box is 14px monospace), 44px tick areas on the phone, a visible ring on everything that takes the focus, no animation, colour transitions at most 150 ms.
+- **Colours:** `npx tsx scripts/contrast.ts` prints every pair; the tokens are in `:root` of `app/globals.css` (tests/contrast.test.ts).
+- **Pictures to look through:** `npm run e2e` and then `npm run e2e:sheets` make `e2e/screenshots/review-desktop.png` and `review-phone.png` (and `before-*.png` when `e2e/screenshots-before/` holds the unstyled pictures).
+- If a run seems to show an old style, delete the `.next` folder and run again: one build was seen to keep old CSS.
+
+- **Real-size pictures:** `npm run e2e:crops` writes `e2e/screenshots/review-crops/desktop/` (first screen, CV and confirm card, report) and `phone/` (first screen, report), and `send/` with exactly four pictures to pass on: `desktop-top.png`, `desktop-confirm.png`, `desktop-report.png` and `phone-all.png` (the three phone pictures side by side). `send/` is emptied first; the ST-6b crops are kept once as `st6b-*.png`. `e2e/look.e2e.ts` measures the sizes, the header band, the report rows and the quiet delete action.
+
+## What the specs cover beyond the manual check
+
+`e2e/flows.e2e.ts`: the page loads; paste, preview, read and confirm a CV; a long CV in parts, with progress, with a failing part, with the tick removed and with the first screen left during the read; read an ad and see the report; the AI switched off; the keyboard alone.
+
+## The manual check of step 9.3, step by step (`docs/MANUAL-CHECK-9.3.md`)
+
+Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked answers) · **needs the owner's eyes** · **needs real AI, not automatable** · **feature not on this branch yet** (none).
+
+| Step | Category | What the script does not check |
+|---|---|---|
+| Before you start: preview and live site, Vercel sign-in | needs the owner's eyes | |
+| A1 the footer link opens the privacy page, no server call | automated | |
+| A2 the eight headings and the five "not confirmed" sentences | automated | how quotations and their sources look |
+| A3 no Impressum, email or phone on the privacy page | automated | a postal address |
+| A4 the notice link opens a new tab, the CV text stays | automated | |
+| B1 the notice and the unticked box | automated | their order on screen (a unit test reads it from the code) |
+| B2 the preview removes the email and the phone | automated | the phone format the app misses (only the reserved fakes are typed) |
+| B3 no send without the tick | automated | |
+| B4 one request, the access code box | automated | the server's own 401 (the answer is faked) |
+| B5 to B8 the tick lasts for one tab | automated | |
+| C1 what the CV request carries | automated | the missed phone format, as in B2 |
+| C2 the ad goes as it is | automated | |
+| C3 no tick in the ad box | automated | |
+| C4 a chosen file stays on the device | automated | the system's file window |
+| D1 to D6 the access code and "delete everything" | automated | a real access code against the real server |
+| E1 save notice after a CV reading | automated | a real reading (needs real AI, not automatable) |
+| E2 what the saved profile holds | automated | |
+| E3 what the saved ad holds | automated | a real ad reading (needs real AI, not automatable) |
+| E4 to E7 cancel, delete, reload, delete with nothing saved | automated | |
+| F1, F2 no cookie | automated (local build) | the live site: needs the owner's eyes |
+| F3 nothing from another host, no analytics | automated (local build) | the live site: needs the owner's eyes |
+| G1 the demo makes no server call | automated | |
+| G2 the demo offers no saving and no CV or ad box | automated | |
+| G3 untick, open an ad, tick again | automated | that the levels change |
+| Sign-off row "red text in the Console tab" | automated | |
+| I the privacy gate | needs the owner's eyes | it fails today on purpose (facts not confirmed, wording not approved) |
+
+Section H lists what cannot be checked by hand; it is covered by unit tests, not here.

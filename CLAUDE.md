@@ -1,5 +1,23 @@
 @AGENTS.md
 
+## Read first: the project and the owner
+- Career Co-pilot: a person adds a CV, confirms their skills, pastes a job ad and sees where they stand, requirement by requirement.
+- The AI reads and writes; plain code decides and counts. State: docs/HANDOFF.md. Plan: docs/SPRINT.md. Decisions: docs/DECISIONS.md.
+- The owner is a product management student, not a coder: plain words, short reports.
+- The owner types every real AI run and approves every sentence a person can read.
+
+## The rules (written once, 2026-12-03; where an older line further down differs, these win)
+- Never read .env.local or any .env file. Never write an access code, an IP address or real CV text into any file. Invented data only with the reserved fakes jane.sample@example.com, recruiter@example.org, +49 30 0000000. In docs and test comments name fixture rows only by pair and requirement id (or line number); never copy or paraphrase fixture text.
+- No real AI call, ever, by you. Never run npm run eval-check or npm run every-cv:baseline without --dry or --fingerprint. Never set EVERY_CV_GO. Real runs are typed by the owner. A stopped real AI call is never retried automatically.
+- eval-runs/ exists only on the owner's Mac: never commit it, never delete it; reading saved files there is allowed; no test may depend on it.
+- Git: no force-push, no branch deletion, no git reset --hard, no git stash, no git checkout -- . ; git restore --source=<commit> -- <named files> is allowed. Do not touch step-9.3 (b3c6a21) or main (da51b0c). Merging into any branch needs the owner's go. Push only when tsc, lint (0 errors, the same 3 old warnings), test and build are green. Commit messages start with the stage name. Chain shell steps with && only (never ;). Edit files with the Edit tool or Python, never sed -i.
+- Pinned values do not move unless the prompt says so: ad request hash 85357f8fac (instructions 3,347), CV request hash 193e02ee3f (1,496), vocabulary hash e96370fe4c, READING_VERSION "3", check request hash d8d0785f78 (instructions 3,883). All AI prompt text (instructions, answer schema, proof rules) is owner-approved and frozen between counted runs; never edit it.
+- Wording: do not edit lib/cv/checkWording.ts sentences, lib/privacy/*, the /privacy page or any existing UI sentence without the owner's approval. New user-facing messages are DRAFT wording (lib/cv/partMessages.ts) and go on the docs DRAFT list. WORDING_APPROVED_ON stays null. Never claim legal compliance. Any data-flow change updates lib/privacy/messages.ts, lib/privacy/facts.ts and the static /privacy page in the same commit.
+- Tests first. Never change an expectation to fit the code. The D2 split and the rules in docs/DECISIONS.md and docs/SPRINT.md apply. Edit no existing test except where the prompt lists it.
+- Break checks: save a copy, apply the break once, see it turn red, restore, show clean/equal. A break that turns nothing red is a finding.
+- Manual checks never open session storage.
+- Reports: plain words, 15 to 30 lines. If you run low, stop after a green commit, push, and say where you stopped.
+
 # Career Co-pilot
 
 A career co-pilot: a person uploads a CV once and confirms their skills, pastes any job description, and sees where they stand requirement by requirement. On request: a roadmap report and analytics across saved jobs. Plan: docs/SPRINT.md (10 build days to a live MVP), one step at a time, in order; run each step's check first. State: docs/HANDOFF.md. Decisions: docs/DECISIONS.md.
