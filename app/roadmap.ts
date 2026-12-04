@@ -115,7 +115,9 @@ export function roadmapInputs(built: BuiltProfile | null, ads: { id: string; job
   if (ads.length === 0) return { kind: "no-ads" };
   if (built === null) return { kind: "no-profile" };
 
-  const nameOf = (id: string) => skills.find((s) => s.id === id)?.name ?? id;
+  // A same-name match reaches the engine under the id kept:<slug>; on screen it is the name the person kept (CR-9 A: the analytics name met skills too).
+  const keptNames = new Map((built.unlistedKept ?? []).map((k) => [`kept:${k.skillId.replace(/^new:/, "")}`, k.name]));
+  const nameOf = (id: string) => skills.find((s) => s.id === id)?.name ?? keptNames.get(id) ?? id;
 
   // Which ads count (before and independent of the profile), then the engine's view of each.
   // The profile goes in so that a same-name requirement counts as judged here as it does in the report (EC-2).
@@ -187,7 +189,12 @@ export function roadmapBox(
   skills: Skill[],
   fromJobs: number = ROADMAP_FROM_JOBS,
 ): RoadmapBox {
-  const r = roadmapInputs(built, ads, skills);
+  return roadmapBoxFrom(roadmapInputs(built, ads, skills), fromJobs);
+}
+
+// Step 8.2 (docs/PLAN-8.2.md D9): the box from inputs that are already worked out, so the page works them out ONCE for the box, the report
+// and the analytics. `roadmapBox` is the old way in and calls this; nothing in the lines or the fields changed.
+export function roadmapBoxFrom(r: RoadmapInputs, fromJobs: number = ROADMAP_FROM_JOBS): RoadmapBox {
   if (r.kind === "no-ads") return EMPTY; // nothing saved: the page does not show the box
   if (r.kind === "no-profile") return { ...EMPTY, noProfile: NO_PROFILE_NOTE };
   if (r.kind === "none-counted") {
@@ -263,6 +270,11 @@ export function roadmapBoxSafe(
   try {
     return roadmapBox(built, ads, skills, fromJobs);
   } catch {
-    return { noProfile: null, partA: [ROADMAP_FAILED_LINE], partB: [], counted: 0, alreadyStrongIds: [], timeline: [] };
+    return failedRoadmapBox();
   }
+}
+
+// The box the page shows when working it out threw: one line, nothing else (Amendment 6 (3)). Shared by `roadmapBoxSafe` and `screenOutcomes`.
+export function failedRoadmapBox(): RoadmapBox {
+  return { noProfile: null, partA: [ROADMAP_FAILED_LINE], partB: [], counted: 0, alreadyStrongIds: [], timeline: [] };
 }
