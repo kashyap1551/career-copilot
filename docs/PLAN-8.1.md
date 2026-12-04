@@ -1,137 +1,115 @@
-# Plan for step 8.1: the roadmap report on request (DRAFT)
+# Plan for step 8.1: the roadmap report, reusing what exists (DRAFT)
 
-STATUS: DRAFT, not approved, nothing built. Written 2026-12-04 on branch step-every-cv by reading the code; nothing was run and no AI was called. All example data is invented.
+STATUS: DRAFT, not approved. Revised 2026-12-04 (night round CR-N2) after the branch inventory (docs/BRANCH-INVENTORY.md). No AI was called. All example data is invented.
 
 SPRINT 8.1: "Roadmap report on request: skills in order, why each, the roles each unlocks; the AI writes only the words around numbers the code computed. Check: a check confirms every number matches the engine."
 
-## 0. Read first
+## 0. Where things stand
 
-- The records say a roadmap report was already built on the unmerged chain (step-7.3 to step-8.3; DECISIONS 2026-11-24; its tests are named in PLAN-EVERY-CV section 7). This session had no git, so I did not read it. It may include its own docs/PLAN-8.1.md, which would clash with this file. Compare before building.
-- DECISIONS 2026-11-26 says "Groq 8.1b only after the D2 answer". I could not find, in the files I read, which D2 question that is. **The owner or reviewer must answer or restate it before any AI part is built.**
-- Fix the input first: items 0b and 0c of docs/PLAN-8.2.md (a likely same-name bug in "What to learn", and sentences counted as pieces). A report built on today's input could print wrong numbers.
-
-## 1. Two parts, built one after the other
-
-| Part | What | AI | Can ship alone |
-|---|---|---|---|
-| 8.1a | The full report: every number, name and sentence from code | none | yes |
-| 8.1b | One short AI sentence under each skill | one call per click | optional extra on top of 8.1a |
-
-If the AI part fails, is paused, is refused or is never approved, the report is complete without it.
-
-## 2. Every number comes from code
-
-| Report item | Function | File |
-|---|---|---|
-| Ads counted, ads left out and why | `roadmapBasis` | lib/engine/roadmapJobs.ts |
-| Already Strong, blocked (with the conflict), reachable | `classifyJobs` | lib/engine/unlock.ts |
-| Skills in order, ads each unlocks, running total | `rankMissingSkills` | lib/engine/unlock.ts |
-| "Together with ..." for a skill that unlocks nothing alone | `jobsBroughtCloser` | lib/engine/unlock.ts |
-| "Learning only this one" count | `rolesUnlockedBy` | lib/engine/unlock.ts |
-| By date, from skills in progress | `unlockTimeline` | lib/engine/unlock.ts (step 7.3) |
-| Must-have and nice-to-have ads per skill ("why") | `gapList` | lib/engine/gaps.ts |
-| Ads held back by something other than skills | `gapList(...).heldBack`, `heldBackLine` | lib/engine/gaps.ts, app/roadmap.ts |
-| Sentences | `explainRankedSkill`, `explainTimelineEntry`, `blockedHeader`, `conflictLine`, `YEARS_NOTE` | lib/engine/explain.ts |
-
-New pure function `roadmapFacts(built, ads, skills)` in lib/engine/roadmapFacts.ts returns one object holding all of the above. The screen is drawn only from that object.
-
-The ad count threshold stays `ROADMAP_FROM_JOBS` (10). Below it, no report button; the existing threshold line shows.
-
-## 3. The report (all words DRAFT)
-
-1. Title: "Your roadmap". Line: "Based on N saved ads and the profile in use. Made on this device."
-2. "Already Strong": the job names, or "none".
-3. "Skills to build, in order": for each skill, its name; the counted why ("asked as a must-have in 2 ads"); the engine's unlock sentence with the job names; and, only after 8.1b, the AI's sentence marked "Written by the AI. The numbers and job names above come from code."
-4. "By date" (only with skills in progress).
-5. "Blocked jobs": each with its conflicts.
-6. "Not counted": ads left out, requirements not judged.
-7. Footer: "The order is a simple rule, not a guaranteed best one." (DECISIONS 2026-11-14.)
-
-The report lives in page memory and is not saved. It is dropped when the profile or the saved ads change, and by "Delete everything".
-
-## 4. Worked example, by hand (threshold set to 4; the four invented ads of docs/PLAN-8.2.md section 4)
-
-- Already Strong: 1 (ad 3). Blocked: 0.
-- 1. Python: must-have in 2 ads, nice-to-have in 1. Unlocks 2 ads (2 and 4; ad 4 has 1 must-have not judged). Total so far 2.
-- 2. Tableau (in progress, 2027-03-01): must-have in 1 ad, nice-to-have in 2. Unlocks 1 ad (1). Total so far 3.
-- By 2027-03-01 (Tableau): 1 more Strong match (ad 1).
-
-## 5. The AI part (8.1b)
-
-**The AI writes only words.** It gets no number, and it may return none.
-
-**What is sent (recommended, the smallest):** for each ranked skill, a position number and the skill's name from our skill list. At most 10 skills. **Not sent:** CV lines, ad text, job titles, company names, dates, counts, cities, languages.
-
-A richer option, for the owner to decide: add up to 3 ad requirement lines per skill (each cut at 300 characters) so the sentence can speak about what those ads ask. It sends ad text a second time, ads are not cleaned, and it needs the contact-detail refusal of app/api/check/route.ts.
-
-**Answer shape** (strict mode, every field required): `{ items: [{ skill: number, sentence: string | null }] }`. Null is allowed and preferred to guessing.
-
-**Proof in code** (lib/engine/roadmapWordsProof.ts). A sentence is dropped if it:
-- is for a number we did not send, or a number answered twice;
-- is empty, or longer than 200 characters, or more than one sentence;
-- holds any digit, a number word (English and German list), "%", "percent", a currency sign, a month name, or a time or result promise (for example "weeks", "guarantee", "salary");
-- holds an email address, phone number or link (`containsContactDetails`);
-- names another skill from our skill list or its aliases;
-- holds a capitalised word after the first that is not part of the skill's own name (this catches company and tool names; it will also drop some harmless sentences, which is the safe side).
-
-A dropped sentence leaves the code text alone, and the screen counts the dropped ones.
-
-**What code cannot prove:** that a sentence is true or useful. Only the owner's reading can. That is why the sentence is labelled and kept apart.
-
-**When it fails** (error, too many requests, AI paused, bad answer): nothing changes, a plain message shows, no automatic retry by our code. The AI library's own two retries still apply (claim C15).
-
-**Cost, estimated, not measured:** about 600 tokens of instructions and input and 1,500 to 2,500 of answer and model thinking for 10 skills. One real run would replace this guess.
-
-## 6. Files
-
-| File | Part |
+| Part | State |
 |---|---|
-| lib/engine/roadmapFacts.ts | 8.1a, new, pure |
-| app/RoadmapReport.tsx, app/page.tsx (one button, one block) | 8.1a |
-| lib/saved/roadmapReportMessages.ts (DRAFT words) | 8.1a |
-| lib/schemas/roadmapWords.ts, lib/ai/roadmapWordsInput.ts, lib/ai/writeRoadmapWords.ts, lib/ai/roadmapWordsRequestHash.ts | 8.1b |
-| lib/engine/roadmapWordsProof.ts, app/api/roadmap/route.ts, app/runRoadmapWords.ts | 8.1b |
-| lib/ai/errors.ts (new subject word), app/accessFetch.ts (new source) | 8.1b |
-| lib/privacy/messages.ts, lib/privacy/facts.ts (checked; probably no new row), app/privacy/page.tsx | 8.1b, same commit as the route |
-| scripts/ (a dry-run and fingerprint tool with the same guard as eval-check) | 8.1b |
+| 8.1a: the report from plain code | **Built on step-8.1** (also inside 8.2 and 8.3) |
+| The dated timeline (7.3) | **Built on step-7.3** (inside 8.1) |
+| 8.1b: AI-written sentences | **Not built:** no file under lib/ai or app/api arrived with 8.1 |
 
-The route follows app/api/check/route.ts in this order: pause switch, access code, body, schema, contact-detail refusal, call, proof; no-store on every answer; no text in logs.
+Known from `git log` and `git diff --stat` only; the files were not read.
 
-## 7. Tests first
+| Piece of the built report | On the chain |
+|---|---|
+| Builder and view | app/roadmapReport.ts, app/RoadmapReportView.tsx |
+| Shared inputs | app/roadmap.ts (`roadmapBoxFrom`, `roadmapReportFrom` on step-8.2), app/screenOutcomes.ts |
+| Page wiring and words | app/page.tsx, lib/saved/messages.ts |
+| Tests | tests/roadmapReport.test.ts, roadmapReportView.test.ts, roadmapCopy.test.ts, roadmapGuards.test.ts, support/reportNumbers.ts, support/tenAds.ts |
+| Documents | its own docs/PLAN-8.1.md and docs/MANUAL-CHECK-8.1.md |
+
+**So 8.1a is: merge it, then close the gaps. Do not rebuild it.** After the merge, read its plan first. This draft should be renamed docs/PLAN-8.1-NEXT.md before the merge.
+
+- DECISIONS 2026-11-26 says "Groq 8.1b only after the D2 answer". I could not find in the files on this branch which D2 question that is; the chain's docs/PLAN-8.1.md is the first place to look. **It must be answered before any AI part is built.**
+
+## 1. Gaps to close in 8.1a after the merge
+
+The chain's report is dated 2026-11-18, before the privacy page, the new look and the every-CV work. Confirm each by reading the code.
+
+| Gap | What is needed |
+|---|---|
+| F1 Same-name bug (fixed here in CR-N2 A) | Carry the fix into the shared inputs; add a report test with different ads where a kept skill matches only a later ad |
+| F2 Sentences counted as pieces | The same input rule as docs/PLAN-8.2-NEXT.md section 3.2 |
+| F3 "At best" in "Already Strong" | Your decision, listed in DECISIONS 2026-11-26 as LATER |
+| F4 Kept unlisted skills | Their names, never internal ids |
+| F5 Delete everything, profile or ad changes | The report must not stay on screen stale |
+| F6 Look and browser tests | Styling, dark mode, phone width; a browser test |
+
+## 2. What the report must show, and where each number comes from
+
+Use this to check the built report; it is not a list of things to write.
+
+| Report item | Engine function |
+|---|---|
+| Ads counted, ads left out and why | `roadmapBasis` |
+| Already Strong, blocked, reachable | `classifyJobs` |
+| Skills in order, ads each unlocks, running total | `rankMissingSkills` |
+| "Together with ..." | `jobsBroughtCloser` |
+| By date, from skills in progress | `unlockTimeline` |
+| Must-have and nice-to-have ads per skill ("why") | `gapList` |
+| Held back by something other than skills | `gapList(...).heldBack` |
+| Sentences | lib/engine/explain.ts |
+
+**Worked example, by hand** (threshold set to 4; the four invented ads of docs/PLAN-8.2.md section 4): Already Strong 1 (ad 3). Blocked 0. First, Python: must-have in 2 ads, nice-to-have in 1; unlocks 2 ads (2 and 4; ad 4 has 1 must-have not judged); total 2. Second, Tableau (in progress, 2027-03-01): must-have in 1 ad, nice-to-have in 2; unlocks 1 ad (ad 1); total 3. By 2027-03-01: 1 more Strong match (ad 1).
+
+**Tests for the gaps** (new cases only; the chain's tests run first; an existing expectation changes only after it is listed and approved):
 
 | Id | Case | Expected |
 |---|---|---|
-| R1 | `roadmapFacts` on section 4 | the counts and order above |
-| R2 | **The SPRINT check:** collect every number in the drawn report and match each to a hand-counted value in the facts object | no number without a source; no source differs |
-| R3 | Nine counted ads | no report; the threshold line |
-| R4 | A blocked ad | listed under blocked, never as unlocked |
-| R5 | No internal id and no "%" anywhere | holds |
-| R6 | Profile or saved ads change after the report | report dropped |
-| P1 to P9 | One test for each drop rule in section 5 | dropped, with the reason |
-| P10 | A clean sentence | kept |
-| P11 | AI fails | report equals the 8.1a report, plus the message |
-| Q1 | The captured request holds only position numbers and listed skill names | no ad, CV, title or company text |
-| A1 | Route: paused, no code, bad body, 429 | as /api/check; nothing logged but the fixed line |
-| E1 | Browser: nothing is sent before a click; one click, one request | holds |
+| R1 | Kept skills matching only later ads, every order | no `kept:` anywhere; never listed as missing |
+| R2 | A sentence "You know SQL or Python." read as two must-haves, person has SQL | the ad is Already Strong |
+| R3 | The SPRINT check on today's page: every number in the drawn report has a hand-counted source | holds |
+| R4 | Delete everything, or a changed profile | no stale report |
+| E1 | Browser: open the report with 10 invented ads | no `/api` call |
 
-**Breaks:** read a count from the AI answer; accept a digit; accept another skill's name; send a job title; skip the access check; log the body; send from an effect; show a stale report.
+## 3. The AI part (8.1b), still to be built
 
-**Existing tests that will have to change in 8.1b**, listed and approved before the edit: tests/privacyInventory.test.ts (the route list, the call sites, the console lines), tests/privacyMessages.test.ts (new strings), and the no-store, log and access tests (added cases). Nothing in 8.1a should need an edit.
+**The AI writes only words.** It gets no number, and it may return none. If it fails, is paused, is refused or is never approved, the report is complete without it.
 
-## 8. What needs the owner's approval before any real AI call
+**What is sent (recommended, the smallest):** for each ranked skill, a position number and the skill's name from our skill list. At most 10. **Not sent:** CV lines, ad text, job titles, company names, dates, counts, cities, languages. A richer option for you to decide: up to 3 ad requirement lines per skill (cut at 300 characters); it sends ad text a second time and needs the contact-detail refusal of app/api/check/route.ts.
 
-1. The D2 question of DECISIONS 2026-11-26 (section 0).
+**Answer shape** (strict mode): `{ items: [{ skill: number, sentence: string | null }] }`. Null is preferred to guessing.
+
+**Proof in code** (new lib/engine/roadmapWordsProof.ts). A sentence is dropped if it:
+- is for a number we did not send, or a number answered twice;
+- is empty, over 200 characters, or more than one sentence;
+- holds a digit, a number word (English and German list), "%", "percent", a currency sign, a month name, or a time or result promise;
+- holds an email address, phone number or link (`containsContactDetails`);
+- names another skill from our list or its aliases;
+- holds a capitalised word after the first that is not part of the skill's name (catches company and tool names; drops some harmless sentences, the safe side).
+
+The screen counts dropped sentences. Code cannot prove a sentence true or useful, so each is labelled "Written by the AI. The numbers and job names above come from code." (DRAFT).
+
+**When it fails:** nothing changes, a plain message, no automatic retry by our code (the library's own two retries still apply, claim C15).
+
+**Cost, estimated, not measured:** about 600 tokens in and 1,500 to 2,500 out for 10 skills.
+
+**New files:** lib/schemas/roadmapWords.ts, lib/ai/roadmapWordsInput.ts, lib/ai/writeRoadmapWords.ts, lib/ai/roadmapWordsRequestHash.ts, lib/engine/roadmapWordsProof.ts, app/api/roadmap/route.ts, app/runRoadmapWords.ts, a dry-run and fingerprint script with the eval-check guard. **Changed:** app/roadmapReport.ts and app/RoadmapReportView.tsx (the chain's), lib/ai/errors.ts, app/accessFetch.ts, lib/privacy/messages.ts, app/privacy/page.tsx (privacy in the same commit as the route). If step-8.3 is in by then, its bullets route is the closest pattern, with app/api/check/route.ts.
+
+**Tests first:** one per drop rule (P1 to P9) and one clean sentence kept (P10); an AI failure leaves the report equal to the code report (P11); the captured request holds only numbers and listed skill names (Q1); the route as /api/check for pause, code, bad body, 429 and fixed log lines (A1); in the browser nothing is sent before a click, one click, one request (E2).
+
+**Breaks:** accept a digit; accept another skill's name; send a job title; skip the access check; log the body; send from an effect.
+
+**Existing tests that will have to change**, listed and approved before the edit: tests/privacyInventory.test.ts, tests/privacyMessages.test.ts, and the no-store, log and access tests.
+
+## 4. What needs the owner's approval before any real AI call
+
+1. The D2 question (section 0).
 2. Whether 8.1b is wanted at all, once 8.1a is on screen.
 3. What is sent: names only, or names plus ad lines.
-4. The full instruction text sent to the AI, its example, and the answer shape.
-5. The new request hash and length that pin that text. No existing pin moves.
-6. The drop rules and the number-word and promise-word lists.
-7. The label on the AI sentence and every other new sentence on screen.
-8. The privacy changes: new claim, info line by the button, the /privacy page. WORDING_APPROVED_ON stays null until the whole page is approved.
-9. Whether the existing tick covers this send, or the info line alone does.
-10. An accuracy test before release: invented profiles only, a pass bar written **before** the first run (proposed: 0 invented facts in the owner's reading of every sentence; a limit on dropped sentences), and no change to the bar after results are seen.
-11. The token estimate, the day it runs, and the owner's go. The owner types the run. A stopped run is never retried automatically.
+4. The full instruction text, its example and the answer shape.
+5. The new request hash and length that pin it. No existing pin moves.
+6. The drop rules and word lists.
+7. The label and every other new sentence.
+8. The privacy changes: new claim, info line, /privacy page. WORDING_APPROVED_ON stays null until the whole page is approved.
+9. Whether the existing tick covers this send.
+10. An accuracy test: invented profiles only, a pass bar written **before** the first run (proposed: 0 invented facts in the owner's reading of every sentence), unchanged after results are seen.
+11. The token estimate, the day, and the owner's go. The owner types the run. A stopped run is never retried automatically.
 
-## 9. Order
+## 5. Order
 
-8.1a: input fixes, tests, facts, words, view, browser test, owner's look. Then items 1 to 3 above. 8.1b only after items 1 to 9, built with a fake AI; then items 10 and 11.
+Merge 7.3 and 8.1 (docs/BRANCH-INVENTORY.md, owner's go), read the chain's plan, F1 and R1 first, then F2 to F6, the owner's check with docs/MANUAL-CHECK-8.1.md brought up to date. Only then section 4, items 1 to 3.

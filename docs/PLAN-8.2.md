@@ -1,76 +1,78 @@
-# Plan for step 8.2: the analytics page (DRAFT)
+# Plan for step 8.2: analytics, reusing what exists (DRAFT)
 
-STATUS: DRAFT, not approved, nothing built. Written 2026-12-04 on branch step-every-cv by reading the code; nothing was run. All example data is invented. All new wording is DRAFT.
+STATUS: DRAFT, not approved. Revised 2026-12-04 (night round CR-N2) after the branch inventory (docs/BRANCH-INVENTORY.md). All example data is invented. All new wording is DRAFT.
 
-SPRINT 8.2: "Analytics page: fit levels across saved jobs, the most-asked skills, your skills employers ask for most. Check: each chart has a table view that matches the data." This plan adds a fourth block: "N more ads become Strong if you learn X".
+SPRINT 8.2: "Analytics page: fit levels across saved jobs, the most-asked skills, your skills employers ask for most. Check: each chart has a table view that matches the data." This plan also covers "N more ads become Strong if you learn X".
 
-Plain code only: **no AI call, no network, no new storage, no new dependency.** Careful lane, because it adds counting rules in lib/engine and tells a person what to learn.
+Plain code only: **no AI call, no network, no new storage, no new dependency.** Careful lane.
 
-## 0. Do these before building
+## 0. Where things stand
 
-**0a. Look at the earlier build.** The records say analytics already exists on the unmerged chain (app/analytics.ts on step-8.x; DECISIONS 2026-11-24, PLAN-EVERY-CV section 7). This session had no git, so I did not read it. That chain may also have its own docs/PLAN-8.2.md, which would clash with this file at merge. Decide: reuse it, or replace it with this plan. The new file names below avoid app/analytics.ts.
+**0a. Most of it is built, on step-8.2.** Known from `git log` and `git diff --stat` only; the files were not read.
 
-**0b. Fix a likely bug in the "What to learn" box (found by reading, not run).** app/roadmap.ts:90-91 builds one view per ad but takes the profile from the **first** view only (`views[0].engineProfile`). Since EC-1, each view adds its own "same-name" skills (lib/engine ids `kept:<slug>`) to its own profile. So a same-name match in any ad that the first ad does not share would be counted as missing, and the gap row would show the internal id `kept:...`, which AM2 forbids. Test SN6 (tests/sameName.test.ts) uses four identical ads, so it cannot catch this. The analytics would inherit it.
+| Piece | On step-8.2 |
+|---|---|
+| Counting | lib/engine/analytics.ts: `tallyLevels`, `askedSkills` |
+| Assembly | app/analytics.ts: `analyticsFrom` (line order and tie rule from its own plan) |
+| View | app/AnalyticsView.tsx: a button; plain bars, hidden from screen readers, for the fit levels |
+| Wiring | app/screenOutcomes.ts returns box, report and analytics from inputs worked out once; app/page.tsx shows analytics under the report |
+| Gate | 10 counted ads and a profile in use |
+| Words | its messages "A1 to A16" in lib/saved/messages.ts |
+| Tests | tests/analytics.test.ts, analyticsEngine.test.ts, analyticsView.test.ts, screenOutcomes.test.ts, additions to roadmapGuards.test.ts |
+| Documents | its own docs/PLAN-8.2.md (owner's answers recorded in a commit) and docs/MANUAL-CHECK-8.2.md |
 
-- Test first (case K1 in section 5). If it is red, the code is wrong.
-- Likely fix: build one profile that holds the added skills of all counted views, each id once.
+**So 8.2 is: merge it, then close the gaps. Do not rebuild it.** First step after the merge: read its plan. Where it holds an answer of yours, that answer stands unless you change it. This draft should be renamed docs/PLAN-8.2-NEXT.md before the merge.
 
-**0c. One sentence, two counts (already recorded: HANDOFF, EC-11c).** The report and the saved-ad levels count an ad sentence once. The roadmap code counts its pieces. For an "or" sentence the person partly meets, a level table would say Strong while the unlock line says "learn Python and it becomes Strong". See decision D2.
+**0b. The same-name bug is fixed here** (CR-N2 A: app/roadmap.ts, tests/roadmapKept.test.ts K0 to K5). The chain moved the roadmap inputs into a shared function that I have not read; the fix has to be carried into it at merge (case AK1).
 
-## 1. Decisions for the owner
+**0c. One sentence, two counts** (HANDOFF, EC-11c). The report and saved-ad levels count an ad sentence once; the roadmap code counts its pieces. For a partly met "or" sentence, a level table can say Strong while the roadmap says one skill is still needed.
+
+## 1. Gaps to close after the merge
+
+The chain's 8.2 is dated 2026-11-18, before the every-CV work. Each gap below is expected from dates and messages; confirm by reading the code first.
+
+| Gap | What is needed |
+|---|---|
+| G1 "At best" (rule R7, 2026-11-25) | The level table shows how many of each level are "at best" |
+| G2 Kept unlisted skills | Same-name matches count; no internal id on screen |
+| G3 Sentences | Unlock numbers agree with the report's levels |
+| G4 Skills not on our list | Show them in the two demand tables, matched only by the very same words |
+| G5 The unlock block | "N more saved ads become Strong if you learn X" |
+| G6 Look | Styling, light and dark, phone width |
+| G7 Browser tests | None of the chain's work has them |
+
+## 2. Decisions for the owner
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | A new address /analytics, or a section on the first page? | **A section** under "What to learn". The profile in use lives in the first page's memory; a separate page could only use a saved profile, would need its own "Use this profile" click, and would open the saved-data database on load, which changes a privacy sentence (CLAIM_C10 speaks of the first screen). |
-| D2 | The "or" sentence disagreement | **Fix the input, not the engine:** build the unlock input from the report's own sentence view (section 3.2), and use it for "What to learn" too. The alternative is a DRAFT warning line and two numbers that can differ. |
-| D3 | Skills not in our skill list | Show them in the two demand tables, matched only by the very same words. Keep them out of the unlock block (as the roadmap does today). Without this, analytics is nearly empty for the CVs the every-CV work was about. |
-| D4 | Unlock block below 10 counted ads | Same threshold as the roadmap (`ROADMAP_FROM_JOBS`), same sentence (`thresholdLine`). The three tables show from 1 ad. |
-| D5 | Charts | A table with a plain CSS bar in one column. The table is the data; the bar is decoration and hidden from screen readers. Counts only, no percentages. |
+| D1 | Separate address, or on the first page? | **Keep the chain's choice:** on the first page. A separate address would need its own use of the saved profile and a changed privacy sentence. |
+| D2 | The "or" sentence disagreement (G3) | Fix the input, not the engine (section 3.2), for the box, report and analytics together. |
+| D3 | G4 | Yes. Without it the tables are nearly empty for the CVs the every-CV work was about. |
+| D4 | The gate | **Keep the chain's gate** (10 counted ads and a profile) for the first merge. Showing the demand table from 1 ad is a later choice. |
+| D5 | Where the unlock block sits | With the analytics block. First check whether the roadmap report (8.1) already prints enough of it; if so, only the single-skill count is new. |
 
-## 2. What it reads (exact files and functions)
+## 3. How to close the gaps
 
-| Need | File | Function or value |
-|---|---|---|
-| Saved ads already loaded by the page | app/useSaved.ts | `saved.state.ads.list`, `saved.state.ctx.stamps` (no new storage read) |
-| Opening each saved ad | app/savedAdRows.ts | `openedReadings(ads, { stamps, skills })` |
-| Level of one ad | app/savedAdRows.ts, app/fitReport.ts | `reportFor(reading, profile, skills)`: `level`, `couldNotJudge.musts` |
-| Profile in use | app/page.tsx | `profile = savedBuilt ?? built` |
-| Which ads count for unlocking | lib/engine/roadmapJobs.ts | `roadmapBasis`, `listedAlternatives`, `ROADMAP_FROM_JOBS` |
-| The engine's view of one ad | lib/cv/engineView.ts | `engineView(job, built, { sentences: true })`, `displayNamer` |
-| Jobs unlocked by one skill | lib/engine/unlock.ts | `classifyJobs`, `rolesUnlockedBy(profile, jobs, [skillId])` |
-| Order of equal rows | lib/engine/gaps.ts | same order as `gapList`: must count, nice count, name, id |
-| Names | fixtures/skills.ts; the reading's `unlisted`; the kept entry's `name` | never a raw `new:`, `kept:`, `ev:` or `sent:` id |
-| Existing words reused unchanged | lib/saved/messages.ts | `ALTERNATIVES_NOTE`, `thresholdLine`, `NO_PROFILE_NOTE` pattern, `learningNote`, `NO_CV_LINE_NOTE` |
+### 3.1 Files
 
-Not read: the check's answers (nothing is stored, AM15). Analytics therefore shows the same cautious picture as the saved-ad list.
+| File | Change |
+|---|---|
+| lib/engine/analytics.ts | extend `tallyLevels` (G1) and `askedSkills` (G4); add `mySkillsAsked` if "your skills" is not already a function; add `singleSkillUnlocks` (G5) |
+| lib/engine/unlockInput.ts | new, pure (G3) |
+| app/analytics.ts, app/AnalyticsView.tsx | new rows and the unlock block |
+| the shared roadmap inputs (app/roadmap.ts or app/screenOutcomes.ts) | carry the CR-N2 A fix (G2), use `unlockInput` (G3) |
+| lib/saved/messages.ts | new DRAFT words only, beside A1 to A16, added to the docs DRAFT list |
+| app/globals.css | G6 |
 
-## 3. The four blocks
+Read, unchanged: `reportFor` and `openedReadings` (app/savedAdRows.ts), `engineView` (lib/cv/engineView.ts), `roadmapBasis` and `listedAlternatives` (lib/engine/roadmapJobs.ts), `classifyJobs` and `rolesUnlockedBy` (lib/engine/unlock.ts). fit.ts, match.ts and unlock.ts are not changed.
 
-### 3.1 Fit levels across saved ads
+### 3.2 Rules for the new parts
 
-- One row each: Strong, Good, Stretch, Long shot, No level, "Could not be worked out".
-- A second count column: "of these, at best": level shown, not Long shot, and at least 1 must-have not judged (rule R7). Without it, the table would read stronger than the evidence.
-- The six rows add up to the number of saved ads that were opened. Ads saved by a newer app are named in a line.
-- Needs a profile in use.
-
-### 3.2 The most-asked skills
-
-- New pure function `askedSkills(ads)` in lib/engine/demand.ts: for each skill id, the number of ads that ask it as a must-have, and as a nice-to-have. One ad counts once per skill and importance. A requirement with alternatives counts for each.
-- Uses every opened ad. Needs no profile.
-- Traits are not requirements, so they never appear.
-
-### 3.3 Your skills employers ask for most
-
-- New pure function `mySkillsAsked(built, ads)` in lib/engine/demand.ts: the rows of 3.2 limited to skills the person has **with a CV line** (profile `have` skills with evidence, plus `unlistedKept` entries with the same id).
-- Not listed: skills added by hand with no line, and skills in progress. Each gets one count line.
-
-### 3.4 "N more ads become Strong if you learn X"
-
-- New pure function `singleSkillUnlocks(profile, jobs)` in lib/engine/demand.ts: for each skill missing in a reachable ad, `rolesUnlockedBy(profile, jobs, [id])`. Rows with N of 1 or more, largest first.
-- Job ids must be the saved-ad ids (the lesson of defect P0). Move the input building of app/roadmap.ts:79-96 into one exported function so both use it.
-- D2: new pure function `unlockInput(job, built)` in lib/engine/unlockInput.ts. It starts from `engineView(..., { sentences: true })`. An unmet "or" sentence becomes one requirement with the listed ids of all its pieces. An unmet "all" sentence becomes one requirement per unmet listed piece. An unjudged piece inside such a sentence is counted as not judged, so the ad reads "at best". A met sentence stays met. A sentence not judged stays set aside. fit.ts, match.ts and unlock.ts are not changed.
-- Each count is "learning only this one skill". The counts overlap and must not be added up.
-- Blocked ads (any conflict) never count; one line says how many are blocked.
+- **At best:** a level is shown, it is not Long shot, and at least 1 must-have is not judged.
+- **Your skills:** only skills with a CV line (profile skills with evidence, and kept unlisted skills). Hand-added and in-progress skills get one count line each.
+- **Unlock:** for each skill missing in a reachable ad, `rolesUnlockedBy(profile, jobs, [id])`. Each line is one skill alone; the numbers overlap. Blocked ads never count.
+- **Sentences:** start from `engineView(..., { sentences: true })`. An unmet "or" sentence becomes one requirement with the listed ids of its pieces. An unmet "all" sentence becomes one requirement per unmet listed piece, and an unjudged piece inside it counts as not judged. A met sentence stays met; an unjudged one stays set aside.
+- Job ids are saved-ad ids (defect P0).
 
 ## 4. Worked example, by hand (the four invented ads of docs/PLAN-7.1.md)
 
@@ -83,113 +85,83 @@ Profile: SQL (CV line 2), Excel (CV line 4), Tableau in progress for 2027-03-01,
 | 3 | Excel | Python, Power BI |
 | 4 | SQL, Python, "Kombucha brewing" (not in our list) | Tableau |
 
-**Fit levels:** Strong 1 (ad 3). Good 3 (ads 1, 2, 4), of which at best 1 (ad 4). Stretch 0. Long shot 0. No level 0. Could not be worked out 0. Total 4.
+- **Fit levels:** Strong 1 (ad 3). Good 3 (ads 1, 2, 4), of which at best 1 (ad 4). Stretch 0. Long shot 0. No level 0.
+- **Most asked** (must, nice): SQL 3, 0. Python 2, 1. Tableau 1, 2. Excel 1, 1. Kombucha brewing 1, 0. Power BI 0, 1.
+- **Your skills:** SQL 3, 0. Excel 1, 1.
+- **Unlock** (pure function, no gate): already Strong 1; blocked 0; Python 2 (ads 2 and 4; ad 4 only "at best"); Tableau 1 (ad 1).
 
-**Most asked** (must, nice): SQL 3, 0. Python 2, 1. Tableau 1, 2. Excel 1, 1. Kombucha brewing 1, 0. Power BI 0, 1.
+Row order and tie rules are the chain's. If its order differs from the order above, the chain's written rule decides and the hand order here is rewritten from that rule, before running.
 
-**Your skills:** SQL 3, 0. Excel 1, 1.
+## 5. Tests first (only what is new)
 
-**Unlock** (test with the threshold set to 4): already Strong 1; blocked 0; Python 2 (ads 2 and 4; ad 4 is only "at best"); Tableau 1 (ad 1). At the real threshold of 10 the block shows only: "The roadmap shows from 10 saved ads we could judge. You have 4. Save 6 more to see it."
-
-## 5. Tests first
-
-Expectations come from the hand work above and below, never from the code.
+Run the chain's own tests first. Add cases; edit an existing expectation only after listing it (old, new, reason) and getting a go.
 
 | Id | Case | Expected |
 |---|---|---|
-| L1 | Fit-level counts for section 4 | as above, total 4 |
-| L2 | One record that cannot be opened is added | "could not be worked out" 1, others unchanged |
-| L3 | No profile | no level table, one note |
-| D1 | `askedSkills` for section 4 | the six rows in that order |
-| D2 | One ad asks SQL twice as must | SQL counted once for that ad |
-| D3 | `mySkillsAsked`, plus a hand-added "Python" with no line | rows unchanged; 1 "added by hand" line |
-| K1 | Section 4, and the person keeps unlisted "Kombucha brewing" (CV line 5); ads in order 1 to 4 | gap rows: Python (must 2, nice 1), Tableau (must 1, nice 2), Power BI (nice 1). No row or line contains `kept:`. Ad 4 misses only Python. Nothing "not judged". Your skills: SQL 3, 0; Excel 1, 1; Kombucha brewing 1, 0 |
-| K2 | K1 with ads in reverse order | the same rows |
-| U1 | `singleSkillUnlocks` for section 4, threshold 4 | Python 2, Tableau 1 |
-| U2 | Ad 5: one sentence "You know SQL or Python." read as two must-haves | level Strong; already Strong 2; Python still 2 |
-| U3 | Ad with one sentence "SQL and Python" read as two must-haves | not Strong; counted in Python's number |
-| U4 | An ad with one met must-have, plus an "all" sentence of a missing listed piece and an unlisted piece | learning the listed one counts the ad, "at best", 1 not judged |
-| U5 | A fifth ad in another city | blocked 1; no unlock number changes |
-| U6 | Property: for every opened ad with a level, "already Strong" here equals `level === "strong"` in `reportFor`, apart from ads left out by `roadmapBasis` | holds on all fixtures |
-| U7 | The first row of `rankMissingSkills` unlocks no more ads than the first unlock row | holds |
-| M1 | Every DRAFT string, pinned word for word | as section 6 |
-| G1 | Source guard: the new files import no lib/ai, no store, no fetch; no "%" in a string | holds |
+| AK1 | Section 4, and the person keeps unlisted "Kombucha brewing" (CV line 5); ads in every order | Gaps: Python (must 2, nice 1), Tableau (must 1, nice 2), Power BI (nice 1). No `kept:` anywhere in box, report or analytics. Your skills: SQL 3, 0; Excel 1, 1; Kombucha brewing 1, 0 |
+| AL1 | Fit levels of section 4 | as above, with "at best" 1 |
+| AD1 | Demand with the unlisted skill | six rows |
+| AD2 | A hand-added "Python" with no line | not in "your skills"; 1 count line |
+| AU1 | Unlock for section 4 | Python 2, Tableau 1 |
+| AU2 | Ad 5: one sentence "You know SQL or Python." read as two must-haves | level Strong; already Strong 2; Python still 2 |
+| AU3 | One sentence "SQL and Python" read as two must-haves | not Strong; counted in Python's number |
+| AU4 | One met must-have, plus an "all" sentence of a missing listed piece and an unlisted piece | learning the listed one counts the ad, at best, 1 not judged |
+| AU5 | A fifth ad in another city | blocked 1; no unlock number changes |
+| AU6 | For every opened ad with a level and counted by `roadmapBasis`: "already Strong" equals `level === "strong"` in `reportFor` | holds |
+| AG1 | Nine counted ads, then ten | no analytics, then analytics (the chain's gate) |
+| AM1 | Every new DRAFT string, word for word | as section 6 |
 
-New files: tests/analyticsLevels.test.ts, tests/analyticsDemand.test.ts, tests/analyticsKept.test.ts, tests/analyticsUnlock.test.ts, tests/analyticsMessages.test.ts, tests/analyticsGuards.test.ts.
+**Breaks** (each must turn a test red): use one view's profile (AK1); drop "at best" (AL1); skip the sentence step (AU2); use `pasted-ad` as the id (AU1); list a hand-added skill (AD2); count blocked ads (AU5).
 
-**Breaks** (each must turn a test red): count a requirement twice per ad (D2); drop "at best" (L1); use the first view's profile (K1, K2); skip the sentence step (U2); use `pasted-ad` as the id (U1); list a hand-added skill (D3); show a raw id (K1); ignore the threshold (W4).
-
-## 6. DRAFT words (owner approves; none is final)
-
-In a new file lib/saved/analyticsMessages.ts.
+## 6. DRAFT words (new rows only; the chain's A1 to A16 stay as they are)
 
 | Name | Draft |
 |---|---|
-| ANALYTICS_TITLE | Across your saved ads |
-| LEVELS_TITLE | Fit levels |
-| LEVELS_COLUMNS | Level / Ads / Of these, "at best" |
-| LEVEL_FAILED_ROW | Could not be worked out |
-| LEVELS_NEED_PROFILE | Fit levels need a profile in use. Read and confirm a CV, or press "Use this profile" if one is saved on this device. |
-| ASKED_TITLE | Skills asked for most |
-| ASKED_COLUMNS | Skill / Must-have in (ads) / Nice-to-have in (ads) |
+| AT_BEST_COLUMN | Of these, "at best" |
 | UNLISTED_MARK | (not in our skill list yet; counted only when the words are the same) |
-| MINE_TITLE | Your skills that these ads ask for |
-| MINE_NONE | None of your skills with a CV line is asked for in these ads. |
-| MINE_HAND(n) | n skill(s) you added by hand have no CV line, so they are not listed. |
-| MINE_LEARNING(n) | n skill(s) you are still learning are not listed. |
+| MINE_HAND_ONE / MANY | 1 skill you added by hand has no CV line, so it is not listed. / n skills you added by hand have no CV line, so they are not listed. |
+| MINE_LEARNING_ONE / MANY | 1 skill you are still learning is not listed. / n skills you are still learning are not listed. |
 | UNLOCK_TITLE | What one more skill would open |
-| UNLOCK_LINE(n, x) | n more saved ad(s) become Strong if you learn x. |
-| UNLOCK_AT_BEST(m) | m of them has/have a must-have we could not judge, so Strong is the best case there. |
+| UNLOCK_ONE / MANY | 1 more saved ad becomes Strong if you learn x. / n more saved ads become Strong if you learn x. |
+| UNLOCK_AT_BEST_ONE / MANY | 1 of them has a must-have we could not judge, so Strong is the best case there. / m of them have a must-have we could not judge, so Strong is the best case there. |
 | UNLOCK_OVERLAP | Each line counts one skill alone. Do not add the numbers up. |
 | UNLOCK_NONE | No single skill would make another saved ad Strong. |
-| UNLOCK_BLOCKED(n) | n saved ad(s) are held back by something other than skills and are not counted here. |
+| UNLOCK_BLOCKED_ONE / MANY | 1 saved ad is held back by something other than skills and is not counted here. / n saved ads are held back by something other than skills and are not counted here. |
 
-Singular and plural are written out as two strings each; "(s)" never reaches the screen.
-
-## 7. Files that change
-
-| File | Change |
-|---|---|
-| lib/engine/demand.ts, lib/engine/unlockInput.ts | new, pure |
-| app/savedAnalytics.ts | new, pure: assembles the four blocks |
-| app/AnalyticsView.tsx | new: draws tables; no button, effect, storage or request |
-| app/roadmap.ts | 0b fix; shared input function; D2 |
-| app/page.tsx | one section under the "What to learn" box |
-| lib/saved/analyticsMessages.ts | new DRAFT words, added to the docs DRAFT list |
-| app/globals.css | table and bar styles, light and dark |
-
-Privacy: nothing new leaves the device or is stored, so lib/privacy/* and /privacy do not change. If any step turns out to need a new read or write, stop and update them in the same commit. The demo is not changed (9.1b is separate).
-
-Existing tests: none should need an edit. If one turns red, stop and report whether the code or the old hand count is wrong. e2e/text-baseline.json and e2e/axe-baseline.json get new entries only after the owner approves the words.
-
-## 8. Browser tests (new file e2e/analytics.e2e.ts, faked AI answers, invented material)
+## 7. Browser tests (new file e2e/analytics.e2e.ts, faked AI answers, invented material)
 
 | Id | Steps | Expected |
 |---|---|---|
-| W1 | Open the first screen with nothing saved | no analytics section |
-| W2 | Read and save 2 invented ads, no profile | the asked table shows; the levels note shows |
-| W3 | Read and confirm an invented CV | level counts equal the "Fit:" lines of the saved list |
-| W4 | With 4 ads | the threshold line, no unlock line |
-| W5 | Save up to 10 ads | unlock lines appear; the top one agrees with the "What to learn" box |
-| W6 | Delete one saved ad | tables update without a reload |
-| W7 | Delete everything | the section is gone |
-| W8 | While viewing, record requests and storage names | no `/api` call; no new storage name |
-| W9 | Phone and desktop, light and dark | no sideways scroll; table headers read by the accessibility scan; 0 new serious or critical findings |
-| W10 | Read the section's text | no "%", no `new:`, `kept:`, `sent:` |
+| W1 | Confirm an invented CV, save 9 invented ads | no analytics |
+| W2 | Save the 10th | the analytics block, with its button |
+| W3 | Open it | level counts equal the "Fit:" lines of the saved list |
+| W4 | Read the unlock block | its top line agrees with "What to learn" |
+| W5 | Delete one saved ad | analytics goes (below the gate) |
+| W6 | Delete everything | no analytics |
+| W7 | While viewing, record requests and storage names | no `/api` call; no new storage name |
+| W8 | Phone and desktop, light and dark | no sideways scroll; 0 new serious or critical accessibility findings |
+| W9 | Read the block's text | no "%", no `new:`, `kept:`, `sent:` |
+
+e2e/text-baseline.json and e2e/axe-baseline.json get new entries only after the owner approves the words.
+
+## 8. Privacy
+
+From its file list, the chain's 8.2 adds no route and no AI file, so nothing new should leave the device. Confirm in the code after the merge (no new request, no new storage). If either exists, update lib/privacy/* and /privacy in the same commit.
 
 ## 9. Acceptance list
 
-- [ ] Every number in every table equals a hand count on the invented example.
-- [ ] Each bar sits in a table row that shows the same number.
-- [ ] Level counts agree with the saved-ad list; unlock lines agree with "What to learn".
-- [ ] No level reads stronger than the evidence ("at best" shown).
+- [ ] The chain's tests and every new test are green.
+- [ ] Every number equals a hand count on the invented example.
+- [ ] Each bar sits beside the same number in text.
+- [ ] Level counts agree with the saved-ad list; unlock lines agree with "What to learn" and the report.
+- [ ] No level reads stronger than the evidence.
 - [ ] No internal id and no percentage on screen.
 - [ ] No AI call, no request, no new storage.
-- [ ] All new words approved by the owner, or listed as DRAFT.
+- [ ] All words approved, or listed as DRAFT.
 - [ ] Every break turned a test red.
 - [ ] tsc, lint (0 errors, the same 3 old warnings), test, build and browser tests green.
-- [ ] The owner looked at the section on a phone and on a computer.
+- [ ] The owner ran docs/MANUAL-CHECK-8.2.md (brought up to date) on a phone and a computer.
 
 ## 10. Order of work
 
-1. Owner: 0a and D1 to D5. 2. Tests K1, K2; fix 0b (own commit). 3. Tests U2 to U4, U6; D2 (own commit). 4. demand.ts with tests. 5. Words, assembly, view. 6. Browser tests. 7. Owner's look, then the wording.
+1. Merge as in docs/BRANCH-INVENTORY.md (owner's go). 2. Read the chain's plan; owner confirms D1 to D5. 3. AK1; carry the fix. 4. AU2 to AU6; the sentence step. 5. AL1, AD1, AD2. 6. Unlock block and words. 7. Styling and browser tests. 8. Owner's check, then the wording.
