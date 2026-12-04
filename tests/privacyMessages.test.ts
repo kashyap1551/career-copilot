@@ -81,7 +81,7 @@ const PINNED: Record<string, string> = {
   CLAIM_C17:
     "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CHECK_TICK_NEEDED: "Tick the box before you run the check.",
-  // ST-8 (DRAFT; the owner chose this sentence on 2026-12-03): the Light/Dark choice is a new browser-storage key, so the page says it.
+  // ST-8 (this sentence approved by the owner on 2026-12-04): the Light/Dark choice is a new browser-storage key, so the page says it.
   CLAIM_C18: "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.",
 };
 

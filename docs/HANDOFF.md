@@ -15,6 +15,9 @@
 - **The freeze on step-every-cv ended with round EC-close (2026-12-04).** The check text itself is still the owner-approved one (request d8d0785f78, 3,883 characters); a change to it needs the owner's go and a new calibration (AM30).
 - **Unexplained, once (2026-12-04, about 00:42 UTC):** the run command showed run 1's report again and saved nothing. The code does not explain it (it prints only what the same process has just built). Cause unknown.
 - **For the case study:** the real run times (saved 2026-12-03 07:40 and 2026-12-04 01:53, Berlin time; AM35) and the late bar change (AM30).
+- **Merged (2026-12-04):** origin/step-ui-modern (5c5f262: automation AU-1 to AU-4, styling ST-0 to ST-8b) into step-every-cv, merge commit d3c6470; conflicts only in this file and DECISIONS.md. CLAUDE.md and .claude/settings.json here are now the newer ones. After the merge: npm run verify green (176 test files, 2,423 passed, 2 skipped), 154 browser tests green (desktop and phone, light and dark), accessibility 0 serious and 0 critical.
+- **Words:** the ST-8 and ST-8b words were approved by the owner on 2026-12-04 (DECISIONS). All other DRAFT wording stays DRAFT; WORDING_APPROVED_ON is null.
+- **Next:** a pull request from step-every-cv into main (merging into main needs the owner's go and deploys). It would carry step 9.3 too, whose manual check, privacy facts and whole-page wording approval are still open (docs/MANUAL-CHECK-9.3.md, section I: the privacy gate fails today on purpose).
 
 ## History: written 2026-12-03, after counted run 1 (superseded by the block above)
 

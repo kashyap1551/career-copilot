@@ -10,7 +10,7 @@ export const DELETE_ALL_DONE =
 export const TAB_ONLY_CONFIRM = "Forget the access code and the tick for this tab?";
 export const TAB_ONLY_DONE = "Forgotten: the access code and the tick kept for this tab. Text still on the screen goes away when you reload the page.";
 
-// ST-8b: the two "done" sentences are followed by the DRAFT sentence about the Light or Dark choice (lib/shell/wording.ts).
+// ST-8b: the two "done" sentences are followed by the sentence (approved 2026-12-04) about the Light or Dark choice (lib/shell/wording.ts).
 export const isDeleteAllDone = (text: string | undefined): boolean => text === DELETE_ALL_DONE || text === TAB_ONLY_DONE;
 
 type SavedShape = { phase: string; available?: boolean; ctx?: unknown };

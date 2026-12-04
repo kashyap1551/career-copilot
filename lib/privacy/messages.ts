@@ -131,7 +131,7 @@ export const LINK_PRIVACY_NOTICE = "Open the privacy page in a new tab";
 export const CLAIM_C16 =
   "When you tick the box before sending your CV or running the check, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.";
 
-// C18 (ST-8, DRAFT; the owner chose this sentence on 2026-12-03), rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow).
+// C18 (ST-8; this sentence approved by the owner on 2026-12-04), rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow).
 // Code: app/theme.ts, app/SavedControls.tsx (onDeleteAll). Tests: theme.test.ts, I5.
 export const CLAIM_C18 =
   "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.";

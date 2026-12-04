@@ -5,6 +5,7 @@
 - **Counted run 2 (2026-12-04T00-53-07-435Z, saved 01:53 Berlin time): BAR MET; TWO IN A ROW: yes (row AM39).**
 - **What this covers:** ten invented pairs, English and German the languages tested, request d8d0785f78, with the pass bar as changed late by AM30. The counted-run checklist below is kept as the record of how the runs were typed.
 - **An unexplained printout (2026-12-04, about 00:42 UTC):** the owner saw run 1's report again after typing the run command, and nothing new was saved. The code does not explain it: `scripts/everyCvCheckMain.ts` prints only the report it has just built in the same process (title from the clock, git HEAD asked at that moment, then already 48fdce9) and never reads a saved check.md or check.json back; the one saved file it reads, state.json, holds no title and no HEAD. No code changed. The cause is unknown.
+- **Merged on 2026-12-04:** origin/step-ui-modern (5c5f262: automation AU-1 to AU-4 and styling ST-0 to ST-8b) into this branch (merge commit d3c6470). The ST-8 and ST-8b words are approved (2026-12-04).
 - **Still open (not part of the bar):** the owner's approval of the remaining DRAFT wording (list at the end), the whole privacy page once more, and the 9.3 manual check.
 
 ---
@@ -704,11 +705,12 @@ From EC-4b (no new sentence; notes for the approval):
 - (ii) `CHECK_NOT_CHECKED` is shown before the click too and reads as past tense: decide at approval.
 - (iii) Known limit: a check always takes the first 30 open requirements (musts first); a second click sends the same 30; the rest stay "not judged".
 
-From ST-8 (the page shell; all DRAFT):
+From ST-8 and ST-8b (the page shell): APPROVED by the owner in chat on 2026-12-04, so no longer DRAFT (`WORDING_APPROVED_ON` stays null: it covers the whole privacy page):
 - `lib/shell/wording.ts`: `TOP_DEMO` (the top bar's demo link), `STEP_CV`, `STEP_PROFILE`, `STEP_AD`, `STEP_REPORT` (the progress strip), `THEME_LIGHT`, `THEME_DARK`, `THEME_SYSTEM` (the theme buttons). The top bar also shows the product name and `LINK_PRIVACY` again.
 - `lib/privacy/messages.ts`: `CLAIM_C18` (the Light/Dark choice kept in this browser).
 - ST-8b: `lib/shell/wording.ts`: `THEME_NAME` ("Colour theme", the spoken name of the one theme control below 480px) and `THEME_REMOVED_TOO` ("A saved Light or Dark choice is removed too.", said after the "delete everything" question and after `DELETE_ALL_DONE` and `TAB_ONLY_DONE`; those sentences and `TAB_ONLY_CONFIRM` are unchanged). `CLAIM_C9` still does not name the choice.
 - Note for the approval: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM` and `TAB_ONLY_DONE` (app/deleteAll.ts) do not name the Light/Dark choice, which that button now removes too (`CLAIM_C18` says so); and `CLAIM_C9` does not name it either. No sentence was changed.
+- Still open for the privacy-page approval: `CLAIM_C9` does not name the Light/Dark choice. (The delete question and its two answers are covered since ST-8b by `THEME_REMOVED_TOO`.)
 
 Known limits of the check eval (EC-5):
 - The eval runs the route in this process, so it measures the model's time plus our code, not Vercel's network or time limit; one real click on the deployed site is timed later.

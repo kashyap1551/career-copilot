@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { currentStep, showsTopBar } from "@/app/shell";
 import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_SYSTEM, TOP_DEMO } from "@/lib/shell/wording";
 
-// ST-8: which of the four steps is highlighted, where the top bar is drawn, and the new words (DRAFT). Written BEFORE the code.
+// ST-8: which of the four steps is highlighted, where the top bar is drawn, and the new words (approved 2026-12-04). Written BEFORE the code.
 //
 // HAND-WORKED: a report wins. Otherwise a started ad, or a saved profile in use, means "Job ad". Otherwise a read CV means "Your profile".
 // Otherwise "Your CV".

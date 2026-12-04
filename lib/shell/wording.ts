@@ -1,4 +1,4 @@
-// ST-8: the new words of the page shell, in one place. DRAFT until the owner approves them (docs/PLAN-EVERY-CV.md, the DRAFT list).
+// ST-8: the new words of the page shell, in one place. All of them (ST-8 and ST-8b) were approved by the owner on 2026-12-04.
 // "Privacy" is the footer link's own word (LINK_PRIVACY in lib/privacy/messages.ts), so it is not repeated here.
 
 export const TOP_DEMO = "Try the demo";
