@@ -19,14 +19,16 @@ import * as messages from "@/lib/privacy/messages";
 //        the claim about the tick). 3 + 12 + 8 + 7 + 2 + 3 = 35 strings; EC-3b adds 3 more (CHECK_INFO_LINE, CLAIM_C17, CHECK_TICK_NEEDED): 38.
 //  M5  none of GDPR, DSGVO, compliant, compliance, lawful, certified, guarantee, legally, secure, consent appears (case-insensitive) in
 //      (a) any exported string constant of messages.ts, and (b) the `words` of every fact in lib/privacy/facts.ts whose kind is NOT "quoted": the
-//      observed facts and the not-confirmed sentences (U1, U2b, U3, U4a, U4b, U5, U6, U9: eight facts). Read by hand, none of the eight contains
-//      any of the ten words, so M5 stays green. NOT covered, on purpose (A4): the `words` of a QUOTED fact (U2a). Groq's own sentence contains
-//      "compliance"; it is a quotation, shown in quotation marks with its source, and must not trip this test. (Stage 2.2b: the first version of
+//      observed facts and the not-confirmed sentence (CR-13: U2b, U3b, U4a, U5, U6, U9: six facts). Read by hand, none of the six contains
+//      any of the ten words, so M5 stays green. NOT covered, on purpose (A4): the `words` of a QUOTED fact (U1, U2a, U3, U4b). U2a, Groq's own sentence,
+//      contains "compliance"; it is a quotation, shown in quotation marks with its source, and must not trip this test. (Stage 2.2b: the first version of
 //      M5 read messages.ts only, so break B18 proved nothing about facts.ts; the facts are now read too.)
 //
 //  ST-8: one more, CLAIM_C18: 39.
-//  CR-12 (step 8.3 merged; DRAFT until the owner approves): CLAIM_C13, the claim about the CV bullets, is added and CLAIM_C3B also names them: 40.
-//  CR-12 B2 (DRAFT): the bullets button is gated by the same tick: BULLETS_TICK_NEEDED is added and CLAIM_C16 also names the bullets: 41.
+//  CR-12 (step 8.3 merged; approved by the owner, CR-13): CLAIM_C13, the claim about the CV bullets, is added and CLAIM_C3B also names them: 40.
+//  CR-12 B2: the bullets button is gated by the same tick: BULLETS_TICK_NEEDED is added and CLAIM_C16 also names the bullets: 41.
+//
+//  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
 //
 // COUNTS: this file has 2 tests (M3, M5), both pass.
 
@@ -72,7 +74,7 @@ const PINNED: Record<string, string> = {
   LABEL_TO_DEMO: "Try the demo with invented data",
   LINK_PRIVACY: "Privacy",
   PROCESSORS_INTRO: "We use two services that handle your text. Groq runs the AI service that reads it. Vercel hosts our server, which receives it first.",
-  NOT_CONFIRMED_POINTER: "Some facts about these services are not confirmed yet. They are listed under 'Not confirmed yet' at the end of this page.",
+  NOT_CONFIRMED_POINTER: "One fact about these services is not confirmed yet. It is listed under 'Not confirmed yet' at the end of this page.",
   CV_TICK_NEEDED: "Tick the box before you send your CV.",
   LINK_PRIVACY_NOTICE: "Open the privacy page in a new tab",
   CLAIM_C16:
@@ -83,9 +85,9 @@ const PINNED: Record<string, string> = {
   CLAIM_C17:
     "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CHECK_TICK_NEEDED: "Tick the box before you run the check.",
-  BULLETS_TICK_NEEDED: "Tick the box before you write the bullets.", // CR-12 (DRAFT)
+  BULLETS_TICK_NEEDED: "Tick the box before you write the bullets.", // CR-12
   // ST-8 (this sentence approved by the owner on 2026-12-04): the Light/Dark choice is a new browser-storage key, so the page says it.
-  // CR-12 (DRAFT): the CV bullets are a new data flow (/api/bullets).
+  // CR-12: the CV bullets are a new data flow (/api/bullets).
   CLAIM_C13:
     "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with one line of your CV that shows you meet it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CLAIM_C18: "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.",
@@ -112,7 +114,7 @@ describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A1
       if (typeof value === "string") found.push(...hits(name, value));
     }
     const ours = FACTS.filter((f) => f.status === "not-confirmed" || f.kind !== "quoted");
-    expect(ours.map((f) => f.id)).toEqual(["U1", "U2b", "U3", "U4a", "U4b", "U5", "U6", "U9"]);
+    expect(ours.map((f) => f.id)).toEqual(["U2b", "U3b", "U4a", "U5", "U6", "U9"]);
     for (const f of ours) found.push(...hits(`fact ${f.id}`, f.words));
     expect(found).toEqual([]);
   });

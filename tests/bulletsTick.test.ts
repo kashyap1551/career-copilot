@@ -16,7 +16,7 @@ import { bulletsNotice } from "@/lib/saved/messages";
 //  BT1  a store with no tick: the outcome is { kind: "tick" } and the sender is never called.
 //  BT2  a store with the tick: the sender is called exactly once, with the pairs' body; a { bullets: [], asked: 1 } answer gives "none-passed".
 //  BT3  the runner the view uses (no argument): with no tick nothing is fetched and the outcome is "tick"; after the tick one fetch to /api/bullets.
-//  BT4  the sentence is exactly "Tick the box before you write the bullets." (DRAFT).
+//  BT4  the sentence is exactly "Tick the box before you write the bullets." (approved, CR-13).
 //  BT5  the block after a click without a tick: that sentence as an alert, then the notice, and the open button, enabled.
 //  BT6  every closed state (idle, tick, nothing passed, failed) shows the notice and one link to /privacy, new tab, with the page's own link words; the
 //       waiting and shown states show neither.
@@ -67,7 +67,7 @@ describe("CR-12 B2: nothing is sent without the tick", () => {
     expect((fetchFake.mock.calls[0] as unknown as [string])[0]).toBe("/api/bullets");
   });
 
-  it("BT4: the sentence, exactly (DRAFT)", () => {
+  it("BT4: the sentence, exactly", () => {
     expect(BULLETS_TICK_NEEDED).toBe("Tick the box before you write the bullets.");
   });
 

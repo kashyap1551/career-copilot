@@ -7,13 +7,23 @@
 // Nothing here is written from memory. A fact becomes confirmed only when the owner brings the words or the observation, and the commit that flips
 // it also changes its pinned copy in tests/privacyFacts.test.ts. While any fact is not confirmed, the gate test F3 fails when it is run with
 // PRIVACY_GATE=1 (before any other person's CV goes through the live page, and before the link is shared for AI use).
+//
+// CR-13 (2026-12-04): U1, U3, U4b, U5 and U6 are confirmed; the reviewer checked them that day in the owner's browser and on the services' own pages,
+// and the owner approved the words as written. U3b (which data centre) is new and open, so it is now the only fact the gate names.
 
 export type Fact =
   | { id: string; status: "not-confirmed"; words: string; source: ""; date: "" }
   | { id: string; status: "confirmed"; kind: "quoted" | "observed"; words: string; source: string; date: string };
 
 export const FACTS: Fact[] = [
-  { id: "U1", status: "not-confirmed", words: "Not confirmed yet: whether the AI service uses what we send to train its models.", source: "", date: "" },
+  {
+    id: "U1",
+    status: "confirmed",
+    kind: "quoted",
+    words: "Groq does not use customer data to train any models for Groq’s own purposes.",
+    source: "Groq Trust Center (trust.groq.com/faq), answer to 'How long is customer data retained?'",
+    date: "2026-12-04",
+  },
   {
     id: "U2a",
     status: "confirmed",
@@ -31,7 +41,15 @@ export const FACTS: Fact[] = [
     source: "Groq console, Data Controls page",
     date: "2026-11-25",
   },
-  { id: "U3", status: "not-confirmed", words: "Not confirmed yet: the country where the AI service processes your text.", source: "", date: "" },
+  {
+    id: "U3",
+    status: "confirmed",
+    kind: "quoted",
+    words: "Groq currently has data centers in the United States, Australia, Canada, Finland, and Saudi Arabia.",
+    source: "Groq Trust Center (trust.groq.com/faq), answer to 'Where are Groq’s data centers located?'",
+    date: "2026-12-04",
+  },
+  { id: "U3b", status: "not-confirmed", words: "Not confirmed yet: which of these data centers handles your text.", source: "", date: "" },
   {
     id: "U4a",
     status: "confirmed",
@@ -41,14 +59,29 @@ export const FACTS: Fact[] = [
     source: "Vercel dashboard: the Logs request detail and the Firewall Traffic view",
     date: "2026-11-25",
   },
-  { id: "U4b", status: "not-confirmed", words: "Not confirmed yet: how long the hosting service keeps its logs.", source: "", date: "" },
-  { id: "U5", status: "not-confirmed", words: "Not confirmed yet: the region our server runs in.", source: "", date: "" },
+  {
+    id: "U4b",
+    status: "confirmed",
+    kind: "quoted",
+    words: "The hosting service’s documentation lists the retention of runtime logs as “1 hour of logs” on the Hobby plan, the plan this site uses.",
+    source: "Vercel documentation, Runtime Logs, section Limits (vercel.com/docs/logs/runtime, last updated 2026-08-28); the plan is shown as Hobby in the Vercel dashboard",
+    date: "2026-12-04",
+  },
+  {
+    id: "U5",
+    status: "confirmed",
+    kind: "observed",
+    words: "Our server code runs in the hosting service’s Washington, D.C., USA (East) region (iad1).",
+    source: "Vercel dashboard, project career-copilot, Settings, Functions, Function Region",
+    date: "2026-12-04",
+  },
   {
     id: "U6",
-    status: "not-confirmed",
-    words: "No analytics code is in this app. Whether the hosting service adds its own is not confirmed yet.",
-    source: "",
-    date: "",
+    status: "confirmed",
+    kind: "observed",
+    words: "No analytics code is in this app, and the hosting service’s own Web Analytics and Speed Insights are not switched on for this site.",
+    source: "Vercel dashboard, project career-copilot, Analytics (shows Enable) and Speed Insights (not set up); live check F3 of docs/MANUAL-CHECK-9.3.md: no analytics request",
+    date: "2026-12-04",
   },
   {
     id: "U9",
@@ -60,3 +93,6 @@ export const FACTS: Fact[] = [
     date: "2026-11-25",
   },
 ];
+
+// The facts the privacy page shows under "Cookies and analytics"; every other confirmed fact is shown under "Who processes your text" (CR-13).
+export const COOKIE_FACT_IDS: readonly string[] = ["U6"];

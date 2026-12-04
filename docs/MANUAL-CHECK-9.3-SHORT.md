@@ -21,7 +21,7 @@ STATUS: NOT RUN. Written 2026-12-04 from docs/MANUAL-CHECK-9.3.md and the curren
 | 3 | Look at the Network list | No row with `api` in its name | [ ] |
 | 4 | Read the headings | In order: What leaves your browser, and when / What is stored, and where / What is logged / Who processes your text / Cookies and analytics / Your controls / The demo / Not confirmed yet | [ ] |
 | 5 | Read "Who processes your text" | Groq's own sentence in quotation marks, with "Source" and "Checked on" | [ ] |
-| 6 | Read "Not confirmed yet" | Five sentences: four begin "Not confirmed yet:", the last "No analytics code is in this app." | [ ] |
+| 6 | Read "Not confirmed yet" | One sentence: "Not confirmed yet: which of these data centers handles your text." (since CR-13) | [ ] |
 | 7 | Look for a contact line, email, postal address or phone number | None | [ ] |
 | 8 | Read every sentence on the page once | Each is true as far as you know | [ ] |
 | 9 | Click "Back to the app" | The first screen | [ ] |
@@ -147,7 +147,7 @@ The browser tests already walk most of these steps with faked AI answers on a lo
 
 **Cannot be checked by hand** (unit tests, or not at all): saving unavailable in a blocked browser; the privacy page staying static; what the tab's storage holds; what the AI and hosting services do with text.
 
-**Not yours to run:** ask Claude Code for `PRIVACY_GATE=1 npx vitest run tests/privacyFacts.test.ts`. Expected today: F3 fails (facts U1, U3, U4b, U5, U6 not confirmed) and F4 fails (wording not approved). Pasted output and date: ______________
+**Not yours to run:** ask Claude Code for `PRIVACY_GATE=1 npx vitest run tests/privacyFacts.test.ts`. Expected since CR-13 (2026-12-04): F3 fails naming only U3b (which data centre handles the text) and F4 passes. Pasted output and date: ______________
 
 **Still waiting for you:** approving the whole privacy page. Note that its "delete everything" sentence (CLAIM_C9) does not name the Light or Dark choice.
 

@@ -13,12 +13,13 @@ import * as messages from "@/lib/privacy/messages";
 //    h2 {HEADING_LEAVES}          claims C1, C2, C3A, C15
 //    h2 {HEADING_STORED}          claims C3B, C4, C5, C16, C10   (C16: the tick kept for this tab; a new storage key is a data flow, PLAN-9.3 section 8)
 //    h2 {HEADING_LOGGED}          claim  C6
-//    h2 {HEADING_PROCESSORS}      {PROCESSORS_INTRO} first, then the CONFIRMED facts (U2a, U2b, U4a, U9), each with {LABEL_SOURCE} and {LABEL_CHECKED_ON}
-//                                 (a quoted fact, U2a, inside <q>), then {NOT_CONFIRMED_POINTER} last
-//    h2 {HEADING_COOKIES}         claim  C7, then {NOT_CONFIRMED_POINTER} last
+//    h2 {HEADING_PROCESSORS}      {PROCESSORS_INTRO} first, then the confirmed facts that are not about cookies or analytics (U1, U2a, U2b, U3,
+//                                 U4a, U4b, U5, U9), each with {LABEL_SOURCE} and {LABEL_CHECKED_ON} (a quoted fact inside <q>), then
+//                                 {NOT_CONFIRMED_POINTER} last
+//    h2 {HEADING_COOKIES}         claim  C7, then the confirmed fact U6, shown the same way (CR-13, the owner's decision; no pointer here)
 //    h2 {HEADING_CONTROLS}        claim  C9
 //    h2 {HEADING_DEMO}            claim  C8
-//    h2 {HEADING_NOT_CONFIRMED}   the NOT-CONFIRMED facts (U1, U3, U4b, U5, U6), their fixed sentence only
+//    h2 {HEADING_NOT_CONFIRMED}   the NOT-CONFIRMED fact (CR-13: U3b), its fixed sentence only
 //    two links: href="/" with {LABEL_BACK_TO_APP}, href="/demo" with {LABEL_TO_DEMO}
 //  Each fact is shown ONCE: confirmed facts under their topic heading, not-confirmed facts only under "Not confirmed yet" (section 6 puts U1 to U5
 //  under "Who processes your text" and also lists the not-confirmed ones at the end; showing both would print five sentences twice).
@@ -28,13 +29,13 @@ import * as messages from "@/lib/privacy/messages";
 //        HEADING_LEAVES:         CLAIM_C1, CLAIM_C2, CLAIM_C3A, CLAIM_C15
 //        HEADING_STORED:         CLAIM_C3B, CLAIM_C4, CLAIM_C5, CLAIM_C16, CLAIM_C10
 //        HEADING_LOGGED:         CLAIM_C6
-//        HEADING_PROCESSORS:     PROCESSORS_INTRO, CONFIRMED.map(, NOT_CONFIRMED_POINTER
-//        HEADING_COOKIES:        CLAIM_C7, NOT_CONFIRMED_POINTER
+//        HEADING_PROCESSORS:     PROCESSORS_INTRO, PROCESSOR_FACTS.map(, NOT_CONFIRMED_POINTER
+//        HEADING_COOKIES:        CLAIM_C7, COOKIE_FACTS.map(
 //        HEADING_CONTROLS:       CLAIM_C9
 //        HEADING_DEMO:           CLAIM_C8
 //        HEADING_NOT_CONFIRMED:  OPEN.map(
-//      so PROCESSORS_INTRO is the first thing in its section, NOT_CONFIRMED_POINTER is the last thing in each of its two sections, it occurs exactly
-//      twice in the whole page and PROCESSORS_INTRO exactly once. Every exported string constant of messages.ts is rendered as {NAME}, except SEVEN:
+//      so PROCESSORS_INTRO is the first thing in its section, NOT_CONFIRMED_POINTER is the last thing in its section, it occurs exactly
+//      once in the whole page (CR-13) and PROCESSORS_INTRO exactly once. Every exported string constant of messages.ts is rendered as {NAME}, except SEVEN:
 //      CV_INFO_LINE, AD_INFO_LINE, CV_TICK and CV_TICK_NEEDED (the notices and the tick at the buttons), LINK_PRIVACY (the footer link on the first
 //      screen), LINK_PRIVACY_NOTICE (the link text in the two notices) and PRIVACY_DESCRIPTION (used in the metadata, checked below). The metadata is `title: PRIVACY_TITLE` and `description: PRIVACY_DESCRIPTION`.
 //      EC-3b: the two notices at the check button (CHECK_INFO_LINE, CHECK_TICK_NEEDED) are exempt too, and CLAIM_C17 is rendered after CLAIM_C15: 38 string constants - 9 exempt = 29 rendered = 14 claims + 8 headings + 5 labels + 2.
@@ -51,6 +52,8 @@ import * as messages from "@/lib/privacy/messages";
 //
 //  ST-8 (hand-updated with the owner's approval): CLAIM_C18 (the Light/Dark choice kept in this browser) is rendered under HEADING_STORED after
 //  CLAIM_C16: 39 string constants - 9 exempt = 30 rendered.
+//  CR-13: each confirmed fact is under one topic: COOKIE_FACTS (the ids facts.ts names) under HEADING_COOKIES, PROCESSOR_FACTS (all others) under
+//  HEADING_PROCESSORS.
 //  CR-12: CLAIM_C13 (the CV bullets) is rendered under HEADING_LEAVES after CLAIM_C17: 40 string constants - 9 exempt = 31 rendered.
 //  CR-12 B2: BULLETS_TICK_NEEDED (shown beside the bullets button) is exempt too: 41 string constants - 10 exempt = 31 rendered.
 //
@@ -73,8 +76,8 @@ const TOKENS_UNDER: Record<string, string[]> = {
   HEADING_LEAVES: ["CLAIM_C1", "CLAIM_C2", "CLAIM_C3A", "CLAIM_C15", "CLAIM_C17", "CLAIM_C13"],
   HEADING_STORED: ["CLAIM_C3B", "CLAIM_C4", "CLAIM_C5", "CLAIM_C16", "CLAIM_C18", "CLAIM_C10"],
   HEADING_LOGGED: ["CLAIM_C6"],
-  HEADING_PROCESSORS: ["PROCESSORS_INTRO", "CONFIRMED.map(", "NOT_CONFIRMED_POINTER"],
-  HEADING_COOKIES: ["CLAIM_C7", "NOT_CONFIRMED_POINTER"],
+  HEADING_PROCESSORS: ["PROCESSORS_INTRO", "PROCESSOR_FACTS.map(", "NOT_CONFIRMED_POINTER"],
+  HEADING_COOKIES: ["CLAIM_C7", "COOKIE_FACTS.map("],
   HEADING_CONTROLS: ["CLAIM_C9"],
   HEADING_DEMO: ["CLAIM_C8"],
   HEADING_NOT_CONFIRMED: ["OPEN.map("],
@@ -89,10 +92,10 @@ describe("the /privacy page (PLAN-9.3 sections 6 and 9; A8, A10, A13)", () => {
 
     for (const [i, h] of HEADINGS.entries()) {
       const segment = src.slice(at[i], i + 1 < HEADINGS.length ? at[i + 1] : src.length);
-      const tokens = [...segment.matchAll(/\{(CLAIM_[A-Z0-9]+|PROCESSORS_INTRO|NOT_CONFIRMED_POINTER|CONFIRMED\.map\(|OPEN\.map\()/g)].map((m) => m[1].replace(/\($/, "("));
+      const tokens = [...segment.matchAll(/\{(CLAIM_[A-Z0-9]+|PROCESSORS_INTRO|NOT_CONFIRMED_POINTER|PROCESSOR_FACTS\.map\(|COOKIE_FACTS\.map\(|OPEN\.map\()/g)].map((m) => m[1].replace(/\($/, "("));
       expect(tokens, `tokens under ${h}, in order`).toEqual(TOKENS_UNDER[h]);
     }
-    expect(src.split("{NOT_CONFIRMED_POINTER}").length - 1, "the pointer occurs exactly twice").toBe(2);
+    expect(src.split("{NOT_CONFIRMED_POINTER}").length - 1, "the pointer occurs exactly once").toBe(1);
     expect(src.split("{PROCESSORS_INTRO}").length - 1, "the intro occurs exactly once").toBe(1);
     expect(src).toContain('FACTS.filter((f) => f.status === "confirmed")');
     expect(src).toContain('FACTS.filter((f) => f.status === "not-confirmed")');

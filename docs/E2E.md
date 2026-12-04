@@ -49,7 +49,7 @@ Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked
 |---|---|---|
 | Before you start: preview and live site, Vercel sign-in | needs the owner's eyes | |
 | A1 the footer link opens the privacy page, no server call | automated | |
-| A2 the eight headings and the five "not confirmed" sentences | automated | how quotations and their sources look |
+| A2 the eight headings, the one "not confirmed" sentence (CR-13) and the four quotations | automated | how quotations and their sources look |
 | A3 no Impressum, email or phone on the privacy page | automated | a postal address |
 | A4 the notice link opens a new tab, the CV text stays | automated | |
 | B1 the notice and the unticked box | automated | their order on screen (a unit test reads it from the code) |
@@ -72,6 +72,6 @@ Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked
 | G2 the demo offers no saving and no CV or ad box | automated | |
 | G3 untick, open an ad, tick again | automated | that the levels change |
 | Sign-off row "red text in the Console tab" | automated | |
-| I the privacy gate | needs the owner's eyes | it fails today on purpose (facts not confirmed, wording not approved) |
+| I the privacy gate | needs the owner's eyes | it fails today on purpose, naming only fact U3b (CR-13); the wording check passes |
 
 Section H lists what cannot be checked by hand; it is covered by unit tests, not here.

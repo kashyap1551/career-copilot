@@ -123,9 +123,10 @@ export const LINK_PRIVACY = "Privacy";
 export const PROCESSORS_INTRO =
   "We use two services that handle your text. Groq runs the AI service that reads it. Vercel hosts our server, which receives it first.";
 
-// Last line under HEADING_PROCESSORS and under HEADING_COOKIES: points to the not-confirmed list at the end of the page.
+// Last line under HEADING_PROCESSORS: points to the not-confirmed list at the end of the page. CR-13 (approved by the owner on 2026-12-04): one fact is
+// open (U3b), so the sentence is singular and no longer stands under HEADING_COOKIES. If the number of open facts changes, this sentence changes too.
 export const NOT_CONFIRMED_POINTER =
-  "Some facts about these services are not confirmed yet. They are listed under 'Not confirmed yet' at the end of this page.";
+  "One fact about these services is not confirmed yet. It is listed under 'Not confirmed yet' at the end of this page.";
 
 // ---- the consent stage (stage 2.4) ------------------------------------------------------------------------------------------------------------
 

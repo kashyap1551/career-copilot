@@ -683,6 +683,10 @@ Step 8.3's own sentences, which reach this product for the first time and were n
 - `app/api/bullets/route.ts`: the "Send JSON like" sentence of a refused request (the page never sends such a request).
 - `lib/schemas/bullets.ts`: the refusal sentences of a request with wrong fields or limits (the page never sends such a request).
 
+From CR-13 (2026-12-04): APPROVED (2026-12-04) by the owner in chat, so not DRAFT:
+- `lib/privacy/facts.ts`, PRIVACY: the words, sources and dates of facts U1, U3, U4b, U5 and U6 (confirmed) and the words of U3b (new, not confirmed).
+- `lib/privacy/messages.ts`, PRIVACY: `NOT_CONFIRMED_POINTER` (changed: singular, one open fact; shown only under "Who processes your text").
+
 A new or changed sentence is DRAFT again until the owner approves it, and is added to this list. Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). `WORDING_APPROVED_ON` is 2026-12-04 and is the date of the /privacy page's approval.
 
 APPROVED by the owner on 2026-12-04 with the /privacy page (CR-10), so no longer DRAFT: every word of `lib/privacy/messages.ts` and `lib/privacy/facts.ts` that /privacy shows, among them `CLAIM_C3B`, `CLAIM_C4`, `CLAIM_C16`, `CLAIM_C17` and `PROCESSORS_INTRO`.
