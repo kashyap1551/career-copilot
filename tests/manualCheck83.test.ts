@@ -7,6 +7,7 @@ import * as access from "@/lib/ai/accessMessages";
 import { toReadError } from "@/lib/ai/errors";
 import { chooseBulletPairs, MAX_PAIRS } from "@/lib/engine/bulletPairs";
 import { evalCvs, profileFromKey } from "@/lib/engine/evalBulletsProfile";
+import * as privacy from "@/lib/privacy/messages";
 import { skills } from "@/lib/vocab";
 import * as messages from "@/lib/saved/messages";
 
@@ -17,6 +18,8 @@ import * as messages from "@/lib/saved/messages";
 //  (ii)  the D2 sentence stands in the first 12 lines;
 //  (iii) no access code, key or token, and no "x-access-code" with a value;
 //  (iv)  the pairs the doc lists equal chooseBulletPairs on the profile built from the key of the invented CV (cv-6-product) for the job kestrel-product-owner;
+// CR-12 (the doc updated to today's page): the texts may also be constants of lib/privacy/messages.ts (the tick, its message, the privacy link), and the preview
+// is the one of branch step-cv-bullets (M8).
 //  and the material the doc carries is the fixture's: the CV word for word, the requirement sentences of AD A word for word, AD B meeting nothing of the CV.
 
 afterEach(() => vi.restoreAllMocks());
@@ -47,6 +50,7 @@ describe("M1: the on-screen texts the doc quotes are the constants of the code",
     const allowed = new Set<string>([
       ...stringExports(messages),
       ...stringExports(access),
+      ...stringExports(privacy), // CR-12
       messages.bulletsNotice(MAX_PAIRS),
       messages.droppedLine(1),
       messages.droppedLine(2),
@@ -80,6 +84,9 @@ describe("M1: the on-screen texts the doc quotes are the constants of the code",
       access.WRONG_CODE_MESSAGE,
       access.CODE_KEPT_MESSAGE,
       access.CODE_FORGOTTEN_MESSAGE,
+      privacy.CV_TICK, // CR-12: the tick of the CV box, which the bullets button waits for
+      privacy.BULLETS_TICK_NEEDED, // CR-12
+      privacy.LINK_PRIVACY_NOTICE, // CR-12
     ];
     for (const n of needed) expect(quoted, `the doc must quote: ${n}`).toContain(n);
   });
@@ -269,5 +276,16 @@ describe("M7: the request names and the Network list (stage 7b)", () => {
     const end = docLines.findIndex((l, i) => i > start && /^## /.test(l));
     const section = docLines.slice(start, end).join("\n");
     expect(section).toMatch(/In an Expect line, `Text:` before words in backticks means those exact words appear on the page\./);
+  });
+});
+
+describe("M8: the doc is about today's page (CR-12)", () => {
+  it("M8a: the preview is the one of branch step-cv-bullets, and the old branch is not offered as an address", () => {
+    expect(doc).toContain("branch `step-cv-bullets`");
+    expect(doc).not.toContain("branch `step-8.3`");
+  });
+  it("M8b: step 6 tries the press without the tick first, and step 17 expects no `check` request", () => {
+    expect(stepText(6)).toContain(privacy.BULLETS_TICK_NEEDED);
+    expect(stepText(17).replace(/\s+/g, " ")).toMatch(/`check`: \*\*0\*\* lines/);
   });
 });

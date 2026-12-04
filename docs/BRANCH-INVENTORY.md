@@ -4,6 +4,8 @@ Written in night round CR-N2 (2026-12-04). **Nothing was merged.** Method: `git 
 
 **Update (CR-9, 2026-12-04):** step-7.3, step-8.1 and step-8.2 are merged into step-roadmap-analytics, which starts from step-night-fixes; step-8.3 is not. The night plan drafts are now docs/PLAN-8.1-NIGHT.md and docs/PLAN-8.2-NIGHT.md. The text below is as written before the merge.
 
+**Update (CR-12, 2026-12-04):** step-8.3 (acc97fd) is merged into step-cv-bullets, which starts from main (e7ae6fd; PR #2 is merged). With that, every step of the chain below has been brought in; step-cv-bullets is not merged into main. Conflicts were in three files only: app/accessFetch.ts, lib/ai/errors.ts and app/page.tsx.
+
 ## Summary
 
 - **Five branches hold nothing that step-every-cv lacks:** step-7.1, step-9.1, step-9.3, step-fit-levels, integration-check.

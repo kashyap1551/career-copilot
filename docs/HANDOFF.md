@@ -1,4 +1,14 @@
-## START HERE (next chat, written 2026-12-04, after CR-11)
+## START HERE (next chat, written 2026-12-04, after CR-12)
+
+- **Branch:** step-cv-bullets, from main (e7ae6fd: everything up to the roadmap report, the timeline and the analytics is live). It merges step-8.3 (acc97fd): the CV bullets and the new AI route /api/bullets. It is NOT merged into main. A push of it makes a Vercel preview.
+- **What changed on the way in:** the bullets button waits for the same tick as the check, with the notice and the privacy link; the block has the ST-8 look; the bullets on screen go when the check's answers go (new ad or CV, saved profile, delete everything); /privacy says what the bullets send. The demo has no bullets block (8.3 has no prepared bullets).
+- **Pins, unchanged:** ad 85357f8fac (3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c, READING_VERSION "3", check d8d0785f78 (3,883), every-CV fingerprint c0f9620f98, bullets 5e3da9fa30 (3,011). No AI call was made in CR-12.
+- **Do not merge into main before the owner has approved the DRAFT words** (docs/PLAN-EVERY-CV.md, "From CR-12"): three of them are on /privacy. WORDING_APPROVED_ON still says 2026-12-04, and the gate test F4 does not notice drafts.
+- **Next, the owner:** approve or change the DRAFT words; run docs/MANUAL-CHECK-8.3.md on the preview of step-cv-bullets (5 AI calls); then say whether it merges.
+- **Open product points (not changed in CR-12):** (1) the tick's own words (`CV_TICK`) do not name the bullets; docs/PLAN-9.3.md section 4 had suggested adding them at this merge. (2) The bullets use requirements the skill list or a same-name skill marks met, not those the AI check judged met, so "nothing to write from" can stand under a report with an AI-judged "met" row. (3) A kept skill that is not in our skill list can now give a bullet pair (same-name match); 8.3's counted run of 2026-11-24 (M1 0, 56 of 61 accepted) was made before such skills existed. The AI text and the checks are the same. (4) 8.3's invented fixtures and its manual check use made-up contact details other than the three reserved fakes; they were left as measured.
+- **Still open from before:** the manual checks 7.3, 8.1 and 8.2; on the live site F1, F2 and B8 of docs/MANUAL-CHECK-9.3.md; the five privacy facts (F3); sentences counted piece by piece in the box and report (EC-11c).
+
+## Before CR-12 (written 2026-12-04, after CR-11)
 
 - **Branch:** step-roadmap-analytics (from step-night-fixes). It brings in step-7.3 (dated timeline), step-8.1 (roadmap report) and step-8.2 (analytics), all plain code, in the ST-8 look, and shows them in the demo. step-8.3 (CV bullets, new AI route) is NOT in. It is not merged into main: PR #2 is open as a draft.
 - **CR-11 (2026-12-04):** the owner approved all DRAFT words up to here, with 4 fixes (docs/DECISIONS.md; the list in docs/PLAN-EVERY-CV.md). PR #1 is merged (main bf52f3b) and live, and main is merged into this branch.

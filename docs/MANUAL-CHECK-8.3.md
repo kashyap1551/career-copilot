@@ -1,5 +1,7 @@
 # Manual check for step 8.3 (CV bullets for the ad on screen)
 
+Updated on 2026-12-04 (CR-12) to today's page: the tick before the bullets button, the new look and the access code box. Not run yet.
+
 For the owner. Plain words, one small action per step. Each step has **Do**, **Expect** and **Send back**. If what you see is not what is written under Expect, stop, write down the step number and what you saw, and send it to the reviewer. Do not try to fix anything. The design is `docs/PLAN-8.3.md` (sections 2, 5 and 12).
 
 Use invented text only: no real CV and no real ad goes into this check (rule D2), and the access code is never pasted anywhere except the app's own code box.
@@ -10,13 +12,15 @@ Every number and sentence under **Expect** was worked out by hand before any run
 
 ## Before you start
 
-- **Which address.** Use the Vercel preview of the branch `step-8.3`, pinned to one commit. In the Vercel dashboard open the project, then **Deployments**, and find the newest deployment of the branch `step-8.3`. Its commit (the short hash next to it) must be the hash the reviewer gave you, and its state must say **Ready** (if it says Building or Queued, wait; if it says Error, stop and tell the reviewer). Open **that deployment's own address** (the one with the commit in it), not an address that moves with the branch. It sits behind the Vercel sign-in.
+- **Which address.** Use the Vercel preview of the branch `step-cv-bullets`, pinned to one commit. In the Vercel dashboard open the project, then **Deployments**, and find the newest deployment of the branch `step-cv-bullets`. Its commit (the short hash next to it) must be the hash the reviewer gave you, and its state must say **Ready** (if it says Building or Queued, wait; if it says Error, stop and tell the reviewer). Open **that deployment's own address** (the one with the commit in it), not an address that moves with the branch. It sits behind the Vercel sign-in.
 - **One window, one address, the whole sitting.** Use **one new private (Incognito) window** in Chrome, and stay on that one address until the end. The browser keeps its storage for each address apart, and a private window forgets everything when you close it.
-- **The access code.** The first AI call asks for it. Type it into the app's **own code box only**, press the button next to it, then press the button you were pressing before. Do not write the code anywhere else and do not send it to anyone, the reviewer included.
+- **The access code.** The first send asks for it: a small box with a field and a button appears next to the button you pressed. Type the code into the app's **own code box only**, press the button next to it, then press the button you were pressing before. Do not write the code anywhere else and do not send it to anyone, the reviewer included.
 - AI calls this check needs: **5**. The CV once, AD A once, AD B once, and the bullets button twice (steps 3, 4, 6, 13 and 16). The free tier of the AI service allows only a limited amount of text a minute, so **wait about a minute between two AI calls**. A call made too soon may answer with the busy line (see the table at the end); that is not a defect, wait and try once more. A press that the server turns away because of the access code (step 11) is **not** an AI call.
 - **A note on the Expect lines.** In an Expect line, `Text:` before words in backticks means those exact words appear on the page.
 - **Developer tools:** Cmd+Option+I. The **Network** tab is the list of every request the page sends. Its **Fetch/XHR** button filters the list to the page's own requests; you only count lines, you never open a line.
-- **What this block is.** Under the report of the ad on screen, a block called `CV bullets for this ad`. It starts **closed**: one button and one sentence. Pressing the button sends the ad's requirement sentences and up to 5 lines of your CV to the AI, which writes one short bullet for each. The app then **checks** every bullet by plain code against the CV line it came from, and **drops** (throws away, never repairs) a bullet that the checks do not accept. At most 3 bullets are shown.
+- **The tick.** One tick box stands in the CV box, above `Send for reading`. It is kept for this tab. The bullets button, like the check button, sends nothing while it is unticked.
+- **What this block is.** Under the report of the ad on screen and above `What the AI read`, a block for CV bullets. It starts **closed**: one sentence with a link to the privacy page, and one filled button under it. Pressing the button sends the ad's requirement sentences and up to 5 lines of your CV to the AI, which writes one short bullet for each. The app then **checks** every bullet by plain code against the CV line it came from, and **drops** (throws away, never repairs) a bullet that the checks do not accept. At most 3 bullets are shown.
+- **The other AI button.** The report may also show a button that begins `Check` and ends `against my CV lines`. **Do not press it in this check**: it is a different AI call.
 - **Words you will meet.**
   - **Pair:** one requirement of the ad together with the one CV line that shows you meet it. The app asks the AI for one bullet per pair, 5 pairs at most.
   - **Source line:** the line of your CV a bullet was built from, shown under the bullet as `from your CV line N` with the line's words.
@@ -115,7 +119,7 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
 
 1. **Open the preview and set up the Network list.**
    **Do:** open the pinned preview address in a **new private window**. Open the developer tools (Cmd+Option+I), go to the **Network** tab, tick **Preserve log** (a reload empties the list otherwise), click the **Fetch/XHR** button, and press the clear button so the list is empty.
-   **Expect:** the page loads with a box for the CV and no bullets block. The Network list is empty.
+   **Expect:** the page loads with a top bar, the box for your CV and the box for a job ad, and no bullets block. The Network list is empty.
    **Send back:** "passed", or what you see.
 
 2. **Choose the CV file.**
@@ -123,29 +127,29 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
    **Expect:** the 12 lines of the CV are shown, numbered 1 to 12, and line 2 reads `[email removed] | [phone removed]`. Nothing is sent yet: the Network list stays empty.
    **Send back:** "passed", or what you see.
 
-3. **The access code box, then the CV read (AI call 1 of 5).**
-   **Do:** press **Send for reading**. The access code box opens. Type the access code into **that box only** and press the button next to it, then press **Send for reading** again. Wait for the answer.
-   **Expect:** after the first press the box shows Text: `Enter the access code you were given, then press the button again.` and a field with the label Text: `Access code` and a button Text: `Use this code`. After the code, the box shows Text: `Access code kept in this tab until you close it.` After the second press the page shows **Reading…** and then the confirm screen with the skills the AI found in your CV. Keep every skill ticked; add nothing; do **not** press **Save on this device**. (A line in the Network list with status 401 after the first press is expected: the server turned it away for want of a code, and it was **not** an AI call.)
+3. **The tick, the access code box, then the CV read (AI call 1 of 5).**
+   **Do:** tick the box Text: `I have read this, and I am sending my own text to be read by an AI service.` and press **Send for reading**. The access code box opens. Type the access code into **that box only** and press the button next to it, then press **Send for reading** again. Wait for the answer.
+   **Expect:** after the first press the box shows Text: `Enter the access code you were given, then press the button again.` and a field with the label Text: `Access code` and a button Text: `Use this code`. After the code, the box shows Text: `Access code kept in this tab until you close it.` After the second press the page shows **Reading…** and then **Confirm your profile** with the skills the AI found in your CV. Tick **every** skill, also the ones under `From your wording, keep only if true` (they start unticked; this CV is invented, and the bullets are built from the ticked skills). Add nothing; do **not** press **Save on this device**. (A line in the Network list with status 401 after the first press is expected: the server turned it away for want of a code, and it was **not** an AI call.)
    **Send back:** "passed", or what you see. Never the code.
 
 4. **Paste AD A and read it (AI call 2 of 5; wait about a minute after step 3).**
-   **Do:** paste AD A into the box for an ad and press **Read this ad**. Wait for the answer.
+   **Do:** paste AD A into the box for an ad and press **Read this ad**. Wait for the answer. Do **not** press a button that ends `against my CV lines`.
    **Expect:** the report of the ad appears with its requirements, and under it the bullets block. Look at the report: next to each requirement you meet it names the evidence line of your CV. Write down the evidence line number for the user-stories, backlog and stakeholders requirements; you compare them with the bullets in step 8.
    **Send back:** "passed", or what you see, and the three evidence line numbers.
 
-5. **The closed block, before any click.**
-   **Do:** look under the report. Do not press the bullets button yet, and leave the Network list as it is.
-   **Expect:** the closed block and nothing else of it: a button Text: `Write CV bullets for this ad` and, under it, one sentence, Text: `This sends the ad's requirement lines and up to 5 lines of your own CV to the AI service (Groq). We store nothing and do not log the text.` No bullet is on screen. No line whose name holds `bullets` exists yet in the Network list (the list still holds the lines of steps 3 and 4).
-   **Send back:** the two on-screen texts as you see them, and "passed" or what differs.
+5. **The closed block, before any press of its button.**
+   **Do:** look under the report. Do not press the bullets button yet, and leave the Network list as it is. Then press the link under the sentence; it opens a new tab. In that tab, under `What leaves your browser, and when`, find the paragraph that starts `'Write CV bullets for this ad' sends`, read it, and close that tab.
+   **Expect:** the closed block and nothing else of it: one sentence, Text: `This sends the ad's requirement lines and up to 5 lines of your own CV to the AI service (Groq). We store nothing and do not log the text.` with a link Text: `Open the privacy page in a new tab`, and under them a filled button Text: `Write CV bullets for this ad`. No bullet is on screen. The new tab shows the privacy page, and your first tab is as you left it. No line whose name holds `bullets` exists yet in the Network list (the list still holds the lines of steps 3 and 4).
+   **Send back:** the on-screen texts as you see them, "passed" or what differs, and whether the privacy paragraph is true and in words you approve (it is a draft).
 
-6. **Press once: the waiting text, the disabled button, and the count of requests (AI call 3 of 5; wait about a minute after step 4).**
-   **Do:** press `Write CV bullets for this ad` once. At once press the same button **two or three more times** while it still says it is working. Wait for the answer.
-   **Expect:** right after the first press the button reads Text: `Writing bullets...` and is greyed out; the extra clicks do nothing. In the Network list, **filter the names by typing `bullets`**: **exactly one request** whose name holds `bullets`, however often you clicked. Count lines only.
-   **Send back:** the number of `bullets` requests (expected: 1), and "passed" or what you see.
+6. **The tick, then press once: the waiting text, the disabled button, and the count of requests (AI call 3 of 5; wait about a minute after step 4).**
+   **Do:** in the CV box at the top, **untick** the box. Go back down and press `Write CV bullets for this ad` once. Look. Then tick the box again, and press the bullets button once. At once press the same button **two or three more times** while it still says it is working. Wait for the answer.
+   **Expect:** the press without the tick shows Text: `Tick the box before you write the bullets.` above the sentence, and **no** line whose name holds `bullets` appears in the Network list. After the tick, right after the press the button reads Text: `Writing bullets...` and is greyed out; the extra clicks do nothing. In the Network list, **filter the names by typing `bullets`**: **exactly one request** whose name holds `bullets`, however often you clicked. Count lines only.
+   **Send back:** the message after the press without the tick as you see it, the number of `bullets` requests (expected: 1), and "passed" or what you see.
 
 7. **The result.**
    **Do:** look at the block when it opens.
-   **Expect:** a framed block with the title Text: `CV bullets for this ad` and a button Text: `Hide the bullets`; under them the sentence Text: `Each bullet is built from the words of the CV line shown under it. Read each one before you use it.` Then **1 to 3 bullets**, each followed by a quieter line `from your CV line N: "..."` that holds the source line's words (when a bullet is the same as its source line, the line is shown **once**, as `from your CV line N` alone: that is right). Five pairs were asked and at most 3 bullets are shown. If the checks dropped a bullet, one sentence says so: for one, Text: `1 bullet was dropped by the checks: it did not stay close enough to your CV line.` and for two or more, Text: `2 bullets were dropped by the checks: they did not stay close enough to your CV line.` (with the number that applies). Bullets that were only left out because the block shows 3 at most are **not** counted as dropped. Last, a button Text: `Copy bullets as text`. If no bullet passed, you see instead Text: `No bullet passed the checks, so none is shown. You can try again, or use your CV lines as they are.` which is a valid outcome (see the table at the end): then press the bullets button once more (a sixth AI call, after a minute) and carry on with what you get.
+   **Expect:** a button Text: `Hide the bullets` and under it a card with the title Text: `CV bullets for this ad` and the sentence Text: `Each bullet is built from the words of the CV line shown under it. Read each one before you use it.` Then **1 to 3 bullets**, each followed by a quieter line `from your CV line N: "..."` that holds the source line's words (when a bullet is the same as its source line, the line is shown **once**, as `from your CV line N` alone: that is right). Five pairs were asked and at most 3 bullets are shown. If the checks dropped a bullet, one sentence says so: for one, Text: `1 bullet was dropped by the checks: it did not stay close enough to your CV line.` and for two or more, Text: `2 bullets were dropped by the checks: they did not stay close enough to your CV line.` (with the number that applies). Bullets that were only left out because the block shows 3 at most are **not** counted as dropped. Last, a button Text: `Copy bullets as text`. If no bullet passed, you see instead Text: `No bullet passed the checks, so none is shown. You can try again, or use your CV lines as they are.` which is a valid outcome (see the table at the end): then press the bullets button once more (a sixth AI call, after a minute) and carry on with what you get.
    **Send back:** the on-screen words of the title line, the sentence under it, each bullet with its source line, and the dropped sentence if there is one.
 
 8. **Read each bullet next to its source line.**
@@ -165,17 +169,17 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
 
 10. **Hide the bullets.**
     **Do:** press `Hide the bullets`. Do not clear the Network list.
-    **Expect:** the bullets disappear and the block is closed again: the button Text: `Write CV bullets for this ad` and the same notice sentence as in step 5. The number of `bullets` requests is still the same as in step 6 (Hiding sends nothing).
+    **Expect:** the card disappears and the block is closed again: the same sentence and link as in step 5, and the button Text: `Write CV bullets for this ad`. The number of `bullets` requests is still the same as in step 6 (Hiding sends nothing).
     **Send back:** "passed", or what you see.
 
 11. **A wrong access code (no AI call is made).**
-    **Do:** near the **Read this ad** button press the button Text: `Forget the code`. Then press `Write CV bullets for this ad`. The access code box opens in the bullets block. Type the words `this is wrong on purpose` into it, press `Use this code`, and press the bullets button again. Then type the **real** access code into the same box, press `Use this code`, and **do not** press the bullets button again yet.
+    **Do:** near the **Read this ad** button press the button Text: `Forget the code`. Then press `Write CV bullets for this ad`. The access code box opens in the bullets block. Type the words `this is wrong on purpose` into it, press `Use this code`, and press the bullets button again (keep the CV box's tick ticked all through this step). Then type the **real** access code into the same box, press `Use this code`, and **do not** press the bullets button again yet.
     **Expect:** after "Forget the code" the page says Text: `The access code was forgotten.` After the first press of the bullets button the box shows Text: `Enter the access code you were given, then press the button again.` After the wrong words the box shows Text: `That access code was not accepted. Check it and try again.` **Nothing else is lost:** the CV, the confirm screen, the report of AD A and the closed bullets block are all still there, and no bullet is shown. After the real code the box shows Text: `Access code kept in this tab until you close it.` In the Network list the `bullets` requests that were turned away show status 401; they made no AI call.
     **Send back:** "passed", or what you see (the words the box showed, never the code).
 
 12. **The offline test.**
     **Do:** in the **Network** tab open the throttling list (it says **No throttling**) and choose **Offline**. Press `Write CV bullets for this ad`. Then set the list back to **No throttling**.
-    **Expect:** the block shows one plain line, Text: `Could not reach the server. Check your connection and try again.` The button is still there, no bullet is shown, and nothing else on the page changed. No AI call was made. (A red failed line in the Network list is expected.)
+    **Expect:** the block shows one plain line in a red box, Text: `Could not reach the server. Check your connection and try again.` The button is still there, no bullet is shown, and nothing else on the page changed. No AI call was made. (A red failed line in the Network list is expected.)
     **Send back:** "passed", or what you see.
 
 13. **Press again, online (AI call 4 of 5; wait about a minute after step 6).**
@@ -184,28 +188,28 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
     **Send back:** the four answers for each bullet, and any finding in full.
 
 14. **The words guard.**
-    **Do:** with the bullets showing, look through everything **inside the framed block** (the title, the sentences, the bullets, the buttons) for these words: ready, tailored, improve, boost, optimise (and the American spelling optimize). Use Cmd+F if you like, and look only at highlights inside the frame.
+    **Do:** with the bullets showing, look through everything in the bullets block (the `Hide the bullets` button and the card: the title, the sentences, the bullets, the buttons) for these words: ready, tailored, improve, boost, optimise (and the American spelling optimize). Use Cmd+F if you like, and look only at highlights inside the block.
     **Expect:** none of them appears anywhere in the block. (They may appear in a bullet only if the CV line itself holds that word; none of the CV lines above does.)
     **Send back:** "passed", or the word and where you saw it.
 
-15. **A narrow window.**
-    **Do:** open the device toolbar of the developer tools (Cmd+Shift+M) and choose a width of about 375 px (a phone). Look at the block, especially the source line of the longest CV line (line 9).
-    **Expect:** every line wraps inside the page: no sideways scrolling, no text cut off, and the buttons stay inside the frame. Then close the device toolbar.
+15. **A narrow window, and dark.**
+    **Do:** open the device toolbar of the developer tools (Cmd+Shift+M) and choose a width of about 375 px (a phone). Look at the block, especially the source line of the longest CV line (line 9). Then in the top bar choose **Dark** (on a narrow window it is one control, `Colour theme`), look at the block once more, and choose **System** again.
+    **Expect:** every line wraps inside the page: no sideways scrolling, no text cut off, and the buttons stay inside the card. In dark, every line of the block is easy to read. Then close the device toolbar.
     **Send back:** "passed", or what you see and which line.
 
 16. **Switch to AD B: nothing to write from (AI call 5 of 5; wait about a minute after step 13).**
     **Do:** clear the ad box, paste AD B, and press **Read this ad**.
-    **Expect:** the report of AD B shows, and the old bullets are **gone**: where the block was there is one sentence, Text: `No requirement of this ad is met by a line of your CV, so there is nothing to write from.` and no button. (The AI could in theory find a requirement your CV meets in this ad; if you see the closed block instead, send back the report's list of requirements.)
+    **Expect:** the report of AD B shows (do not press a button that ends `against my CV lines`), and the old bullets are **gone**: where the block was there is one sentence, Text: `No requirement of this ad is met by a line of your CV, so there is nothing to write from.` and no button. (The AI could in theory find a requirement your CV meets in this ad; if you see the closed block instead, send back the report's list of requirements.)
     **Send back:** "passed", or what you see.
 
 17. **Count the requests.**
     **Do:** look at the **Network** list (Fetch/XHR, with **Preserve log** on since step 1; nothing has been cleared since). Make sure the name filter box is empty, then count the lines by name. The names are `bullets`, `check`, `cv` and `read`.
-    **Expect:** the list holds every request since step 1. `cv`: **2** lines: status 401 (step 3, first press, no code kept yet), status 200 (step 3, second press). `read`: **2** lines, both 200 (steps 4 and 16). `check`: **0** lines (this check never presses the check button). `bullets`: **5** lines: 200 twice (steps 6 and 13), 401 twice (step 11: the press after "Forget the code" and the press after the wrong words), one failed line (step 12, offline; it shows in red). No line for Hide, Copy, the narrow window or the words search. (A 401 line is a request the server turned away for want of a good code; it was not an AI call. The AI calls are the 200 lines: one `cv`, two `read`, two `bullets`.)
-    **Send back:** the counts of `cv`, `read` and `bullets` by status (200, 401, failed).
+    **Expect:** the list holds every request since step 1. `cv`: **2** lines: status 401 (step 3, first press, no code kept yet), status 200 (step 3, second press). `read`: **2** lines, both 200 (steps 4 and 16). `check`: **0** lines (this check never presses the check button). `bullets`: **5** lines: 200 twice (steps 6 and 13), 401 twice (step 11: the press after "Forget the code" and the press after the wrong words), one failed line (step 12, offline; it shows in red). No line for Hide, Copy, the narrow window or the words search. No line either for the press without the tick (step 6) or for the privacy link (step 5). (A 401 line is a request the server turned away for want of a good code; it was not an AI call. The AI calls are the 200 lines: one `cv`, two `read`, two `bullets`.)
+    **Send back:** the counts of `cv`, `read` and `bullets` by status (200, 401, failed), and whether any `check` line is there.
 
-18. **Reload: nothing is kept.**
+18. **Reload: no bullet is kept.**
     **Do:** reload the page (Cmd+R). Then in the developer tools open the **Application** tab and, under **Storage**, expand **IndexedDB** (the database names only). **Do not open Session storage.**
-    **Expect:** the page starts empty: no CV, no ad, no report and no bullets anywhere (nothing about bullets is stored, and you saved nothing in this check). IndexedDB holds no row with any bullet text; it may hold nothing at all.
+    **Expect:** the page starts empty: no CV, no ad, no report and no bullets anywhere (nothing about bullets is stored, and you saved nothing in this check). The CV box's tick may still be ticked, because it is kept for the tab. IndexedDB holds no row with any bullet text; it may hold the app's empty database or nothing at all.
     **Send back:** "passed", or what you see.
 
 19. **The Console.**
@@ -217,6 +221,7 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
 
 | You see | What it means |
 |---|---|
+| Text: `Tick the box before you write the bullets.` | The tick in the CV box is not ticked. Nothing was sent. Tick it and press the button again. |
 | Text: `The AI service is busy right now. Please try again in a minute.` | You made an AI call too soon after another one, and the free tier's limit was reached. Not a defect: wait a minute and press the button once more. |
 | Text: `The AI did not answer in time. Please try again.` | The page gave up after 30 seconds and ignores a late answer. Press the button again after a minute. If it happens twice in a row, send the step number back. |
 | Text: `No bullet passed the checks, so none is shown. You can try again, or use your CV lines as they are.` | A valid outcome, not a bug: the AI's bullets did not stay close enough to your CV lines and every one was dropped. It is the checks working. Press again once if you need bullets for the next steps, and send this back. |
@@ -228,9 +233,10 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
 ## What to send back
 
 - For each step: "passed", or the step number and what you saw instead.
-- The on-screen words of each state you reached: step 5 (the button and the notice), step 7 (the title line, the sentence under it, the dropped sentence), step 9 (the word after the copy), step 11 (what the code box said), step 12 (the offline line), step 16 (the nothing-to-write sentence).
+- The on-screen words of each state you reached: step 5 (the notice, the link and the button), step 6 (the message without the tick), step 7 (the title line, the sentence under it, the dropped sentence), step 9 (the word after the copy), step 11 (what the code box said), step 12 (the offline line), step 16 (the nothing-to-write sentence).
 - The per-bullet answers of step 8 and step 13: for each bullet "yes, yes, no, no" or the answers you gave, with the bullet and its source line word for word whenever any answer is not the expected one. (These are invented lines, so pasting them is fine.)
 - The Network counts of step 6 and step 17 (by name and status).
+- For step 5: your word on the draft privacy paragraph about the bullets.
 - Anything odd, however small: a line that looks wrong, a button that did nothing, a wait of more than a minute.
 
 ## What NOT to send back

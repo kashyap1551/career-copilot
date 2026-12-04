@@ -663,13 +663,25 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-**Nothing is waiting now.** CR-11: EVERY piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
+**Waiting now: only the CR-12 pieces, listed first below.** CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
 1. `CONTACT_REFUSAL` and its copy `CHECK_CONTACT`: now say to take the detail out of the CV text, press 'Send for reading' again, then run the check.
 2. `CHECK_NOT_CHECKED`: now says the requirements are left out of this check (no past tense).
 3. `levelCountLine`: now also says how many of a level's ads are "At best", when there is at least one.
 4. `SEND_JSON`: the example entry is named "CV line 1", not "skill name".
 
 Decisions on the open notes: EC-8 (a) the info line keeps "Long lines are cut short" (no change). EC-8 (b) `INSTRUCTIONS_CHECK` is not changed (today's pin d8d0785f78 stays; the note below names 61d7628d46, the pin of that time). EC-4b (i) and (ii) are fixed by fixes 1 and 2. EC-4b (iii) stays a known limit. The CR-9 "At best" note is fixed by fix 3.
+
+From CR-12 (2026-12-04, step 8.3 brought in as step-cv-bullets): DRAFT, waiting. The three privacy pieces and the tick message were written in CR-12:
+- `lib/privacy/messages.ts`, PRIVACY: `CLAIM_C13` (new; /privacy, under "What leaves your browser, and when").
+- `lib/privacy/messages.ts`, PRIVACY: `CLAIM_C3B` (changed: it now also names the CV bullets; /privacy, under "What is stored, and where").
+- `lib/privacy/messages.ts`, PRIVACY: `CLAIM_C16` (changed: it now also names writing CV bullets; /privacy, under "What is stored, and where").
+- `lib/privacy/messages.ts`: `BULLETS_TICK_NEEDED` (new; the bullets block, after a press with the tick box unticked, app/BulletsView.tsx).
+
+Step 8.3's own sentences, which reach this product for the first time and were never on this list (the owner decided the texts of `bulletsNotice`, `BULLETS_INTRO`, `droppedLine` and `BULLETS_NONE_PASSED` on 2026-11-18, docs/PLAN-8.3.md 0.2):
+- `lib/saved/messages.ts`, the bullets block under the report (app/BulletsView.tsx): `BULLETS_BUTTON_OPEN`, `BULLETS_BUTTON_WAITING`, `BULLETS_BUTTON_CLOSE`, `bulletsNotice`, `BULLETS_TITLE`, `BULLETS_INTRO`, `sourceLine`, `sourceLineOnly`, `droppedLine`, `BULLETS_NONE_PASSED`, `BULLETS_NOTHING_TO_WRITE`, `BULLETS_COPY`, `BULLETS_TIMEOUT_LINE`, `COULD_NOT_REACH_LINE` and `serverErrorLine` (copies of the page's own lines), `BULLETS_FAILED_LINE`.
+- `lib/ai/errors.ts`: the sentence for an unexpected error while writing the bullets, inline in `toReadError` (shown in the bullets block).
+- `app/api/bullets/route.ts`: the "Send JSON like" sentence of a refused request (the page never sends such a request).
+- `lib/schemas/bullets.ts`: the refusal sentences of a request with wrong fields or limits (the page never sends such a request).
 
 A new or changed sentence is DRAFT again until the owner approves it, and is added to this list. Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). `WORDING_APPROVED_ON` is 2026-12-04 and is the date of the /privacy page's approval.
 
