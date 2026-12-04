@@ -162,7 +162,7 @@ The page now says what was seen, including what is not said. With no point open,
 - The live page still asks visitors to use a made-up CV only, and reading your own text needs an access code [app/CvBox.tsx; docs/PLAN-ACCESS-CODE.md].
 - On the live site, three steps of the privacy check are still to do (F1, F2 and B8) [docs/MANUAL-CHECK-9.3; HANDOFF].
 - The analytics were not looked at by hand at phone width; the browser tests do run them at phone size [docs/MANUAL-CHECK-8.2; docs/E2E.md].
-- CV bullets use requirements marked met by the skill list or a same-name skill, not those only the AI check judged met [HANDOFF].
+- CV bullets from requirements only the AI check judged met are built on a branch (cr-17-bullets-ai-met): not merged, not yet run with the real AI, and the counted bullet run of 2026-11-24 never saw such a case [HANDOFF; docs/PLAN-8.3.md, amendment of 2026-12-05].
 - Not ticked in the sprint plan, although several are partly or wholly built: 6.1b, 6.2, 6.3, 7.2, 7.3, 8.1, 8.2, 8.3, 9.2, 9.3, 9.4 and all of Day 10 [SPRINT].
 - The roadmap report is counted and worded by code; the AI-written sentences planned for it are not built [SPRINT 8.1; docs/BRANCH-INVENTORY.md].
 - **No outside testers yet.** Nothing here says whether people find it useful [SPRINT 10.1].

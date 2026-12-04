@@ -1,4 +1,16 @@
-## START HERE (next chat, written 2026-12-05, after CR-16)
+## START HERE (next chat, written 2026-12-05, after CR-17)
+
+- **Main:** PR #4 (CR-16) is merged; main 31bac8c.
+- **CR-17 (owner's decision of 2026-12-05, no AI call):** the CV bullets may now also use a requirement the AI check judged met, with the CV line the check cited and code verified. The engine's pairs come first; one pair per CV line; at most 5. This closes open product point 2 of CR-12; points 1, 3 and 4 stay. PRIVACY_DESCRIPTION is approved (2026-12-05).
+- **Branch:** cr-17-bullets-ai-met, from main, pushed, NOT merged. Merging needs the owner's go.
+- **Pins, unchanged:** ad 85357f8fac (3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c, READING_VERSION "3", check d8d0785f78 (3,883), every-CV fingerprint c0f9620f98, bullets 5e3da9fa30 (3,011). The bullets' AI text, request body, route and checks are unchanged.
+- **Privacy:** same data flow; no word of /privacy or lib/privacy changed (one code comment updated).
+- **Next:** the reviewer runs docs/MANUAL-CHECK-CR17.md on the preview (at most 5 AI calls, the owner types the code); then the owner says whether it merges.
+- **Known limits:** the check's main cited line only is used (not its extra lines); if that line has a learning marker, or the requirement is over 300 characters, there is still no pair, and the block can say "nothing to write from" under a met row. Seen in the code, older than CR-17, not changed: the engine's pairs are chosen piece by piece, so a sentence the report shows as not fully met can still give a pair for its one met piece.
+- **DRAFT, waiting for the owner:** README.md; the case study is DRAFT. No new or changed user-facing sentence in CR-17.
+- **Left:** as in the CR-16 block below, except the PRIVACY_DESCRIPTION approval and open product point 2. The case study still calls the CR-16 branch unmerged.
+
+## Before CR-17 (written 2026-12-05, after CR-16)
 
 - **Live:** PR #3 is merged; main 789d42b is live, with the CV bullets.
 - **CR-16 (decisions of 2026-12-04, no AI call by Claude Code):** (1) the last two privacy facts, U3b and U4c, are confirmed (observed): 11 confirmed, 0 open, so PRIVACY_GATE=1 F3 and F4 both pass. With no open fact, /privacy shows no "Not confirmed yet" section and no line pointing to it (tests/privacyOpenFacts.test.ts). (2) The manual checks 7.3, 8.1 and 8.2 were run by the reviewer on the live site and passed, with steps done differently (each document, "Run of 2026-12-04"; 11 AI reads; 8.2 step 9 partly, step 12 skipped).

@@ -533,3 +533,13 @@ Log table: 12 rows, NOT RUN YET.
 ## 18. Stages
 
 0. Plan v2 (this document). 1. The verifier: tests first (red), then lib/engine/bulletCheck.ts. 2. Pair choice and the answer check (`bulletPairs`, `bulletsFrom`), with the engine confirmation of P1 to P7 and a vocabulary probe first. 3. The request and answer schemas, the prompt, the request-hash capture, the route with a fake writer. 4. The page block, the messages, the mount. 5. The eval script and its guard tests (no AI call). 6. The deliberate breaks. 7. docs/MANUAL-CHECK-8.3.md. 8. The calibration run and the counted eval: real AI calls, and the owner and the reviewer decide first.
+
+## Amendment 2026-12-05 (CR-17): rows the AI check judged met are candidates
+
+Owner's decision of 2026-12-05. Sections 4 and 10 chose pairs only from requirements the engine marks met from the skill list (later also a same-name skill). Now a requirement the AI check judged met is a candidate too:
+
+- only from answers that belong to the ad and profile on screen (the report's own rule), accepted by the proof of lib/engine/evidenceProof.ts, with the check's own verdict met;
+- the line is the check's main cited line, and it must be the profile's line word for word; a line with a learning marker or already used gives no pair;
+- order: the engine's pairs (musts, then nice-to-haves), then the check's (musts, then nice-to-haves, in the ad's order); one pair for each CV line; at most 5; ids 1..n.
+
+Not changed: the AI instruction text, the request body, the route, the checks on every bullet, the request hash 5e3da9fa30. **The counted run of 2026-11-24 (0.35) was made on engine pairs only.** It never saw a pair from a check row, whose CV line may share fewer words with the ad's requirement; no new run was made.
