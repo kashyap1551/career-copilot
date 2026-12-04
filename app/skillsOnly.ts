@@ -153,6 +153,9 @@ export function noMustHaveJudgeableSentence(n: number): string {
     : `No level can be shown: none of the ad's ${n} must-haves is in our skill list yet, so none could be judged.`;
 }
 
+// How a label starts when the level may be lower than it reads (rule R7 below); the analytics count these ads by it.
+export const AT_BEST_PREFIX = "At best ";
+
 // "Strong (skills only)", "At best Strong (skills only; 1 must-have not judged)", "Stretch (skills only; 2 must-haves judged by AI)", or the
 // "No level (...)" label. `inner` is "skills only" or "judged: skills, ...". Inside the brackets, in this order: the kinds judged, then (rule R5,
 // docs/PLAN-EVERY-CV.md 4.4) how many must-haves were judged by the AI, then how many were not judged at all. Rule R7: when 1 or more must-haves
@@ -173,7 +176,7 @@ export function fitLabelText(
   const noun = (n: number) => (n === 1 ? "must-have" : "must-haves");
   const ai = aiMusts > 0 ? `; ${aiMusts} ${noun(aiMusts)} judged by AI` : "";
   const caveat = unjudgedMusts > 0 ? `; ${unjudgedMusts} ${noun(unjudgedMusts)} not judged` : "";
-  const atBest = unjudgedMusts > 0 && levelName !== "Long shot" ? "At best " : "";
+  const atBest = unjudgedMusts > 0 && levelName !== "Long shot" ? AT_BEST_PREFIX : "";
   return `${atBest}${levelName} (${inner}${ai}${caveat})`;
 }
 

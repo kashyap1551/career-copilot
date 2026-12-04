@@ -100,7 +100,7 @@ export function gapRowText(name: string, note: string, mustAds: number, niceAds:
 export const ALTERNATIVES_NOTE = "A requirement that accepts several skills is counted once for each of them.";
 export const meetEveryLine = (counted: number) =>
   `You meet every requirement we could judge in your ${counted} saved ${noun(counted, "ad", "ads")}.`;
-// Shown when an opened saved profile has no `unlistedKept` field at all: it was saved before unlisted skills were kept. DRAFT: the owner approves it.
+// Shown when an opened saved profile has no `unlistedKept` field at all: it was saved before unlisted skills were kept. Approved by the owner on 2026-12-04 (CR-11).
 export const OLD_PROFILE_NOTE = "This saved profile was saved before unlisted skills were kept. Read your CV again to add them.";
 export const couldNotJudgeLine = (n: number) =>
   n === 1
@@ -131,6 +131,55 @@ export const rankingNoneLine = (otherStrong: boolean) =>
 export const BLOCKED_NONE = "Blocked jobs: none";
 export const blockedCountLine = (n: number) => `Blocked jobs (skills alone can't make these Strong): ${n}`;
 
+// Step 7.3 (docs/PLAN-7.3.md section 1): the timeline. The header and the "none" line are the words of the command-line report
+// (lib/engine/report-text.ts); the framing sentence is the page's own. The `By DATE (...)` lines are the engine's (explainTimelineEntry).
+export const TIMELINE_HEADER = "Timeline from skills in progress:";
+export const TIMELINE_FRAMING = "These counts assume you learn each skill by its expected date.";
+export const TIMELINE_NONE = "Timeline from skills in progress: none.";
+
 export const WHAT_TO_LEARN = "What to learn";
 
 export const ROADMAP_FAILED_LINE = "What to learn could not be worked out.";
+
+// Step 8.1 (docs/PLAN-8.1.md section 1): the words of the roadmap report. The report's other sentences are the box's own constants
+// (alreadyStrongLine, RANKING_HEADER, rankingNoneLine, the blocked and timeline lines) and the engine's sentences, never retyped.
+export const REPORT_BUTTON_OPEN = "Make my roadmap report";
+export const REPORT_BUTTON_CLOSE = "Hide the roadmap report";
+export const REPORT_TITLE = "Your roadmap report";
+export const reportBasisLine = (counted: number) =>
+  `Based on ${counted} saved ${noun(counted, "ad", "ads")} we could judge and the profile in use. Every number was counted by the app from them; none is a prediction.`;
+// The sub line under a ranked skill: how many of the counted ads ask for it (the gap counts of step 7.1). Null when it has no counts.
+export function reportAskedLine(must: number, nice: number, counted: number): string | null {
+  const of = `of your ${counted} saved ${noun(counted, "ad", "ads")}`;
+  if (must > 0 && nice > 0) return `Asked as a must-have in ${must} ${of}, and as a nice-to-have in ${nice}.`;
+  if (must > 0) return `Asked as a must-have in ${must} ${of}.`;
+  if (nice > 0) return `Asked as a nice-to-have in ${nice} ${of}.`;
+  return null;
+}
+export const REPORT_FOOTNOTE =
+  "A skill can be asked in more ads than it unlocks: an ad may need more than one skill, may already be unlocked by a skill higher up this list, or may be held back by something other than skills.";
+export const REPORT_COPY = "Copy report as text";
+export const REPORT_COPIED = "Copied.";
+export const REPORT_COPY_FAILED = "Could not copy. Select the text and copy it by hand.";
+export const REPORT_FAILED_LINE = "The roadmap report could not be worked out.";
+
+// Step 8.2 (docs/PLAN-8.2.md section 2, A1 to A16): the words of the analytics block. The level names are the engine's own (`levelName`), the skill rows
+// are the box's own (`gapRowText`, `learningNote`, `NO_CV_LINE_NOTE`) and the basis, not-counted and several-skills lines are reused; none is retyped.
+export const ANALYTICS_BUTTON_OPEN = "Show my analytics";
+export const ANALYTICS_BUTTON_CLOSE = "Hide the analytics";
+export const ANALYTICS_TITLE = "Your analytics";
+export const LEVELS_TITLE = "Fit levels across your saved ads";
+export const LEVELS_NOTE = "(These are the levels shown on your saved ads, counted against the profile in use.)";
+// `atBest`: how many of those `n` ads read "At best <level>" on the page (a must-have is not judged); named only when there is one.
+export const levelCountLine = (name: string, n: number, counted: number, atBest = 0): string =>
+  `${name}: ${n} of your ${counted} saved ${noun(counted, "ad", "ads")}${atBest > 0 ? ` (${atBest} of them “At best”)` : ""}`;
+export const NO_LEVEL_NAME = "No level";
+export const NO_LEVEL_NOTE = "No level means the app could not judge those ads; the saved ads list says why for each.";
+export const askedTitle = (counted: number): string => `Skills asked across your ${counted} saved ${noun(counted, "ad", "ads")}`;
+export const ON_PROFILE_NOTE = " (on your profile)";
+export const NOT_ON_PROFILE_NOTE = " (not on your profile)";
+export const moreSkillsLine = (n: number): string =>
+  n === 1 ? "1 more skill is asked in your saved ads and is not shown." : `${n} more skills are asked in your saved ads and are not shown.`;
+export const yoursTitle = (counted: number): string => `Skills of yours that are asked for in your ${counted} saved ${noun(counted, "ad", "ads")}`;
+export const yoursNoneLine = (counted: number): string => `${yoursTitle(counted)}: none.`;
+export const ANALYTICS_FAILED_LINE = "The analytics could not be worked out.";

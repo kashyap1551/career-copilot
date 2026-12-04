@@ -1,5 +1,5 @@
 // Step 9.3, stage 2.5 (docs/PLAN-9.3.md section 5, amendment A13): the small pure part of "Delete everything saved on this device", beside the
-// control in app/SavedControls.tsx. The three strings are DRAFT (the owner approves the wording); the two functions decide when the control is shown
+// control in app/SavedControls.tsx. The three strings were approved by the owner on 2026-12-04 (CR-11); the two functions decide when the control is shown
 // and what it may touch. Plain functions, tested without a browser (tests/deleteMyData.test.ts D3, D4).
 
 // Shown after a successful delete (the saved profile and ads are gone, and the tab's access code and tick were forgotten first).

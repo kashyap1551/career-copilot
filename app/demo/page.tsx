@@ -12,10 +12,13 @@ import { openView } from "@/lib/saved/ui";
 import ConfirmBox from "../ConfirmBox";
 import { reportNote } from "../reportText";
 import ReportView from "../ReportView";
+import AnalyticsView from "../AnalyticsView";
 import { roadmapAds, roadmapBoxSafe } from "../roadmap";
+import RoadmapReportView from "../RoadmapReportView";
 import RoadmapView from "../RoadmapView";
 import { openedReadings, reportFor } from "../savedAdRows";
 import { SavedAdsList } from "../SavedControls";
+import { screenOutcomes } from "../screenOutcomes";
 import type { Saved } from "../useSaved";
 
 // Step 9.1 (docs/PLAN-9.1.md): the demo page. An invented person, an invented CV and ten invented ads, all prepared in advance
@@ -84,6 +87,8 @@ export default function DemoPage() {
     [demo],
   );
   const roadmap = useMemo(() => roadmapBoxSafe(built, roadmapAds(opened), skills), [built, opened]);
+  // CR-9: the roadmap report and the analytics of the same ten ads, by the real page's own call. Both stay closed until pressed.
+  const outcomes = useMemo(() => screenOutcomes(built, roadmapAds(opened), skills), [built, opened]);
 
   // Click handler: open one ad from the list. It reads the record from this tab's memory and decides how to show it, as the real page does.
   async function onOpenAd(id: string) {
@@ -133,6 +138,8 @@ export default function DemoPage() {
 
       <SavedAdsList saved={saved} onOpen={onOpenAd} profile={built} skills={skills} readOnly />
       <RoadmapView box={roadmap} />
+      {outcomes.report.kind !== "none" && <RoadmapReportView outcome={outcomes.report} />}
+      {outcomes.report.kind !== "none" && <AnalyticsView outcome={outcomes.analytics} />}
 
       {shown && (
         <ReportView

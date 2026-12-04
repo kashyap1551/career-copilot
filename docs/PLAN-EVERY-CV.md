@@ -663,11 +663,19 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). All of it is DRAFT unless a line says APPROVED. `WORDING_APPROVED_ON` is 2026-12-04 and covers the words the /privacy page shows, no others.
+**Nothing is waiting now.** CR-11: EVERY piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
+1. `CONTACT_REFUSAL` and its copy `CHECK_CONTACT`: now say to take the detail out of the CV text, press 'Send for reading' again, then run the check.
+2. `CHECK_NOT_CHECKED`: now says the requirements are left out of this check (no past tense).
+3. `levelCountLine`: now also says how many of a level's ads are "At best", when there is at least one.
+4. `SEND_JSON`: the example entry is named "CV line 1", not "skill name".
+
+Decisions on the open notes: EC-8 (a) the info line keeps "Long lines are cut short" (no change). EC-8 (b) `INSTRUCTIONS_CHECK` is not changed (today's pin d8d0785f78 stays; the note below names 61d7628d46, the pin of that time). EC-4b (i) and (ii) are fixed by fixes 1 and 2. EC-4b (iii) stays a known limit. The CR-9 "At best" note is fixed by fix 3.
+
+A new or changed sentence is DRAFT again until the owner approves it, and is added to this list. Only the file and the name of each piece of wording are listed (no text is copied here, so this list cannot drift from the code). `WORDING_APPROVED_ON` is 2026-12-04 and is the date of the /privacy page's approval.
 
 APPROVED by the owner on 2026-12-04 with the /privacy page (CR-10), so no longer DRAFT: every word of `lib/privacy/messages.ts` and `lib/privacy/facts.ts` that /privacy shows, among them `CLAIM_C3B`, `CLAIM_C4`, `CLAIM_C16`, `CLAIM_C17` and `PROCESSORS_INTRO`.
 
-From step 9.3, still DRAFT because /privacy does not show them (where each one shows):
+From step 9.3, the words /privacy does not show (APPROVED 2026-12-04, CR-11; where each one shows):
 - `lib/privacy/messages.ts`: `CV_INFO_LINE` (the notice above "Send for reading", app/CvBox.tsx), `CV_TICK` (the words of the tick box, app/CvBox.tsx), `CV_TICK_NEEDED` (beside the CV button when the box is not ticked, app/CvBox.tsx), `AD_INFO_LINE` (the notice above "Read this ad", app/page.tsx), `LINK_PRIVACY_NOTICE` (the link in the three notices: app/CvBox.tsx, app/page.tsx, app/CheckBox.tsx).
 - `app/deleteAll.ts`: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM`, `TAB_ONLY_DONE` (the "delete everything" control on the first screen, app/SavedControls.tsx).
 
@@ -688,24 +696,24 @@ From EC-3b:
 From EC-4a:
 - `lib/cv/checkWording.ts`: `CHECK_BUTTON`, `CHECK_RUNNING`, `CHECK_DONE`, `CHECK_NOT_CHECKED`, `CHECK_NO_ENTRIES`, `CHECK_STALE`, `CHECK_CONTACT` (a copy of `CONTACT_REFUSAL`), `CHECK_UNREACHABLE` and `CHECK_SERVER_ERROR` (copies of the CvBox sentences), `CHECK_BAD_ANSWER`.
 
-From EC-7c (DRAFT):
+From EC-7c:
 - `lib/cv/partMessages.ts`: `tooManyPartsMessage` (a CV that would need more than 10 parts; nothing is sent).
 
-From EC-7 (a long CV read in parts; all DRAFT):
+From EC-7 (a long CV read in parts):
 - `lib/cv/partMessages.ts`: `partProgress` (while reading), `notReadMessage` (lines that were not read), `uncitedIntro` and `UNCITED_HOW` (under the confirm box). `UNCITED_HOW` says a second reading of the same text "normally" gives the same result, because the AI service does not promise it.
 
-From EC-8a (the check reads the CV's own lines; all DRAFT):
-- `lib/privacy/messages.ts`: `CHECK_INFO_LINE` (still DRAFT; `CLAIM_C17` is approved with /privacy) and `CLAIM_C17` (changed: they now say the check sends the lines of the person's CV, each with its line number, the same text that was sent when the CV was read; the cap is 120 CV lines).
+From EC-8a (the check reads the CV's own lines):
+- `lib/privacy/messages.ts`: `CHECK_INFO_LINE` and `CLAIM_C17` (changed: they now say the check sends the lines of the person's CV, each with its line number, the same text that was sent when the CV was read; the cap is 120 CV lines).
 - `lib/cv/checkWording.ts`: `CHECK_NO_ENTRIES` (changed: "There is no CV line to check the rest against.").
-- `app/api/check/route.ts`: `WRONG_FIELDS` (changed: 1 to 120 CV entries, was 60). `SEND_JSON` still says "skill name" in its example: decide at approval.
+- `app/api/check/route.ts`: `WRONG_FIELDS` (changed: 1 to 120 CV entries, was 60). `SEND_JSON` still said "skill name" in its example (fixed by CR-11, fix 4).
 - `lib/engine/evalEveryCvCheckReport.ts` (eval report only, not shown to a person): "no CV line to send", "the cap dropped N CV line(s)".
 - `INSTRUCTIONS_CHECK` is NOT changed (it never calls an entry a skill: it says "a name and the one CV line it was found on"); the check pin 61d7628d46 and the length 2,665 stay.
 
-From EC-8 (two notes for the owner's decision at approval; no text changed):
+From EC-8 (two notes, decided at CR-11, see the top of this list):
 - (a) `CHECK_INFO_LINE` and `CLAIM_C17` say the CV lines are "the same text that was sent when your CV was read", but the AI sees each line cut to 240 characters (`CHECK_MAX_LINE_CHARS`), while the page sends up to 1,000. Decide: say "cut after 240 characters" in both (C17 already says it; the info line only says "Long lines are cut short"), or raise the cut.
 - (b) `INSTRUCTIONS_CHECK` line 16 says "each with a name and the one CV line it was found on". With CV lines as entries that reads slightly off; changing it moves the check pin 61d7628d46, so it waits for a decision.
 
-From EC-4b (no new sentence; notes for the approval):
+From EC-4b (no new sentence; notes, decided at CR-11, see the top of this list):
 - (i) `CHECK_CONTACT` says "Take it out", but a CV line cannot be edited on the confirm screen: decide the wording at approval (for example: untick the skill that has the line, or take the contact detail out of the CV and read it again). D1 pins the copy, so the route's `CONTACT_REFUSAL` and `CHECK_CONTACT` change together.
 - (ii) `CHECK_NOT_CHECKED` is shown before the click too and reads as past tense: decide at approval.
 - (iii) Known limit: a check always takes the first 30 open requirements (musts first); a second click sends the same 30; the rest stay "not judged".
@@ -717,6 +725,13 @@ From ST-8 and ST-8b (the page shell): APPROVED by the owner in chat on 2026-12-0
 - Note for the approval: `DELETE_ALL_DONE`, `TAB_ONLY_CONFIRM` and `TAB_ONLY_DONE` (app/deleteAll.ts) do not name the Light/Dark choice, which that button now removes too (`CLAIM_C18` says so); and `CLAIM_C9` does not name it either. No sentence was changed.
 - Noted before the privacy-page approval (CR-10 approved the page as shown): `CLAIM_C9` does not name the Light/Dark choice. (The delete question and its two answers are covered since ST-8b by `THEME_REMOVED_TOO`.)
 
+From CR-9 (the dated timeline, the roadmap report and the analytics, brought in from step-7.3, 8.1 and 8.2):
+- `lib/saved/messages.ts` (timeline): `TIMELINE_HEADER`, `TIMELINE_FRAMING`, `TIMELINE_NONE`.
+- `lib/engine/explain.ts`: `explainTimelineEntry` (the "By <date> (...)" lines, until now only in the command-line report).
+- `lib/saved/messages.ts` (report): `REPORT_BUTTON_OPEN`, `REPORT_BUTTON_CLOSE`, `REPORT_TITLE`, `reportBasisLine`, `reportAskedLine`, `REPORT_FOOTNOTE`, `REPORT_COPY`, `REPORT_COPIED`, `REPORT_COPY_FAILED`, `REPORT_FAILED_LINE`.
+- `lib/saved/messages.ts` (analytics): `ANALYTICS_BUTTON_OPEN`, `ANALYTICS_BUTTON_CLOSE`, `ANALYTICS_TITLE`, `LEVELS_TITLE`, `LEVELS_NOTE`, `levelCountLine`, `NO_LEVEL_NAME`, `NO_LEVEL_NOTE`, `askedTitle`, `ON_PROFILE_NOTE`, `NOT_ON_PROFILE_NOTE`, `moreSkillsLine`, `yoursTitle`, `yoursNoneLine`, `ANALYTICS_FAILED_LINE`.
+- Note before the approval (the first half is fixed by CR-11, fix 3): the analytics level counts dropped "At best" (an "At best Strong" ad counts under "Strong"), while `LEVELS_NOTE` says these are the levels shown on the saved ads. The report, like the box, still counts an ad sentence read as several pieces piece by piece.
+
 Known limits of the check eval (EC-5):
 - The eval runs the route in this process, so it measures the model's time plus our code, not Vercel's network or time limit; one real click on the deployed site is timed later.
 - The caps of 30 requirements and 120 entries (EC-8a: the entries are CV lines) drop the rest; the report shows, for each pair, how many entries the cap dropped and how many open requirements stay not judged.
@@ -726,4 +741,4 @@ Note: EC-6 (storing answers) must change C4 and C17 (the "not saved" sentence) i
 
 Note: The check call's latency is unmeasured and no route sets `maxDuration`; EC-5 records the elapsed time per call; set `maxDuration` only if the numbers need it.
 
-DRAFT notes from EC-9 (nothing here is approved wording): a sentence read as several requirements is ONE row; its label joins the pieces' skill names with " or " (an "or" sentence) or " and " (any other); the evidence of the pieces that count is written one after the other, separated by " | " (a met "or" sentence shows only the piece that is met; the pieces answered by the check share ONE answer text); the counts sentence names, for an "all" sentence, only the pieces that are not met ("One must-have is missing: Excel and Python"). No other new sentence was added.
+Notes from EC-9 (approved with CR-11): a sentence read as several requirements is ONE row; its label joins the pieces' skill names with " or " (an "or" sentence) or " and " (any other); the evidence of the pieces that count is written one after the other, separated by " | " (a met "or" sentence shows only the piece that is met; the pieces answered by the check share ONE answer text); the counts sentence names, for an "all" sentence, only the pieces that are not met ("One must-have is missing: Excel and Python"). No other new sentence was added.

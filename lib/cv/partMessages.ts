@@ -1,4 +1,4 @@
-// EC-7: the words about reading a long CV in parts. DRAFT wording, all of it: the owner approves it (listed in docs/PLAN-EVERY-CV.md, EC-7).
+// EC-7: the words about reading a long CV in parts. All of it approved by the owner on 2026-12-04 (CR-11; listed in docs/PLAN-EVERY-CV.md, EC-7).
 // Pure text.
 import { MAX_PARTS } from "./parts";
 

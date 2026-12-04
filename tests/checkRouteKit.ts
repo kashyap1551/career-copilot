@@ -72,9 +72,9 @@ export function post(body: unknown, opts: { code?: string | null; raw?: string }
   return new Request("http://localhost/api/check", { method: "POST", headers, body: opts.raw !== undefined ? (opts.raw === "" ? undefined : opts.raw) : JSON.stringify(body) });
 }
 
-export const SEND_JSON = 'Send JSON like { "requirements": ["first requirement"], "entries": [{ "name": "skill name", "text": "the CV line" }] }.';
+export const SEND_JSON = 'Send JSON like { "requirements": ["first requirement"], "entries": [{ "name": "CV line 1", "text": "the CV line" }] }.';
 export const WRONG_FIELDS = "Send 1 to 30 requirements as texts, and 1 to 120 CV entries, each with a name and the CV line text.";
-export const CONTACT_REFUSAL = "Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Take it out and try again.";
+export const CONTACT_REFUSAL = "Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Remove it from your CV text, press 'Send for reading' again, then run the check.";
 export const DENIED = "The access code is missing or wrong.";
 
 export const everythingLogged = (spies: Spies, emitWarning: { mock: { calls: unknown[] } }) => JSON.stringify([...METHODS.map((m) => spies[m].mock.calls), emitWarning.mock.calls]);

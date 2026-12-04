@@ -23,7 +23,10 @@ import ConfirmBox from "./ConfirmBox";
 import AccessBox from "./AccessBox";
 import { postJson } from "./accessFetch";
 import CvBox from "./CvBox";
-import { roadmapAds, roadmapBoxSafe } from "./roadmap";
+import { roadmapAds } from "./roadmap";
+import RoadmapReportView from "./RoadmapReportView";
+import { screenOutcomes } from "./screenOutcomes";
+import AnalyticsView from "./AnalyticsView";
 import RoadmapView from "./RoadmapView";
 import { openedReadings, reportFor } from "./savedAdRows";
 import ReportView from "./ReportView";
@@ -197,10 +200,15 @@ export default function Home() {
   // the profile in use): no storage read, no AI call. It recomputes when the ads or the profile change.
   const adList = saved.state.phase === "ready" ? saved.state.ads.list : NO_ADS.list;
   const adStamps = saved.state.phase === "ready" && saved.state.ctx ? saved.state.ctx.stamps : null;
-  const roadmap = useMemo(
-    () => roadmapBoxSafe(profile, roadmapAds(adStamps ? openedReadings(adList, { stamps: adStamps, skills }) : []), skills),
-    [adList, adStamps, profile],
+  // The opened saved ads are worked out ONCE and given to the box and to the roadmap report (step 8.1): the two read the same ads.
+  const roadmapAdList = useMemo(
+    () => roadmapAds(adStamps ? openedReadings(adList, { stamps: adStamps, skills }) : []),
+    [adList, adStamps],
   );
+  // Step 8.2 (docs/PLAN-8.2.md D9): ONE call works the inputs out once and gives the box, the roadmap report and (later) the analytics.
+  const outcomes = useMemo(() => screenOutcomes(profile, roadmapAdList, skills), [roadmapAdList, profile]);
+  const roadmap = outcomes.box;
+  const reportOutcome = outcomes.report;
 
   // Names the reader matched by close spelling (stage 2): one short line each; exact matches show nothing.
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
@@ -327,6 +335,9 @@ export default function Home() {
       <AdStatus saved={saved} adKey={adStatusKey(text)} />
       <SavedAdsList saved={saved} onOpen={onOpenAd} profile={profile} skills={skills} />
       <RoadmapView box={roadmap} />
+      {/* Mounted only while a report exists: a report that goes away and comes back starts closed. */}
+      {reportOutcome.kind !== "none" && <RoadmapReportView outcome={reportOutcome} />}
+      {reportOutcome.kind !== "none" && <AnalyticsView outcome={outcomes.analytics} />}
       </div>
       </div>
 

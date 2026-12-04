@@ -83,3 +83,153 @@ describe("the guards themselves: both patterns pinned on examples", () => {
     expect(jsxSentences("const f = (x) => <li>{x}</li>;")).toEqual([]); // the ">" of an arrow is not JSX text
   });
 });
+
+// ---- Step 7.3 (docs/PLAN-7.3.md section 7, T14 and T15): source guards for the timeline. Appended; no existing case is touched.
+
+describe("T14: the timeline and the ranking are computed from the very same two values", () => {
+  it("T14: app/roadmap.ts calls unlockTimeline(...) with exactly the arguments of rankMissingSkills(...)", () => {
+    const src = code(read("app/roadmap.ts"));
+    const args = (fn: string) => [...src.matchAll(new RegExp(`\\b${fn}\\(([^()]*)\\)`, "g"))].map((m) => m[1].replace(/\s+/g, " ").trim());
+    const ranking = args("rankMissingSkills");
+    const timeline = args("unlockTimeline");
+    expect(ranking.length).toBeGreaterThanOrEqual(1);
+    expect(timeline, "app/roadmap.ts must call unlockTimeline once").toHaveLength(1);
+    expect(timeline[0]).toBe(ranking[0]);
+  });
+});
+
+describe("T15: no clock, and the view draws the timeline by position", () => {
+  it("T15a: no Date.now, new Date or performance.now in app/roadmap.ts, app/RoadmapView.tsx or lib/engine/unlock.ts (code only)", () => {
+    for (const f of ["app/roadmap.ts", "app/RoadmapView.tsx", "lib/engine/unlock.ts"]) {
+      for (const w of ["Date.now", "new Date", "performance.now"]) expect(code(read(f)), `${f} must not contain "${w}"`).not.toContain(w);
+    }
+  });
+
+  it("T15b: app/RoadmapView.tsx maps box.timeline, with a key that mentions an index, and still has no onClick", () => {
+    const src = code(read("app/RoadmapView.tsx"));
+    expect(src).toContain("box.timeline");
+    const keyLines = src.split("\n").filter((l) => l.includes("key="));
+    expect(keyLines.length).toBeGreaterThanOrEqual(3); // Part A, Part B and the timeline
+    for (const l of keyLines) expect(l, `key without an index: ${l}`).toMatch(/\b(i|index|idx)\b/);
+    expect(src).not.toContain("onClick");
+  });
+});
+
+// ---- Step 8.1 (docs/PLAN-8.1.md section 7, T14, T15, T16 and T24): source guards for the roadmap report. Appended; no existing case is
+// touched. The two new files were stubs when these were written: the "must not contain" guards were green on a stub by nature, the "must contain" ones were red.
+
+const REPORT_FILES = ["app/roadmapReport.ts", "app/RoadmapReportView.tsx"] as const;
+
+describe("T14: the report only reads, makes no call, uses no clock and no AI", () => {
+  for (const f of REPORT_FILES) {
+    it(`T14: ${f} has no fetch, storage, save or delete call, no effect, no @/lib/ai import, no clock`, () => {
+      const src = read(f);
+      for (const w of ["fetch(", "localStorage", "sessionStorage", "indexedDB", "saveJob", "saveProfile", "deleteJob", "deleteProfile", "deleteAll", "useEffect", "@/lib/ai", "Date.now", "new Date", "performance.now"]) {
+        expect(code(src), `${f} must not contain "${w}"`).not.toContain(w);
+      }
+      expect(src, `${f} must not import @/lib/ai`).not.toMatch(/from\s+["']@\/lib\/ai/);
+    });
+  }
+});
+
+describe("T15: no sentence in the new files; the view keys each line by position", () => {
+  for (const f of REPORT_FILES) {
+    it(`T15: ${f} has no string literal of four or more words`, () => {
+      const hit = code(read(f)).split("\n").find((l) => SENTENCE_LITERAL.test(l));
+      expect(hit, `${f} holds a sentence literal: ${hit}`).toBeUndefined();
+    });
+  }
+
+  it("T15: app/RoadmapReportView.tsx has no JSX text of four or more words, no <form, and keys its lines by an index", () => {
+    const src = code(read("app/RoadmapReportView.tsx"));
+    expect(jsxSentences(src), "the view holds a sentence as JSX text").toEqual([]);
+    expect(src).not.toContain("<form");
+    const keyLines = src.split("\n").filter((l) => l.includes("key="));
+    expect(keyLines.length, "the view must key its list items").toBeGreaterThanOrEqual(1);
+    for (const l of keyLines) expect(l, `key without an index: ${l}`).toMatch(/\b(i|index|idx)\b/);
+    expect(src).not.toContain("key={line}");
+  });
+});
+
+describe("T16: the box's own view still has no button", () => {
+  it("T16: app/RoadmapView.tsx has no onClick (the report's button is in its own file)", () => {
+    expect(code(read("app/RoadmapView.tsx"))).not.toContain("onClick");
+  });
+});
+
+describe("T24: the clipboard is written in one place, in a click handler, and nothing else leaves the page", () => {
+  it("T24: navigator.clipboard.writeText appears once, inside the function onCopy of RoadmapReportView.tsx, which an onClick calls", () => {
+    const view = code(read("app/RoadmapReportView.tsx"));
+    expect((view.match(/navigator\.clipboard\.writeText/g) ?? []).length, "exactly one clipboard write in the view").toBe(1);
+    expect(view).toMatch(/(async\s+function\s+onCopy|const\s+onCopy\s*=)[\s\S]*?navigator\.clipboard\.writeText/);
+    expect(view).toMatch(/onClick=\{onCopy\}/);
+  });
+
+  it("T24: no clipboard write in app/roadmapReport.ts, and no file, Blob, object URL, download attribute or execCommand in either new file", () => {
+    expect(code(read("app/roadmapReport.ts"))).not.toContain("clipboard");
+    for (const f of REPORT_FILES) {
+      for (const w of ["Blob", "createObjectURL", "download=", "download:", "execCommand", "FileReader", "showSaveFilePicker"]) {
+        expect(code(read(f)), `${f} must not contain "${w}"`).not.toContain(w);
+      }
+    }
+  });
+});
+
+// ---- Step 8.2 (docs/PLAN-8.2.md section 8, T19 to T22): source guards for the analytics. Appended; no existing case is touched. The new files were
+// stubs when these were written: the "must not contain" guards are green on a stub by nature; the "must contain" ones (a key, one onClick, one
+// composition call) were red.
+
+const ANALYTICS_APP_FILES = ["app/analytics.ts", "app/AnalyticsView.tsx"] as const;
+const ANALYTICS_FILES = [...ANALYTICS_APP_FILES, "lib/engine/analytics.ts"] as const;
+
+describe("T19: the analytics only read, make no call, use no clock, no AI, no clipboard, no file", () => {
+  for (const f of ANALYTICS_FILES) {
+    it(`T19: ${f} has no fetch, storage, save or delete call, no effect, no clipboard, no Blob, no @/lib/ai import, no clock`, () => {
+      const src = read(f);
+      for (const w of ["fetch(", "localStorage", "sessionStorage", "indexedDB", "saveJob", "saveProfile", "deleteJob", "deleteProfile", "deleteAll", "useEffect", "clipboard", "Blob", "createObjectURL", "@/lib/ai", "Date.now", "new Date", "performance.now"]) {
+        expect(code(src), `${f} must not contain "${w}"`).not.toContain(w);
+      }
+      expect(src, `${f} must not import @/lib/ai`).not.toMatch(/from\s+["']@\/lib\/ai/);
+    });
+  }
+
+  it("T19: lib/engine/analytics.ts imports nothing from app/", () => {
+    expect(read("lib/engine/analytics.ts")).not.toMatch(/from\s+["'](?:@\/app|\.\.\/\.\.\/app|\.\.\/app|app\/)/);
+  });
+});
+
+describe("T20: no sentence in the new app files; the view keys each line by position and has one button", () => {
+  for (const f of ANALYTICS_APP_FILES) {
+    it(`T20: ${f} has no string literal of four or more words`, () => {
+      const hit = code(read(f)).split("\n").find((l) => SENTENCE_LITERAL.test(l));
+      expect(hit, `${f} holds a sentence literal: ${hit}`).toBeUndefined();
+    });
+  }
+
+  it("T20: app/AnalyticsView.tsx has no JSX text of four or more words, no <form, exactly one onClick, and keys its lines by an index", () => {
+    const src = code(read("app/AnalyticsView.tsx"));
+    expect(jsxSentences(src), "the view holds a sentence as JSX text").toEqual([]);
+    expect(src).not.toContain("<form");
+    expect((src.match(/onClick=/g) ?? []).length, "exactly one onClick (the open/hide button)").toBe(1);
+    const keyLines = src.split("\n").filter((l) => l.includes("key="));
+    expect(keyLines.length, "the view must key its list items").toBeGreaterThanOrEqual(1);
+    for (const l of keyLines) expect(l, `key without an index: ${l}`).toMatch(/\b(i|index|idx)\b/);
+  });
+});
+
+describe("T21: the other views are unchanged", () => {
+  it("T21: app/RoadmapView.tsx still has no onClick; app/RoadmapReportView.tsx still writes the clipboard once, in onCopy", () => {
+    expect(code(read("app/RoadmapView.tsx"))).not.toContain("onClick");
+    expect((code(read("app/RoadmapReportView.tsx")).match(/navigator\.clipboard\.writeText/g) ?? []).length).toBe(1);
+  });
+});
+
+describe("T22: the page works the inputs out ONCE, through the composition", () => {
+  it("T22: app/page.tsx calls screenOutcomes once and none of roadmapInputs, roadmapBoxSafe, roadmapReportSafe, roadmapBoxFrom, roadmapReportFrom", () => {
+    const page = code(read("app/page.tsx"));
+    expect((page.match(/screenOutcomes\(/g) ?? []).length, "exactly one screenOutcomes call").toBe(1);
+    for (const w of ["roadmapInputs(", "roadmapBoxSafe(", "roadmapReportSafe(", "roadmapBoxFrom(", "roadmapReportFrom("]) {
+      expect(page, `app/page.tsx must not call ${w}`).not.toContain(w);
+    }
+  });
+});

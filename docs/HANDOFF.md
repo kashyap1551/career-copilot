@@ -1,4 +1,10 @@
-## START HERE (next chat, written 2026-12-04, after counted run 2)
+## START HERE (next chat, written 2026-12-04, after CR-11)
+
+- **Branch:** step-roadmap-analytics (from step-night-fixes). It brings in step-7.3 (dated timeline), step-8.1 (roadmap report) and step-8.2 (analytics), all plain code, in the ST-8 look, and shows them in the demo. step-8.3 (CV bullets, new AI route) is NOT in. It is not merged into main: PR #2 is open as a draft.
+- **CR-11 (2026-12-04):** the owner approved all DRAFT words up to here, with 4 fixes (docs/DECISIONS.md; the list in docs/PLAN-EVERY-CV.md). PR #1 is merged (main bf52f3b) and live, and main is merged into this branch.
+- **Open:** PR #2 stays a draft until the owner says go; the manual checks 7.3, 8.1 and 8.2 (docs/MANUAL-CHECK-*.md, written before the new look and before CR-11); on the live site F1, F2 and B8 of docs/MANUAL-CHECK-9.3.md (B6 was not named in the live run); the five privacy facts (F3); sentences counted piece by piece in the box and report (EC-11c).
+
+## Before CR-9 (written 2026-12-04, after counted run 2)
 
 - **The every-CV goal is done (2026-12-04):** both counted runs met the bar with the same fingerprint c0f9620f98: run 1 2026-12-03T06-40-58-037Z (AM38), run 2 2026-12-04T00-53-07-435Z (AM39, TWO IN A ROW: yes).
 
@@ -16,9 +22,9 @@
 - **Unexplained, once (2026-12-04, about 00:42 UTC):** the run command showed run 1's report again and saved nothing. The code does not explain it (it prints only what the same process has just built). Cause unknown.
 - **For the case study:** the real run times (saved 2026-12-03 07:40 and 2026-12-04 01:53, Berlin time; AM35) and the late bar change (AM30).
 - **Merged (2026-12-04):** origin/step-ui-modern (5c5f262: automation AU-1 to AU-4, styling ST-0 to ST-8b) into step-every-cv, merge commit d3c6470; conflicts only in this file and DECISIONS.md. CLAUDE.md and .claude/settings.json here are now the newer ones. After the merge: npm run verify green (176 test files, 2,423 passed, 2 skipped), 154 browser tests green (desktop and phone, light and dark), accessibility 0 serious and 0 critical.
-- **Words:** the ST-8 and ST-8b words were approved by the owner on 2026-12-04 (DECISIONS). The words of the /privacy page were approved the same day (CR-10; WORDING_APPROVED_ON is 2026-12-04). All other DRAFT wording stays DRAFT, including the notices, the tick and its messages and the delete-everything strings shown outside /privacy.
+- **Words:** the ST-8 and ST-8b words were approved by the owner on 2026-12-04 (DECISIONS). The words of the /privacy page were approved the same day (CR-10; WORDING_APPROVED_ON is 2026-12-04). The other DRAFT words, including the notices, the tick and its messages and the delete-everything strings, were approved later the same day (CR-11).
 - **CR-10 (2026-12-04):** (A) the eight CI failures of PR #1 are fixed: the top bar stays one row with any font; below 480px the name may end in "…"; S13 also measures 320px (docs/E2E.md). (B) the /privacy approval and the manual-check run on the preview are recorded (docs/MANUAL-CHECK-9.3.md); no word changed. Two tests were changed with the owner's OK, because the date is now a string: tests/privacyMessages.test.ts (M3, which also pins the date) and tests/privacyPage.test.ts (M1) leave it out of the sentences by name; the counts stay 39 and 30. The privacy gate: F4 passes, F3 still fails (U1, U3, U4b, U5, U6 not confirmed).
-- **Next:** the reviewer merges PR #1 (step-every-cv into main, which deploys) after its checks pass. After the merge: sections B, F and G of docs/MANUAL-CHECK-9.3.md on the live site. Follow-up: confirm the five privacy facts (F3).
+- **Since then:** PR #1 is merged (main bf52f3b) and live; the live check is recorded in docs/MANUAL-CHECK-9.3.md. Follow-up: confirm the five privacy facts (F3).
 
 ## History: written 2026-12-03, after counted run 1 (superseded by the block above)
 

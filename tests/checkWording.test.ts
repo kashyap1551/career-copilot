@@ -5,7 +5,7 @@ import {
   CHECK_BAD_ANSWER, CHECK_BUTTON, CHECK_CONTACT, CHECK_DONE, CHECK_NO_ENTRIES, CHECK_NOT_CHECKED, CHECK_RUNNING, CHECK_SERVER_ERROR, CHECK_STALE, CHECK_UNREACHABLE,
 } from "@/lib/cv/checkWording";
 
-// EC-4a (EC-4 proposal, Part B k; Part C CP6 and D1 to D3): the words of the check button and its messages (DRAFT, awaiting the owner's approval), pinned
+// EC-4a (EC-4 proposal, Part B k; Part C CP6 and D1 to D3): the words of the check button and its messages (approved by the owner on 2026-12-04, CR-11), pinned
 // word for word, and three sentences that are COPIES of sentences elsewhere (a test that fails here means a copy drifted).
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
@@ -17,20 +17,20 @@ describe("EC-4a wording: pinned (CP6)", () => {
     expect(CHECK_RUNNING).toBe("Checking…");
     expect(CHECK_DONE(2, 3)).toBe("Check finished: 2 of 3 requirements judged by the AI.");
     expect(CHECK_DONE(1, 1)).toBe("Check finished: 1 of 1 requirement judged by the AI.");
-    expect(CHECK_NOT_CHECKED(5)).toBe("5 requirements were not checked: one check takes at most 30.");
-    expect(CHECK_NOT_CHECKED(1)).toBe("1 requirement was not checked: one check takes at most 30.");
+    expect(CHECK_NOT_CHECKED(5)).toBe("5 requirements are left out of this check: one check takes at most 30.");
+    expect(CHECK_NOT_CHECKED(1)).toBe("1 requirement is left out of this check: one check takes at most 30.");
     expect(CHECK_NO_ENTRIES).toBe("There is no CV line to check the rest against.");
     expect(CHECK_STALE).toBe("Your skills or the ad changed after the check, so its answers are not shown. Press the button again.");
-    expect(CHECK_CONTACT).toBe("Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Take it out and try again.");
+    expect(CHECK_CONTACT).toBe("Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Remove it from your CV text, press 'Send for reading' again, then run the check.");
     expect(CHECK_UNREACHABLE).toBe("Could not reach the server. Check your connection and try again.");
     expect(CHECK_SERVER_ERROR(504)).toBe("The server returned an error (504).");
     expect(CHECK_BAD_ANSWER).toBe("The check's answer could not be read, so nothing was changed. Please try again.");
   });
 
-  it("CP6b: the module says it is DRAFT and awaits the owner's approval", () => {
+  it("CP6b: the module says its words are approved by the owner, with the date (CR-11)", () => {
     const head = read("lib/cv/checkWording.ts").split("\n").slice(0, 12).join("\n");
-    expect(head).toContain("DRAFT");
-    expect(head).toMatch(/approval/i);
+    expect(head).toContain("APPROVED by the owner on 2026-12-04");
+    expect(head).not.toMatch(/awaiting the owner's approval/i);
   });
 });
 

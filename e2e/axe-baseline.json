@@ -47,6 +47,18 @@
     "12-demo": {
       "serious": 0,
       "critical": 0
+    },
+    "13-demo-report": {
+      "serious": 0,
+      "critical": 0
+    },
+    "14-demo-analytics": {
+      "serious": 0,
+      "critical": 0
+    },
+    "15-demo-timeline": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -95,6 +107,18 @@
       "critical": 0
     },
     "12-demo": {
+      "serious": 0,
+      "critical": 0
+    },
+    "13-demo-report": {
+      "serious": 0,
+      "critical": 0
+    },
+    "14-demo-analytics": {
+      "serious": 0,
+      "critical": 0
+    },
+    "15-demo-timeline": {
       "serious": 0,
       "critical": 0
     }

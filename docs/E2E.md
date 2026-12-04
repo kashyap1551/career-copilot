@@ -33,6 +33,10 @@ A test fails on any console error, any page error, and any `/api` call it did no
 
 `e2e/flows.e2e.ts`: the page loads; paste, preview, read and confirm a CV; a long CV in parts, with progress, with a failing part, with the tick removed and with the first screen left during the read; read an ad and see the report; the AI switched off; the keyboard alone.
 
+## The roadmap report, the timeline and the analytics (CR-9)
+
+`e2e/roadmap.e2e.ts`, on the demo's ten invented ads, in all four projects: the report line by line, opened, copied and closed with the keyboard (R1); the analytics, with the bars hidden from screen readers and nothing sent or stored (R2); a skill in progress and its dated timeline (R3); a chosen theme against the system's (R4). Expected lines are worked out by hand. Review pictures: `e2e/screenshots/review-crops/cr9/` (not committed).
+
 ## The manual check of step 9.3, step by step (`docs/MANUAL-CHECK-9.3.md`)
 
 Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked answers) · **needs the owner's eyes** · **needs real AI, not automatable** · **feature not on this branch yet** (none).

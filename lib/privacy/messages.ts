@@ -3,8 +3,8 @@
 //
 // APPROVED by the owner on 2026-12-04: the words the /privacy page shows (the page as shown on the step-every-cv preview). Any later change to a word
 // in lib/privacy/* needs his approval again, and WORDING_APPROVED_ON changes in the same commit.
-// STILL DRAFT, not covered by that approval, because they are shown only outside /privacy: CV_INFO_LINE, AD_INFO_LINE, CHECK_INFO_LINE, CV_TICK,
-// CV_TICK_NEEDED, CHECK_TICK_NEEDED and LINK_PRIVACY_NOTICE (each is marked below and is on the DRAFT list of docs/PLAN-EVERY-CV.md).
+// APPROVED by the owner on 2026-12-04 too (CR-11): the words shown only outside /privacy: CV_INFO_LINE, AD_INFO_LINE, CHECK_INFO_LINE, CV_TICK,
+// CV_TICK_NEEDED, CHECK_TICK_NEEDED and LINK_PRIVACY_NOTICE.
 // An owner edit changes the constant and its pinned string in the test in ONE commit. Plain words; no legal claim of any kind. The word "consent" is
 // not used: the tick is an acknowledgement.
 //
@@ -15,20 +15,20 @@ export const WORDING_APPROVED_ON: string | null = "2026-12-04";
 
 // ---- the notices at the buttons and the tick (section 4, option C) ----------------------------------------------------------------------------
 
-// DRAFT. Next to "Send for reading" (app/CvBox.tsx:153-157, :162-167). Code: CvBox.tsx:149-156 (the lines shown), lib/cv/redact.ts:56-58, lib/ai/readCv.ts:48-54.
+// Next to "Send for reading" (app/CvBox.tsx:153-157, :162-167). Code: CvBox.tsx:149-156 (the lines shown), lib/cv/redact.ts:56-58, lib/ai/readCv.ts:48-54.
 export const CV_INFO_LINE =
   "When you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.";
 
-// DRAFT. Next to "Read this ad" (app/page.tsx:230-236). Code: page.tsx:78, lib/schemas/job.ts:70-78, lib/ai/readJob.ts:49-55 (test I9).
+// Next to "Read this ad" (app/page.tsx:230-236). Code: page.tsx:78, lib/schemas/job.ts:70-78, lib/ai/readJob.ts:49-55 (test I9).
 export const AD_INFO_LINE =
   "When you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept.";
 
-// Next to the check button (EC-3b, DRAFT; the button itself comes with EC-4). Code: app/api/check/route.ts (the refusal of CV lines with contact details),
+// Next to the check button (EC-3b; the button itself comes with EC-4). Code: app/api/check/route.ts (the refusal of CV lines with contact details),
 // lib/ai/checkInput.ts (the cuts), lib/ai/checkEvidence.ts. Tests: checkContactRefusal, checkInput.
 export const CHECK_INFO_LINE =
   "When you press the check button, the requirement lines of the ad and the lines of your CV, each with its line number, leave your device. They go to our server and on to an AI service (Groq) that says which CV line shows which requirement. The CV lines are the same text that was already sent when your CV was read, cleaned of email addresses and most phone numbers. The check looks at them again with the same automatic check and sends nothing if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. Long lines are cut short. The privacy page says what is kept.";
 
-// DRAFT. The tick before the first CV send in a tab.
+// The tick before the first CV send in a tab.
 export const CV_TICK = "I have read this, and I am sending my own text to be read by an AI service.";
 
 // ---- the claims, in the order of use (section 2) --------------------------------------------------------------------------------------------
@@ -120,13 +120,13 @@ export const NOT_CONFIRMED_POINTER =
 
 // ---- the consent stage (stage 2.4) ------------------------------------------------------------------------------------------------------------
 
-// Shown next to "Send for reading" when the button is pressed with the box unticked. DRAFT.
+// Shown next to "Send for reading" when the button is pressed with the box unticked.
 export const CV_TICK_NEEDED = "Tick the box before you send your CV.";
 
-// Shown next to the check button when it is pressed with the box unticked (EC-3b, DRAFT; the button comes with EC-4).
+// Shown next to the check button when it is pressed with the box unticked (EC-3b; the button comes with EC-4).
 export const CHECK_TICK_NEEDED = "Tick the box before you run the check.";
 
-// DRAFT. The text of the link in the two notices (it opens the privacy page in a NEW tab, so the CV and the reading on the screen stay as they are).
+// The text of the link in the two notices (it opens the privacy page in a NEW tab, so the CV and the reading on the screen stay as they are).
 export const LINK_PRIVACY_NOTICE = "Open the privacy page in a new tab";
 
 // C16, rendered on /privacy under HEADING_STORED (a new browser-storage key is a data flow: PLAN-9.3 section 8). Code: app/consent.ts. Tests: C3, C4, I5.

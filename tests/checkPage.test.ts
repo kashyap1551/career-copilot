@@ -190,7 +190,7 @@ describe("EC-4b the box (CP3, CP8)", () => {
     expect(m).not.toContain("<button");
   });
 
-  it("CP3b: ready with 3 requirements: the info line, then the privacy link in a new tab, then the button 'Check 3 requirements…'; a polite live region; no tick box of its own; no 'not checked' line", () => {
+  it("CP3b: ready with 3 requirements: the info line, then the privacy link in a new tab, then the button 'Check 3 requirements…'; a polite live region; no tick box of its own; no 'left out of this check' line", () => {
     const m = html(planW());
     const t = text(m);
     expect(t).toContain(CHECK_INFO_LINE);
@@ -204,7 +204,7 @@ describe("EC-4b the box (CP3, CP8)", () => {
     expect(t.indexOf(CHECK_INFO_LINE)).toBeLessThan(t.indexOf(CHECK_BUTTON(3)));
     expect(m).toContain('aria-live="polite"');
     expect(m).not.toContain('type="checkbox"');
-    expect(t).not.toContain("not checked");
+    expect(t).not.toContain("left out of this check");
     expect(m).not.toMatch(/\sdisabled(=|\s|>)/); // the button is not disabled (the class name "disabled:opacity-40" is not the attribute)
   });
 
