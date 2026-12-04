@@ -218,3 +218,4 @@ One line per decision: date, decision, reason.
 - 2026-12-04: CR-12, build choices for the owner to confirm: the "Write CV bullets" button is primary like every button that sends text to the AI (ST-7a), Hide and Copy are secondary; the notice stands above the button; the bullets on screen are dropped whenever the check's answers are (also by "Yes, delete everything").
 - 2026-12-04: CR-12: the demo shows no bullets block. Reason: step 8.3 has no prepared bullets for the demo's CV and ads, and the demo makes no AI call.
 
+- 2026-12-04: DECIDED by the owner (in chat, CR-13): every piece on the "From CR-12" list of docs/PLAN-EVERY-CV.md is approved as written (CLAIM_C13, the changed CLAIM_C3B and CLAIM_C16, BULLETS_TICK_NEEDED, and step 8.3's own sentences); WORDING_APPROVED_ON stays 2026-12-04.
