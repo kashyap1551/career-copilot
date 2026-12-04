@@ -1,4 +1,13 @@
-## START HERE (next chat, written 2026-12-04, after CR-12)
+## START HERE (next chat, written 2026-12-04, after CR-13)
+
+- **Branch:** step-cv-bullets, pushed, NOT merged into main. The pull request to main is the next step and needs the owner's go.
+- **CR-13 (2026-12-04, no AI call):** the owner approved the CR-12 words; five privacy facts are confirmed (U1, U3, U4b, U5, U6) and U3b (which data centre) is new and open; the pointer on /privacy is singular and shown once; U6 stands under "Cookies and analytics"; README rewritten for the portfolio with three demo pictures (`npm run readme:shots`); docs/CASE-STUDY.md brought up to date.
+- **Gates:** npm run verify green (213 test files, 3,068 passed, 2 skipped; lint 0 errors, the 3 old warnings); npm run e2e green (182, accessibility 0 serious and 0 critical). PRIVACY_GATE=1: F3 fails naming only U3b; F4 passes.
+- **Waiting for the owner:** README.md is DRAFT (docs/PLAN-EVERY-CV.md, DRAFT list); the case study is DRAFT; run docs/MANUAL-CHECK-8.3.md on the preview (5 AI calls); then say whether it merges.
+- **To look at:** fact U4b is marked "quoted", so the page puts quotation marks round the whole sentence, though only "1 hour of logs" is the provider's own words. U4b is about runtime logs; no fact says how long the firewall view's data is kept. The CV box still says "use a made-up CV for now".
+- **Still open:** the open product points of the CR-12 block below; the manual checks 7.3, 8.1, 8.2; on the live site F1, F2 and B8 of docs/MANUAL-CHECK-9.3.md; sentences counted piece by piece in the box and report (EC-11c).
+
+## Before CR-13 (written 2026-12-04, after CR-12)
 
 - **Branch:** step-cv-bullets, from main (e7ae6fd: everything up to the roadmap report, the timeline and the analytics is live). It merges step-8.3 (acc97fd): the CV bullets and the new AI route /api/bullets. It is NOT merged into main. A push of it makes a Vercel preview.
 - **What changed on the way in:** the bullets button waits for the same tick as the check, with the notice and the privacy link; the block has the ST-8 look; the bullets on screen go when the check's answers go (new ad or CV, saved profile, delete everything); /privacy says what the bullets send. The demo has no bullets block (8.3 has no prepared bullets).
