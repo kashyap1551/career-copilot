@@ -5,7 +5,7 @@ import { DEMO_ENTRY } from "../lib/demo/messages";
 import { FACTS } from "../lib/privacy/facts";
 import {
   AD_INFO_LINE, CV_INFO_LINE, CV_TICK_NEEDED, HEADING_CONTROLS, HEADING_COOKIES, HEADING_DEMO, HEADING_LEAVES, HEADING_LOGGED, HEADING_NOT_CONFIRMED,
-  HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LABEL_TO_DEMO, LINK_PRIVACY, LINK_PRIVACY_NOTICE,
+  HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LABEL_TO_DEMO, LINK_PRIVACY, LINK_PRIVACY_NOTICE, NOT_CONFIRMED_POINTER,
 } from "../lib/privacy/messages";
 import { SAVE_NOTICE, SAVED_OK } from "../lib/saved/messages";
 import { AD, adAnswer, CV, cvAnswer, noCode, sentLines } from "./material";
@@ -47,16 +47,17 @@ test("A1 to A4: the privacy page", async ({ page, context, api }, info) => {
   await page.locator("footer").getByRole("link", { name: LINK_PRIVACY }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    HEADING_LEAVES, HEADING_STORED, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_COOKIES, HEADING_CONTROLS, HEADING_DEMO, HEADING_NOT_CONFIRMED,
-  ]);
+    HEADING_LEAVES, HEADING_STORED, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_COOKIES, HEADING_CONTROLS, HEADING_DEMO,
+  ]); // CR-16: no fact is open, so there is no "Not confirmed yet" section
   // ST-4: a readable article, about 42rem wide; a quotation stands as a block of its own and keeps its quotation marks (the q element).
   expect((await page.locator("main:visible").boundingBox())!.width).toBeLessThanOrEqual(672);
   const quotes = page.locator("main:visible q");
   await expect(quotes).toHaveCount(3); // CR-14: U1, U2a and U3 are quotations
   for (const quote of await quotes.all()) await expect(quote).toHaveCSS("display", "block");
   const open = FACTS.filter((f) => f.status === "not-confirmed");
-  expect(open).toHaveLength(2); // CR-14: U3b and U4c
-  for (const fact of open) await expect(page.getByText(fact.words)).toBeVisible();
+  expect(open).toHaveLength(0); // CR-16: U3b and U4c are confirmed
+  await expect(page.getByText(HEADING_NOT_CONFIRMED)).toHaveCount(0);
+  await expect(page.getByText(NOT_CONFIRMED_POINTER)).toHaveCount(0);
   const text = await page.locator("main:visible").innerText(); // Next keeps the first screen in the page, hidden
   expect(text).not.toMatch(/Impressum|[\w.+-]+@[\w-]+\.\w+|\+\d{2}[ \d]{6,}/);
   await expect(page.getByRole("link", { name: LABEL_TO_DEMO })).toBeVisible();

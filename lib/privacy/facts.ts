@@ -12,6 +12,8 @@
 // and the owner approved the words as written. U3b (which data centre) is new and open.
 // CR-14 (2026-12-04, the owner's decision): U4b is "observed", so the page no longer shows our sentence as Vercel's words (only the part in curly
 // quotes is theirs). U4c (how long the firewall view's records are kept) is new and open. The gate names U3b and U4c.
+// CR-16 (2026-12-04): U3b and U4c are confirmed, both "observed" (in U3b only the part in curly quotes is Groq's words); the reviewer checked them that
+// day in the owner's browser and the owner approved the words as written. No fact is open.
 
 export type Fact =
   | { id: string; status: "not-confirmed"; words: string; source: ""; date: "" }
@@ -51,7 +53,16 @@ export const FACTS: Fact[] = [
     source: "Groq Trust Center (trust.groq.com/faq), answer to 'Where are Groq’s data centers located?'",
     date: "2026-12-04",
   },
-  { id: "U3b", status: "not-confirmed", words: "Not confirmed yet: which of these data centers handles your text.", source: "", date: "" },
+  {
+    id: "U3b",
+    status: "confirmed",
+    kind: "observed",
+    words:
+      "Groq’s Trust Center says that “Enterprise tier customers can work with Groq to call regional API endpoints to process customer data in available countries or regions.” This site uses Groq’s free plan, so it cannot choose which of these data centers handles your text.",
+    source:
+      "Groq Trust Center (trust.groq.com/faq), answer to 'Does Groq agree to data residency or data processing in a particular country or region only?'; the Groq console, Settings, Billing, Plans, shows Free as the current plan",
+    date: "2026-12-04",
+  },
   {
     id: "U4a",
     status: "confirmed",
@@ -69,7 +80,16 @@ export const FACTS: Fact[] = [
     source: "Vercel documentation, Runtime Logs, section Limits (vercel.com/docs/logs/runtime, last updated 2026-08-28); the plan is shown as Hobby in the Vercel dashboard",
     date: "2026-12-04",
   },
-  { id: "U4c", status: "not-confirmed", words: "Not confirmed yet: how long the hosting service keeps the records of its firewall view.", source: "", date: "" },
+  {
+    id: "U4c",
+    status: "confirmed",
+    kind: "observed",
+    words:
+      "On the plan this site uses, the hosting service’s firewall view shows at most the past day; longer views, up to 30 days, need a paid add-on this site does not have. Its documentation on this view does not say how long it keeps these records.",
+    source:
+      "Vercel dashboard, project career-copilot, Firewall, time range menu (Live, Past Hour, Past Day; Past 3, 7, 14 and 30 Days marked Observability Plus, a paid add-on); Vercel documentation, Firewall Observability (vercel.com/docs/vercel-firewall/firewall-observability, last updated 2026-09-10), which gives no retention period",
+    date: "2026-12-04",
+  },
   {
     id: "U5",
     status: "confirmed",

@@ -39,7 +39,7 @@ import {
 // Step 9.3, stage 2.3 (docs/PLAN-9.3.md section 6, amendments A10 and A13): the privacy page. A static server component: no client code, no request,
 // no clock, no storage. EVERY visible word comes from lib/privacy/messages.ts or from the words, source and date of lib/privacy/facts.ts; this file
 // types no sentence (tests/privacyPage.test.ts M1, M4, M8). Each fact is shown once: a confirmed fact under its topic (CR-13: COOKIE_FACT_IDS), a not-confirmed fact only
-// under the last heading, as its fixed sentence. A quoted fact is shown in quotation marks (the <q> element) with its source and date; an observed
+// under the last heading, as its fixed sentence; that heading and the line pointing to it are there only while a fact is open (CR-16). A quoted fact is shown in quotation marks (the <q> element) with its source and date; an observed
 // fact as a plain statement with its source and date. The rate limit (claim C14) is fact U9. No Impressum and no contact line: the owner decides
 // (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
 // CLAIM_C13 and the changes to C3b and C16 made since then (CR-12, the CV bullets) were approved by the owner the same day (CR-13).
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
         <h2 className="section-title">{HEADING_PROCESSORS}</h2>
         <p>{PROCESSORS_INTRO}</p>
         {PROCESSOR_FACTS.map(confirmedFact)}
-        <p>{NOT_CONFIRMED_POINTER}</p>
+        {OPEN.length ? <p>{NOT_CONFIRMED_POINTER}</p> : null}
       </section>
 
       <section className="stack">
@@ -121,14 +121,16 @@ export default function PrivacyPage() {
         <p>{CLAIM_C8}</p>
       </section>
 
-      <section className="stack">
-        <h2 className="section-title">{HEADING_NOT_CONFIRMED}</h2>
-        <ul className="list-disc pl-5">
-          {OPEN.map((f) => (
-            <li key={f.id}>{f.words}</li>
-          ))}
-        </ul>
-      </section>
+      {OPEN.length ? (
+        <section className="stack">
+          <h2 className="section-title">{HEADING_NOT_CONFIRMED}</h2>
+          <ul className="list-disc pl-5">
+            {OPEN.map((f) => (
+              <li key={f.id}>{f.words}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <nav className="small mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--line-soft)] pt-4">
         <Link href="/" prefetch={false} className="link inline-block py-2">
