@@ -95,3 +95,6 @@ Categories: **automated** (in `e2e/manual.e2e.ts`, on the local build with faked
 | I the privacy gate | needs the owner's eyes | it passes since CR-16: no fact is open and the wording is approved |
 
 Section H lists what cannot be checked by hand; it is covered by unit tests, not here.
+
+**CR-36** adds `e2e/applications.e2e.ts` in all four projects: the report's LinkedIn link (AP1: the address, new tab, no referrer, no request before the click; LinkedIn is answered by the test), the board (AP2: status, date, note, filters, the CSV with a formula cell, kept after a reload, delete with its question, no request on any board action), an empty board (AP3) and the demo's read-only board with the LinkedIn button off (AP4). New stored words: 33-board-empty and 34-demo-board; new accessibility states 30 to 34, all 0 serious and 0 critical. The stored words of the earlier states were recorded again: they changed only by the new link, the LinkedIn line, the two bundle items and the two privacy claims. Review pictures: `e2e/screenshots/review-crops/cr36/` (not committed).
+
