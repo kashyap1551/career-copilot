@@ -1,4 +1,13 @@
-## START HERE (next chat, written 2026-12-05, after CR-24)
+## START HERE (next chat, written 2026-12-05, after CR-25)
+
+- **README and case study: APPROVED** by the owner (in chat, 2026-12-05), with two small fixes by the reviewer: the fit report picture is back in README.md, and the case study says "against a target of 94". Their DRAFT markers are gone. Where the CR-24 block below differs, this one wins.
+- **Branch:** cr-24-polish, pushed, NOT merged. Merging needs the owner's go. Main: e21de8b.
+- **CR-25 (docs only, no AI call):** no code, test, pin or user-facing sentence in the app changed.
+- **Gates (2026-12-05):** npm run verify green (224 test files, 3,174 passed, 2 skipped; lint 0 errors, the 3 old warnings). npm run e2e not run: no test reads README.md, and no code changed.
+- **DRAFT, waiting for the owner:** `BULLET_CUT_START_REASON`.
+- **Left:** F1 and F2 on the live site; a new access code and the "use a made-up CV for now" notice before real CVs; `BULLET_CUT_START_REASON`.
+
+## Before CR-25 (written 2026-12-05, after CR-24)
 
 - **Main:** e21de8b, the merge of PR #7 (CR-22 and CR-23), merged by the reviewer on the owner's go at about 03:55 Berlin time. Where lines below call that branch not merged, this block wins.
 - **Live check (reviewer, about 04:08 Berlin time, the owner's Chrome, /demo): passed.** The intro shows the approved `DEMO_PREPARED` words. The Insight Analyst ad's "CV bullets for this ad" shows the label "Prepared in advance by AI from this invented CV, and checked by code. No AI is used here.", three bullets, "Wrote SQL queries" (from your CV line 3, with the full line), "Built monthly dashboards in Tableau" (line 4) and "Kept the weekly sales sheet in Excel" (line 5), and "Copy bullets as text" (also in docs/PLAN-8.3.md).

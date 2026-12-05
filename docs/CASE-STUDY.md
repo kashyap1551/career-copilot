@@ -1,6 +1,6 @@
-# Career Co-pilot: case study (DRAFT)
+# Career Co-pilot: case study
 
-DRAFT for the owner, not approved. About a five-minute read, brought up to date on 2026-12-05 from the repository's own records. Square brackets name the record: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md.
+Brought up to date on 2026-12-05 from the repository's own records. Square brackets name the record: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md.
 
 ## In short
 
@@ -38,7 +38,7 @@ All on invented material, except reading job ads, which was measured on real pub
 |---|---|---|
 | The check of a CV against an ad: ten pairs, English and German, two counted runs (2026-12-03 and 2026-12-04) | Both times: 0 false "met" on must-haves; 41 of 44 requirements my answer key calls met were found. The pass bar was changed late (below) | AM38, AM39 |
 | Reading CVs, two counted runs | 0 invented; only 25 and 23 of 42 skills found (no target set) | SPRINT 4.2 |
-| Reading job ads (real public ads) | **Target missed:** 75 and 76 of 100 must-haves found against 94, with 9 and 13 invented. Three prompt changes each fixed one thing and lost others, so the original text stayed | SPRINT 3.3; DECISIONS 2026-11-15 |
+| Reading job ads (real public ads) | **Target missed:** 75 and 76 of 100 must-haves found, against a target of 94, with 9 and 13 invented. Three prompt changes each fixed one thing and lost others, so the original text stayed | SPRINT 3.3; DECISIONS 2026-11-15 |
 | CV bullets, counted run of 2026-11-24 | 0 invented in 62 accepted bullets, read by one reader; that still allows a true rate of up to about 5% | docs/PLAN-8.3.md 0.35 |
 | The demo's bullets run (2026-12-05) | 15 accepted by the checks of that time; the reviewer's reading found 3 fragments; 12 are shown | docs/PLAN-8.3.md, CR-23 |
 | The new "cut-start" rule, applied to the saved bullets of 2026-11-24 | It would drop 9 of the 62 | DECISIONS 2026-12-05 |

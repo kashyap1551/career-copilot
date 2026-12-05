@@ -1,8 +1,8 @@
-<!-- DRAFT for the owner (CR-13, 2026-12-04; shortened in CR-24, 2026-12-05): listed on the DRAFT list in docs/PLAN-EVERY-CV.md. -->
-
 # Career Co-pilot
 
 Paste your CV and a job ad and see where you stand against each requirement, with the CV line as proof. Get a roadmap of skills to learn and analytics across your saved ads, and write CV bullets for an ad from your own CV lines. The AI reads and writes; plain code decides and counts.
+
+![The fit report of a demo ad: each requirement marked met or missing, the met ones with their CV line](docs/img/fit-report.png)
 
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code; use a made-up CV for now)
 - **Demo with invented data; its AI readings and CV bullets were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
