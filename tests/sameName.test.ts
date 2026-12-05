@@ -6,7 +6,7 @@ import { buildProfile, initialConfirm } from "@/lib/cv/profile";
 import { engineView, originalOf } from "@/lib/cv/engineView";
 import { gapList } from "@/lib/engine/gaps";
 import { match } from "@/lib/engine/match";
-import { INTAKE, job, KEPT_INTAKE, KEPT_WOUND, KOMBUCHA, LINES, nameOf, P, person, req, SQL, UNLISTED, WOUND, EXCEL } from "./support/evidenceFixtures";
+import { INTAKE, job, KEPT_WOUND, LINES, nameOf, P, person, req, SQL, UNLISTED, WOUND, EXCEL } from "./support/evidenceFixtures";
 
 // EC-1, the same-name match (docs/PLAN-EVERY-CV.md 4.2 and AM3, tests SN1 to SN7): an unlisted requirement and a KEPT unlisted skill with the very
 // same id match by plain code, with no click and no AI. It lives inside engineView. Invented data; hand-worked.
