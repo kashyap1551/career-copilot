@@ -9,6 +9,7 @@ import {
   PACK_DOWNLOAD,
   PACK_GAPS,
   PACK_NO_GAPS,
+  PACK_NO_OUTLINE,
   PACK_QUESTIONS,
   PACK_SECTION_EMPTY,
   PACK_TITLE,
@@ -84,6 +85,7 @@ export default function PackBody({ title, data, label, gapNone }: { title: strin
           {pack.questions.map((q, i) => (
             <li key={i} className="stack pack-item">
               <p className="font-semibold">{q.question}</p>
+              {q.points.length === 0 && <p className={quiet}>{PACK_NO_OUTLINE}</p>}
               <ul className="flex flex-col gap-2">
                 {q.points.map((p, j) => (
                   <li key={j} className="summary-pick">

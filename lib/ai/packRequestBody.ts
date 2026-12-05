@@ -4,7 +4,7 @@ import { writePack } from "./writePack";
 // the real Groq provider run, fetch is replaced for the moment by a fake that records the body and answers with an empty pack, and the key is a dummy.
 
 const PROBE = "Fingerprint probe: this text is never sent anywhere.";
-const PROBE_REQUEST = { title: PROBE, company: "", requirements: [{ id: 1, text: PROBE, importance: "must" as const, result: "met" as const, lines: [1] }], lines: [{ n: 1, text: PROBE }] };
+const PROBE_REQUEST = { title: PROBE, company: "", language: "en" as const, address: null, requirements: [{ id: 1, text: PROBE, importance: "must" as const, result: "met" as const, lines: [1] }], lines: [{ n: 1, text: PROBE }] };
 
 export async function capturePackRequestBody(): Promise<Record<string, unknown>> {
   const realFetch = globalThis.fetch;

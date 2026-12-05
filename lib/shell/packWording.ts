@@ -22,6 +22,8 @@ export const PACK_GAP_NONE = "No advice passed the checks for this one.";
 export const PACK_ASK = "Questions you could ask the employer";
 export const PACK_WHY = "Why me";
 export const PACK_SECTION_EMPTY = "Nothing passed the checks here.";
+// CR-33: under a question drawn from a requirement the report shows as missing.
+export const PACK_NO_OUTLINE = "No answer outline: the fit report shows this requirement as missing.";
 export const packSource = (line: number, quote: string) => `CV line ${line}: "${quote}"`;
 
 const s = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -35,14 +37,17 @@ export const packLeftOutLines = (n: number) => `${n} ${s(n, "line of your CV was
 export const PACK_REASON_WORDS: Record<PackReason, string> = {
   empty: "an empty text",
   "bad-citation": "the quoted words are not on the cited CV line",
+  "wrong-language": "wrong language", // the reviewer's words (CR-33)
   "new-number": "a number or date that is in neither your CV lines nor the ad",
   "new-skill": "a skill that is in neither your CV lines nor the ad",
   "new-name": "a name that is in neither your CV lines nor the ad",
   "new-claim": "a word for a role or a result that the cited CV line does not have",
+  "points-for-missing": "answer points for a missing requirement", // the reviewer's words (CR-33)
+  "unknown-requirement": "a question drawn from a requirement that was not sent",
   "not-a-gap": "advice for something that is not a missing must-have",
   "repeated-gap": "a second advice for the same must-have",
   "no-point": "a question with no point left",
-  "over-count": "more than one pack shows",
+  "over-count": "more than a full pack holds", // the reviewer's words (CR-33)
 };
 export const packDroppedHead = (n: number) => `${n} ${s(n, "item was", "items were")} dropped by the checks:`;
 // One line for each reason, in the order of PACK_REASON_WORDS.

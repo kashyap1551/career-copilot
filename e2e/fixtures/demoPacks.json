@@ -8,8 +8,8 @@
       "date": "2026-12-05",
       "pack": {
         "questions": [
-          { "question": "How did you check the order data?", "points": [{ "text": "Speak about the SQL queries.", "line": 3, "quote": "Wrote SQL queries" }] },
-          { "question": "Which ETL steps did you run?", "points": [{ "text": "Speak about the SQL queries.", "line": 3, "quote": "Wrote SQL queries" }] }
+          { "question": "How did you check the order data?", "requirement": "SQL is required.", "points": [{ "text": "Speak about the SQL queries.", "line": 3, "quote": "Wrote SQL queries" }] },
+          { "question": "Which ETL steps did you run?", "requirement": null, "points": [{ "text": "Speak about the SQL queries.", "line": 3, "quote": "Wrote SQL queries" }] }
         ],
         "gaps": [],
         "ask": ["Who reads the dashboards each morning?"],

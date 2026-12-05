@@ -39,8 +39,9 @@ const PREPARED: PreparedPackFile = {
       date: "2026-12-05",
       pack: {
         questions: [
-          { question: "How did you build your dashboards?", points: [{ text: "Speak about the monthly dashboards.", line: 4, quote: "Built monthly dashboards" }] },
-          { question: "Which ETL steps did you run?", points: [{ text: "Speak about the monthly dashboards.", line: 4, quote: "Built monthly dashboards" }] },
+          { question: "How did you build your dashboards?", requirement: "Tableau is required.", points: [{ text: "Speak about the monthly dashboards.", line: 4, quote: "Built monthly dashboards" }] },
+          { question: "Which ETL steps did you run?", requirement: null, points: [{ text: "Speak about the monthly dashboards.", line: 4, quote: "Built monthly dashboards" }] },
+          { question: "How would you start with Power BI?", requirement: "Power BI is required.", points: [] },
         ],
         gaps: [{ requirement: "Power BI is required.", advice: "Say that your CV does not show Power BI yet.", line: null, quote: null }],
         ask: ["Who reads the dashboards each morning?"],
@@ -73,7 +74,7 @@ describe("CR-32 the demo's pack", () => {
     const out = demoPack(PREPARED, job, input);
     expect(out.kind).toBe("shown");
     if (out.kind !== "shown") return;
-    expect(out.data.pack.questions.map((q) => q.question)).toEqual(["How did you build your dashboards?"]);
+    expect(out.data.pack.questions.map((q) => [q.question, q.requirement])).toEqual([["How did you build your dashboards?", 2], ["How would you start with Power BI?", 1]]); // CR-33: each question finds its requirement by its words
     expect(out.data.pack.gaps).toEqual([{ requirement: 1, advice: "Say that your CV does not show Power BI yet.", line: null, quote: null }]);
     expect(out.data.dropped).toEqual([{ part: "question", reason: "new-name" }]);
   });

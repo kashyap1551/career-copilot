@@ -203,7 +203,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       { file: "app/api/cv/route.ts", text: 'console.error("cv: unexpected error in route");' },
       { file: "app/api/pack/route.ts", text: 'console.error("pack: unexpected error in route");' },
       { file: "app/api/read/route.ts", text: 'console.error("read: unexpected error in route");' },
-      { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}`);" },
+      { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}${why}`);" }, // CR-33: for the pack, the service's error type and code
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: missing setting`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: the model's answer did not match the schema`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: unexpected error`);" },

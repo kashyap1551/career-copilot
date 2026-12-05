@@ -92,7 +92,20 @@ describe("CR-32 the request builder: what is never sent", () => {
     expect(buildPackRequest({ ...base, picks: [], cvLines: L, skillLines: [] }).kind).toBe("nothing");
   });
 
-  it("PI12: the request holds exactly the four parts", () => {
-    expect(Object.keys(ready(buildPackRequest({ ...base, picks: PICKS, cvLines: L, skillLines: [] })).request).sort()).toEqual(["company", "lines", "requirements", "title"]);
+  it("PI12: the request holds exactly these parts", () => {
+    expect(Object.keys(ready(buildPackRequest({ ...base, picks: PICKS, cvLines: L, skillLines: [] })).request).sort()).toEqual(["address", "company", "language", "lines", "requirements", "title"]); // CR-33
+  });
+});
+
+describe("CR-33 the request builder: language and address by code", () => {
+  const voice = (quotes: string[]) => {
+    const r = ready(buildPackRequest({ ...base, picks: quotes.map((q) => pick(q, "must", "missing")), cvLines: ["A line"], skillLines: [] }));
+    expect(packRequestSchema.safeParse(r.request).success).toBe(true);
+    return [r.request.language, r.request.address];
+  };
+  it("PI13: an English ad, a German ad that says 'du', a German ad that says 'Sie'; the title does not count", () => {
+    expect(voice(["You write SQL queries.", "You know the tools of the team."])).toEqual(["en", null]);
+    expect(voice(["Du legst Bestellungen an.", "Du hast Erfahrung mit SAP."])).toEqual(["de", "du"]);
+    expect(voice(["Sie legen Bestellungen an.", "Ihre Kenntnisse in Excel sind sicher."])).toEqual(["de", "Sie"]);
   });
 });

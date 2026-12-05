@@ -1,5 +1,6 @@
 import { containsContactDetails } from "../cv/redact";
 import type { PackRequest } from "../schemas/pack";
+import { voiceOf } from "./packLanguage";
 import { PACK_MAX_COMPANY_CHARS, PACK_MAX_LINE_CHARS, PACK_MAX_LINES, PACK_MAX_REQUIREMENT_CHARS, PACK_MAX_REQUIREMENTS, PACK_MAX_TITLE_CHARS } from "./packLimits";
 
 export { PACK_MAX_LINES, PACK_MAX_REQUIREMENTS };
@@ -9,6 +10,7 @@ export type PackPick = { quote: string; importance: "must" | "nice"; state: "met
 
 // CR-32 (docs/PLAN-INTERVIEW-PACK.md section 2): what ONE interview pack sends. Pure code: no AI, no network, no storage. The fit report decides what is
 // met and missing (its picks, app/summary.ts); this only chooses and cuts.
+//  - CR-33: the language of the pack and, for German, the form of address, read by code from the requirement words sent.
 //  - The ad: its title and company, and the words of up to 12 requirements, must-haves first, each with what the report found and the CV lines it cites.
 //    The ad's whole text is never taken.
 //  - The CV: up to 30 lines, each with its own line number: first the lines the report cites (must-haves first), then the lines of the kept skills, then
@@ -50,7 +52,7 @@ export function buildPackRequest(input: { title: string; company: string; picks:
 
   return {
     kind: "ready",
-    request: { title: cut(oneLine(input.title), PACK_MAX_TITLE_CHARS), company: cut(oneLine(input.company), PACK_MAX_COMPANY_CHARS), requirements, lines },
+    request: { title: cut(oneLine(input.title), PACK_MAX_TITLE_CHARS), company: cut(oneLine(input.company), PACK_MAX_COMPANY_CHARS), ...voiceOf(requirements.map((r) => r.text)), requirements, lines },
     leftOut: { requirements: ordered.length - requirements.length, lines: byPriority.length - chosen.length },
   };
 }

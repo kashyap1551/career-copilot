@@ -14,7 +14,7 @@ const example = INSTRUCTIONS_PACK.slice(INSTRUCTIONS_PACK.indexOf("Example, made
 const input = example.slice(0, example.indexOf("Answer:"));
 const wordsOf = (s: string) => new Set((s.toLowerCase().match(/\p{L}+/gu) ?? []).filter((w) => w.length >= 5));
 // the words of the layout itself, which every request has
-const LAYOUT = new Set(["example", "never", "shape", "requirements", "lines", "missing"]);
+const LAYOUT = new Set(["example", "never", "shape", "requirements", "lines", "missing", "language", "english"]); // CR-33: the input's new header line
 
 function material(): Set<string> {
   const out = new Set<string>();
@@ -50,6 +50,8 @@ describe("CR-32 the pack's instruction text", () => {
     const request: PackRequest = {
       title: "Organ Tuner",
       company: "Bellfounders Guild",
+      language: "en",
+      address: null,
       requirements: [
         { id: 1, text: "Able to repair accordions", importance: "must", result: "met", lines: [2] },
         { id: 2, text: "Able to regulate harpsichords", importance: "must", result: "missing", lines: [] },
@@ -57,15 +59,28 @@ describe("CR-32 the pack's instruction text", () => {
       lines: [{ n: 2, text: "Repaired accordions beside the lighthouse" }],
     };
     const answer: PackAnswer = {
-      questions: [{ question: "How do you approach an accordion that needs repair?", points: [{ text: "Describe the accordions you repaired beside the lighthouse.", line: 2, quote: "Repaired accordions" }] }],
+      questions: [
+        { question: "How do you approach an accordion that needs repair?", requirement: 1, points: [{ text: "Describe the accordions you repaired beside the lighthouse.", line: 2, quote: "Repaired accordions" }] },
+        { question: "How would you start regulating a harpsichord?", requirement: 2, points: [] },
+      ],
       gaps: [{ requirement: 2, advice: "Say openly that your CV shows no harpsichords yet, and how you would begin learning them.", line: null, quote: null }],
       ask: ["Which instruments arrive most often?"],
       whyMe: [{ text: "You repaired accordions.", line: 2, quote: "Repaired accordions beside the lighthouse" }],
     };
     // what the test builds is what the example shows
-    for (const t of [request.requirements[0].text, request.requirements[1].text, request.lines[0].text, answer.questions[0].question, answer.questions[0].points[0].text, answer.gaps[0].advice, answer.ask[0], answer.whyMe[0].text]) {
+    for (const t of [request.requirements[0].text, request.requirements[1].text, request.lines[0].text, answer.questions[0].question, answer.questions[1].question, answer.questions[0].points[0].text, answer.gaps[0].advice, answer.ask[0], answer.whyMe[0].text]) {
       expect(example, t).toContain(t);
     }
     expect(checkPack(answer, request, skills)).toEqual({ pack: answer, dropped: [] });
+  });
+
+  it("PH5: it says the three new rules of CR-33: language and address as named, the question's requirement, and no line numbers or quotes inside a text", () => {
+    for (const w of [
+      "Write every text in the language named in the input",
+      "use that form of address in every text",
+      "requirement is the number of the requirement the question is drawn from, or null for a general question",
+      "A question drawn from a requirement marked missing has no points",
+      "Never write a line number, the word line or Zeile, or a quotation inside a text",
+    ]) expect(INSTRUCTIONS_PACK).toContain(w);
   });
 });

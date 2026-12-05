@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { capturePackRequestBody } from "@/lib/ai/packRequestBody";
 import { formatPackInput, INSTRUCTIONS_PACK, PACK_SETTINGS, writePack } from "@/lib/ai/writePack";
-import { REQUEST } from "./support/packWorld";
+import { GERMAN, REQUEST } from "./support/packWorld";
 
 // CR-32 (docs/PLAN-INTERVIEW-PACK.md sections 3 and 6): what the model is shown and with which settings. No AI call: fetch is a fake. The layout is
 // written out by hand.
@@ -21,6 +21,7 @@ describe("CR-32 what the model is shown", () => {
     expect(formatPackInput(REQUEST)).toBe(
       [
         "Job: Report Analyst at Imaginary Harbour Ltd",
+        "Language: English", // CR-33
         "",
         "Requirements:",
         'R1 | must | met | CV line 3 | "You write SQL queries."',
@@ -33,6 +34,10 @@ describe("CR-32 what the model is shown", () => {
         '4 | "Helped prepare 12 monthly charts for the team"',
       ].join("\n"),
     );
+  });
+
+  it("PA1b: a German ad: the language and the form of address stand under the job (CR-33)", () => {
+    expect(formatPackInput(GERMAN).split("\n").slice(0, 4)).toEqual(["Job: Berichtsanalyst at Erfundene Hafen GmbH", "Language: German", "Form of address: du", ""]);
   });
 
   it("PA2: no company; two cited lines; 'could not judge'; a double quote inside a text becomes a single one", () => {

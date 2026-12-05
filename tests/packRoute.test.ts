@@ -58,6 +58,9 @@ describe("CR-32 /api/pack", () => {
       { ...REQUEST, lines: [{ n: 3, text: "y".repeat(201) }, { n: 4, text: "z" }] },
       { ...REQUEST, requirements: [{ ...REQUEST.requirements[0], lines: [7] }] },
       { ...REQUEST, extra: "SECRET-WORD" },
+      { ...REQUEST, language: "de", address: "du" }, // CR-33: the language is the one code reads from the requirements
+      { ...REQUEST, address: "Sie" },
+      { ...REQUEST, language: "fr" },
     ];
     for (const body of bad) {
       const [status, cache, json] = await said(await send(body));

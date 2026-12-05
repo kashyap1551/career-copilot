@@ -16,6 +16,9 @@ import { expect, goodLayout, scan, snap, storageNames, test, type Answer } from 
 // Worked out by hand BEFORE the run: the person keeps SQL (CV line 4); the ad asks SQL and Excel (musts). So SQL is met on line 4 and Excel is missing,
 // and the request holds the cited line 4 first, then lines 1, 2, 3 and 5. The stand-in answer holds two planted faults the page must catch itself (a point
 // that cites words its line does not have, and a "why me" that claims "led"), and says the route dropped one question for a new number.
+// CR-33: the request also carries the language code read from the ad (English, no form of address). The stand-in answer also holds a question about the
+// missing Excel with no points (kept, with a line that says why), one about Excel WITH a point (the page drops it) and a German question for the employer
+// (wrong language).
 // Review pictures: e2e/screenshots/review-crops/cr32/ (not committed).
 
 const AD = ["Boat shed helper at Imaginary Harbour Ltd", "You write SQL queries.", "You know Excel.", "To apply, write to recruiter@example.org."].join("\n");
@@ -39,6 +42,8 @@ const L4 = "Wrote SQL queries for the weekly report";
 const SENT = {
   title: "Boat shed helper",
   company: "Imaginary Harbour Ltd",
+  language: "en",
+  address: null,
   requirements: [
     { id: 1, text: "You write SQL queries.", importance: "must", result: "met", lines: [4] },
     { id: 2, text: "You know Excel.", importance: "must", result: "missing", lines: [] },
@@ -57,15 +62,18 @@ const STAND_IN: Answer = {
       questions: [
         {
           question: "How do you write your queries?",
+          requirement: 1,
           points: [
             { text: "Speak about the weekly report.", line: 4, quote: "Wrote SQL queries" },
             { text: "Speak about the ward.", line: 5, quote: "weekly report" },
           ],
         },
-        { question: "How do you work on a ward?", points: [{ text: "Speak about dressing wounds.", line: 5, quote: "Dressed wounds" }] },
+        { question: "How do you work on a ward?", requirement: null, points: [{ text: "Speak about dressing wounds.", line: 5, quote: "Dressed wounds" }] },
+        { question: "How would you start with Excel?", requirement: 2, points: [] },
+        { question: "What do you know about Excel?", requirement: 2, points: [{ text: "Speak about the weekly report.", line: 4, quote: "Wrote SQL queries" }] },
       ],
       gaps: [{ requirement: 2, advice: "Say that your CV does not show Excel yet.", line: null, quote: null }],
-      ask: ["What does a usual week look like?", "Who would show me the ropes?"],
+      ask: ["What does a usual week look like?", "Who would show me the ropes?", "Wie ist das Team?"],
       whyMe: [
         { text: "You wrote SQL queries.", line: 4, quote: "Wrote SQL queries" },
         { text: "You led a surgical ward.", line: 5, quote: "surgical ward" },
@@ -76,8 +84,10 @@ const STAND_IN: Answer = {
 };
 const DROPPED = [
   `1: ${words.PACK_REASON_WORDS["bad-citation"]}`,
+  `1: ${words.PACK_REASON_WORDS["wrong-language"]}`,
   `1: ${words.PACK_REASON_WORDS["new-number"]}`,
   `1: ${words.PACK_REASON_WORDS["new-claim"]}`,
+  `1: ${words.PACK_REASON_WORDS["points-for-missing"]}`,
 ];
 
 const card = (page: Page) => page.getByRole("region", { name: launch.SUMMARY_TITLE, exact: true });
@@ -134,12 +144,15 @@ test("PK32-1: the tick is needed; one press, one send; the pack beside its CV li
   const p = pack(page);
   await expect(p.getByRole("heading", { level: 3 })).toHaveText([words.PACK_QUESTIONS, words.PACK_GAPS, words.PACK_ASK, words.PACK_WHY]);
   await expect(p).toContainText(words.PACK_LABEL);
-  await expect(p.locator("ol > li")).toHaveCount(2);
+  await expect(p.locator("ol > li")).toHaveCount(3);
+  await expect(p.locator("ol > li").nth(2)).toHaveText(`How would you start with Excel?${words.PACK_NO_OUTLINE}`);
+  await expect(p).not.toContainText("What do you know about Excel?");
+  await expect(p).not.toContainText("Wie ist das Team?");
   await expect(p.locator("ol > li").first()).toContainText(`Speak about the weekly report.CV line 4: "Wrote SQL queries"`);
   await expect(p).not.toContainText("Speak about the ward.");
   await expect(p).not.toContainText("You led a surgical ward.");
   await expect(p).toContainText("“You know Excel.”Say that your CV does not show Excel yet.");
-  for (const line of [words.packFewQuestions(2), words.packFewAsk(2), words.packFewWhy(1), words.packDroppedHead(3), ...DROPPED]) await expect(p).toContainText(line);
+  for (const line of [words.packFewQuestions(3), words.packFewAsk(2), words.packFewWhy(1), words.packDroppedHead(5), ...DROPPED]) await expect(p).toContainText(line);
   await goodLayout(page, "interview pack");
   await snap(page, info, "25-pack-shown");
   await scan(page, info, "25-pack-shown");
@@ -151,7 +164,7 @@ test("PK32-1: the tick is needed; one press, one send; the pack beside its CV li
   expect(download.suggestedFilename()).toBe("interview-pack-boat-shed-helper-imaginary-harbour-ltd.txt");
   const file = readFileSync(await download.path(), "utf8").split("\n");
   expect(file[0]).toBe("Interview pack: Boat shed helper, Imaginary Harbour Ltd");
-  for (const line of ["1. How do you write your queries?", '     CV line 4: "Wrote SQL queries"', "- You know Excel.", "  Say that your CV does not show Excel yet.", words.packDroppedHead(3)]) expect(file).toContain(line);
+  for (const line of ["1. How do you write your queries?", '     CV line 4: "Wrote SQL queries"', "3. How would you start with Excel?", `   ${words.PACK_NO_OUTLINE}`, "- You know Excel.", "  Say that your CV does not show Excel yet.", words.packDroppedHead(5)]) expect(file).toContain(line);
   expect(file.join("\n")).not.toContain("You led a surgical ward.");
 
   // hidden and shown again without another send; nothing was stored

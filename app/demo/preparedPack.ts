@@ -20,7 +20,8 @@ export function demoPack(prepared: PreparedPackFile | null, job: Job, input: Pac
     const requirement = input.request.requirements.find((r) => r.text === g.requirement && r.importance === "must" && (r.result === "missing" || r.result === "partly"));
     return requirement ? [{ ...g, requirement: requirement.id }] : [];
   });
-  const checked = checkPack({ ...entry.pack, gaps }, input.request, skills);
+  const questions = entry.pack.questions.map((q) => ({ ...q, requirement: q.requirement === null ? null : (input.request.requirements.find((r) => r.text === q.requirement)?.id ?? null) }));
+  const checked = checkPack({ ...entry.pack, questions, gaps }, input.request, skills);
   if (packIsEmpty(checked.pack)) return { kind: "none" };
   return { kind: "shown", data: { pack: checked.pack, dropped: checked.dropped, request: input.request, leftOut: input.leftOut } };
 }

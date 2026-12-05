@@ -1,5 +1,6 @@
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { MissingSettingError } from "./model";
+import { serviceError } from "./serviceError";
 
 // Turns anything that can go wrong in a read (an ad or a CV) into a message a
 // person can act on, shared by both routes.
@@ -54,7 +55,10 @@ export function toReadError(raw: unknown, subject: ReadSubject): ReadAdError {
 
   if (APICallError.isInstance(error)) {
     const code = error.statusCode;
-    console.error(`${tag}: AI service error, status ${code ?? "unknown"}`);
+    // CR-33: for the interview pack, also the service's own error type and code (short identifiers, never its words: lib/ai/serviceError.ts)
+    const info = subject === "pack" ? serviceError(error)?.info : undefined;
+    const why = `${info?.type ? `, type ${info.type}` : ""}${info?.code ? `, code ${info.code}` : ""}`;
+    console.error(`${tag}: AI service error, status ${code ?? "unknown"}${why}`);
     if (code === 429) {
       return new ReadAdError(
         "The AI service is busy right now. Please try again in a minute.",
