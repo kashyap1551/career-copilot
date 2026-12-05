@@ -19,15 +19,15 @@ export class ReadAdError extends Error {
   }
 }
 
-export type ReadSubject = "ad" | "cv" | "check" | "bullets";
+export type ReadSubject = "ad" | "cv" | "check" | "bullets" | "pack";
 
 // Logs only the kind of error and the status code: never the ad or CV text,
 // never the key, never the error's own message (it could echo the text).
 export function toReadError(raw: unknown, subject: ReadSubject): ReadAdError {
   const detail = raw instanceof Error ? raw.message : undefined;
-  const tag = subject === "cv" ? "cv" : subject === "check" ? "check" : subject === "bullets" ? "bullets" : "read";
-  const what = subject === "cv" ? "CV" : subject === "bullets" ? "bullets" : "ad";
-  const verb = subject === "bullets" ? "writing" : "reading"; // only the last, generic message uses it
+  const tag = subject === "ad" ? "read" : subject;
+  const what = subject === "cv" ? "CV" : subject === "bullets" ? "bullets" : subject === "pack" ? "interview pack" : "ad";
+  const verb = subject === "bullets" ? "writing" : subject === "pack" ? "making" : "reading"; // only the last, generic message uses it
 
   // The AI SDK retries a retryable error twice and then throws a RetryError
   // around the last one. Look at what was wrapped, so a 429 or a 5xx keeps its
