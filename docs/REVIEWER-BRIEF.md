@@ -21,4 +21,4 @@ For a new chat with the reviewer (the chat where the owner pastes Claude Code re
 - Pass lines are fixed before any measure and recorded; a rule changed before a measure is recorded with its cost; no rule changes after a measure.
 - Holdout (ad-09, ad-10): counts only, names never printed or opened. Fresh set (3 to 5 ads, at least 2 German): measured once, never used to edit the vocabulary, its names are not pasted to CC or the reviewer.
 - Pinned: ad request hash 85357f8fac (INSTRUCTIONS 3,347), CV request hash 193e02ee3f (1,496). Eval fingerprint format 3 carries a vocabulary hash.
-- Kill switch AI_ENABLED=false (/api/read and /api/cv answer 503). Groq training terms and Zero Data Retention are still to be checked in the Groq console before any real CV; an access code is needed before the link is shared.
+- Kill switch AI_ENABLED=false (/api/read and /api/cv answer 503). The privacy facts about Groq and Vercel are confirmed (11 of 11, CR-16), and the owner let real CVs in on 2026-12-05 (CR-26), after setting a new access code himself; an access code is needed before the link is shared.
