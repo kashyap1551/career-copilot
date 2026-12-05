@@ -34,6 +34,8 @@ Invented person and ad (tests/support/roadmapFixtures.ts): the ad is "Reporting 
 | C8 "and" met so far, one piece not on our list | "You know SQL and Kombucha brewing." plus "You write Python scripts." | SQL | At best Good, 1 must-have not judged | Python listed and unlocks the job "(1 must-have not judged)"; 1 requirement not judged; the analytics do not count SQL for this ad | SQL counted as asked |
 | C9 "and" missing, one piece not on our list | "You know Excel and Kombucha brewing." | SQL | Good, missing | Excel listed and unlocks the job "(1 must-have not judged)"; 1 requirement not judged | the same |
 | C10 the ten ads of docs/MANUAL-CHECK-TEN-ADS.md | each has one "SQL is required." sentence | SQL | Strong | unchanged: each Already Strong once | the same |
+| C11 timeline, "or" none met | "You use Tableau or Python." | SQL; Tableau in progress, 2027-03-01 | Good | "By 2027-03-01 (Tableau): 1 more Strong match" | 0 more |
+| C12 "or" met by the same name | "You do Excel or wound care." | the kept skill Wound care | Strong | nothing missing; no internal id on screen | Excel listed as missing |
 
 ## 3. The typed-skills-list report
 

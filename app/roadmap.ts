@@ -1,9 +1,9 @@
-import { engineView, type EngineView } from "@/lib/cv/engineView";
+import type { EngineView } from "@/lib/cv/engineView";
 import { KIND_WORDS, type BuiltProfile } from "@/lib/cv/profile";
 import { blockedHeader, conflictLine, explainRankedSkill, explainTimelineEntry, jobLabel, YEARS_NOTE } from "@/lib/engine/explain";
 import { gapList, type GapList, type HeldBack } from "@/lib/engine/gaps";
 import { match } from "@/lib/engine/match";
-import { listedAlternatives, ROADMAP_FROM_JOBS, roadmapBasis } from "@/lib/engine/roadmapJobs";
+import { listedAlternatives, ROADMAP_FROM_JOBS, roadmapBasis, roadmapView } from "@/lib/engine/roadmapJobs";
 import type { Job, Profile, Skill } from "@/lib/engine/types";
 import { classifyJobs, jobsBroughtCloser, rankMissingSkills, unlockTimeline, type JobGroups } from "@/lib/engine/unlock";
 import {
@@ -129,7 +129,7 @@ export function roadmapInputs(built: BuiltProfile | null, ads: { id: string; job
   const M = counted.length;
   if (M === 0) return { kind: "none-counted", notCounted };
 
-  const views = counted.map((c) => engineView(c.ad.job, built));
+  const views = counted.map((c) => roadmapView(c.ad.job, built));
   const engineProfile = profileForAll(views);
   const engineJobs = views.map((v, i) => ({ ...listedAlternatives(v.engineJob), id: counted[i].ad.id }));
   const labelOf = (jobId: string) => {
