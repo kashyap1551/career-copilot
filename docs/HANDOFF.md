@@ -1,4 +1,16 @@
-## START HERE (next chat, written 2026-12-05, after CR-22)
+## START HERE (next chat, written 2026-12-05, after CR-23)
+
+- **Main:** 3a05ab9. **Branch:** cr-22-demo-bullets, pushed, NOT merged. Merging needs the owner's go. Where the CR-22 block below differs, this one wins.
+- **The owner's run is recorded (2026-12-05):** 9 calls, 15 bullets accepted by the checks of that time (docs/PLAN-8.3.md, CR-23 block). The reviewer found 3 fragments by reading.
+- **New check `cut-start` (owner's decision):** a bullet that is an unbroken run of its CV line and does not start at its first word is dropped, on the live site too. It also drops a whole second activity after "and" (the owner kept the rule as written). The demo's file holds 12 bullets; "Revenue Analyst" shows "No prepared bullets for this ad."
+- **Words approved (2026-12-05):** the two demo bullet lines, the new `DEMO_PREPARED`, the demo line of README.md. **DRAFT:** `BULLET_CUT_START_REASON`, the rest of README.md; the case study.
+- **CR-22 build choices:** accepted by the reviewer (not the owner). Claude Code is now denied the demo run's switch (.claude/settings.json).
+- **Pins, unchanged:** ad 85357f8fac (3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c, READING_VERSION "3", check d8d0785f78 (3,883), every-CV fingerprint c0f9620f98, bullets 5e3da9fa30 (3,011).
+- **Next:** the reviewer looks at the demo's bullets (e2e/screenshots/review-crops/cr23/, on the owner's Mac); then the owner's merge go.
+- **Limit:** the new rule does not catch a bullet that drops the line's start and also skips a word further on. No yield of the bullets with the new rule has been measured on a fresh run.
+- **Left:** F1 and F2 on the live site; open product points 3 and 4 of CR-12; the "use a made-up CV for now" notice.
+
+## Before CR-23 (written 2026-12-05, after CR-22)
 
 - **Main:** 3a05ab9, the merge of PR #6 (CR-21). Where lines below call that branch not merged, this block wins.
 - **Branch:** cr-22-demo-bullets, from main, pushed, NOT merged. Merging needs the owner's go.

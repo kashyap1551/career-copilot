@@ -1,6 +1,6 @@
 # Career Co-pilot: case study (DRAFT)
 
-DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16, CR-18, CR-20, CR-22), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
+DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16, CR-18, CR-20, CR-22, CR-23), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
 
 ## In short
 
@@ -117,6 +117,8 @@ Other rules about how rows are counted also changed along the way, each written 
 Code cannot recognise an invented employer or job title, so it forbids every new word instead: a bullet may use only words of its own CV line plus a short list of small words, numbers are compared by value, the order is kept, and limits such as "about" or "helped" may not be dropped. A bullet that fails is thrown away, never repaired [DECISIONS 2026-12-04, step 8.3].
 
 In its counted run of 2026-11-24 the reviewer read 62 accepted bullets against their CV lines and found 0 invented. Code had accepted 56 of 61 in the main runs. The limits, from the same record: invented material, one reader; zero in 62 still allows a true rate of up to about 5%; one rule was built from the practice run on the same material; 19 of the 56 simply repeat their line [docs/PLAN-8.3.md 0.35]. The run was also made before skills outside the skill list could lead to a bullet [HANDOFF].
+
+On 2026-12-05 the AI wrote 15 bullets for the demo's invented CV: our checks accepted 15 of 15, the reviewer found 3 fragments by reading them, and a check now drops such bullets, as it would 9 of the 62 above, 7 of them a whole second activity of their line [DECISIONS 2026-12-05, CR-23].
 
 The manual check of the bullets block was run on 2026-12-04 on a preview, by the reviewer in my browser, and passed. Three steps were done differently (a pasted CV instead of a file, a simulated offline press, no phone-width window) and the copied text was not checked. One watch item: after the offline step the access code was refused once; typing it again worked, and the cause is not proven [docs/MANUAL-CHECK-8.3.md].
 
