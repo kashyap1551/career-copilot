@@ -12,7 +12,7 @@ import { splitJudgeable } from "@/lib/engine/judgeable";
 import { match } from "@/lib/engine/match";
 import type { Job } from "@/lib/engine/types";
 import {
-  A_INTAKE_MET, A_INTAKE_NONE, A_INTAKE_PARTLY, A_WOUND_MET, deepFreeze, EXCEL, INTAKE, job, KEPT_INTAKE, KEPT_WOUND, KOMBUCHA, LINES, nameOf, P, person, req, SQL, UNLISTED, WOUND,
+  A_INTAKE_MET, A_INTAKE_NONE, A_INTAKE_PARTLY, A_WOUND_MET, deepFreeze, EXCEL, INTAKE, job, KEPT_INTAKE, KEPT_WOUND, KOMBUCHA, LINES, nameOf, P, person, req, UNLISTED, WOUND,
 } from "./support/evidenceFixtures";
 
 // EC-1, the answers view (docs/PLAN-EVERY-CV.md 4.4, tests EV1 to EV13). engineView takes the verified answers of a click and the kept

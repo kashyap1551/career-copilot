@@ -15,13 +15,13 @@ describe("AU-1 verify: lint", () => {
     expect(lintGate(LINT_CLEAN, 0)).toEqual({ ok: true, line: "lint OK 0 errors 0 warnings" });
   });
 
-  it("VS2: the three old warnings are allowed", () => {
-    expect(MAX_LINT_WARNINGS).toBe(3);
-    expect(lintGate(lintWith(0, 3), 0)).toEqual({ ok: true, line: "lint OK 0 errors 3 warnings" });
+  it("VS2: no warning is allowed: one fails, even though eslint exits 0", () => {
+    expect(MAX_LINT_WARNINGS).toBe(0);
+    expect(lintGate(lintWith(0, 1), 0)).toEqual({ ok: false, line: "lint FAILED 0 errors 1 warnings" });
   });
 
-  it("VS3: a fourth warning fails, even though eslint exits 0", () => {
-    expect(lintGate(lintWith(0, 4), 0)).toEqual({ ok: false, line: "lint FAILED 0 errors 4 warnings" });
+  it("VS3: the three warnings that were allowed until CR-30 fail too", () => {
+    expect(lintGate(lintWith(0, 3), 0)).toEqual({ ok: false, line: "lint FAILED 0 errors 3 warnings" });
   });
 
   it("VS4: one error fails", () => {
