@@ -1,3 +1,4 @@
+Moved here from docs/HANDOFF.md on 2026-12-05 (CR-29). Newest first. The current state is in docs/HANDOFF.md.
 ## START HERE (next chat, written 2026-12-05, after CR-28)
 
 - **The new access code is NOT set.** The CR-27 prompt was wrong to say the owner had set it. He will set it himself before he sends his first real CV.
