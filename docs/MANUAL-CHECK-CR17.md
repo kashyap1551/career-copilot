@@ -1,6 +1,6 @@
 # Manual check for CR-17 (CV bullets from a row the AI check judged met)
 
-Written on 2026-12-05, before any run; step 6 updated the same day for CR-19, still before any run. Not run yet (see Result at the end).
+Written on 2026-12-05, before any run; step 6 updated the same day for CR-19, still before any run. Run on 2026-12-05 (see Result and the run record at the end).
 
 For the reviewer, with the owner at hand to type the access code. One small action per step. Each step has **Do**, **Expect** and **Send back**. If what you see is not what is written under Expect, and the step does not say what to do then, stop, write down the step number and what you saw, and do not try to fix anything.
 
@@ -102,10 +102,25 @@ The access code, request headers, anything from Session storage, and anything re
 
 ## Result
 
-Results are recorded with the commit of the preview used: commit ______ .
+Results are recorded with the commit of the preview used: commit 72bfe07.
 
-- [ ] All 8 steps passed
-- [ ] The check judged as expected (if not, its verdicts are written below)
-- [ ] The bullet answered (a) yes, (b) yes, (c) no, (d) no
+- [x] All 8 steps passed
+- [x] The check judged as expected (if not, its verdicts are written below)
+- [x] The bullet answered (a) yes, (b) yes, (c) no, (d) no
 
-**Result:** not run yet.
+**Result:** passed; the check judged as expected; the bullet answered yes, yes, no, no.
+
+## Run of 2026-12-05
+
+- Run by the reviewer in the owner's Chrome (a normal window, not a private one), on the preview of commit 72bfe07 (career-copilot-685ock10m-chinmay-rk.vercel.app), 2026-12-05 about 01:09 to 01:17 Berlin time. The owner typed the access code once into the app's code box; the reviewer never saw it.
+- 5 AI calls as planned (`cv` 1, `read` 2, `check` 1, `bullets` 1), about a minute apart.
+- Network: Claude in Chrome's network log of the tab instead of the developer tools' list (started at step 1). Console: Claude in Chrome's console log, from about the CV read on.
+
+1. Passed (empty first page, no bullets block).
+2. Passed: six numbered lines, line 2 `[email removed] | [phone removed]`.
+3. Passed: `Access code kept in this tab until you close it.`; `2 skills found. Confirm them below.`; the AI found Excel (CV line 5, `Kept the harvest records in Excel`, ticked) and, from your wording, `Bee inspection` (CV line 4, not in our skill list yet, not ticked). The reviewer unticked Excel; no skill ticked, nothing added, nothing saved.
+4. Passed: `No level can be shown: none of the ad's 2 must-haves is in our skill list yet, so none could be judged.`; both rows `Could not judge` (the first row in two parts: `Inspect beehives` and `recognise signs of disease`); the button `Check 2 requirements against my CV lines`; in the bullets block `No requirement of this ad is met by a line of your CV, so there is nothing to write from.` and no button.
+5. Passed, the check judged as expected: `Check finished: 2 of 2 requirements judged by the AI.`; `Inspect beehives and recognise signs of disease: met. CV line 4: "Inspected thirty beehives every week for mites and brood disease" (CV line 4)`; `Repair dry stone walls: no evidence found`; `You meet 1 of 2 must-haves (2 judged by AI), missing: Repair dry stone walls. ...`; the "nothing to write from" sentence gone; the notice `This sends the ad's requirement lines and up to 5 lines of your own CV to the AI service (Groq). We store nothing and do not log the text.`, the privacy link and the button `Write CV bullets for this ad` shown; no `bullets` request.
+6. Passed: exactly one `bullets` request (200); the card `CV bullets for this ad` with its sentence and ONE bullet: `Inspected thirty beehives every week for mites and brood disease`, `from your CV line 4: "Inspected thirty beehives every week for mites and brood disease and noted what I found"`. Answers: (a) yes, (b) yes, (c) no (the part left out, "and noted what I found", is not a limiting word), (d) no.
+7. Passed: after **Read this ad** again, both rows `Could not judge`, the check button back, no AI-judged block, no bullet on screen, the "nothing to write from" sentence back; no new `bullets` request.
+8. Passed: `cv` 2 (401, then 200); `read` 2 (200, 200); `check` 1 (200); `bullets` 1 (200). No error of ours in the console (only a browser extension's messages). Afterwards the reviewer checked IndexedDB `career-copilot` (`jobs` 0, `profile` 0) and closed the tab, so the kept code is gone.
