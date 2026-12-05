@@ -74,7 +74,7 @@ describe("P4: no new employer or other name", () => {
 
 describe("P5: in points and 'why me', a role or result word must stand in the cited line", () => {
   it("PC8: 'led' and 'expert' are not on line 3", () => {
-    expect(pointVerdict(point("Say that you led the review."))).toBe("new-claim"); // not "reporting": that is a skill of our list (P3 would drop it first)
+    expect(pointVerdict(point("Say that you led the review."))).toBe("new-claim"); // "review", not "reporting" (which P3 dropped first until CR-34 made it a general word)
     expect(reasons({ whyMe: [point("You are an expert in SQL queries.")] })).toEqual(["new-claim"]);
   });
   it("PC9: a claim word that the cited line has passes", () => {

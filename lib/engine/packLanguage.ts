@@ -17,7 +17,7 @@ const WORDS: Record<PackLanguage, Set<string>> = {
 };
 
 // What stands in quotation marks is somebody's words (a CV line), not the writer's.
-const unquoted = (text: string) => text.replace(/"[^"]*"|„[^“”]*[“”]|“[^”]*”|«[^»]*»/g, " ");
+export const unquoted = (text: string) => text.replace(/"[^"]*"|„[^“”]*[“”]|“[^”]*”|«[^»]*»/g, " ");
 
 export function wordsOfLanguage(text: string, language: PackLanguage): string[] {
   return (foldText(unquoted(text)).match(/\p{L}+/gu) ?? []).filter((w) => WORDS[language].has(w));
@@ -42,4 +42,16 @@ export function voiceOf(lines: string[]): { language: PackLanguage; address: Pac
   const language: PackLanguage = de > en || (de === 0 && en === 0 && /[äöüÄÖÜß]/.test(all)) ? "de" : "en";
   if (language === "en") return { language, address: null };
   return { language, address: (all.match(DU)?.length ?? 0) > (all.match(SIE)?.length ?? 0) ? "du" : "Sie" };
+}
+
+// CR-34 (check P11): the word that addresses the person in the OTHER form than the one asked, or null. With "du" asked: Sie, Ihnen or Ihr with the capital
+// INSIDE a sentence (one that opens a sentence can mean "she" or "they", and does not count). With "Sie" asked: du, dich, dir or dein anywhere. Words in
+// quotation marks do not count.
+const opensSentence = (before: string) => /(^|[.!?:;(]|\n)\s*$/.test(before);
+
+export function otherAddress(text: string, asked: PackAddress): string | null {
+  const own = unquoted(text);
+  if (asked === "Sie") return own.match(DU)?.[0] ?? null;
+  for (const m of own.matchAll(SIE)) if (!opensSentence(own.slice(0, m.index))) return m[0];
+  return null;
 }

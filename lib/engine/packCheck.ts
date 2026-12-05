@@ -1,19 +1,21 @@
 import type { PackAnswer, PackGap, PackPoint, PackRequest } from "../schemas/pack";
 import { findNewClaim, findNewDateOrNumber, findNewSkill } from "./bulletCheck";
-import { readsAs, wordsOfLanguage } from "./packLanguage";
+import { otherAddress, readsAs, wordsOfLanguage } from "./packLanguage";
 import { PACK_COUNTS } from "./packLimits";
+import { packGuardedSkills } from "./packSkills";
 import { hasRealWord } from "./quoteMatch";
 import { foldText } from "./text";
 import type { Skill } from "./types";
 
-// CR-32 and CR-33 (docs/PLAN-INTERVIEW-PACK.md section 5 and "First eval"): the checks P1 to P10 of an interview pack. Pure code: no AI, no network,
+// CR-32 to CR-34 (docs/PLAN-INTERVIEW-PACK.md sections 5, 13 and 14): the checks P1 to P11 of an interview pack. Pure code: no AI, no network,
 // nothing from app/ or lib/ai. The AI only writes words; this decides what may be shown. A failing item is DROPPED with its reason, never repaired, and
 // nothing is asked again.
 //
 //  P1  a cited line is one that was sent, and the quote (with a real word) stands in it, case and accents aside.
 //  P2  every number or date in a text stands in a sent CV line or in the ad's words sent (the bullets' rules R3 and R4). "line N" and "Zeile N" with N a
 //      sent line number are not counted (CR-33).
-//  P3  a skill of our list is named only if the CV lines or the ad's words name it (R5).
+//  P3  a HARD skill (a tool, product, programming language, certificate or licence, named method: lib/engine/packSkills.ts) is named only if the CV lines
+//      or the ad's words name it. General activity words that are also on our skill list may be said (CR-34).
 //  P4  no new name. An English pack: a capitalised word inside a sentence (or a word with a capital after its first letter) that is nowhere in the
 //      material and not on the short allowed list. A German pack: only a name with a company form, since German writes every noun with a capital.
 //      The company form is checked in both.
@@ -25,12 +27,15 @@ import type { Skill } from "./types";
 //  P10 (CR-33) a question drawn from a requirement marked missing may have no points: its topic belongs in the gaps. It is kept without an outline; a point
 //      under it drops the question. A question drawn from a number that was not sent is dropped. P7 does not ask a point of a question drawn from a missing
 //      requirement.
-// STATED LIMITS: P4 does not see a new name that opens a sentence, nor in a German pack a name without a company form; P9 reads small words only; P10
+//  P11 (CR-34) in a German pack, an item that addresses the person in the other form than the one asked is dropped (lib/engine/packLanguage.ts
+//      otherAddress). Questions, points, advice and "why me" address the person; a question for the employer speaks to the employer and is not looked at.
+// STATED LIMITS: P11 does not see a formal address that stands only at the start of a sentence ("Sie haben ..."); P3 knows the hard skills of our list and
+// a few more, no others; P4 does not see a new name that opens a sentence, nor in a German pack a name without a company form; P9 reads small words only; P10
 // rests on the number the model gives the question; no rule here proves that a text is not stretched beyond its line, or that a gap's advice does not
 // suggest the person has the thing. The person reads each point beside its line.
 
 export type PackReason =
-  | "empty" | "bad-citation" | "wrong-language" | "new-number" | "new-skill" | "new-name" | "new-claim"
+  | "empty" | "bad-citation" | "wrong-language" | "wrong-address" | "new-number" | "new-skill" | "new-name" | "new-claim"
   | "points-for-missing" | "unknown-requirement" | "not-a-gap" | "repeated-gap" | "no-point" | "over-count";
 export type PackDrop = { part: "question" | "point" | "gap" | "ask" | "whyMe"; reason: PackReason };
 // For the eval's review sheet: what caused the drop (a word, a number, a requirement). Never sent to the page.
@@ -71,18 +76,21 @@ export function checkPackDetailed(answer: PackAnswer, request: PackRequest, voca
   const cvLines = request.lines.map((l) => l.text);
   const sources = [...cvLines, request.title, request.company, ...request.requirements.map((r) => r.text)];
   const sent = new Set(request.lines.map((l) => l.n));
+  const guarded = packGuardedSkills(vocabulary);
   const dropped: PackDropDetail[] = [];
 
-  // P9, then P2, P3 and P4 on one text.
-  const textFault = (text: string): Fault | null => {
+  // P9, P11 (only for a text that addresses the person), then P2, P3 and P4 on one text.
+  const textFault = (text: string, toThePerson = true): Fault | null => {
     if (text.trim() === "") return { reason: "empty", cause: "empty text" };
     const reads = readsAs(text);
     if (reads !== null && reads !== request.language) return { reason: "wrong-language", cause: wordsOfLanguage(text, reads).join(", ") };
+    const address = toThePerson && request.address !== null ? otherAddress(text, request.address) : null;
+    if (address !== null) return { reason: "wrong-address", cause: address };
     // "line 3" and "Zeile 3" point at a sent line: that number says nothing new
     const rest = text.replace(/(?<!\p{L})(?:line|zeile)\s+(\d+)(?!\d)/giu, (all, n) => (sent.has(Number(n)) ? " " : all));
     const number = findNewDateOrNumber(rest, sources);
     if (number !== null) return { reason: "new-number", cause: number };
-    const skill = findNewSkill(rest, sources, vocabulary);
+    const skill = findNewSkill(rest, sources, guarded);
     if (skill !== null) return { reason: "new-skill", cause: skill };
     const name = findNewName(rest, sources, request.language === "de");
     return name === null ? null : { reason: "new-name", cause: name };
@@ -155,7 +163,7 @@ export function checkPackDetailed(answer: PackAnswer, request: PackRequest, voca
     return fault;
   });
 
-  const ask = keep(answer.ask, "ask", PACK_COUNTS.ask, textFault);
+  const ask = keep(answer.ask, "ask", PACK_COUNTS.ask, (text) => textFault(text, false)); // a question for the employer: no P11
   const whyMe = keep(answer.whyMe, "whyMe", PACK_COUNTS.whyMax, pointFault);
 
   return { pack: { questions, gaps, ask, whyMe }, dropped };

@@ -67,7 +67,7 @@ export type PackQuestion = z.infer<typeof questionSchema>;
 export type PackGap = z.infer<typeof gapSchema>;
 
 export const PACK_PARTS = ["question", "point", "gap", "ask", "whyMe"] as const;
-export const PACK_REASONS = ["empty", "bad-citation", "wrong-language", "new-number", "new-skill", "new-name", "new-claim", "points-for-missing", "unknown-requirement", "not-a-gap", "repeated-gap", "no-point", "over-count"] as const;
+export const PACK_REASONS = ["empty", "bad-citation", "wrong-language", "wrong-address", "new-number", "new-skill", "new-name", "new-claim", "points-for-missing", "unknown-requirement", "not-a-gap", "repeated-gap", "no-point", "over-count"] as const;
 export const packDropSchema = z.object({ part: z.enum(PACK_PARTS), reason: z.enum(PACK_REASONS) });
 
 // What /api/pack answers (the page checks the shape, then every item again).
