@@ -47,6 +47,9 @@ export type SavedJob = {
   extraction: ExtractedAd | null; // the AI's raw reading (the names as the AI wrote them); null if unavailable
   reading: SavedReading;
   stamps: { vocabularyHash: string; readingVersion: string; adRequestHash: string };
+  // CR-36: the applications board's status, next-step date and note (lib/saved/applications.ts). OPTIONAL, so no schema bump; always read through
+  // `applicationOf`, which never fails.
+  application?: unknown;
   // Reserved, NOT built in 6.1: removedByYou?: { quote: string }[]  (a remove-only list of requirements). A reader
   // treats an absent field as empty; an app that does not know it keeps it (records are read "loose").
 };

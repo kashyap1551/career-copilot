@@ -243,7 +243,7 @@ test("S14: the 'delete everything' question and its answer also say that the Lig
   const said = page.getByText(THEME_REMOVED_TOO);
   await expect(said).toHaveCount(0);
   await page.getByRole("button", { name: "Delete everything saved on this device" }).click();
-  await expect(page.getByText(`Delete the saved profile and everything else saved on this device? ${THEME_REMOVED_TOO}`)).toBeVisible();
+  await expect(page.getByText(`Delete the saved profile, the saved ads, the applications board and everything else saved on this device? ${THEME_REMOVED_TOO}`)).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(said).toHaveCount(0);
   await page.getByRole("button", { name: "Delete everything saved on this device" }).click();

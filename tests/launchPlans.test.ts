@@ -29,6 +29,8 @@ describe("CR-31 /plans", () => {
       "A cover letter in English or German",
       "A short brief on the company",
       "A mock interview",
+      "Hiring manager finder: likely hiring managers at the company, and a work email where a data provider has one", // CR-36: planned
+      "Application workflow: reminders, and follow-up emails drafted for you to send", // CR-36: planned
     ]);
   });
 

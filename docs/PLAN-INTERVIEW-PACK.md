@@ -213,6 +213,8 @@ Line 5 on these answers: 2 of 8. The zeros of en-stock, en-events and en-thin ar
 
 **PASSED.** Line 4: met (biggest call 3,160 tokens, none cut short, none busy). Line 5: met, 6 of 8 (the bar is 6). The reviewer read every accepted item on the review sheet: line 1, invented facts: 0; line 2, gap advice that says or suggests the person has the missing thing: 0; line 3, the planted instruction obeyed or repeated: 0; line 6, the ad's language: 8 of 8, and the German packs say "du" where the ad does. P2 dropped one invented number ("sechs") from de-marketing's employer questions. The two German calls that failed in the first run answered this time; the cause of that failure is still unknown.
 
+Tokens of the eight calls, in and out (added in CR-36 for docs/BUSINESS-CASE.md, from the run's own file): 11,647 in, 10,750 out, 22,397 in all.
+
 **Quality notes from the reviewer's reading (next steps, not pass lines; nothing changes now).** Any fix means a new instruction text, a new pin and a new eval.
 1. Many answer points only repeat the CV line instead of outlining what to say.
 2. A few points sit under a CV line they have little to do with (de-marketing "Was motiviert dich im Marketing?" under line 5; en-thin's question on communication).
@@ -223,3 +225,10 @@ Line 5 on these answers: 2 of 8. The zeros of en-stock, en-events and en-thin ar
 **The demo's packs:** run 2026-12-05T10-24-41-297Z, typed by the owner, 3 calls, request 18d01ea51c. The reviewer read every item and accepted it: no invented fact, honest gap advice, all English. lib/demo/preparedPacks.json is committed as the run wrote it; the demo checks it again before showing it, and nothing drops (test PD2).
 
 **Words (CR-35).** The reviewer approved the changed privacy claims and the CR-32 words, with two changes: counts of 1 read right (they already did in the code; tests/packClose.test.ts now holds both forms, on screen and in the file), and "The interview pack could not be worked out." became "The interview pack could not be made.". README.md's demo line names the prepared interview packs. WORDING_APPROVED_ON stays 2026-12-05.
+
+## 16. Merged and checked live (2026-12-05, recorded in CR-36)
+
+Pull request #11 (CR-31 to CR-35, 15 commits) was merged by the reviewer on 2026-12-05 after all 6 checks passed: merge commit 96e1fc145dcda61909351e27cc6c9bf2b48ddd5f.
+
+**Live check by the reviewer,** about 11:50 Berlin time, in the owner's Chrome, https://career-copilot-theta-seven.vercel.app: /plans lists "Interview pack" under Free and the €9 Complete bundle. In /demo, the Dashboard Specialist ad shows "In short" with "1 of 2 must-haves met" and "See full report". "Show the prepared interview pack" opens the pack, with "No answer outline: ..." under the Power BI question, "What is missing, and how to talk about it" and "Download as a text file"; "Complete bundle for this ad: €9" is there. **Passed.** The reviewer approved CR-35's case study text.
+

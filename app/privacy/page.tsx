@@ -11,6 +11,8 @@ import {
   CLAIM_C18,
   CLAIM_C19,
   CLAIM_C2,
+  CLAIM_C20,
+  CLAIM_C21,
   CLAIM_C3A,
   CLAIM_C3B,
   CLAIM_C4,
@@ -45,6 +47,8 @@ import {
 // (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
 // CLAIM_C13 and the changes to C3b and C16 made since then (CR-12, the CV bullets) were approved by the owner the same day (CR-13); the later change to C13 and the description on 2026-12-05 (CR-18).
 // CLAIM_C19 and the changes to C3b, C15 and C16 for the interview pack were approved by the reviewer on 2026-12-05 (CR-32), under the owner's delegation.
+// CLAIM_C20 (the applications board) and CLAIM_C21 (the LinkedIn link), CR-36, were approved by the reviewer on 2026-12-05 (CR-37); the owner's final look
+// follows after the merge.
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
@@ -84,12 +88,14 @@ export default function PrivacyPage() {
         <p>{CLAIM_C17}</p>
         <p>{CLAIM_C13}</p>
         <p>{CLAIM_C19}</p>
+        <p>{CLAIM_C21}</p>
       </section>
 
       <section className="stack">
         <h2 className="section-title">{HEADING_STORED}</h2>
         <p>{CLAIM_C3B}</p>
         <p>{CLAIM_C4}</p>
+        <p>{CLAIM_C20}</p>
         <p>{CLAIM_C5}</p>
         <p>{CLAIM_C16}</p>
         <p>{CLAIM_C18}</p>

@@ -1,6 +1,6 @@
 # Career Co-pilot
 
-Paste your CV and a job ad and see where you stand against each requirement, with the CV line as proof. Get a roadmap of skills to learn and analytics across your saved ads, and write CV bullets for an ad from your own CV lines. The AI reads and writes; plain code decides and counts.
+Paste your CV and a job ad and see where you stand against each requirement, with the CV line as proof. Get a roadmap of skills to learn and analytics across your saved ads, write CV bullets for an ad from your own CV lines, and prepare an interview pack. Track your saved ads on an applications board (status, next step, note, CSV file) that stays in your browser, and open LinkedIn's people search for a company in one click. The AI reads and writes; plain code decides and counts.
 
 ![The fit report of a demo ad: each requirement marked met or missing, the met ones with their CV line](docs/img/fit-report.png)
 
@@ -8,6 +8,10 @@ Paste your CV and a job ad and see where you stand against each requirement, wit
 - **Demo with invented data; its AI readings, CV bullets and interview packs were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 
 Saved ads and your profile stay in your browser; our server has no database. Text you send for reading goes through our server (Vercel) to an AI service (Groq), and a job ad is sent as it is: [the privacy page](https://career-copilot-theta-seven.vercel.app/privacy).
+
+## The business side
+
+Nothing is for sale: this is a portfolio project. [The plans page](https://career-copilot-theta-seven.vercel.app/plans) shows what is free and a planned €9 bundle per ad, and [the business case](docs/BUSINESS-CASE.md) sets out who might buy it, what competitors charge, what one ad's AI calls cost, the risks and what would show it works.
 
 ## Run it locally
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LINK_PRIVACY } from "@/lib/privacy/messages";
+import { LINK_APPLICATIONS } from "@/lib/shell/boardWording";
 import { TOP_DEMO } from "@/lib/shell/wording";
 import BrandMark from "./BrandMark";
 import { showsTopBar } from "./shell";
@@ -20,6 +21,9 @@ export default function TopBar() {
           <span className="brand-name">Career Co-pilot</span>
         </span>
         <nav className="topbar-links">
+          <Link href="/applications" prefetch={false} className="topbar-link topbar-link-wide">
+            {LINK_APPLICATIONS}
+          </Link>
           <Link href="/demo" prefetch={false} className="topbar-link">
             {TOP_DEMO}
           </Link>

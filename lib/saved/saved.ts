@@ -1,5 +1,6 @@
 import type { BuiltProfile } from "../cv/profile";
 import type { ExtractedAd } from "../schemas/job";
+import { cleanApplication, type Application } from "./applications";
 import { jobIdFor } from "./jobId";
 import { isNewerRecord, migrateRecord, type Migrations } from "./migrate";
 import { savedFromBuilt } from "./profile";
@@ -81,6 +82,9 @@ export async function saveJob(ctx: SavedContext, input: JobInput): Promise<{ ok:
       reading: input.reading,
       stamps: { ...ctx.stamps },
     };
+    // CR-36: reading and saving the same ad again keeps what the applications board holds about it.
+    const board = (existing as { application?: unknown } | undefined)?.application;
+    if (board !== undefined) record.application = board;
     await ctx.store.put("jobs", id, record);
     return { ok: true, id };
   } catch (e) {
@@ -117,6 +121,21 @@ export async function loadJob(ctx: SavedContext, id: string): Promise<{ ok: true
     if (raw === undefined) return { ok: true, job: null };
     const r = readRecord<SavedJob>(raw, savedJobSchema);
     return r.ok ? { ok: true, job: r.value } : r;
+  } catch (e) {
+    return fail(problemOf(e));
+  }
+}
+
+// CR-36: the applications board's status, date and note, written onto the saved ad's own record and nothing else of it. `found: false`: the ad is gone,
+// and it is not brought back. A record a newer app wrote, or one that cannot be read, is left as it is.
+export async function saveApplication(ctx: SavedContext, id: string, application: Application): Promise<{ ok: true; found: boolean } | Failed> {
+  try {
+    const raw = await ctx.store.get("jobs", id);
+    if (raw === undefined) return { ok: true, found: false };
+    const read = readRecord<SavedJob>(raw, savedJobSchema);
+    if (!read.ok) return read;
+    await ctx.store.put("jobs", id, { ...(raw as object), application: cleanApplication(application) });
+    return { ok: true, found: true };
   } catch (e) {
     return fail(problemOf(e));
   }

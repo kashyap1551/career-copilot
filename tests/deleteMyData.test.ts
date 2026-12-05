@@ -28,7 +28,7 @@ import { statusVisible } from "@/lib/saved/ui";
 //        TAB_ONLY_CONFIRM "Forget the access code and the tick for this tab?"
 //        TAB_ONLY_DONE    "Forgotten: the access code and the tick kept for this tab. Text still on the screen goes away when you reload the page."
 //      and SavedControls.tsx uses them: {TAB_ONLY_CONFIRM} in the confirm line, DELETE_ALL_DONE after a successful delete, TAB_ONLY_DONE in the
-//      tab-only case; the normal confirm text "Delete the saved profile and everything else saved on this device?", the button
+//      tab-only case; the normal confirm text (CR-36) "Delete the saved profile, the saved ads, the applications board and everything else saved on this device?", the button
 //      "Delete everything saved on this device" and the button "Yes, delete everything" are still there.
 //  D4  deleteAllShows: { phase: "ready", available: true } true; { phase: "ready", available: false } true; { phase: "checking" } false.
 //      deleteAllMode: ready + available + a context -> "everything"; ready + available false (context set or null) -> "tab-only"; ready + available
@@ -161,7 +161,7 @@ describe("delete everything saved on this device (PLAN-9.3 section 5)", () => {
     const body = bodyOfOnDeleteAll();
     expect(body).toContain('setStatus(result.ok ? DELETE_ALL_DONE : deleteStatus(result, "everything"));');
     expect(body).toContain("setStatus(TAB_ONLY_DONE);");
-    expect(src).toContain("Delete the saved profile and everything else saved on this device?");
+    expect(src).toContain("Delete the saved profile, the saved ads, the applications board and everything else saved on this device?"); // CR-36: it names the board
     expect(src).toContain("Delete everything saved on this device");
     expect(src).toContain("Yes, delete everything");
   });

@@ -50,7 +50,7 @@ function Picks({ title, none, picks, source }: { title: string; none: string; pi
   );
 }
 
-function SummaryCard({ title, report, source }: { title: string; report: ReportViewData; source: "cv" | "list" }) {
+function SummaryCard({ title, report, source, people }: { title: string; report: ReportViewData; source: "cv" | "list"; people?: React.ReactNode }) {
   const headingId = useId();
   const top = topPicks(report.picks ?? []);
   const unjudged = couldNotJudgeCounts(report.couldNotJudge?.musts ?? 0, report.couldNotJudge?.nices ?? 0);
@@ -75,6 +75,7 @@ function SummaryCard({ title, report, source }: { title: string; report: ReportV
       </div>
       <Picks title={SUMMARY_MET} none={SUMMARY_NONE_MET} picks={top.met} source={source} />
       <Picks title={SUMMARY_MISSING} none={SUMMARY_NONE_MISSING} picks={top.missing} source={source} />
+      {people}
     </section>
   );
 }
@@ -84,6 +85,7 @@ export default function ReportShell({
   report,
   source,
   resetOn,
+  people,
   notice,
   main,
   panel,
@@ -94,6 +96,7 @@ export default function ReportShell({
   report: ReportViewData;
   source: "cv" | "list";
   resetOn: object; // the ad reading on screen: another one starts closed
+  people?: React.ReactNode; // CR-36: at the foot of the short report, the LinkedIn link (off in the demo)
   notice?: React.ReactNode; // above the two main buttons (what the second one sends)
   main?: React.ReactNode; // the second main button
   panel?: React.ReactNode; // under the buttons: where the second button's result opens
@@ -109,7 +112,7 @@ export default function ReportShell({
   return (
     <>
       <div className="summary-zone">
-        <SummaryCard title={title} report={report} source={source} />
+        <SummaryCard title={title} report={report} source={source} people={people} />
         {notice}
         <div className="flex flex-wrap gap-3">
           <button className="btn btn-primary" aria-expanded={open} aria-controls={fullId} onClick={() => setView({ of: resetOn, open: !open, drawn: true, reading: view.reading })}>

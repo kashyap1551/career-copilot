@@ -542,6 +542,13 @@
     color: var(--on-accent);
   }
 
+  /* CR-36: the bar has room for the third link only on a wide screen; narrower, "Applications" is in the footer of the first screen, as "Plans" is */
+  @media (max-width: 45rem) {
+    .topbar .topbar-link-wide {
+      display: none;
+    }
+  }
+
   /* ST-8b: below about 480px the bar is one row: tighter, and the compact theme control instead of the three buttons */
   @media (max-width: 30rem) {
     .topbar {
