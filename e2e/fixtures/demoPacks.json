@@ -1,0 +1,20 @@
+{
+  "ads": [
+    {
+      "title": "Insight Analyst",
+      "company": "Quillon Foods Ltd",
+      "requestHash": "0000000000",
+      "model": "invented for the browser test",
+      "date": "2026-12-05",
+      "pack": {
+        "questions": [
+          { "question": "How did you check the order data?", "points": [{ "text": "Speak about the SQL queries.", "line": 3, "quote": "Wrote SQL queries" }] },
+          { "question": "Which ETL steps did you run?", "points": [{ "text": "Speak about the SQL queries.", "line": 3, "quote": "Wrote SQL queries" }] }
+        ],
+        "gaps": [],
+        "ask": ["Who reads the dashboards each morning?"],
+        "whyMe": [{ "text": "You built monthly dashboards.", "line": 4, "quote": "Built monthly dashboards" }]
+      }
+    }
+  ]
+}

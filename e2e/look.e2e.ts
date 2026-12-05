@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { PAUSED_MESSAGE } from "../lib/ai/enabled";
+import { CV_TICK } from "../lib/privacy/messages";
 import { partProgress } from "../lib/cv/partMessages";
 import { adAnswer, cvAnswer, emptyReading, LONG_CV } from "./material";
 import { openFullReport, pasteAndReadAd, pasteAndSendCv, sendCv, cvBox } from "./steps";
@@ -43,7 +44,7 @@ test("L2: the type scale: card titles 20px, group titles and labels 16px, fine p
   for (const name of ["Your CV", "The job ad", "Confirm your profile"]) expect(await style(page.getByRole("heading", { name, exact: true }), "font-size", "font-weight"), name).toEqual(["20px", "600"]);
   expect(await style(page.getByRole("heading", { name: "Skills found in your CV" }), "font-size", "font-weight")).toEqual(["16px", "600"]);
   expect(await style(page.locator('label[for="cv-text"]'), "font-size")).toEqual(["16px"]);
-  expect(await style(page.locator("label", { hasText: "I have read this" }), "font-size")).toEqual(["16px"]);
+  expect(await style(page.locator("label", { hasText: CV_TICK }), "font-size")).toEqual(["16px"]); // CR-32: the tick has new words
   // CR-26 (hand-updated with the owner's approval): the made-up CV notice is gone.
   await expect(page.getByText(/made-up CV for now/)).toHaveCount(0);
 });

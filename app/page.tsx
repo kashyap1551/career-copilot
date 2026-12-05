@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import DemoEntry from "./DemoEntry";
 import ReportShell from "./ReportShell";
+import { PackButton, PackNotice, PackOffer, PackPanel, PackProvider } from "./PackView";
+import { packInputFor } from "@/lib/cv/packFor";
 import ShortNotice from "./ShortNotice";
 import { AD_SHORT, LINK_PLANS } from "@/lib/shell/launchWording";
 import ProgressStrip from "./ProgressStrip";
@@ -222,6 +224,11 @@ export default function Home() {
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
 
   const adTitle = result ? `${result.job.title}${result.job.company ? `, ${result.job.company}` : ""}` : "";
+  // CR-32: what an interview pack would send, from the report on screen (nothing for a typed list: there are no CV lines).
+  const packInput = useMemo(
+    () => (result && report?.kind === "cv" ? packInputFor(result.job.title, result.job.company, report.view.picks, profile) : { kind: "nothing" as const }),
+    [result, report, profile],
+  );
 
   // ST-8: the sections the progress strip can point to.
   const hasProfileSection = usingSaved !== null || Boolean(cvRead && confirm && built);
@@ -354,11 +361,15 @@ export default function Home() {
       {result && report && (
         <div id="report" className="report-zone">
           {/* CR-31: first the short report; the full report below it is drawn when it is asked for (app/ReportShell.tsx). */}
+          <PackProvider input={packInput} title={adTitle} resetKey={String(generation)}>
           <ReportShell
             title={adTitle}
             report={report.view}
             source={report.kind}
             resetOn={result}
+            notice={<PackNotice />}
+            main={<PackButton place="summary" />}
+            panel={<PackPanel />}
             after={
               <>
                 {fresh && (
@@ -423,6 +434,14 @@ export default function Home() {
             </CheckAnswers.Provider>
           )}
 
+          {/* CR-32: the interview pack's button once more, below the CV bullets; the pack itself opens under the short report. */}
+          <PackOffer>
+            <PackNotice />
+            <div>
+              <PackButton place="report" />
+            </div>
+          </PackOffer>
+
           <section className="card read-card stack">
             <h2 className="section-title">What the AI read</h2>
 
@@ -471,6 +490,7 @@ export default function Home() {
             </details>
           </section>
           </ReportShell>
+          </PackProvider>
         </div>
       )}
 

@@ -9,6 +9,7 @@ import {
   CLAIM_C16,
   CLAIM_C17,
   CLAIM_C18,
+  CLAIM_C19,
   CLAIM_C2,
   CLAIM_C3A,
   CLAIM_C3B,
@@ -43,6 +44,7 @@ import {
 // fact as a plain statement with its source and date. The rate limit (claim C14) is fact U9. No Impressum and no contact line: the owner decides
 // (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
 // CLAIM_C13 and the changes to C3b and C16 made since then (CR-12, the CV bullets) were approved by the owner the same day (CR-13); the later change to C13 and the description on 2026-12-05 (CR-18).
+// CLAIM_C19 and the changes to C3b, C15 and C16 for the interview pack were approved by the reviewer on 2026-12-05 (CR-32), under the owner's delegation.
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
@@ -81,6 +83,7 @@ export default function PrivacyPage() {
         <p>{CLAIM_C15}</p>
         <p>{CLAIM_C17}</p>
         <p>{CLAIM_C13}</p>
+        <p>{CLAIM_C19}</p>
       </section>
 
       <section className="stack">

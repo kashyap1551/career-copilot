@@ -95,6 +95,14 @@
     "24-plans": {
       "serious": 0,
       "critical": 0
+    },
+    "25-pack-shown": {
+      "serious": 0,
+      "critical": 0
+    },
+    "26-pack-busy": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -191,6 +199,14 @@
       "critical": 0
     },
     "24-plans": {
+      "serious": 0,
+      "critical": 0
+    },
+    "25-pack-shown": {
+      "serious": 0,
+      "critical": 0
+    },
+    "26-pack-busy": {
       "serious": 0,
       "critical": 0
     }

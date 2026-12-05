@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { skills } from "@/fixtures/skills";
 import { buildProfile, type ConfirmState } from "@/lib/cv/profile";
-import { DEMO_FAILED, DEMO_LOADING, DEMO_PREPARED, DEMO_TRY } from "@/lib/demo/messages";
+import { DEMO_FAILED, DEMO_LOADING, DEMO_PREPARED, DEMO_PREPARED_WITH_PACKS, DEMO_TRY } from "@/lib/demo/messages";
 import { demoConfirm, startDemo, type DemoState } from "@/lib/demo/start";
 import { openJob } from "@/lib/saved/openJob";
 import { loadJob } from "@/lib/saved/saved";
@@ -22,6 +22,8 @@ import { SavedAdsList } from "../SavedControls";
 import { screenOutcomes } from "../screenOutcomes";
 import type { Saved } from "../useSaved";
 import DemoBullets from "./DemoBullets";
+import { DemoPackButton, DemoPackPanel, DemoPackProvider, PREPARED_PACKS } from "./DemoPack";
+import { packInputFor } from "@/lib/cv/packFor";
 
 // Step 9.1 (docs/PLAN-9.1.md): the demo page. An invented person, an invented CV and ten invented ads, all prepared in advance
 // (lib/demo/data.ts) and worked out in this tab's memory by lib/demo/start.ts. This file only wires the page's own pieces
@@ -124,7 +126,8 @@ export default function DemoPage() {
   return (
     <main className="page">
       <h1 className="title">Career Co-pilot demo</h1>
-      <p className={quiet}>{DEMO_PREPARED}</p>
+      {/* CR-32: the sentence names the interview packs once the file holds one, and not before. */}
+      <p className={quiet}>{PREPARED_PACKS && PREPARED_PACKS.ads.length > 0 ? DEMO_PREPARED_WITH_PACKS : DEMO_PREPARED}</p>
       <p className="callout">{DEMO_TRY}</p>
 
       <section className="stack">
@@ -147,12 +150,14 @@ export default function DemoPage() {
 
       {/* CR-31: first the short report of the opened ad; the full report and its prepared bullets are drawn when they are asked for. */}
       {shown && report && (
-        <ReportShell title={shownTitle} report={report} source="cv" resetOn={shown}>
-          <ReportView title={shownTitle} report={report} note={reportNote("cv")} notCounted={shown.notCounted ?? []} />
+        <DemoPackProvider job={shown.job} title={shownTitle} input={packInputFor(shown.job.title, shown.job.company, report.picks, built)}>
+          <ReportShell title={shownTitle} report={report} source="cv" resetOn={shown} main={<DemoPackButton />} panel={<DemoPackPanel />}>
+            <ReportView title={shownTitle} report={report} note={reportNote("cv")} notCounted={shown.notCounted ?? []} />
 
-          {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
-          <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />
-        </ReportShell>
+            {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
+            <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />
+          </ReportShell>
+        </DemoPackProvider>
       )}
     </main>
   );

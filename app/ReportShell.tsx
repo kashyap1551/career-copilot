@@ -21,7 +21,8 @@ import { toneOfLabel } from "./tone";
 import ToneIcon from "./ToneIcon";
 
 // CR-31 A: the short report. First a small card (the fit label, the must-have count, the top met and missing requirements), then "See full report",
-// which shows the full report exactly as it was: it is whatever the page hands in as `children`. The full report is drawn the first time it is asked
+// which shows the full report exactly as it was: it is whatever the page hands in as `children`. CR-32: "See full report" and the page's interview pack
+// button (`main`, its notice above, the place where the pack opens below) are the two main buttons; the bundle button is quieter, under them. The full report is drawn the first time it is asked
 // for and only hidden after that, so a check that is running or bullets already written are not lost by closing it. A new ad reading (`resetOn`)
 // starts closed again. Display only: nothing here judges or sends.
 
@@ -83,6 +84,9 @@ export default function ReportShell({
   report,
   source,
   resetOn,
+  notice,
+  main,
+  panel,
   after,
   children,
 }: {
@@ -90,6 +94,9 @@ export default function ReportShell({
   report: ReportViewData;
   source: "cv" | "list";
   resetOn: object; // the ad reading on screen: another one starts closed
+  notice?: React.ReactNode; // above the two main buttons (what the second one sends)
+  main?: React.ReactNode; // the second main button
+  panel?: React.ReactNode; // under the buttons: where the second button's result opens
   after?: React.ReactNode; // between the buttons and the full report (the page's save button)
   children: React.ReactNode; // the full report
 }) {
@@ -103,12 +110,15 @@ export default function ReportShell({
     <>
       <div className="summary-zone">
         <SummaryCard title={title} report={report} source={source} />
-        <div>
-          <button className="btn btn-secondary" aria-expanded={open} aria-controls={fullId} onClick={() => setView({ of: resetOn, open: !open, drawn: true, reading: view.reading })}>
+        {notice}
+        <div className="flex flex-wrap gap-3">
+          <button className="btn btn-primary" aria-expanded={open} aria-controls={fullId} onClick={() => setView({ of: resetOn, open: !open, drawn: true, reading: view.reading })}>
             {open ? HIDE_FULL_REPORT : SEE_FULL_REPORT}
           </button>
+          {main}
         </div>
         <BundleOffer key={view.reading} />
+        {panel}
         {after}
       </div>
       <div id={fullId} className="report-full" hidden={!open}>

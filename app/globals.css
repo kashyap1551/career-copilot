@@ -294,6 +294,7 @@
 
     /* the notes of the reading are short lists, and the CV bullets are a few lines: both keep the width of one column of text; so does the short report */
     .report-zone > .summary-zone,
+    .report-full > .pack-offer,
     .read-card,
     .report-full > .bullets-block {
       align-self: center;
@@ -317,6 +318,18 @@
 
   .report-full[hidden] {
     display: none;
+  }
+
+  /* CR-32: the interview pack opens under the short report; empty, its place takes no room */
+  .pack-panel:empty {
+    display: none;
+  }
+
+  .pack-panel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
   }
 
   .summary-pick {

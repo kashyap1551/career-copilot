@@ -10,7 +10,7 @@ const html = renderToStaticMarkup(createElement(PlansPage));
 const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'"));
 const headings = (level: number) => [...html.matchAll(new RegExp(`<h${level}[^>]*>([\\s\\S]*?)</h${level}>`, "g"))].map((m) => m[1]);
 
-describe("CR-31 /plans (DRAFT for the reviewer)", () => {
+describe("CR-31 /plans", () => {
   it("PL1: the title, then the owner's line that nothing is for sale", () => {
     expect(headings(1)).toEqual(["Plans"]);
     expect(html).toContain("Planned prices. Nothing is for sale; this page shows how the product could earn money.");
@@ -24,7 +24,7 @@ describe("CR-31 /plans (DRAFT for the reviewer)", () => {
       "Fit report with your CV line as proof",
       "What to learn across your saved ads",
       "CV bullets for an ad",
-      "Interview pack (coming soon, not built yet)",
+      "Interview pack", // CR-32: built
       "A CV tailored to the ad",
       "A cover letter in English or German",
       "A short brief on the company",

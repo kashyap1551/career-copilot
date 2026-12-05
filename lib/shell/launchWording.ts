@@ -1,5 +1,5 @@
-// CR-31: the words of the short report, the short notices, the bundle button and the plans page, in one place. All of them are DRAFT until the
-// reviewer approves them (owner's decision of 2026-12-05 for CR-31 to CR-33; list in docs/CR-31-CHANGED-SENTENCES.md). Pure text. The long
+// CR-31: the words of the short report, the short notices, the bundle button and the plans page, in one place. APPROVED by the reviewer on 2026-12-05
+// (recorded in CR-32; owner's delegation for CR-31 to CR-33; list in docs/CR-31-CHANGED-SENTENCES.md). Pure text. The long
 // sentences the short lines stand for are unchanged and stay where they were (lib/privacy/messages.ts, lib/saved/messages.ts, lib/cv/partMessages.ts).
 
 // ---- B: the short line of each long notice, and the word that opens the full text ---------------------------------------------------------------
@@ -54,7 +54,7 @@ export const PLAN_FREE_ITEMS = [
   "Fit report with your CV line as proof",
   "What to learn across your saved ads",
   "CV bullets for an ad",
-  "Interview pack (coming soon, not built yet)",
+  "Interview pack", // built in CR-32
 ];
 export const PLAN_BUNDLE = "Complete bundle";
 export const PLAN_BUNDLE_PRICE = "€9 per ad (planned)";
