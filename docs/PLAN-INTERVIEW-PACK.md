@@ -1,6 +1,8 @@
 # Plan: the Interview pack (CR-32)
 
-STATUS: DRAFT, written in CR-31 (2026-12-05) for the reviewer to approve before CR-32. No code, no AI call and no word of the app was written for it. Careful lane. Every sentence quoted here as new wording is DRAFT.
+STATUS: APPROVED by the reviewer on 2026-12-05 (owner's delegation for CR-31 to CR-33), with section 10 answered as below, and BUILT in CR-32 with a stand-in AI (section 11). No real AI call has been made. Written in CR-31. Careful lane.
+
+**The answers to section 10:** (1) only requirement words, title and company are sent; (2) cited CV lines first, then others up to 30; (3) the new tick words are approved; (4) no automatic retry; (5) German ads are allowed, the eval decides: if an invented fact passes in a German pack, German waits; (6) the button is on the short report next to "See full report", the pack opens below the summary card, and the full report has the same button below the CV bullets.
 
 ## 1. What the person gets
 
@@ -122,3 +124,11 @@ Estimates (about 4 characters a token), not measured. Measured for comparison: a
 4. No automatic retry for this call (proposed).
 5. Accept P4's weakness in German, or hold the pack to English until a better check exists?
 6. The button's place: below the CV bullets in the full report (proposed), or also on the short report.
+
+## 11. Built (CR-32, 2026-12-05)
+
+- **Code:** lib/engine/packInput.ts (what is sent), lib/engine/packCheck.ts (P1 to P8), lib/schemas/pack.ts, lib/ai/writePack.ts (the instruction and the settings), app/api/pack/route.ts, app/pack.ts, app/PackView.tsx, app/PackBody.tsx, app/packText.ts, app/demo/DemoPack.tsx, lib/demo/preparedPacks.json (empty), scripts/demoPackMain.ts, scripts/evalPackMain.ts, fixtures/pack-eval/.
+- **Pin:** request f45c38c0d8, instructions 3,162 characters (tests/packRequestHashPin.test.ts).
+- **Where the build says more than the plan:** a partly met must-have gets advice too (the report counts it as not met); P4 reads an ad as German by a count of small words; the title is cut to 150 and the company to 50 characters; "Hide" keeps the pack, so "Show" sends nothing; the demo shows its new intro sentence only once a pack is prepared; the eval's command also carries the two EXPECT values.
+- **Size, from the built requests:** about 1,300 to 1,450 input tokens for the eval's and the demo's cases (4 characters a token, plus 400 for the answer format). Section 6's worst case with all caps full still stands. Not measured.
+- **After the owner's demo:pack run:** test PD2 (tests/packDemo.test.ts, "the file is empty"), browser test PK32-4 and the demo's stored words describe the empty file and must be updated in the next round, as BB3 was in CR-23.

@@ -53,6 +53,10 @@ CR-21 (2026-12-05): the tick of the CV box has new words, so the stored words we
 
 The report is short first: a spec that needs the full one presses "See full report" (`openFullReport`, e2e/steps.ts). `e2e/shortReport.e2e.ts`, in all four projects: the card on the page and in the demo, worked out by hand; the bundle button (no request of any kind, nothing kept, no dialog); the full report opened and closed with the keyboard; /plans from the footer; "Details". Accessibility 0 serious and 0 critical; new stored words and counts for states 22 to 24 (counts written by hand as 0). The stored words were recorded again for the short notice lines, "Details", the short report and the footer's "Plans"; the /privacy page's visible words did not change. Review pictures: `e2e/screenshots/review-crops/cr31/` (not committed).
 
+## The interview pack (CR-32)
+
+`e2e/pack.e2e.ts`, in all four projects, with a stand-in answer for `/api/pack` (no AI): the tick is needed; one press, one send, with the request worked out by hand; the pack beside its CV lines; the dropped items and why; the download (name and words); hide and show without a send; nothing stored; the second button below the CV bullets; "Yes, delete everything"; a busy answer and nothing passed; the demo before any pack is prepared. Accessibility 0 serious and 0 critical; new stored words and counts for states 25 and 26. The demo-bullets fixture build also holds e2e/fixtures/demoPacks.json (DP3: the prepared pack in the demo). The stored words were recorded again for the new tick, the pack's notice and button, /privacy and the plans page. Review pictures: `e2e/screenshots/review-crops/cr32/` (not committed).
+
 ## The README pictures (CR-13)
 
 `npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.

@@ -10,7 +10,7 @@ import * as words from "@/lib/shell/launchWording";
 const read = (path: string) => readFileSync(path, "utf8");
 const count = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-describe("CR-31 the short lines (DRAFT for the reviewer)", () => {
+describe("CR-31 the short lines (approved by the reviewer, CR-32)", () => {
   it("NT1: the exact words", () => {
     expect(words.DETAILS).toBe("Details");
     expect(words.CV_SHORT).toBe("'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed.");

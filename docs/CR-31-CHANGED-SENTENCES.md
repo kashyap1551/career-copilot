@@ -1,4 +1,6 @@
-# CR-31: new and changed sentences (DRAFT for the reviewer)
+# CR-31: new and changed sentences
+
+APPROVED by the reviewer on 2026-12-05, every sentence below (recorded in CR-32, under the owner's delegation for CR-31 to CR-33). Since CR-32 the tick has new words and the plans page says "Interview pack" (docs/CR-32-CHANGED-SENTENCES.md).
 
 For CR-31 to CR-33 the reviewer approves new and changed words, and the owner sees them all in the final live check (owner's decision, 2026-12-05). New words are in lib/shell/launchWording.ts unless a file is named. No AI instruction text and no word of the /privacy page changed.
 
