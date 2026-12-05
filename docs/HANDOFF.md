@@ -1,4 +1,11 @@
-## START HERE (next chat, written 2026-12-05, after CR-27)
+## START HERE (next chat, written 2026-12-05, after CR-28)
+
+- **The new access code is NOT set.** The CR-27 prompt was wrong to say the owner had set it. He will set it himself before he sends his first real CV.
+- **The case study's line** "Before the owner sends a real CV: a new access code, which he sets himself." is correct and stays.
+- **CR-28 (docs only, no AI call):** the reviewer brief's sentence is corrected and a correction line is added in docs/DECISIONS.md. Branch cr-26-real-cv, pushed, NOT merged. Where the CR-27 block below differs, this one wins.
+- **Gates (2026-12-05):** npm run verify green.
+
+## Before CR-28 (written 2026-12-05, after CR-27)
 
 - **CR-27 (docs only, no AI call):** the case study's bullet that F1 and F2 were still to do is deleted; the reviewer brief's line about the Groq terms now gives the confirmed facts and CR-26. Branch cr-26-real-cv, pushed, NOT merged. Where the CR-26 block below differs, this one wins.
 - **New access code:** the owner's CR-27 prompt says he set it himself; not checked by Claude Code. The case study's line "Before the owner sends a real CV: a new access code, which he sets himself." is unchanged (held by tests/realCvNotice.test.ts) and waits for the owner's words.
