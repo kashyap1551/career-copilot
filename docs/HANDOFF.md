@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-05, CR-36)
+# Handoff (state on 2026-12-05, CR-37)
 
 ## What is live
 
@@ -8,10 +8,11 @@
 
 ## The business layer (CR-36)
 
-- Branch cr-36-business, cut from main 96e1fc1. **NOT merged;** the live site does not show it. No AI call.
-- The applications board (/applications; in this browser only; status, next-step date, note, filters, CSV), a "People at <company> on LinkedIn" link on the report and the board, two more planned items in the €9 bundle, docs/BUSINESS-CASE.md (DRAFT), and the case study brought up to date. The demo has a read-only board (/demo/applications) with the LinkedIn button off.
+- Branch cr-36-business (CR-36 and CR-37), cut from main 96e1fc1. **Ready for the reviewer to merge. NOT merged yet;** the live site does not show it. No AI call.
+- The applications board (/applications; in this browser only; status, next-step date, note, filters, CSV), a "People at <company> on LinkedIn" link on the report and the board, two more planned items in the €9 bundle, docs/BUSINESS-CASE.md, and the case study brought up to date. The demo has a read-only board (/demo/applications) with the LinkedIn button off.
 - A saved ad's status, date and note are an optional field of its record (lib/saved/applications.ts); no database upgrade.
-- Next: the reviewer reads the DRAFT words (docs/CR-36-CHANGED-SENTENCES.md) and the business case; two privacy claims need approval, then WORDING_APPROVED_ON is set, before a merge.
+- CR-37: the reviewer approved every CR-36 sentence, with one change to the board's privacy claim, and the business case (its arithmetic checked); WORDING_APPROVED_ON 2026-12-05 covers the two new claims.
+- Next: the merge; then the owner's final look at the new words and the business case.
 
 ## The launch push (CR-31 to CR-35, merged)
 
@@ -23,12 +24,12 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
-- On cr-36-business (2026-12-05, CR-36): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 248 files, 3,378 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
+- On cr-36-business (2026-12-05, CR-37): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 248 files, 3,378 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
 ## Wording
 
-DRAFT, for the reviewer, and the owner at the end: everything in docs/CR-36-CHANGED-SENTENCES.md. All earlier words are approved.
+The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. Still to come: the owner's final look after the merge. docs/BUSINESS-CASE.md keeps its "DRAFT for the owner" line until then.
 
 ## The owner's open steps
 
