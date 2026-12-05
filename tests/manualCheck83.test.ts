@@ -256,14 +256,16 @@ describe("M7: the request names and the Network list (stage 7b)", () => {
     .map((d) => d.name)
     .sort();
 
-  it("M7a: the names step 17 counts are exactly the folders under app/api (bullets, check, cv, read); `ad` is not offered as a request name", () => {
-    expect(folders).toEqual(["bullets", "check", "cv", "read"]); // CR-12: /api/check came to main before 8.3 was merged
+  it("M7a: the names step 17 counts are exactly the folders under app/api that existed at its run (bullets, check, cv, read); `ad` is not offered as a request name", () => {
+    expect(folders).toEqual(["bullets", "check", "cv", "pack", "read"]); // CR-12: /api/check came to main before 8.3 was merged; CR-32: /api/pack came after the run
+    const atTheRun = folders.filter((f) => f !== "pack"); // the doc is the record of a run: its step keeps its counts, and a note names the later route
+    expect(doc).toContain("there is a fifth request, to the folder app/api/pack");
     const s17 = stepText(17);
     const offered = [...s17.matchAll(/\(`([a-z]+)` in the name\)|requests? to `([a-z]+)`|\*\*`([a-z]+)`\*\*/g)].map((m) => m[1] ?? m[2] ?? m[3]);
-    for (const f of folders) expect(s17, `step 17 names ${f}`).toContain(`\`${f}\``);
+    for (const f of atTheRun) expect(s17, `step 17 names ${f}`).toContain(`\`${f}\``);
     expect(s17).not.toMatch(/`ad`/);
     expect(s17).not.toMatch(/\(`ad` in the name\)/);
-    for (const o of offered) expect(folders).toContain(o);
+    for (const o of offered) expect(atTheRun).toContain(o);
   });
 
   it("M7b: step 1 tells the owner to clear the list, and step 5 does not (and no other step clears it before step 17)", () => {

@@ -81,6 +81,9 @@ import { MemoryStore } from "@/lib/saved/store";
 //       (iii) the 11 lines above are the only calls and definitions; and in app/SavedControls.tsx each call sits inside its own click handler:
 //            saveProfile in onSave, saveJob in onSaveAd, deleteProfile in onDeleteProfile, deleteJob in onDeleteAd, deleteAll in onDeleteAll.
 //
+//  CR-32 (the interview pack, approved plan docs/PLAN-INTERVIEW-PACK.md): I1 a fifth route, app/api/pack/route.ts. I2 one more `postJson(` line, in
+//       app/pack.ts; no effect there or in app/PackView.tsx and app/PackBody.tsx. I3 the bare word `fetch` on 2 code lines of app/pack.ts (as in
+//       app/bullets.ts); the notice link at the pack button: app/PackView.tsx "/privacy" once. I4 a ninth console line, app/api/pack/route.ts. I8 no cache.
 //  CR-12 (step 8.3 merged, hand-worked from the 8.3 sources BEFORE this version was run; the plan's A9 foretold the two fetch rows):
 //       I1: a fourth route, app/api/bullets/route.ts. I2: one more `postJson(` line, in app/bullets.ts, and neither it nor app/BulletsView.tsx has an effect.
 //       I3: the bare word `fetch` also stands on 2 code lines of app/bullets.ts (the option type of makePost, and the line that hands opts.fetch to
@@ -130,9 +133,9 @@ const perFile = (lines: Line[]): Record<string, number> => {
 const where = (lines: Line[]) => lines.map((l) => `${l.file}:${l.no}: ${l.text}`);
 
 describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () => {
-  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv and /api/read", () => {
+  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/pack and /api/read", () => {
     const routes = walk("app/api").filter((f) => f.endsWith("/route.ts") || f.endsWith("/route.tsx"));
-    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/read/route.ts"]);
+    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts"]);
   });
 
   it("I1b: nothing under lib/saved can send a request", () => {
@@ -141,10 +144,10 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(where(matching(codeLines(files), /fetch|postJson|XMLHttpRequest|sendBeacon/))).toEqual([]);
   });
 
-  it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts and bullets.ts, and no caller has an effect", () => {
+  it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts and pack.ts, and no caller has an effect", () => {
     const lines = matching(codeLines(walk("app").filter(isSource)), /postJson\(/);
-    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1 });
-    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx"]) {
+    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1 });
+    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx"]) {
       expect(where(matching(codeLines([f]), /useEffect/)), `${f} must not contain useEffect`).toEqual([]);
     }
   });
@@ -161,7 +164,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(perFile(scripts), where(scripts).join("\n")).toEqual({ "app/layout.tsx": 1 });
 
     const bare = matching(code, /\bfetch\b/);
-    expect(perFile(bare), where(bare).join("\n")).toEqual({ "app/accessFetch.ts": 2, "app/bullets.ts": 2, "app/timedFetch.ts": 2 });
+    expect(perFile(bare), where(bare).join("\n")).toEqual({ "app/accessFetch.ts": 2, "app/bullets.ts": 2, "app/pack.ts": 2, "app/timedFetch.ts": 2 });
     const doFetch = matching(code, /doFetch\(/);
     expect(perFile(doFetch), where(doFetch).join("\n")).toEqual({ "app/accessFetch.ts": 1 });
 
@@ -176,8 +179,11 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/CvBox.tsx": ["/privacy"],
       "app/CheckBox.tsx": ["/privacy"], // EC-4b: the notice link at the check button
       "app/BulletsView.tsx": ["/privacy"], // CR-12: the notice link at the bullets button
-      "app/page.tsx": ["/privacy", "/privacy"],
+      "app/page.tsx": ["/plans", "/privacy", "/privacy"], // CR-31: the footer link to the plans
       "app/privacy/page.tsx": ["/", "/demo"],
+      "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
+      "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
+      "app/PackView.tsx": ["/privacy"], // CR-32: the notice link at the interview pack button
       "app/TopBar.tsx": ["/demo", "/privacy"], // ST-8
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
     });
@@ -187,7 +193,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(pdf.split("useWasm: false").length - 1).toBe(1);
   });
 
-  it("I4: console is used in exactly 8 places, each with a fixed text", () => {
+  it("I4: console is used in exactly 9 places, each with a fixed text", () => {
     const found = matching(codeLines(allSource()), /\bconsole\./)
       .map((l) => ({ file: l.file, text: l.text }))
       .sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
@@ -195,14 +201,15 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       { file: "app/api/bullets/route.ts", text: 'console.error("bullets: unexpected error in route");' },
       { file: "app/api/check/route.ts", text: 'console.error("check: unexpected error in route");' },
       { file: "app/api/cv/route.ts", text: 'console.error("cv: unexpected error in route");' },
+      { file: "app/api/pack/route.ts", text: 'console.error("pack: unexpected error in route");' },
       { file: "app/api/read/route.ts", text: 'console.error("read: unexpected error in route");' },
-      { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}`);" },
+      { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}${why}`);" }, // CR-33: for the pack, the service's error type and code
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: missing setting`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: the model's answer did not match the schema`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: unexpected error`);" },
     ].sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
     expect(found).toEqual(expected);
-    expect(found.length).toBe(8);
+    expect(found.length).toBe(9);
   });
 
   it("I5: browser storage is touched in exactly the known places, and there are no cookies", () => {
@@ -244,6 +251,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(where(matching(codeLines(["app/api/cv/route.ts"]), /readCache/))).toEqual([]);
     expect(where(matching(codeLines(["app/api/check/route.ts"]), /readCache/))).toEqual([]); // EC-3b: the check route has no cache either
     expect(where(matching(codeLines(["app/api/bullets/route.ts"]), /readCache/))).toEqual([]); // CR-12: nor the bullets route
+    expect(where(matching(codeLines(["app/api/pack/route.ts"]), /readCache/))).toEqual([]); // CR-32: nor the interview pack route
     const server = codeLines([...walk("app/api"), ...walk("lib/ai")].filter(isSource));
     const storage = /from\s+["'](node:)?(fs|fs\/promises|child_process)["']|from\s+["'](prisma|@prisma\/client|mongoose|better-sqlite3|sqlite3?|redis|ioredis|@supabase\/supabase-js|@vercel\/kv|@vercel\/blob|pg)["']|require\(/;
     expect(where(matching(server, storage))).toEqual([]);

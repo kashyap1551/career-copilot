@@ -3,8 +3,9 @@ import { PAUSED_MESSAGE, PAUSED_STATUS } from "../lib/ai/enabled";
 import { notReadMessage, partProgress, UNCITED_HOW, uncitedIntro } from "../lib/cv/partMessages";
 import { splitIntoParts } from "../lib/cv/parts";
 import { CV_TICK, LINK_PRIVACY } from "../lib/privacy/messages";
+import { UNCITED_SHORT } from "../lib/shell/launchWording";
 import { AD, adAnswer, CV, cvAnswer, emptyReading, LONG_AD, LONG_CV, longAdAnswer, partAnswer, sentLines } from "./material";
-import { adBox, cvBox, pasteAndReadAd, pasteAndSendCv, readAd, sendCv, tick } from "./steps";
+import { adBox, cvBox, openFullReport, pasteAndReadAd, pasteAndSendCv, readAd, seeFull, sendCv, tick } from "./steps";
 import { expect, goodLayout, scan, snap, storageNames, test } from "./support";
 
 // AU-4: the six flows of the whole page, with every AI answer faked.
@@ -93,7 +94,8 @@ test("3b: part 2 fails: the lines not read are named, the list line that gave no
   await expect(page.getByText("Invented service error.")).toBeVisible();
   await expect(page.getByText(notReadMessage(2, 3, 2, 3))).toBeVisible();
   await expect(page.getByText(uncitedIntro([1]))).toBeVisible();
-  await expect(page.getByText(UNCITED_HOW)).toBeVisible();
+  await expect(page.getByText(UNCITED_SHORT)).toBeVisible(); // CR-31: the full advice is under Details
+  await expect(page.getByText(UNCITED_HOW)).toBeHidden();
   await page.clock.fastForward(120_000);
   expect(api.of("/api/cv")).toHaveLength(2);
   await snap(page, info, "07-long-failed");
@@ -135,11 +137,12 @@ test("4: paste an ad: the requirements and the report", async ({ page, context, 
   await pasteAndSendCv(page);
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page);
+  await openFullReport(page); // CR-31: the short report comes first
   await expect(page.getByRole("heading", { name: "Boat shed helper, Imaginary Harbour Ltd" })).toBeVisible();
-  await expect(page.getByText(/^Fit: /)).toBeVisible();
+  await expect(page.getByText(/^Fit: /)).toHaveCount(2); // the short report and the full one
   await expect(page.getByRole("heading", { name: "Must-haves" })).toBeVisible();
-  await expect(page.locator("li", { hasText: "You write SQL queries." }).first()).toContainText("Met");
-  await expect(page.locator("li", { hasText: "You can care for wounds." }).first()).toContainText("Could not judge");
+  await expect(page.locator(".report li", { hasText: "You write SQL queries." }).first()).toContainText("Met");
+  await expect(page.locator(".report li", { hasText: "You can care for wounds." }).first()).toContainText("Could not judge");
   expect(api.of("/api/read").map((c) => c.body)).toEqual([{ text: AD }]);
   expect(api.of("/api/check")).toHaveLength(0); // the check runs only on its own click
   await snap(page, info, "08-ad-report");
@@ -155,6 +158,8 @@ test("4b: very long names wrap: nothing runs off the screen, in the report, the 
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page, LONG_AD);
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await goodLayout(page, "long short report");
+  await openFullReport(page);
   await goodLayout(page, "long report");
   await page.getByRole("button", { name: "Save this ad" }).click();
   await expect(page.getByRole("button", { name: "Open" })).toBeVisible();
@@ -274,6 +279,9 @@ test("6: the keyboard alone: through the main flow, and every button can be reac
   await tabTo(page, readAd(page));
   await page.keyboard.press("Enter");
   await expect(page.getByText(/^Fit: /)).toBeVisible();
+  await tabTo(page, seeFull(page)); // CR-31
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Must-haves" })).toBeVisible();
   const reach = await neverReached(page);
   console.log(`keyboard | ${info.project.name} | buttons and file chooser: ${reach.marked}, never reached: ${reach.missing.length}`);
   expect(reach.marked).toBeGreaterThanOrEqual(6);

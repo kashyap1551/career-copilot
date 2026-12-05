@@ -1,5 +1,6 @@
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { MissingSettingError } from "./model";
+import { serviceError } from "./serviceError";
 
 // Turns anything that can go wrong in a read (an ad or a CV) into a message a
 // person can act on, shared by both routes.
@@ -19,15 +20,15 @@ export class ReadAdError extends Error {
   }
 }
 
-export type ReadSubject = "ad" | "cv" | "check" | "bullets";
+export type ReadSubject = "ad" | "cv" | "check" | "bullets" | "pack";
 
 // Logs only the kind of error and the status code: never the ad or CV text,
 // never the key, never the error's own message (it could echo the text).
 export function toReadError(raw: unknown, subject: ReadSubject): ReadAdError {
   const detail = raw instanceof Error ? raw.message : undefined;
-  const tag = subject === "cv" ? "cv" : subject === "check" ? "check" : subject === "bullets" ? "bullets" : "read";
-  const what = subject === "cv" ? "CV" : subject === "bullets" ? "bullets" : "ad";
-  const verb = subject === "bullets" ? "writing" : "reading"; // only the last, generic message uses it
+  const tag = subject === "ad" ? "read" : subject;
+  const what = subject === "cv" ? "CV" : subject === "bullets" ? "bullets" : subject === "pack" ? "interview pack" : "ad";
+  const verb = subject === "bullets" ? "writing" : subject === "pack" ? "making" : "reading"; // only the last, generic message uses it
 
   // The AI SDK retries a retryable error twice and then throws a RetryError
   // around the last one. Look at what was wrapped, so a 429 or a 5xx keeps its
@@ -54,7 +55,10 @@ export function toReadError(raw: unknown, subject: ReadSubject): ReadAdError {
 
   if (APICallError.isInstance(error)) {
     const code = error.statusCode;
-    console.error(`${tag}: AI service error, status ${code ?? "unknown"}`);
+    // CR-33: for the interview pack, also the service's own error type and code (short identifiers, never its words: lib/ai/serviceError.ts)
+    const info = subject === "pack" ? serviceError(error)?.info : undefined;
+    const why = `${info?.type ? `, type ${info.type}` : ""}${info?.code ? `, code ${info.code}` : ""}`;
+    console.error(`${tag}: AI service error, status ${code ?? "unknown"}${why}`);
     if (code === 429) {
       return new ReadAdError(
         "The AI service is busy right now. Please try again in a minute.",

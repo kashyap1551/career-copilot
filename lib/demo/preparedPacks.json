@@ -1,0 +1,392 @@
+{
+  "ads": [
+    {
+      "title": "Insight Analyst",
+      "company": "Quillon Foods Ltd",
+      "requestHash": "18d01ea51c",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "pack": {
+        "questions": [
+          {
+            "question": "Can you describe a situation where you used SQL to solve a data problem?",
+            "requirement": "SQL is required.",
+            "points": [
+              {
+                "text": "You wrote SQL queries to reconcile order data.",
+                "line": 3,
+                "quote": "SQL queries to reconcile order data"
+              }
+            ]
+          },
+          {
+            "question": "How do you ensure the accuracy of the dashboards you build in Tableau?",
+            "requirement": "Tableau is required.",
+            "points": [
+              {
+                "text": "You built monthly dashboards in Tableau.",
+                "line": 4,
+                "quote": "dashboards in Tableau"
+              }
+            ]
+          },
+          {
+            "question": "What Excel features do you use most often for weekly reporting?",
+            "requirement": "Excel is a plus.",
+            "points": [
+              {
+                "text": "You kept the weekly sales sheet in Excel.",
+                "line": 5,
+                "quote": "weekly sales sheet in Excel"
+              }
+            ]
+          },
+          {
+            "question": "What were your main responsibilities as a Reporting Analyst at Imaginary Logistics Ltd?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "You were a Reporting Analyst from 2022 to 2025.",
+                "line": 2,
+                "quote": "2022-2025 Reporting Analyst, Imaginary Logistics Ltd"
+              }
+            ]
+          },
+          {
+            "question": "How did you support the team while working as a Junior Assistant at Pretend Bakery Ltd?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "You were a Junior Assistant from 2020 to 2022.",
+                "line": 6,
+                "quote": "2020-2022 Junior Assistant, Pretend Bakery Ltd"
+              }
+            ]
+          },
+          {
+            "question": "Can you give an example of how you handled customer inquiries and maintained inventory records?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "You answered customer questions and kept the stock list up to date.",
+                "line": 7,
+                "quote": "answered customer questions and kept the stock list up to date"
+              }
+            ]
+          },
+          {
+            "question": "How comfortable are you working in both English and German environments?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "You speak English natively and German at B2 level.",
+                "line": 8,
+                "quote": "English (native), German (B2)"
+              }
+            ]
+          },
+          {
+            "question": "What motivates you to work in the food industry as an Insight Analyst?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Your background includes experience in logistics and bakery sectors.",
+                "line": 2,
+                "quote": "2022-2025 Reporting Analyst, Imaginary Logistics Ltd"
+              },
+              {
+                "text": "Your background includes experience in logistics and bakery sectors.",
+                "line": 6,
+                "quote": "2020-2022 Junior Assistant, Pretend Bakery Ltd"
+              }
+            ]
+          }
+        ],
+        "gaps": [],
+        "ask": [
+          "What are the key data sources the Insight Analyst will work with?",
+          "How does the team collaborate on dashboard development and reporting?",
+          "What opportunities are there for professional development in analytics within the company?"
+        ],
+        "whyMe": [
+          {
+            "text": "You have hands‑on experience writing SQL queries to reconcile order data.",
+            "line": 3,
+            "quote": "SQL queries to reconcile order data"
+          },
+          {
+            "text": "You have built monthly dashboards in Tableau, showing strong visualization skills.",
+            "line": 4,
+            "quote": "dashboards in Tableau"
+          },
+          {
+            "text": "You maintain weekly sales sheets in Excel, demonstrating attention to detail in reporting.",
+            "line": 5,
+            "quote": "weekly sales sheet in Excel"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Dashboard Specialist",
+      "company": "Corvane Tools Ltd",
+      "requestHash": "18d01ea51c",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "pack": {
+        "questions": [
+          {
+            "question": "Can you describe your experience with Power BI?",
+            "requirement": "Power BI is required.",
+            "points": []
+          },
+          {
+            "question": "How have you built dashboards using Tableau?",
+            "requirement": "Tableau is required.",
+            "points": [
+              {
+                "text": "Explain the dashboards you built monthly.",
+                "line": 4,
+                "quote": "Built monthly dashboards in Tableau"
+              }
+            ]
+          },
+          {
+            "question": "What SQL tasks have you performed in your reporting work?",
+            "requirement": "SQL is a plus.",
+            "points": [
+              {
+                "text": "Detail the SQL queries you wrote for order data.",
+                "line": 3,
+                "quote": "Wrote SQL queries to reconcile order data"
+              }
+            ]
+          },
+          {
+            "question": "How do you keep weekly sales information organized?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Mention the weekly sales sheet you maintained in Excel.",
+                "line": 5,
+                "quote": "Kept the weekly sales sheet in Excel"
+              }
+            ]
+          },
+          {
+            "question": "How do you handle customer inquiries and inventory updates?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Describe answering customer questions and updating the stock list.",
+                "line": 7,
+                "quote": "Answered customer questions and kept the stock list up to date"
+              }
+            ]
+          },
+          {
+            "question": "What languages do you speak and how might they help in this role?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "State your language proficiency.",
+                "line": 8,
+                "quote": "Languages: English (native), German (B2)"
+              }
+            ]
+          },
+          {
+            "question": "Can you walk us through a typical reporting workflow you have used?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Reference your experience as a Reporting Analyst.",
+                "line": 2,
+                "quote": "2022-2025 Reporting Analyst, Imaginary Logistics Ltd"
+              }
+            ]
+          },
+          {
+            "question": "What motivated you to move from a junior assistant role to reporting analysis?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Mention your junior assistant experience.",
+                "line": 6,
+                "quote": "2020-2022 Junior Assistant, Pretend Bakery Ltd"
+              }
+            ]
+          }
+        ],
+        "gaps": [
+          {
+            "requirement": "Power BI is required.",
+            "advice": "Explain that your CV does not show Power BI experience, note that you have built dashboards in Tableau (line 4, \"Built monthly dashboards in Tableau\"), and say you would start learning Power BI through online courses or hands‑on practice.",
+            "line": null,
+            "quote": null
+          }
+        ],
+        "ask": [
+          "Which data visualization tools does the team primarily use?",
+          "How is the dashboard development process structured within the team?",
+          "What opportunities are there for expanding reporting capabilities in the near future?"
+        ],
+        "whyMe": [
+          {
+            "text": "You have built monthly dashboards in Tableau.",
+            "line": 4,
+            "quote": "Built monthly dashboards in Tableau"
+          },
+          {
+            "text": "You wrote SQL queries to reconcile order data.",
+            "line": 3,
+            "quote": "Wrote SQL queries to reconcile order data"
+          },
+          {
+            "text": "You kept the weekly sales sheet in Excel.",
+            "line": 5,
+            "quote": "Kept the weekly sales sheet in Excel"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Data Platform Engineer",
+      "company": "Fenwick Quarry Ltd",
+      "requestHash": "18d01ea51c",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "pack": {
+        "questions": [
+          {
+            "question": "Can you describe your experience with SQL?",
+            "requirement": "SQL is required.",
+            "points": [
+              {
+                "text": "Describe the SQL queries you wrote",
+                "line": 3,
+                "quote": "SQL queries"
+              }
+            ]
+          },
+          {
+            "question": "What is your experience with Python?",
+            "requirement": "Python is required.",
+            "points": []
+          },
+          {
+            "question": "What is your experience with Power BI?",
+            "requirement": "Power BI is required.",
+            "points": []
+          },
+          {
+            "question": "How have you built dashboards for stakeholders?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Explain the monthly dashboards you built",
+                "line": 4,
+                "quote": "monthly dashboards in Tableau"
+              }
+            ]
+          },
+          {
+            "question": "How do you ensure data accuracy in weekly reports?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Describe the weekly sales sheet you kept",
+                "line": 5,
+                "quote": "weekly sales sheet in Excel"
+              }
+            ]
+          },
+          {
+            "question": "Can you discuss a time you answered customer questions and maintained inventory data?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Talk about keeping the stock list up to date",
+                "line": 7,
+                "quote": "kept the stock list up to date"
+              }
+            ]
+          },
+          {
+            "question": "What languages do you speak and how have they helped in your reporting work?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Mention your English and German proficiency",
+                "line": 8,
+                "quote": "Languages: English (native), German (B2)"
+              }
+            ]
+          },
+          {
+            "question": "What motivated you to move from a junior assistant role to a reporting analyst position?",
+            "requirement": null,
+            "points": [
+              {
+                "text": "Reference your Junior Assistant experience",
+                "line": 6,
+                "quote": "Junior Assistant"
+              },
+              {
+                "text": "Reference your Reporting Analyst experience",
+                "line": 2,
+                "quote": "Reporting Analyst"
+              }
+            ]
+          }
+        ],
+        "gaps": [
+          {
+            "requirement": "Python is required.",
+            "advice": "Say openly that your CV shows no Python experience, and note that you are ready to start learning it through courses or projects.",
+            "line": null,
+            "quote": null
+          },
+          {
+            "requirement": "Power BI is required.",
+            "advice": "Explain that your CV does not demonstrate Power BI usage, and express willingness to begin training on it.",
+            "line": null,
+            "quote": null
+          }
+        ],
+        "ask": [
+          "Which data platforms and tools does the team currently use?",
+          "How is success measured for the data platform engineering role?",
+          "What opportunities are there for professional development within the team?"
+        ],
+        "whyMe": [
+          {
+            "text": "You wrote SQL queries to reconcile order data.",
+            "line": 3,
+            "quote": "SQL queries"
+          },
+          {
+            "text": "You built monthly dashboards in Tableau.",
+            "line": 4,
+            "quote": "monthly dashboards in Tableau"
+          },
+          {
+            "text": "You kept the weekly sales sheet in Excel.",
+            "line": 5,
+            "quote": "weekly sales sheet in Excel"
+          },
+          {
+            "text": "You answered customer questions and kept the stock list up to date.",
+            "line": 7,
+            "quote": "kept the stock list up to date"
+          },
+          {
+            "text": "You are fluent in English and have B2 German.",
+            "line": 8,
+            "quote": "Languages: English (native), German (B2)"
+          }
+        ]
+      }
+    }
+  ]
+}

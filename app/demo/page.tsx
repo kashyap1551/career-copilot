@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { skills } from "@/fixtures/skills";
 import { buildProfile, type ConfirmState } from "@/lib/cv/profile";
-import { DEMO_FAILED, DEMO_LOADING, DEMO_PREPARED, DEMO_TRY } from "@/lib/demo/messages";
+import { DEMO_FAILED, DEMO_LOADING, DEMO_PREPARED, DEMO_PREPARED_WITH_PACKS, DEMO_TRY } from "@/lib/demo/messages";
 import { demoConfirm, startDemo, type DemoState } from "@/lib/demo/start";
 import { openJob } from "@/lib/saved/openJob";
 import { loadJob } from "@/lib/saved/saved";
@@ -11,6 +11,7 @@ import type { SavedReading } from "@/lib/saved/types";
 import { openView } from "@/lib/saved/ui";
 import ConfirmBox from "../ConfirmBox";
 import { reportNote } from "../reportText";
+import ReportShell from "../ReportShell";
 import ReportView from "../ReportView";
 import AnalyticsView from "../AnalyticsView";
 import { roadmapAds, roadmapBoxSafe } from "../roadmap";
@@ -21,6 +22,8 @@ import { SavedAdsList } from "../SavedControls";
 import { screenOutcomes } from "../screenOutcomes";
 import type { Saved } from "../useSaved";
 import DemoBullets from "./DemoBullets";
+import { DemoPackButton, DemoPackPanel, DemoPackProvider, PREPARED_PACKS } from "./DemoPack";
+import { packInputFor } from "@/lib/cv/packFor";
 
 // Step 9.1 (docs/PLAN-9.1.md): the demo page. An invented person, an invented CV and ten invented ads, all prepared in advance
 // (lib/demo/data.ts) and worked out in this tab's memory by lib/demo/start.ts. This file only wires the page's own pieces
@@ -117,10 +120,14 @@ export default function DemoPage() {
     );
   }
 
+  const report = shown ? reportFor(shown, built, skills, demo.cv.result.unlisted) : null;
+  const shownTitle = shown ? `${shown.job.title}${shown.job.company ? `, ${shown.job.company}` : ""}` : "";
+
   return (
     <main className="page">
       <h1 className="title">Career Co-pilot demo</h1>
-      <p className={quiet}>{DEMO_PREPARED}</p>
+      {/* CR-32: the sentence names the interview packs once the file holds one, and not before. */}
+      <p className={quiet}>{PREPARED_PACKS && PREPARED_PACKS.ads.length > 0 ? DEMO_PREPARED_WITH_PACKS : DEMO_PREPARED}</p>
       <p className="callout">{DEMO_TRY}</p>
 
       <section className="stack">
@@ -141,17 +148,17 @@ export default function DemoPage() {
       {outcomes.report.kind !== "none" && <RoadmapReportView outcome={outcomes.report} />}
       {outcomes.report.kind !== "none" && <AnalyticsView outcome={outcomes.analytics} />}
 
-      {shown && (
-        <ReportView
-          title={`${shown.job.title}${shown.job.company ? `, ${shown.job.company}` : ""}`}
-          report={reportFor(shown, built, skills, demo.cv.result.unlisted)}
-          note={reportNote("cv")}
-          notCounted={shown.notCounted ?? []}
-        />
-      )}
+      {/* CR-31: first the short report of the opened ad; the full report and its prepared bullets are drawn when they are asked for. */}
+      {shown && report && (
+        <DemoPackProvider job={shown.job} title={shownTitle} input={packInputFor(shown.job.title, shown.job.company, report.picks, built)}>
+          <ReportShell title={shownTitle} report={report} source="cv" resetOn={shown} main={<DemoPackButton />} panel={<DemoPackPanel />}>
+            <ReportView title={shownTitle} report={report} note={reportNote("cv")} notCounted={shown.notCounted ?? []} />
 
-      {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
-      {shown && <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />}
+            {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
+            <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />
+          </ReportShell>
+        </DemoPackProvider>
+      )}
     </main>
   );
 }

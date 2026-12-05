@@ -27,6 +27,7 @@ Every number and sentence under **Expect** was worked out by hand before any run
   - **Evidence line:** the line the report itself names as showing a skill (the app counts it, not the AI).
   - **Limiting word:** a word of the CV line that makes the claim smaller, such as *helped*, *assisted*, *only*, *about*, *some*. A bullet that drops it says more than the line does.
   - **The checks:** plain code, not the AI. A bullet is kept only if every word comes from the cited line, the words keep the line's order, no number, date, tool or title is new, and no limiting word was lost.
+- **Since CR-32 (2026-12-05):** there is a fifth request, to the folder app/api/pack (the interview pack). This check was run before it and does not press its button, so step 17 does not count it.
 
 ## The invented material
 
@@ -131,6 +132,7 @@ Worked out by hand from the CV and AD A, with no AI: the order is the must-haves
 
 3. **The tick, the access code box, then the CV read (AI call 1 of 5).**
    Note (CR-21, 2026-12-05): the tick's words changed after the run. The quote below is what the page showed on the day of the run; if this check is run again, the box says: "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it."
+   Note (CR-32, 2026-12-05): the tick's words changed again; the box now says: "I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack."
    **Do:** tick the box Text: `I have read this, and I am sending my own text to be read by an AI service.` and press **Send for reading**. The access code box opens. Type the access code into **that box only** and press the button next to it, then press **Send for reading** again. Wait for the answer.
    **Expect:** after the first press the box shows Text: `Enter the access code you were given, then press the button again.` and a field with the label Text: `Access code` and a button Text: `Use this code`. After the code, the box shows Text: `Access code kept in this tab until you close it.` After the second press the page shows **Reading…** and then **Confirm your profile** with the skills the AI found in your CV. Tick **every** skill, also the ones under `From your wording, keep only if true` (they start unticked; this CV is invented, and the bullets are built from the ticked skills). Add nothing; do **not** press **Save on this device**. (A line in the Network list with status 401 after the first press is expected: the server turned it away for want of a code, and it was **not** an AI call.)
    **Send back:** "passed", or what you see. Never the code.

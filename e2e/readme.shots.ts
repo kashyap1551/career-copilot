@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
+import { openFullReport } from "./steps";
 import { expect, test } from "./support";
 
 // The pictures of the README, all from the demo: invented person, CV and ads, no AI call (a call to /api would fail the run, e2e/support.ts).
@@ -30,7 +31,8 @@ test.beforeEach(async ({ page }) => {
 
 test("the fit report of one demo ad", async ({ page, api }) => {
   await page.getByRole("listitem").filter({ hasText: AD }).getByRole("button", { name: "Open" }).click();
-  const report = page.locator("main:visible > section").last();
+  await openFullReport(page);
+  const report = page.locator("main:visible .report");
   await expect(report).toContainText(AD);
   await picture(page, report, "fit-report");
   expect(api.calls).toEqual([]);

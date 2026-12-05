@@ -8,6 +8,7 @@ import { forgetConsent, giveConsent } from "@/app/consent";
 import type { BulletPair } from "@/lib/engine/bulletPairs";
 import { BULLETS_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { bulletsNotice } from "@/lib/saved/messages";
+import { bulletsShort } from "@/lib/shell/launchWording";
 
 // CR-12 B2: the bullets button is gated like the check button (EC-3b): the notice, the link that opens the privacy page in a new tab, and the SAME tick as the
 // check (the CV box's own, kept for the tab, app/consent.ts; no second box). Written BEFORE the gate existed. Every network call is a fake. Invented text only.
@@ -74,7 +75,7 @@ describe("CR-12 B2: nothing is sent without the tick", () => {
   it("BT5: the block after a click without the tick", () => {
     const html = body({ kind: "tick" });
     const paragraphs = [...html.matchAll(/<p([^>]*)>([\s\S]*?)<\/p>/g)].map((m) => ({ attrs: m[1], text: decode(m[2]) }));
-    expect(paragraphs.map((p) => p.text)).toEqual([BULLETS_TICK_NEEDED, bulletsNotice(5)]);
+    expect(paragraphs.map((p) => p.text)).toEqual([BULLETS_TICK_NEEDED, bulletsShort(5), bulletsNotice(5)]); // CR-31: a short line, the full notice under Details
     expect(paragraphs[0].attrs).toContain('role="alert"');
     expect(html.match(/<button[^>]*>/g)).toHaveLength(1);
     expect(html).not.toMatch(/<button[^>]*\sdisabled=""/);

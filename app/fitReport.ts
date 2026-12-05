@@ -5,6 +5,7 @@ import type { FitLevel, Job, Requirement, RequirementResult, Skill } from "@/lib
 import { citedPieces, engineView, originalOf, sentenceLabel, sentenceMissing, type SentencePiece, type SentenceView, type ViewExtraLine, type ViewExtras } from "@/lib/cv/engineView";
 import { aiCountsSentence, aiRowText, thrownAwayLine } from "@/lib/engine/evidenceText";
 import { CONFLICT_KIND, KINDS, KIND_WORDS, type BuiltProfile, type Kind } from "@/lib/cv/profile";
+import type { SummaryPick } from "./summary";
 import {
   countsSentence,
   fitLabelText,
@@ -36,6 +37,7 @@ export type ProfileReport = {
   conflictKinds: Kind[]; // the kind of each conflict above, in the same order
   satisfied: string[]; // one short line for each judged kind that has no conflict ("Location: fine. ...")
   checkYourself: string[];
+  picks: SummaryPick[]; // CR-31: one for each requirement as the page shows it, in the ad's order (app/summary.ts)
   // EC-1: present only when the check's answers were handed in (docs/PLAN-EVERY-CV.md 4.5). The rows judged by the AI, apart from `rows`.
   aiRows?: AiRow[];
   aiJudged?: { musts: number; nices: number };
@@ -227,6 +229,28 @@ export function profileReport(
     return [{ ...base, status: "missing" as const, detail: `${label}: not on your profile` }];
   });
 
+  // CR-31: the same results once more, as picks for the short report: the state of each requirement and the CV lines that show it.
+  const linesOf = (pieces: SentencePiece[]) => [...new Set(pieces.flatMap((p) => (p.evidence && (p.verdict === "met" || p.verdict === "partly") ? [p.evidence.line] : [])))];
+  const picks = units.map((unit): SummaryPick => {
+    const sv = unit.sentence;
+    if (sv) {
+      const base = { quote: sv.words, importance: sv.importance };
+      if (sv.verdict === "notJudged") return { ...base, state: "unjudged", lines: [] };
+      const state = sv.verdict === "none" ? "missing" : sv.verdict === "partly" && sv.pieces.some((p) => p.source === "AI") ? "partly" : sv.verdict === "met" ? "met" : "missing";
+      return { ...base, state, lines: state === "missing" ? [] : linesOf(citedPieces(sv)) };
+    }
+    const requirement = unit.requirement;
+    const base = { quote: requirement.quote, importance: requirement.importance };
+    const ai = aiByOriginal.get(requirement);
+    if (ai) {
+      const state = ai.verdict === "none" ? "missing" : ai.verdict;
+      return { ...base, state, lines: state !== "missing" && ai.entry ? [ai.entry.evidence.line] : [] };
+    }
+    const r = byRequirement.get(rewrittenFor.get(requirement) ?? requirement);
+    if (!r) return { ...base, state: "unjudged", lines: [] };
+    return r.met && r.metBy ? { ...base, state: "met", lines: [r.metBy.evidence.line] } : { ...base, state: "missing", lines: [] };
+  });
+
   // No filter is needed: the engine only saw the kinds that are judged (the others
   // were passed as "not stated"), so every conflict is of a judged kind. The grid
   // test R14 in tests/profileReport.test.ts checks that fact over 2,048 inputs.
@@ -349,6 +373,7 @@ export function profileReport(
     explanation,
     counts: result.counts,
     rows,
+    picks,
     unlistedRequirements: couldNotJudge.length,
     couldNotJudge: { musts: unjudgedMusts, nices: unjudgedNices },
     judged,

@@ -2,9 +2,11 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, TestInfo } from "@playwright/test";
-import { DEMO_BULLETS_LABEL, DEMO_NO_PREPARED_BULLETS } from "../lib/demo/messages";
+import { DEMO_BULLETS_LABEL, DEMO_NO_PREPARED_BULLETS, DEMO_PREPARED_WITH_PACKS } from "../lib/demo/messages";
+import { DEMO_PACK_NONE, DEMO_PACK_SHOW, PACK_DOWNLOAD, PACK_NO_GAPS, PACK_TITLE } from "../lib/shell/packWording";
 import { CV_TICK } from "../lib/privacy/messages";
 import { BULLETS_BUTTON_OPEN, BULLETS_COPY, BULLETS_INTRO, BULLETS_NOTHING_TO_WRITE, BULLETS_TITLE, bulletsNotice, REPORT_COPIED, sourceLine, sourceLineOnly } from "../lib/saved/messages";
+import { openFullReport } from "./steps";
 import { expect, goodLayout, test } from "./support";
 
 // CR-22: the bullets block of the demo, on desktop and phone, light and dark, on a build that holds the small invented fixture e2e/fixtures/demoBullets.json
@@ -37,6 +39,7 @@ async function openDemo(page: Page) {
 
 async function openAd(page: Page, title: string) {
   await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Open" }).click();
+  await openFullReport(page);
   await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${title},`) })).toBeVisible();
 }
 
@@ -110,4 +113,36 @@ test("DP2: the block follows the ticks, and says plainly when there is nothing t
   await expect(items(page).locator("p").first()).toHaveText(L3);
   await expect(page.getByText(/Managed the weekly sales sheet/)).toHaveCount(0);
   expect([api.calls, asked]).toEqual([[], []]);
+});
+
+// CR-32: the same build holds the invented fixture e2e/fixtures/demoPacks.json in the place of lib/demo/preparedPacks.json: one prepared pack, for
+// "Insight Analyst", with one planted bad question (a name that is nowhere) that must never show. By hand: the other question, the employer question and the
+// "why me" pass; no must-have of that ad is missing.
+test("DP3: the prepared interview pack, under its label, checked again, downloadable; another ad has none; nothing asked", async ({ page, api }, info) => {
+  const asked = await openDemo(page);
+  await expect(page.getByText(DEMO_PREPARED_WITH_PACKS)).toBeVisible();
+  await openAd(page, "Insight Analyst");
+  const show = page.getByRole("button", { name: DEMO_PACK_SHOW });
+  await expect(show).toHaveAttribute("aria-expanded", "false");
+  await show.click();
+  const pack = page.getByRole("region", { name: PACK_TITLE, exact: true });
+  await expect(pack).toContainText(DEMO_BULLETS_LABEL);
+  await expect(pack.locator("ol > li")).toHaveText([`How did you check the order data?Speak about the SQL queries.CV line 3: "Wrote SQL queries"`]);
+  await expect(pack).toContainText(PACK_NO_GAPS);
+  await expect(page.getByText("Which ETL steps did you run?")).toHaveCount(0);
+  const [download] = await Promise.all([page.waitForEvent("download"), pack.getByRole("button", { name: PACK_DOWNLOAD }).click()]);
+  expect(download.suggestedFilename()).toBe("interview-pack-insight-analyst-quillon-foods-ltd.txt");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await goodLayout(page, "demo interview pack");
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(result.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  console.log(`axe | ${info.project.name} | demo-pack | 0 serious, 0 critical`);
+  const dir = join("e2e", "screenshots", "review-crops", "cr32");
+  mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: join(dir, `${info.project.name}-demo-pack.png`), fullPage: true, clip: (await pack.boundingBox())! });
+
+  await openAd(page, "Records Clerk");
+  await expect(page.getByText(DEMO_PACK_NONE)).toBeVisible();
+  await expect(pack).toHaveCount(0);
+  expect([api.calls, asked.filter((u) => !u.startsWith("blob:"))]).toEqual([[], []]);
 });

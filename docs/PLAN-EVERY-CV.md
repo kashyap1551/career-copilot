@@ -663,13 +663,31 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-**Waiting now: nothing. The list is empty.** CR-26 (2026-12-05): the owner approved `BULLET_CUT_START_REASON` (CR-23). CR-25 (2026-12-05): the owner approved `README.md` and `docs/CASE-STUDY.md`. CR-17 (2026-12-05): the owner approved `PRIVACY_DESCRIPTION` (CR-16). CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
+**Waiting now: the two case study paragraphs and the "what is left" line of CR-35 (below), for the reviewer.** CR-35 (2026-12-05): the reviewer approved the CR-32 words, with two changes. CR-34 (2026-12-05): the reviewer approved the two CR-33 sentences. CR-32 (2026-12-05): the reviewer approved every CR-31 sentence (docs/CR-31-CHANGED-SENTENCES.md). CR-26 (2026-12-05): the owner approved `BULLET_CUT_START_REASON` (CR-23). CR-25 (2026-12-05): the owner approved `README.md` and `docs/CASE-STUDY.md`. CR-17 (2026-12-05): the owner approved `PRIVACY_DESCRIPTION` (CR-16). CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
 1. `CONTACT_REFUSAL` and its copy `CHECK_CONTACT`: now say to take the detail out of the CV text, press 'Send for reading' again, then run the check.
 2. `CHECK_NOT_CHECKED`: now says the requirements are left out of this check (no past tense).
 3. `levelCountLine`: now also says how many of a level's ads are "At best", when there is at least one.
 4. `SEND_JSON`: the example entry is named "CV line 1", not "skill name".
 
 Decisions on the open notes: EC-8 (a) the info line keeps "Long lines are cut short" (no change). EC-8 (b) `INSTRUCTIONS_CHECK` is not changed (today's pin d8d0785f78 stays; the note below names 61d7628d46, the pin of that time). EC-4b (i) and (ii) are fixed by fixes 1 and 2. EC-4b (iii) stays a known limit. The CR-9 "At best" note is fixed by fix 3.
+
+From CR-35 (2026-12-05): DRAFT, for the reviewer.
+- `docs/CASE-STUDY.md`: the part "The Interview pack: failed first, passed second" under "Honest mistakes", and the Interview pack line under "What is left, and known limits".
+
+From CR-33 (2026-12-05): APPROVED (2026-12-05) by the reviewer (CR-34), so no longer DRAFT. Texts: docs/CR-32-CHANGED-SENTENCES.md section 4.
+- `lib/shell/packWording.ts`: `PACK_NO_OUTLINE`, and the words of the reason `unknown-requirement` in `PACK_REASON_WORDS`. (The words of `wrong-language`, `points-for-missing` and `over-count` are the reviewer's.)
+
+From CR-32 (2026-12-05): APPROVED (2026-12-05) by the reviewer (CR-35), with the two changes named in docs/CR-32-CHANGED-SENTENCES.md section 3, so no longer DRAFT:
+- `lib/shell/packWording.ts`: every constant and function except `PACK_BUTTON`, `PACK_SHORT` and `DEMO_PACK_NONE` (approved in the plan).
+- `lib/demo/messages.ts`: `DEMO_PREPARED_WITH_PACKS` (shown only once the demo holds a prepared pack).
+- `lib/ai/errors.ts`: the sentence for an unexpected error while making the interview pack, built in `toReadError`.
+
+From CR-31 (2026-12-05): APPROVED (2026-12-05) by the reviewer (recorded in CR-32), so no longer DRAFT:
+- `lib/shell/launchWording.ts`: every constant and function in the file at the end of CR-31.
+
+From CR-32 (2026-12-05): APPROVED (2026-12-05) by the reviewer as written in docs/PLAN-INTERVIEW-PACK.md, so not DRAFT:
+- `lib/privacy/messages.ts`, PRIVACY: `CV_TICK` (changed), `CLAIM_C19` and `PACK_TICK_NEEDED` (new), `CLAIM_C3B`, `CLAIM_C15` and `CLAIM_C16` (changed: they also name the interview pack).
+- `lib/shell/packWording.ts`: `PACK_BUTTON`, `PACK_SHORT`, `DEMO_PACK_NONE`. `lib/shell/launchWording.ts`: "Interview pack" on the plans page.
 
 From CR-12 (2026-12-04, step 8.3 brought in as step-cv-bullets): APPROVED (2026-12-04), as written. The three privacy pieces and the tick message were written in CR-12:
 - `lib/privacy/messages.ts`, PRIVACY: `CLAIM_C13` (new; /privacy, under "What leaves your browser, and when").

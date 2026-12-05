@@ -51,7 +51,9 @@
       "Bash(npm run eval-check -- --calibration*)",
       "Bash(npm run eval-check -- --pairs*)",
 
-      "Bash(*DEMO_BULLETS_GO=*)"
+      "Bash(*DEMO_BULLETS_GO=*)",
+      "Bash(*DEMO_PACK_GO=*)",
+      "Bash(*PACK_EVAL_GO=*)"
     ],
     "ask": [
       "Edit(/lib/privacy/**)",

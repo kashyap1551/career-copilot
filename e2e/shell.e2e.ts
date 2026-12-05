@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE } from "../app/deleteAll";
 import { STEP_AD, STEP_CV, STEP_PROFILE, STEP_REPORT, THEME_DARK, THEME_LIGHT, THEME_NAME, THEME_REMOVED_TOO, THEME_SYSTEM, TOP_DEMO } from "../lib/shell/wording";
 import { adAnswer, cvAnswer, MANY_AD, MANY_LINES, manyAdAnswer } from "./material";
-import { adBox, pasteAndReadAd, pasteAndSendCv } from "./steps";
+import { adBox, openFullReport, pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, goodLayout, test } from "./support";
 
 // ST-8: the page shell, measured. The colours are those of app/globals.css: the light page #f5f4f1 = rgb(245, 244, 241), the dark page
@@ -36,7 +36,7 @@ async function checkIsBelow(page: Page, firstQuote: string, lastQuote: string) {
   const last = await box(report.locator("li", { hasText: lastQuote }).first());
   const note = await box(report.getByText(/^Evidence for each skill/));
   const skillList = await box(report.getByText(/not in our skill list yet, so we could not judge/).first());
-  const notice = await box(report.getByText(/^When you press the check button/));
+  const notice = await box(report.locator(".check-box .notice")); // CR-31: the short line, Details and the link
   const check = await box(report.getByRole("button", { name: /against my CV lines$/ }));
   const notJudged = await box(report.getByText("Not judged:", { exact: true }));
   if (phone(page)) {
@@ -172,6 +172,7 @@ test("S9: on a wide screen only the evidence note and the skill-list box stand r
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page);
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await openFullReport(page);
   await checkIsBelow(page, "You write SQL queries.", "You can care for wounds.");
 });
 
@@ -211,6 +212,7 @@ test("S11: a long report keeps the same places, and nothing stands under the req
   await adBox(page).fill(MANY_AD);
   await page.getByRole("button", { name: "Read this ad" }).click();
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await openFullReport(page);
   await checkIsBelow(page, MANY_LINES[0], MANY_LINES[MANY_LINES.length - 1]);
   await goodLayout(page, `long report ${info.project.name}`);
 });

@@ -5,6 +5,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import AccessBox from "./AccessBox";
 import { postJson } from "./accessFetch";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, readConsent, sendIfAcknowledged, subscribeConsent } from "./consent";
+import ShortNotice from "./ShortNotice";
 import { skills } from "@/fixtures/skills";
 import { fileToText, MAX_CV_CHARS } from "@/lib/cv/fileToText";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
@@ -15,6 +16,7 @@ import { cvBody, readCvInParts } from "@/lib/cv/readParts";
 import { removeContactDetails } from "@/lib/cv/redact";
 import type { CvBuildResult, CvRemovalReason } from "@/lib/engine/fromCv";
 import { CV_INFO_LINE, CV_TICK, CV_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
+import { CV_SHORT } from "@/lib/shell/launchWording";
 
 // Steps 4.1 and 4.2: choose a CV file (PDF, Word or .txt) or paste the text.
 // The file is read on this device. Before anything is sent, email addresses,
@@ -205,12 +207,12 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
       )}
 
       <div className="flex flex-col gap-3">
-        <p className="muted small">
-          {CV_INFO_LINE}{" "}
+        <div className="notice muted small">
+          <ShortNotice short={CV_SHORT} full={CV_INFO_LINE} />
           <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
             {LINK_PRIVACY_NOTICE}
           </Link>
-        </p>
+        </div>
         <label className="tick-row flex items-center gap-3">
           <input type="checkbox" checked={acknowledged} onChange={onTick} />
           {CV_TICK}

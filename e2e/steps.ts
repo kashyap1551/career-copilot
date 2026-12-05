@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { CV_TICK } from "../lib/privacy/messages";
+import { SEE_FULL_REPORT } from "../lib/shell/launchWording";
 import { AD, CV } from "./material";
 
 // The page's own visible texts, used the way a person uses them.
@@ -19,3 +20,7 @@ export async function pasteAndReadAd(page: Page, ad = AD) {
   await adBox(page).fill(ad);
   await readAd(page).click();
 }
+
+// CR-31: the page shows the short report first; this opens the full one.
+export const seeFull = (page: Page) => page.getByRole("button", { name: SEE_FULL_REPORT });
+export const openFullReport = (page: Page) => seeFull(page).click();

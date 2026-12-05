@@ -29,6 +29,8 @@ import * as messages from "@/lib/privacy/messages";
 //  CR-21: CV_TICK now also names the check and the bullets (the owner's exact words, approved in chat 2026-12-05); no constant added.
 //  CR-12 B2: the bullets button is gated by the same tick: BULLETS_TICK_NEEDED is added and CLAIM_C16 also names the bullets: 41.
 //
+//  CR-32 (approved by the reviewer, docs/PLAN-INTERVIEW-PACK.md): CV_TICK is new words, CLAIM_C3B, CLAIM_C15 and CLAIM_C16 also name the interview pack,
+//  and CLAIM_C19 and PACK_TICK_NEEDED are added: 43.
 //  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
 //  CR-14: two facts are open again (U3b, U4c), so the plural sentence approved before CR-13 is back, word for word.
 //  CR-16: no fact is open (U3b and U4c are confirmed, observed), so PRIVACY_DESCRIPTION no longer ends with "and what is not confirmed yet" (DRAFT
@@ -41,13 +43,13 @@ const PINNED: Record<string, string> = {
     "When you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
   AD_INFO_LINE:
     "When you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept.",
-  CV_TICK: "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it.",
+  CV_TICK: "I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack.", // CR-32
   CLAIM_C1: "A CV file you choose is read on your device. Nothing from it is sent until you press 'Send for reading'.",
   CLAIM_C2:
     "'Send for reading' sends the numbered lines shown on the page. Before that, an automatic check takes out email addresses, most phone numbers and some web links. It can miss some formats. It does not remove your name or address.",
   CLAIM_C3A: "'Read this ad' sends the whole ad text from the box. It is not cleaned: an email address or phone number in it is sent as it is.",
   CLAIM_C3B:
-    "Our server code has no database and writes no file. For an ad, the server keeps the reading of the ad (it holds short quotes from the ad, not the whole text) in its memory for a while, up to 20 ads, so the same ad is not read twice. For a CV, for the check and for the CV bullets it keeps nothing.",
+    "Our server code has no database and writes no file. For an ad, the server keeps the reading of the ad (it holds short quotes from the ad, not the whole text) in its memory for a while, up to 20 ads, so the same ad is not read twice. For a CV, for the check, for the CV bullets and for the interview pack it keeps nothing.",
   CLAIM_C4:
     "A saved ad and a saved profile stay in this browser (IndexedDB). Saving sends nothing. A saved ad holds the whole ad text and the AI's reading of it. A saved profile holds the skills you confirmed, with the CV line each one was found on (word for word; this includes skills that are not in our skill list yet, and a note of which ones the AI read from your wording rather than from a name written in the line), the skills you added by hand, the skills you are learning with the date you expect them, and the cities, languages, work modes, years of experience and start date you entered. It also holds the date you saved it. It does not hold your whole CV.",
   CLAIM_C5:
@@ -61,7 +63,7 @@ const PINNED: Record<string, string> = {
   CLAIM_C10:
     "When the first screen loads it opens the saved-data database in your browser (it is created empty in a new browser). Nothing is written into it until you press a save button.",
   CLAIM_C15:
-    "If the AI service answers with an error or says it is busy, our server asks again up to two more times, so the same text can reach the AI service up to three times for one click.",
+    "If the AI service answers with an error or says it is busy, our server asks again up to two more times, so the same text can reach the AI service up to three times for one click, except for the interview pack, which is sent once.",
   HEADING_LEAVES: "What leaves your browser, and when",
   HEADING_STORED: "What is stored, and where",
   HEADING_LOGGED: "What is logged",
@@ -82,7 +84,7 @@ const PINNED: Record<string, string> = {
   CV_TICK_NEEDED: "Tick the box before you send your CV.",
   LINK_PRIVACY_NOTICE: "Open the privacy page in a new tab",
   CLAIM_C16:
-    "When you tick the box before sending your CV, running the check or writing CV bullets, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.",
+    "When you tick the box before sending your CV, running the check, writing CV bullets or making an interview pack, the tick is kept for this tab only. It is forgotten when you close the tab, and when you press 'Yes, delete everything'.",
   // EC-3b (DRAFT, the owner approves at the end): the check button's notice, its claim, and the message when the tick is missing.
   CHECK_INFO_LINE:
     "When you press the check button, the requirement lines of the ad and the lines of your CV, each with its line number, leave your device. They go to our server and on to an AI service (Groq) that says which CV line shows which requirement. The CV lines are the same text that was already sent when your CV was read, cleaned of email addresses and most phone numbers. The check looks at them again with the same automatic check and sends nothing if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. Long lines are cut short. The privacy page says what is kept.",
@@ -95,13 +97,17 @@ const PINNED: Record<string, string> = {
   CLAIM_C13:
     "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with the one line of your CV that the fit report cites for it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CLAIM_C18: "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.",
+  // CR-32: the interview pack is a new data flow (/api/pack). Approved by the reviewer as written in docs/PLAN-INTERVIEW-PACK.md section 7.
+  CLAIM_C19:
+    "'Make my interview pack' sends the ad's title and company, up to 12 requirement lines of the ad with what the fit report found for each, and up to 30 lines of your CV, each with its line number, to our server and on to an AI service (Groq), which writes likely interview questions and answer outlines. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: nothing is sent if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The ad's words are not cleaned: an email address or phone number in them is sent as it is. Our server code keeps nothing from it: no cache, no file, no database. The pack is shown on the screen and is not saved; a file you download is made in your browser. It is sent once: nothing is sent again by itself.",
+  PACK_TICK_NEEDED: "Tick the box before you make the interview pack.",
 };
 
 const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certified", "guarantee", "legally", "secure", "consent"];
 
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
-    expect(Object.keys(PINNED).length).toBe(41);
+    expect(Object.keys(PINNED).length).toBe(43); // CR-32: CLAIM_C19 and PACK_TICK_NEEDED
     const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());

@@ -6,6 +6,8 @@ import type { BuiltProfile, ConfirmState } from "@/lib/cv/profile";
 import type { CvSkill } from "@/lib/engine/fromCv";
 import { LANGUAGE_LEVELS, type LanguageLevel, type WorkMode } from "@/lib/engine/types";
 import { keptLineText, UNLISTED_TAG } from "@/lib/cv/confirmWording";
+import { HAND_NOTE, HAND_SHORT } from "@/lib/shell/launchWording";
+import ShortNotice from "./ShortNotice";
 import { closeMatchLine } from "./reportText";
 
 // Step 4.3: the confirm screen. Keep or remove each skill the AI found, add
@@ -98,10 +100,9 @@ export default function ConfirmBox({
 
       <div className="optional flex flex-col gap-2">
         <h3>Add a skill by hand</h3>
-        <p className="muted small">
-          A skill added by hand has no CV line, so it does not count. To make it count, add a line about it to
-          your CV text above and press &ldquo;Send for reading&rdquo; again.
-        </p>
+        <div className="notice muted small">
+          <ShortNotice short={HAND_SHORT} full={HAND_NOTE} />
+        </div>
         <div className="flex gap-2">
           <input aria-label="Skill name" value={handName} onChange={(e) => setHandName(e.target.value)} placeholder="Skill name" className={field} />
           <button className={button} disabled={handName.trim() === ""} onClick={() => { set({ added: [...confirm.added, handName.trim()] }); setHandName(""); }}>

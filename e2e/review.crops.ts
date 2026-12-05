@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import type { Browser, Locator, Page, TestInfo } from "@playwright/test";
 import { darkBlocks, tokensOf } from "../scripts/contrast";
 import { adAnswer, cvAnswer } from "./material";
-import { pasteAndReadAd, pasteAndSendCv } from "./steps";
+import { openFullReport, pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, test } from "./support";
 
 // ST-6a: pictures to look at, at REAL size (nothing shrunk), written to e2e/screenshots/review-crops/<desktop|phone>/ (git-ignored). Not a test of
@@ -68,6 +68,7 @@ test("the review pictures", async ({ page, api, browser }, info) => {
 
   await pasteAndReadAd(page);
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await openFullReport(page);
   const report = card(page, "Boat shed helper, Imaginary Harbour Ltd");
   const reportPicture = await between(page, report, report, desktop ? 100_000 : 1600);
   writeFileSync(file(info, "08-report"), reportPicture);

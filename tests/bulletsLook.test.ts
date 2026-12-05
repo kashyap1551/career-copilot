@@ -82,6 +82,6 @@ describe("CR-12 B3: the look of the bullets block", () => {
     expect(body(SHOWN)).toMatch(/^<div class="bullets-block[ "]/);
     const nothing = renderToStaticMarkup(createElement(BulletsView, { job: { title: "T", requirements: [], constraints: { languages: [], location: null, remote: null, minYears: null, startDate: null, otherConditions: [] } } as unknown as Job, built: null }));
     expect(nothing).toContain("bullets-block");
-    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.read-card,\s*\.report-zone > \.bullets-block \{/);
+    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.read-card,\s*\.report-full > \.bullets-block \{/); // CR-31: the full report has its own box
   });
 });

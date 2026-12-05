@@ -22,7 +22,9 @@ import {
   REPORT_COPIED,
   REPORT_COPY_FAILED,
 } from "@/lib/saved/messages";
+import { bulletsShort } from "@/lib/shell/launchWording";
 import AccessBox from "./AccessBox";
+import ShortNotice from "./ShortNotice";
 import { bulletCandidatesSafe, bulletsAsText, createBulletsRunner, pairsKey, shownPhase, type BulletsOutcome, type BulletsPhase, type HeldPhase } from "./bullets";
 import { copyReport, shownCopyStatus, type CopyRecord, type CopyStatus } from "./roadmapReport";
 
@@ -117,8 +119,8 @@ export function BulletsBody({
           {BULLETS_TICK_NEEDED}
         </p>
       )}
-      <div className={quiet}>
-        <p className="inline">{bulletsNotice(MAX_PAIRS)}</p>{" "}
+      <div className={`notice ${quiet}`}>
+        <ShortNotice short={bulletsShort(MAX_PAIRS)} full={bulletsNotice(MAX_PAIRS)} />
         <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
           {LINK_PRIVACY_NOTICE}
         </Link>

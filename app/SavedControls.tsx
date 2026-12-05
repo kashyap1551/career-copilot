@@ -10,6 +10,8 @@ import { forgetTheme } from "./theme";
 import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows, isDeleteAllDone } from "./deleteAll";
 import { THEME_REMOVED_TOO } from "@/lib/shell/wording";
 import { deleteStatus, SAVE_NOTICE, saveStatus } from "@/lib/saved/messages";
+import { SAVE_SHORT } from "@/lib/shell/launchWording";
+import ShortNotice from "./ShortNotice";
 import { summarizeProfile } from "@/lib/saved/profile";
 import type { SavedReading } from "@/lib/saved/types";
 import { deleteAll, deleteJob, deleteProfile, listJobs, saveJob, saveProfile } from "@/lib/saved/saved";
@@ -199,7 +201,9 @@ export function SaveProfileButton({ saved, built }: { saved: Saved; built: Built
           Save on this device
         </button>
       </div>
-      <p className={quiet}>{SAVE_NOTICE}</p>
+      <div className={`notice ${quiet}`}>
+        <ShortNotice short={SAVE_SHORT} full={SAVE_NOTICE} />
+      </div>
     </div>
   );
 }
@@ -309,7 +313,9 @@ export function SaveAdButton({
           Save this ad
         </button>
       </div>
-      <p className={quiet}>{SAVE_NOTICE}</p>
+      <div className={`notice ${quiet}`}>
+        <ShortNotice short={SAVE_SHORT} full={SAVE_NOTICE} />
+      </div>
     </div>
   );
 }

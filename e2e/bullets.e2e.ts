@@ -5,8 +5,9 @@ import type { Locator, Page, TestInfo } from "@playwright/test";
 import { DEMO_BULLETS_LABEL, DEMO_NO_PREPARED_BULLETS } from "../lib/demo/messages";
 import { BULLETS_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "../lib/privacy/messages";
 import { BULLETS_BUTTON_CLOSE, BULLETS_BUTTON_OPEN, BULLETS_COPY, BULLETS_INTRO, BULLETS_TITLE, bulletsNotice, REPORT_COPIED, sourceLine, sourceLineOnly } from "../lib/saved/messages";
+import { bulletsShort } from "../lib/shell/launchWording";
 import { adAnswer, cvAnswer } from "./material";
-import { pasteAndReadAd, pasteAndSendCv, tick } from "./steps";
+import { openFullReport, pasteAndReadAd, pasteAndSendCv, tick } from "./steps";
 import { expect, goodLayout, scan, snap, test } from "./support";
 
 // CR-12: the CV bullets block on the whole page, on desktop and phone, light and dark, with every /api call answered here (no AI). Invented material
@@ -59,6 +60,7 @@ async function toReport(page: Page) {
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page);
   await expect(page.getByText(/^Fit: /)).toBeVisible();
+  await openFullReport(page);
 }
 
 test("BB1: closed, tick needed, written, copied, hidden, and an error answer", async ({ page, context, api, guard }, info) => {
@@ -71,7 +73,8 @@ test("BB1: closed, tick needed, written, copied, hidden, and an error answer", a
 
   // closed: the notice, its link and a primary button; nothing sent
   await expect(writeButton(page)).toHaveAttribute("aria-expanded", "false");
-  await expect(block(page).getByText(bulletsNotice(5))).toBeVisible();
+  await expect(block(page).getByText(bulletsShort(5))).toBeVisible(); // CR-31: the full notice is under Details
+  await expect(block(page).getByText(bulletsNotice(5))).toBeHidden();
   const link = block(page).getByRole("link", { name: LINK_PRIVACY_NOTICE });
   await expect(link).toHaveAttribute("href", "/privacy");
   await expect(link).toHaveAttribute("target", "_blank");
@@ -149,6 +152,7 @@ const DEMO_FIRST = [`Wrote SQL queries${sourceLine(3, "Wrote SQL queries to reco
 
 async function openDemoAd(page: Page, title: string) {
   await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Open" }).click();
+  await openFullReport(page);
   await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${title},`) })).toBeVisible();
 }
 

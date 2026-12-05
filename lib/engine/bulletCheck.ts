@@ -87,9 +87,9 @@ const SYMBOL_WORDS = new Set(["eur", "gbp"]); // left out of the order check (R1
 // ---- tokens ----------------------------------------------------------------------------------------------------------------------------------
 type Token =
   | { k: "word"; raw: string; f: string; dotted: boolean }
-  | { k: "num"; key: string; yearShaped: boolean } // a number by value ("n:2000"), or a token with a letter suffix as a string ("s:10k")
-  | { k: "date"; key: string } // an ISO date, a dotted date or a quarter token, as a folded string
-  | { k: "sym"; ch: string };
+  | { k: "num"; raw: string; key: string; yearShaped: boolean } // a number by value ("n:2000"), or a token with a letter suffix as a string ("s:10k")
+  | { k: "date"; raw: string; key: string } // an ISO date, a dotted date or a quarter token, as a folded string
+  | { k: "sym"; raw: string; ch: string };
 
 // Alternatives, in order: ISO date, dotted date, quarter, a number (with an optional letter suffix), a word, a symbol.
 const TOKEN = /(\d{4}-\d{2}-\d{2})|(\d{1,2}\.\d{1,2}\.\d{2,4})|([Qq][1-4])(?![\p{L}\d])|(\d+(?:[.,]\d+)*)(\p{L}*)|(\p{L}+(?:['’]\p{L}+)*)|([%€$£])/gu;
@@ -108,21 +108,21 @@ function valueOf(digits: string): number {
 function tokenize(text: string): Token[] {
   const out: Token[] = [];
   for (const m of text.matchAll(TOKEN)) {
-    if (m[1]) out.push({ k: "date", key: m[1] });
-    else if (m[2]) out.push({ k: "date", key: m[2] });
-    else if (m[3]) out.push({ k: "date", key: m[3].toLowerCase() });
+    if (m[1]) out.push({ k: "date", raw: m[1], key: m[1] });
+    else if (m[2]) out.push({ k: "date", raw: m[2], key: m[2] });
+    else if (m[3]) out.push({ k: "date", raw: m[3], key: m[3].toLowerCase() });
     else if (m[4] !== undefined) {
       const suffix = foldText(m[5] ?? "");
       if (suffix === "" || ORDINAL_SUFFIXES.has(suffix)) {
         const v = valueOf(m[4]);
-        out.push({ k: "num", key: `n:${Number.isFinite(v) ? v : m[4]}`, yearShaped: suffix === "" && /^\d{4}$/.test(m[4]) && v >= 1900 && v <= 2099 });
+        out.push({ k: "num", raw: m[0], key: `n:${Number.isFinite(v) ? v : m[4]}`, yearShaped: suffix === "" && /^\d{4}$/.test(m[4]) && v >= 1900 && v <= 2099 });
       } else {
-        out.push({ k: "num", key: `s:${foldText(m[4] + (m[5] ?? ""))}`, yearShaped: false });
+        out.push({ k: "num", raw: m[0], key: `s:${foldText(m[4] + (m[5] ?? ""))}`, yearShaped: false });
       }
     } else if (m[6]) {
       const end = (m.index ?? 0) + m[0].length;
       out.push({ k: "word", raw: m[6], f: foldText(m[6]), dotted: text[end] === "." });
-    } else if (m[7]) out.push({ k: "sym", ch: m[7] });
+    } else if (m[7]) out.push({ k: "sym", raw: m[7], ch: m[7] });
   }
   return out;
 }
@@ -173,14 +173,15 @@ function vocabKeys(vocabulary: Skill[]): VocabKeys[] {
 }
 
 // Is one of the skill's written forms in this text? An exactOnly skill ("R", "Go") counts only when a word of the text is exactly that form.
-function skillWrittenIn(entry: VocabKeys, text: string, foldedText: string, words: string[]): boolean {
+function writtenForm(entry: VocabKeys, text: string, foldedText: string, words: string[]): string | null {
   for (const key of entry.keys) {
     if (entry.skill.exactOnly) {
-      if (words.includes(key.raw)) return true;
-    } else if (foldedText.includes(key.folded) && nameWrittenIn(key.raw, text)) return true;
+      if (words.includes(key.raw)) return key.raw;
+    } else if (foldedText.includes(key.folded) && nameWrittenIn(key.raw, text)) return key.raw;
   }
-  return false;
+  return null;
 }
+const skillWrittenIn = (entry: VocabKeys, text: string, foldedText: string, words: string[]) => writtenForm(entry, text, foldedText, words) !== null;
 
 // ---- the order check (R10) -------------------------------------------------------------------------------------------------------------------
 type Item = { t: "w"; f: string } | { t: "n"; key: string };
@@ -227,6 +228,56 @@ function allWords(tokens: Token[]): string[] {
 // The places in `line` where `run` stands as an unbroken run.
 const startsOfRun = (run: string[], line: string[]): number[] => line.flatMap((_, at) => (run.every((w, i) => line[at + i] === w) ? [at] : []));
 
+// ---- the rules R3, R4, R5 and R7, each on its own ------------------------------------------------------------------------------------------------
+// Each finds the FIRST thing that breaks it (so a caller can name it), or nothing.
+const findDate = (tokens: Token[], facts: LineFacts) =>
+  tokens.find(
+    (t) =>
+      (t.k === "date" && !facts.dates.has(t.key)) ||
+      (t.k === "num" && t.yearShaped && !facts.nums.has(t.key)) ||
+      (t.k === "word" && (MONTHS.has(t.f) || (t.dotted && MONTH_ABBREVIATIONS.has(t.f))) && !facts.words.has(t.f)),
+  );
+const hasNewDate = (tokens: Token[], facts: LineFacts) => findDate(tokens, facts) !== undefined;
+
+const findNumber = (tokens: Token[], facts: LineFacts) =>
+  tokens.find((t) => {
+    if (t.k === "num") return !facts.nums.has(t.key);
+    if (t.k === "sym") return !facts.text.includes(t.ch);
+    if (t.k !== "word") return false;
+    const nw = NUMBER_WORDS.get(t.f);
+    return nw !== undefined && !facts.nums.has(`n:${nw}`);
+  });
+const hasNewNumber = (tokens: Token[], facts: LineFacts) => findNumber(tokens, facts) !== undefined;
+
+const rawWords = (tokens: Token[]) => tokens.filter((t): t is Extract<Token, { k: "word" }> => t.k === "word").map((t) => t.raw);
+
+function findSkill(text: string, tokens: Token[], facts: LineFacts, vocabulary: Skill[]): string | null {
+  const folded = foldText(text);
+  const words = rawWords(tokens);
+  const lineWords = rawWords(facts.tokenLists.flat());
+  const foldedLines = foldText(facts.text);
+  for (const entry of vocabKeys(vocabulary)) {
+    const form = writtenForm(entry, text, folded, words);
+    if (form !== null && !skillWrittenIn(entry, facts.text, foldedLines, lineWords)) return form;
+  }
+  return null;
+}
+const hasNewSkill = (text: string, tokens: Token[], facts: LineFacts, vocabulary: Skill[]) => findSkill(text, tokens, facts, vocabulary) !== null;
+
+const findClaim = (words: Extract<Token, { k: "word" }>[], facts: LineFacts) => words.find((w) => CLAIMS.has(w.f) && !facts.words.has(w.f));
+const hasNewClaim = (words: Extract<Token, { k: "word" }>[], facts: LineFacts) => findClaim(words, facts) !== undefined;
+
+// CR-32 and CR-33: the same rules for a text that is not a bullet (lib/engine/packCheck.ts): the first date or number, skill of our list, or word that claims
+// a role or a result in `text` that none of `sources` has, as it is written; null when there is none.
+export function findNewDateOrNumber(text: string, sources: string[]): string | null {
+  const tokens = tokenize(text);
+  const facts = factsOf(sources);
+  return (findDate(tokens, facts) ?? findNumber(tokens, facts))?.raw ?? null;
+}
+export const findNewSkill = (text: string, sources: string[], vocabulary: Skill[]): string | null => findSkill(text, tokenize(text), factsOf(sources), vocabulary);
+export const findNewClaim = (text: string, sources: string[]): string | null =>
+  findClaim(tokenize(text).filter((t): t is Extract<Token, { k: "word" }> => t.k === "word"), factsOf(sources))?.raw ?? null;
+
 // ---- the check -------------------------------------------------------------------------------------------------------------------------------
 const reject = (reason: BulletReason): BulletVerdict => ({ ok: false, reason });
 const OK: BulletVerdict = { ok: true };
@@ -266,30 +317,13 @@ function check(bullet: string, cited: readonly number[], ctx: BulletContext): Bu
   const facts = factsOf(lineTexts);
 
   // R3. Dates: an ISO or dotted date, a quarter, a year (by value), a month name must stand in a cited line.
-  for (const t of tokens) {
-    if (t.k === "date" && !facts.dates.has(t.key)) return reject("new-date");
-    if (t.k === "num" && t.yearShaped && !facts.nums.has(t.key)) return reject("new-date");
-    if (t.k === "word" && (MONTHS.has(t.f) || (t.dotted && MONTH_ABBREVIATIONS.has(t.f))) && !facts.words.has(t.f)) return reject("new-date");
-  }
+  if (hasNewDate(tokens, facts)) return reject("new-date");
 
   // R4. Numbers, by value; number words are numbers; a symbol must stand in a cited line.
-  for (const t of tokens) {
-    if (t.k === "num" && !facts.nums.has(t.key)) return reject("new-number");
-    if (t.k === "word") {
-      const nw = NUMBER_WORDS.get(t.f);
-      if (nw !== undefined && !facts.nums.has(`n:${nw}`)) return reject("new-number");
-    }
-    if (t.k === "sym" && !facts.text.includes(t.ch)) return reject("new-number");
-  }
+  if (hasNewNumber(tokens, facts)) return reject("new-number");
 
   // R5. A vocabulary skill written in the bullet must be written (in one of its forms) in a cited line.
-  const foldedBullet = foldText(text);
-  const bulletWords = tokens.filter((t): t is Extract<Token, { k: "word" }> => t.k === "word").map((t) => t.raw);
-  const lineWordsRaw = facts.tokenLists.flat().filter((t): t is Extract<Token, { k: "word" }> => t.k === "word").map((t) => t.raw);
-  const foldedLines = foldText(facts.text);
-  for (const entry of vocabKeys(Array.isArray(ctx?.vocabulary) ? ctx.vocabulary : [])) {
-    if (skillWrittenIn(entry, text, foldedBullet, bulletWords) && !skillWrittenIn(entry, facts.text, foldedLines, lineWordsRaw)) return reject("new-skill");
-  }
+  if (hasNewSkill(text, tokens, facts, Array.isArray(ctx?.vocabulary) ? ctx.vocabulary : [])) return reject("new-skill");
 
   // R6. A word that starts with a capital (not the first token) or has a capital after its first letter must stand in a cited line.
   for (let i = 0; i < tokens.length; i++) {
@@ -303,7 +337,7 @@ function check(bullet: string, cited: readonly number[], ctx: BulletContext): Bu
   const words = tokens.filter((t): t is Extract<Token, { k: "word" }> => t.k === "word");
 
   // R7. Claim words must stand in a cited line in exactly that folded form.
-  for (const w of words) if (CLAIMS.has(w.f) && !facts.words.has(w.f)) return reject("new-claim");
+  if (hasNewClaim(words, facts)) return reject("new-claim");
 
   // R8. A limiting word of a cited line must stay in the bullet, in exactly that folded form.
   const inBullet = new Set(words.map((w) => w.f));
