@@ -585,3 +585,14 @@ Checked and still true, so no change proposed: `CLAIM_C8` (/privacy, "The demo")
 **The file now:** 12 bullets in 9 ads; the Revenue Analyst ad keeps its entry with no bullet, and the demo shows "No prepared bullets for this ad." there. BB3 now tests that the demo shows only prepared bullets, with no button that writes. Words 1 to 3 above are applied as proposed (approved by the owner, 2026-12-05).
 
 **Not changed:** the instruction text, the request bodies, the routes, every pin (ad 85357f8fac, CV 193e02ee3f, vocabulary e96370fe4c, check d8d0785f78, bullets 5e3da9fa30, every-CV fingerprint c0f9620f98).
+
+### The merge and the live check (recorded in CR-24, 2026-12-05)
+
+- **Merge:** PR #7 (CR-22 and CR-23) was merged by the reviewer on the owner's go at about 03:55 Berlin time: merge commit e21de8b (git dates the commit 03:51).
+- **Live check:** run by the reviewer at about 04:08 Berlin time, in the owner's Chrome, on career-copilot-theta-seven.vercel.app/demo. The intro shows the approved `DEMO_PREPARED` words. The Insight Analyst ad's "CV bullets for this ad" shows the label "Prepared in advance by AI from this invented CV, and checked by code. No AI is used here.", three bullets, "Wrote SQL queries" (from your CV line 3, with the full line), "Built monthly dashboards in Tableau" (line 4) and "Kept the weekly sales sheet in Excel" (line 5), and the button "Copy bullets as text". **Passed.**
+
+## Amendment 2026-12-05 (CR-24): open product points 3 and 4 of CR-12 (no AI call)
+
+- **Point 4, contact details:** the contact line of the four CVs of 0.30 (cv-6 to cv-9) now holds the reserved fakes. The page removes it before numbering, so the numbered lines, the pairs and the eval's fingerprint are as in the counted run (request 5e3da9fa30, full d8ccc171c6, vocabulary e96370fe4c; computed offline before and after). docs/MANUAL-CHECK-8.3.md keeps the line as it was pasted on the day of its run, with a note, and its test M5a now compares every other line (the owner's OK, in chat). New test: tests/bulletFixtureContacts.test.ts.
+- **Point 3, a skill outside our skill list:** the behaviour is kept. Such a skill gives a pair in two ways: the AI check judged the requirement met (CR-17), or a kept skill carries the very same name as the ad's requirement (EC-1; the way point 3 first named). tests/bulletsOutsideList.test.ts (OL1 to OL7) holds both with stand-ins only (no AI, no network): the check's reply, the pair, the body sent, the real route and writer on a fake network, and the checks, with dropped bullets (`new-word`, `cut-start`, `lost-qualifier`). **A known limit stays: no real run has measured bullets on such pairs;** the counted run of 2026-11-24 (0.35) saw neither way.
+
