@@ -1,9 +1,9 @@
 import { PACK_COUNTS, PACK_MAX_LINES, PACK_MAX_REQUIREMENTS } from "../engine/packLimits";
 import type { PackDrop, PackReason } from "../engine/packCheck";
 
-// CR-32: the words of the interview pack, in one place. Pure text. Approved by the reviewer as written in docs/PLAN-INTERVIEW-PACK.md: PACK_BUTTON,
-// PACK_SHORT and DEMO_PACK_NONE; every other sentence here is DRAFT for the reviewer (docs/CR-32-CHANGED-SENTENCES.md). The privacy words of the pack are
-// in lib/privacy/messages.ts.
+// CR-32: the words of the interview pack, in one place. Pure text. Approved by the reviewer: PACK_BUTTON, PACK_SHORT and DEMO_PACK_NONE as written in
+// docs/PLAN-INTERVIEW-PACK.md; every other sentence in CR-34 and CR-35 (docs/CR-32-CHANGED-SENTENCES.md). The privacy words of the pack are in
+// lib/privacy/messages.ts.
 
 // ---- the buttons and the notice -----------------------------------------------------------------------------------------------------------------
 export const PACK_BUTTON = "Make my interview pack";
@@ -61,7 +61,7 @@ export function packDroppedLines(dropped: PackDrop[]): string[] {
 
 // ---- when there is no pack -----------------------------------------------------------------------------------------------------------------------
 export const PACK_NONE_PASSED = "Nothing passed the checks, so no pack is shown. You can try again in a minute.";
-export const PACK_FAILED = "The interview pack could not be worked out.";
+export const PACK_FAILED = "The interview pack could not be made.";
 export const PACK_CONTACT = "Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Remove it from your CV text, press 'Send for reading' again, then make the pack.";
 // The route's refusals of a request the page never sends.
 export const PACK_SEND_JSON = 'Send JSON like { "title": "the job title", "company": "", "requirements": [], "lines": [] }.';

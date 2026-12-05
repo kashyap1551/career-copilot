@@ -7,7 +7,7 @@ export const DEMO_BANNER =
   "Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere.";
 export const DEMO_PREPARED =
   "The AI readings and CV bullets in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI, and can write CV bullets from your CV.";
-// CR-32, DRAFT for the reviewer: said instead of DEMO_PREPARED once lib/demo/preparedPacks.json holds a pack (the owner's `npm run demo:pack`).
+// CR-32, approved by the reviewer in CR-35: said instead of DEMO_PREPARED once lib/demo/preparedPacks.json holds a pack (the owner's `npm run demo:pack`).
 export const DEMO_PREPARED_WITH_PACKS =
   "The AI readings, CV bullets and interview packs in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI, and can write CV bullets and an interview pack from your CV.";
 export const DEMO_ENTRY = "Try a demo with invented data";
