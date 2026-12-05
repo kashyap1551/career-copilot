@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { skills } from "../fixtures/skills";
 import { buildJob } from "../lib/engine/fromAd";
+import { DEMO_BULLETS_LABEL } from "../lib/demo/messages";
 import { CLAIM_C19, PACK_TICK_NEEDED } from "../lib/privacy/messages";
 import * as launch from "../lib/shell/launchWording";
 import * as words from "../lib/shell/packWording";
@@ -225,14 +226,37 @@ test("PK32-3: a busy service is said plainly and nothing is sent again by itself
   expect(api.of("/api/pack")).toHaveLength(2);
 });
 
-test("PK32-4: the demo, before any pack is prepared: the line says so, there is no pack button and nothing is asked", async ({ page, api }) => {
+// CR-35: the demo with the owner's run of 2026-12-05 in lib/demo/preparedPacks.json. By hand from that run: "Dashboard Specialist" has 8 questions, the first
+// about the missing Power BI with no outline, one advice (its one missing must-have), and nothing the page's checks drop. "Records Clerk" has no pack.
+test("PK32-4: the demo shows only a prepared pack, under its label, with no button that makes one; another ad says there is none; nothing is asked", async ({ page, api }, info) => {
   await page.goto("/demo");
   await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   const asked: string[] = [];
   page.on("request", (r) => asked.push(r.url()));
-  await page.getByRole("listitem").filter({ hasText: "Dashboard Specialist" }).getByRole("button", { name: "Open" }).click();
+  const open = (title: string) => page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Open" }).click();
+  const buttons = page.getByRole("button", { name: /interview pack/i });
+
+  await open("Dashboard Specialist");
+  await expect(buttons).toHaveText([words.DEMO_PACK_SHOW]);
+  await expect(pack(page)).toHaveCount(0);
+  await buttons.click();
+  const p = pack(page);
+  await expect(p).toContainText(DEMO_BULLETS_LABEL);
+  await expect(p.locator("ol > li")).toHaveCount(8);
+  await expect(p.getByText(words.PACK_NO_OUTLINE)).toHaveCount(1);
+  await expect(p).toContainText("“Power BI is required.”Explain that your CV does not show Power BI experience");
+  await expect(p).not.toContainText("dropped by the checks");
+  await expect(page.getByText(words.DEMO_PACK_NONE)).toHaveCount(0);
+  await expect(buttons).toHaveText([words.PACK_HIDE]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await goodLayout(page, "demo prepared pack");
+  await noSerious(page, info, "demo-pack-prepared");
+  await picture(page, info, "demo-prepared", p);
+
+  await open("Records Clerk");
   await expect(page.getByText(words.DEMO_PACK_NONE)).toBeVisible();
-  await expect(page.getByRole("button", { name: /interview pack/i })).toHaveCount(0);
-  expect([api.calls, asked]).toEqual([[], []]);
+  await expect(buttons).toHaveCount(0);
+  await expect(pack(page)).toHaveCount(0);
+  expect([api.calls, asked.filter((u) => !u.startsWith("blob:"))]).toEqual([[], []]);
 });

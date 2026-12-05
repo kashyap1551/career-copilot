@@ -62,11 +62,28 @@ describe("CR-32 the demo's pack", () => {
     ]);
   });
 
-  it("PD2: until the owner runs demo:pack the file is empty, in the shape, and no ad has a pack", async () => {
-    expect(parsePreparedPacks(file)).toEqual({ ads: [] });
-    const { job, input } = await demoAd("Dashboard Specialist");
-    expect(demoPack(parsePreparedPacks(file), job, input)).toEqual({ kind: "none" });
-    expect(demoPack(null, job, input)).toEqual({ kind: "none" });
+  // CR-35: the file holds the owner's run of 2026-12-05 (3 calls, read and accepted by the reviewer). The counts are those the run itself printed.
+  it("PD2: the owner's run is in the file, in the shape; its three ads show every item of it; another ad has none", async () => {
+    const prepared = parsePreparedPacks(file);
+    expect(prepared?.ads.map((a) => [a.title, a.company, a.requestHash, a.model, a.date])).toEqual(
+      [["Insight Analyst", "Quillon Foods Ltd"], ["Dashboard Specialist", "Corvane Tools Ltd"], ["Data Platform Engineer", "Fenwick Quarry Ltd"]].map((ad) => [...ad, "18d01ea51c", "openai/gpt-oss-120b", "2026-12-05"]),
+    );
+    const shown: [string, number[], number][] = [];
+    for (const title of ["Insight Analyst", "Dashboard Specialist", "Data Platform Engineer"]) {
+      const { job, input } = await demoAd(title);
+      const out = demoPack(prepared, job, input);
+      if (out.kind !== "shown") throw new Error(`no pack for ${title}`);
+      const { questions, gaps, ask, whyMe } = out.data.pack;
+      shown.push([title, [questions.length, gaps.length, ask.length, whyMe.length], out.data.dropped.length]);
+    }
+    expect(shown).toEqual([
+      ["Insight Analyst", [8, 0, 3, 3], 0],
+      ["Dashboard Specialist", [8, 1, 3, 3], 0],
+      ["Data Platform Engineer", [8, 2, 3, 5], 0],
+    ]);
+    const other = await demoAd("Records Clerk");
+    expect(demoPack(prepared, other.job, other.input)).toEqual({ kind: "none" });
+    expect(demoPack(null, other.job, other.input)).toEqual({ kind: "none" });
   });
 
   it("PD3: a prepared pack is checked again when shown; the planted bad question drops; the advice finds its requirement by its words", async () => {
