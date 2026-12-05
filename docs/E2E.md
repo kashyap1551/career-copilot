@@ -45,6 +45,10 @@ A test fails on any console error, any page error, and any `/api` call it did no
 
 CR-21 (2026-12-05): the tick of the CV box has new words, so the stored words were recorded again; only that sentence changed (states 01 to 10 and 16 to 21, desktop and phone).
 
+## The demo's prepared bullets (CR-22)
+
+`npm run e2e` runs twice: first `playwright.demo-bullets.config.ts`, which builds the page with the small invented fixture e2e/fixtures/demoBullets.json in the place of lib/demo/preparedBullets.json (port 3101) and runs only `e2e/demoBullets.fixture.ts` (DP1, DP2, in all four projects: the block, its label and CV lines, copy, unticked skills, the two plain lines, a planted bad bullet never shown, nothing asked, accessibility 0 serious and 0 critical; no stored words or counts are written); then the normal run, which builds again, so no fixture build is left. While the real file is empty the normal run's demo has no bullets block (BB3). Review pictures: `e2e/screenshots/review-crops/cr22/` (not committed).
+
 ## The README pictures (CR-13)
 
 `npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.

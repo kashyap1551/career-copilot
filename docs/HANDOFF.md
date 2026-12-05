@@ -1,4 +1,16 @@
-## START HERE (next chat, written 2026-12-05, after CR-21)
+## START HERE (next chat, written 2026-12-05, after CR-22)
+
+- **Main:** 3a05ab9, the merge of PR #6 (CR-21). Where lines below call that branch not merged, this block wins.
+- **Branch:** cr-22-demo-bullets, from main, pushed, NOT merged. Merging needs the owner's go.
+- **CR-22 (no AI call):** the generator of the demo's CV bullets (`npm run demo:bullets`) and the demo's bullets block are built (docs/PLAN-8.3.md, amendment of 2026-12-05, CR-22). lib/demo/preparedBullets.json is EMPTY, so the demo looks as before.
+- **Next, the owner, in his own terminal on this branch:** `AI_ENABLED=true DEMO_BULLETS_GO=yes npm run demo:bullets` (9 calls, about 8 to 9 minutes; .env.local with GROQ_MODEL openai/gpt-oss-120b). Then paste the output to the reviewer.
+- **Next round, after the run:** commit the filled file; change e2e/bullets.e2e.ts BB3, which turns red once the file is filled (the only browser test that does); apply the demo and README words the owner approves (the list is in the PLAN-8.3 amendment); then the merge go.
+- **DRAFT, waiting for the owner:** `DEMO_BULLETS_LABEL`, `DEMO_NO_PREPARED_BULLETS`, README.md; the case study is DRAFT.
+- **To confirm:** the CR-22 build choices in docs/DECISIONS.md.
+- **Pins, unchanged:** as in the CR-21 block below.
+- **Left:** F1 and F2 on the live site; open product points 3 and 4 of CR-12; the "use a made-up CV for now" notice.
+
+## Before CR-22 (written 2026-12-05, after CR-21)
 
 - **Main:** f65eb92, the merge of PR #5 (CR-17 to CR-20). Where lines below call that branch not merged or its check still to run, this block wins.
 - **Branch:** cr-21-one-sentence-tick, from main, pushed, NOT merged. Merging needs the owner's go.
