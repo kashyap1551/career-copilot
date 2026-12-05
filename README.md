@@ -4,7 +4,7 @@ Paste your CV and a job ad and see where you stand against each requirement, wit
 
 ![The fit report of a demo ad: each requirement marked met or missing, the met ones with their CV line](docs/img/fit-report.png)
 
-- **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code; use a made-up CV for now)
+- **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its AI readings and CV bullets were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 
 Saved ads and your profile stay in your browser; our server has no database. Text you send for reading goes through our server (Vercel) to an AI service (Groq), and a job ad is sent as it is: [the privacy page](https://career-copilot-theta-seven.vercel.app/privacy).

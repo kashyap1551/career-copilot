@@ -43,7 +43,8 @@ test("L2: the type scale: card titles 20px, group titles and labels 16px, fine p
   expect(await style(page.getByRole("heading", { name: "Skills found in your CV" }), "font-size", "font-weight")).toEqual(["16px", "600"]);
   expect(await style(page.locator('label[for="cv-text"]'), "font-size")).toEqual(["16px"]);
   expect(await style(page.locator("label", { hasText: "I have read this" }), "font-size")).toEqual(["16px"]);
-  expect(await style(page.getByText("Testing only: use a made-up CV for now, not a real one."), "font-size")).toEqual(["14px"]);
+  // CR-26 (hand-updated with the owner's approval): the made-up CV notice is gone.
+  await expect(page.getByText(/made-up CV for now/)).toHaveCount(0);
 });
 
 test("L3: the optional groups of the confirm box are quieter, each under a hairline", async ({ page, api }) => {

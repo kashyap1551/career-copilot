@@ -663,7 +663,7 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-**Waiting now: `BULLET_CUT_START_REASON` (CR-23), listed below.** Nothing else is waiting. CR-25 (2026-12-05): the owner approved `README.md` and `docs/CASE-STUDY.md`. CR-17 (2026-12-05): the owner approved `PRIVACY_DESCRIPTION` (CR-16). CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
+**Waiting now: nothing. The list is empty.** CR-26 (2026-12-05): the owner approved `BULLET_CUT_START_REASON` (CR-23). CR-25 (2026-12-05): the owner approved `README.md` and `docs/CASE-STUDY.md`. CR-17 (2026-12-05): the owner approved `PRIVACY_DESCRIPTION` (CR-16). CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
 1. `CONTACT_REFUSAL` and its copy `CHECK_CONTACT`: now say to take the detail out of the CV text, press 'Send for reading' again, then run the check.
 2. `CHECK_NOT_CHECKED`: now says the requirements are left out of this check (no past tense).
 3. `levelCountLine`: now also says how many of a level's ads are "At best", when there is at least one.
@@ -692,7 +692,7 @@ From CR-16 (2026-12-04): APPROVED (2026-12-04) by the owner in chat, so not DRAF
 From CR-24 (2026-12-05): APPROVED (2026-12-05) by the owner in chat (CR-25), so no longer DRAFT:
 - `README.md` (cut to one screen; the changed sentences are listed in docs/CR-24-CHANGED-SENTENCES.md; CR-25 put the fit report picture back). `docs/CASE-STUDY.md` (rewritten; CR-25 reworded the target in one row of its numbers).
 
-From CR-23 (2026-12-05): DRAFT, waiting:
+From CR-23 (2026-12-05): APPROVED (2026-12-05) by the owner in chat (CR-26), so no longer DRAFT:
 - `lib/saved/messages.ts`: `BULLET_CUT_START_REASON` (new; the reason of the check `cut-start` in words; no page shows it, the demo run's output prints it).
 
 From CR-22 (2026-12-05): APPROVED (2026-12-05) by the owner in chat (CR-23), so no longer DRAFT:

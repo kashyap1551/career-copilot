@@ -1,4 +1,27 @@
-## START HERE (next chat, written 2026-12-05, after CR-25)
+## START HERE (next chat, written 2026-12-05, after CR-28)
+
+- **The new access code is NOT set.** The CR-27 prompt was wrong to say the owner had set it. He will set it himself before he sends his first real CV.
+- **The case study's line** "Before the owner sends a real CV: a new access code, which he sets himself." is correct and stays.
+- **CR-28 (docs only, no AI call):** the reviewer brief's sentence is corrected and a correction line is added in docs/DECISIONS.md. Branch cr-26-real-cv, pushed, NOT merged. Where the CR-27 block below differs, this one wins.
+- **Gates (2026-12-05):** npm run verify green.
+
+## Before CR-28 (written 2026-12-05, after CR-27)
+
+- **CR-27 (docs only, no AI call):** the case study's bullet that F1 and F2 were still to do is deleted; the reviewer brief's line about the Groq terms now gives the confirmed facts and CR-26. Branch cr-26-real-cv, pushed, NOT merged. Where the CR-26 block below differs, this one wins.
+- **New access code:** the owner's CR-27 prompt says he set it himself; not checked by Claude Code. The case study's line "Before the owner sends a real CV: a new access code, which he sets himself." is unchanged (held by tests/realCvNotice.test.ts) and waits for the owner's words.
+- **Gates (2026-12-05):** npm run verify green.
+
+## Before CR-27 (written 2026-12-05, after CR-26)
+
+- **Main:** 377c3a3, the merge of PR #8 (CR-24 and CR-25). Where lines below call that branch not merged, this block wins.
+- **Branch:** cr-26-real-cv, from main, pushed, NOT merged. Merging needs the owner's go.
+- **Privacy checks:** F1 and F2 run by the owner on the live site (2026-12-05, about 05:38 to 05:39 Berlin time): no cookie, both passed. Every step of docs/MANUAL-CHECK-9.3.md is done (B6 is not named in the live run's report; it matched on the preview).
+- **Nothing is DRAFT.** `BULLET_CUT_START_REASON` is approved (CR-26); the list in docs/PLAN-EVERY-CV.md is empty.
+- **Real CVs are let in (owner's decision):** the "use a made-up CV for now" notice is gone from the CV step, README.md and the case study. The live page changes only when this branch is merged. No real CV goes into the repository.
+- **The owner's open steps:** (1) a new access code in Vercel, set by the owner before sending a first real CV (NOT done as far as the records show); (2) later, a live run of the check and of the CV bullets on fresh Groq allowance.
+- **Left:** the case study's line "Two privacy checks on the live site are still to do" is out of date since F1 and F2 passed; it waits for the owner's words. The unmeasured paths named in the case study.
+
+## Before CR-26 (written 2026-12-05, after CR-25)
 
 - **README and case study: APPROVED** by the owner (in chat, 2026-12-05), with two small fixes by the reviewer: the fit report picture is back in README.md, and the case study says "against a target of 94". Their DRAFT markers are gone. Where the CR-24 block below differs, this one wins.
 - **Branch:** cr-24-polish, pushed, NOT merged. Merging needs the owner's go. Main: e21de8b.

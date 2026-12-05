@@ -1,6 +1,6 @@
 # Manual check for step 9.3 (privacy page, the tick, delete everything)
 
-STATUS: RUN 2026-12-04. On the Vercel preview of step-every-cv (aef9ece), in the owner's browser: sections A, B, C, F and G run by the reviewer; sections D and E run by the owner with his own access code (E used the AI twice), the results checked by the reviewer; all matched; no red text from the app in the Console (one request to Google Fonts for 'Mulish' came from a browser extension, not from the app). After the merge (PR #1, main bf52f3b), on the live site: DONE by the reviewer for B1 to B5, B7, F3 and G1 to G3 (see the end of this file). Still to do on the live site: F1 and F2 (B7 run again and B8 run by the reviewer on 2026-12-05, both passed; see the end of this file). B6 is not named in the report of the live run.
+STATUS: RUN 2026-12-04, finished on the live site 2026-12-05: every step of this check is now done. On the Vercel preview of step-every-cv (aef9ece), in the owner's browser: sections A, B, C, F and G run by the reviewer; sections D and E run by the owner with his own access code (E used the AI twice), the results checked by the reviewer; all matched; no red text from the app in the Console (one request to Google Fonts for 'Mulish' came from a browser extension, not from the app). After the merge (PR #1, main bf52f3b), on the live site: DONE by the reviewer for B1 to B5, B7, F3 and G1 to G3; on 2026-12-05 B7 again and B8 by the reviewer, and F1 and F2 by the owner, all passed (see the end of this file). B6 is not named in the report of the live run; it matched on the preview, with the rest of section B.
 
 For the owner. Plain words, one small action per step. Each step has **Do** and **You should see**, and a box to tick when it matches. If what you see is not what is written, stop, write down the step number and what you saw, and send it to the reviewer. Do not try to fix anything.
 
@@ -12,6 +12,7 @@ About 25 to 30 minutes. Sections A, B, C, F and G do not use the AI. Section D u
 - **The preview may not have the access code or the AI key.** Previews can have their own settings. If a send on the preview answers **503** with "This site is not set up to read yet." instead of 401, write that in the sign-off and run the steps that need the server's answer (B4, B6, C2, D1, D2, D6, E1 to E7) on the live address after the merge. Steps that need no server answer still count on the preview.
 - **Browser.** Google Chrome. Use a **fresh private (Incognito) window** for everything, with every other private window closed (Chrome shares what a page stores between private windows until the last one is closed).
 - **Invented data only.** Use only the text in this file. No real CV, no real name, no real email, no real phone number. A real CV must not go through the live page yet: what the AI service does with it is "not confirmed yet" on the privacy page itself.
+- **Since CR-26 (2026-12-05), invented data:** the owner decided to let real CVs in on the live page; before sending a first real one the owner sets a new access code. This check still uses invented data only. Where the line above says a real CV must not go through the live page, this line wins.
 - **Your access code.** Type it only into the "Access code" box on the page. **Do not write it in this file, in notes, or in a message.** Where this file says "your access code (do not write it here)", that is what it means.
 - **Developer tools.** Press **Cmd+Option+I**.
   - The tab **Network** lists every request the page sends. Tick **Preserve log**, choose the filter **Fetch/XHR**, and use the clear button (the circle with a line) to empty the list before a step. To see what a request carried, click its row, then the tab **Payload** (older Chrome: **Request**).
@@ -189,3 +190,12 @@ Date: 2026-12-04  Who: the reviewer (A, B, C, F, G) and the owner (D, E), in the
 | B7 | passed: the box ticked in a first tab (nothing sent); a second tab, opened by typing the address, showed it not ticked |
 | B8 | passed: after the first tab was closed, a new tab opened by typing the address showed it not ticked |
 | F1, F2 | still open, for the owner: the reviewer's browser tool cannot open the Application tab. A look from the page side found no cookie that the page itself can see; that does not cover cookies hidden from pages |
+
+2026-12-05, about 05:38 to 05:39 Berlin time, run by the owner on the same live address, in Chrome's developer tools (Application, Cookies, the site's address). The reviewer guided the owner and read the screenshots. These lines are newer than both tables above.
+
+| Steps | What was seen |
+|---|---|
+| F1 (normal window) | passed: the cookie table is empty (no cookie). Under IndexedDB the database "career-copilot" with "jobs" and "profile" is there, as the privacy page says |
+| F2 (private, Incognito window) | passed: the cookie table is empty |
+
+Every step of this check is now done.
