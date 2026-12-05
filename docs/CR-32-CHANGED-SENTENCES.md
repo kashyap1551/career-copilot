@@ -54,8 +54,14 @@ Not changed in CR-32 and now incomplete once the demo holds packs: README.md's d
 | Dropped reason "wrong language" (new) | the reviewer's words |
 | Dropped reason "answer points for a missing requirement" (new) | the reviewer's words |
 | Dropped reason "more than one pack shows" becomes "more than a full pack holds" | the reviewer's words |
-| Under a question about a missing requirement: "No answer outline: the fit report shows this requirement as missing." (new) | DRAFT |
-| Dropped reason "a question drawn from a requirement that was not sent" (new) | DRAFT |
+| Under a question about a missing requirement: "No answer outline: the fit report shows this requirement as missing." (new) | APPROVED by the reviewer (CR-34) |
+| Dropped reason "a question drawn from a requirement that was not sent" (new) | APPROVED by the reviewer (CR-34) |
 
 Not a sentence a person reads: the pack route's server log line now adds the AI service's error type and code, for example "pack: AI service error, status 400, type invalid_request_error, code json_validate_failed". /privacy's example of a log line is unchanged.
+
+## 5. CR-34 (2026-12-05)
+
+| Sentence | Status |
+|---|---|
+| Dropped reason "wrong form of address" (new) | the reviewer's words |
 

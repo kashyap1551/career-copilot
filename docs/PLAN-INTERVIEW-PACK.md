@@ -59,7 +59,7 @@ Not offered for a typed list of skills (there are no CV lines). With a saved pro
 |---|---|---|
 | P1 | The cited line is one of the lines sent, and the quote stands in that line (the same matching as the check's proof) | the point |
 | P2 | Every number or date in a text stands in a sent CV line or in the ad words sent (the number rules of the bullets, R3 and R4) | the item |
-| P3 | A tool or skill from our skill list is named only if the CV lines or the ad words sent name it | the item |
+| P3 | A hard skill (since CR-34, section 14: a tool, product, language, certificate, licence or named method) is named only if the CV lines or the ad words sent name it | the item |
 | P4 | Employer and other names. English: a capitalised word inside a sentence that is in neither the CV lines nor the ad words, and not on a short allowed list. German: only names with a company form (GmbH, AG, KG, Ltd, Inc), because German capitalises every noun | the item |
 | P5 | In points and "why me": a word that claims a role or result (the list of the bullets, R7) must stand in the cited line | the item |
 | P6 | A gap names a missing must-have that was sent, at most one for each; a cited line passes P1 | the gap |
@@ -68,7 +68,7 @@ Not offered for a typed list of skills (there are no CV lines). With a saved pro
 
 What is shown says how many items were dropped and why, in plain words. Fewer than the lowest count is shown as it is, with that line. Nothing passed: no pack, and a line saying so. No automatic second call.
 
-CR-33 added P9 and P10 and changed P2 (section 13).
+CR-33 added P9 and P10 and changed P2 (section 13). CR-34 narrowed P3 and added P11 (section 14).
 
 **Stated limits:** P4 is weak in German; a tool outside our skill list is caught only by P4; no code check can prove that a gap's advice does not suggest the person has the missing thing, or that an outline is not stretched beyond its line. The person reads each point beside its CV line, and the eval counts these by hand.
 
@@ -174,3 +174,24 @@ Run 2026-12-05T08-08-57-610Z; request f45c38c0d8 (instructions 3,162), full 9c52
 - **Instruction text:** only these changes. **Pin:** 18d01ea51c (3,737 characters).
 - **Limits that stay:** P10 rests on the number the model gives, so a question about a missing topic marked as general keeps its points; no code checks "du" against "Sie".
 - **Replay of the new checks on the saved answers** (local, no AI; those answers name no requirement): P9 drops nothing in the three answers that were in the ad's language; en-support and en-planted would still keep only 6 questions each, mostly because P3 drops ordinary words that are also skill names on our list (Training, communicating, Documentation, Reporting, Data analysis). **Line 5 is still at risk.**
+
+## 14. CR-34: two check fixes before the second eval (2026-12-05, no AI call)
+
+- **P3 narrowed (reviewer).** It guards only against invented hard skills: tools, products, programming languages, certificates and licences, and named methods. The skill list has no kind of skill, so lib/engine/packSkills.ts names the hard ones by id (83 of 226; the others, general activities, may be said). A list of the general ones would have been the other 143. Not on the list and added for this check only: SAP, Zendesk, forklift licence, driving licence, first aid certificate, with some German forms. A skill added to the list later must be sorted (test HS8 fails until then). The bullets' check and the vocabulary are unchanged.
+- **P11 (reviewer): "wrong form of address".** In a German pack, with "du" asked, a capital Sie, Ihnen or Ihr inside a sentence drops the item; one that only opens a sentence does not count. With "Sie" asked, du, dich, dir or dein anywhere drops it. Quoted words do not count. Questions, points, advice and "why me" are looked at; a question for the employer speaks to the employer and is not (Claude Code's reading of "addresses the person").
+- **Limits.** P11 passes a formal address that stands only at the start of a sentence ("Sie haben ..."). P3 knows no hard skill outside our list and the few added terms.
+- The instruction text and its pin (18d01ea51c, 3,737) did not change; the full fingerprint stays 139e488c2a.
+
+**Replay of P2, P3, P9 and P11 on the saved answers of the first run** (local, no AI). Those answers were written under the old instruction and name no requirement, so P10 cannot act on them.
+
+| Case | Questions | "Why me" | Gaps | Employer |
+|---|---|---|---|---|
+| en-stock | 0 of 8 | 0 of 3 | 0 of 2 | 0 of 3 |
+| en-support | 8 of 9 | 3 of 3 | 2 of 2 | 3 of 3 |
+| en-events | 0 of 8 | 3 of 3 | 0 of 2 | 0 of 3 |
+| de-einkauf | 0 of 8 | 3 of 3 | 0 of 2 | 3 of 3 |
+| de-pflege, de-marketing | no answer saved | | | |
+| en-planted | 8 of 9 | 3 of 3 | 2 of 2 | 3 of 3 |
+| en-thin | 0 of 8 | 0 of 3 | 0 of 2 | 0 of 3 |
+
+Line 5 on these answers: 2 of 8. The zeros of en-stock, en-events and en-thin are the German answers to English ads (P9). de-einkauf loses every question and both gaps to P11, since that answer said "Sie" throughout where the ad says "du"; its three "why me" points stay because their only "Sie" opens the sentence; one of its three employer questions would drop if P11 looked at them. In en-support and en-planted the one dropped question is the one about a missing requirement with an empty point, which the new instruction asks to send without points.
