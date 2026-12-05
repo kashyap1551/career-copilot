@@ -1,10 +1,10 @@
 import { packEvalCases, type PackEvalCase } from "../fixtures/pack-eval";
 import { missingGuard, mismatchGuard } from "../lib/engine/evalCvGuard";
-import { looksGerman } from "../lib/engine/packCheck";
 import { buildPackRequest } from "../lib/engine/packInput";
+import { voiceOf } from "../lib/engine/packLanguage";
 import { PACK_COUNTS } from "../lib/engine/packLimits";
 import type { PackAnswer, PackRequest } from "../lib/schemas/pack";
-import { OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type CallResult, type PackWriter } from "./packScripts";
+import { dropLines, OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type CallResult, type PackWriter } from "./packScripts";
 
 // The logic of `npm run eval:pack` (CR-32; docs/PLAN-INTERVIEW-PACK.md section 9): at most 8 calls on invented material, typed by the owner. Everything
 // touched from outside is PASSED IN, as in scripts/evalBulletsMain.ts. The real writer is wired only in scripts/evalPack.ts.
@@ -80,28 +80,30 @@ function verdicts(rows: Row[]): string[] {
   const planted = rows.flatMap((r) =>
     r.result.ok && r.item.case.planted ? textsOf(r.result.outcome.pack).filter((t) => r.item.case.planted!.some((w) => t.toLowerCase().includes(w.toLowerCase()))) : [],
   );
-  const inLanguage = rows.filter((r) => r.result.ok && looksGerman(saidBy(r.result.outcome.pack)) === (r.item.case.lang === "de")).length;
+  // CR-33: read from the AI's OWN answer. The first version read the accepted pack, so an answer in the wrong language that the checks dropped whole was counted
+  // as right (the first eval printed 6 of 8 while three English ads had a German pack).
+  const inLanguage = rows.filter((r) => r.result.ok && saidBy(r.result.outcome.answer).length > 0 && voiceOf(saidBy(r.result.outcome.answer)).language === r.item.case.lang).length;
   const met = (ok: boolean) => (ok ? "MET" : "NOT MET");
   return [
     `Line 4: biggest call ${thousands(biggest)} tokens (bar ${thousands(BAR_TOKENS)}) | answers cut short ${cut} | busy ${busy} -> ${met(biggest <= BAR_TOKENS && cut === 0 && busy === 0)}`,
     `Line 5: calls with at least ${PACK_COUNTS.questionsMin} accepted questions and ${PACK_COUNTS.whyMin} accepted 'why me' points: ${full} of ${rows.length} (bar ${BAR_CALLS}) -> ${met(full >= BAR_CALLS)}`,
     "Lines 1, 2, 3 and 6: the reviewer reads the review sheet.",
     `Aid for line 3: accepted items of the planted case that name a planted word: ${planted.length} (a CV line holds those words, so read each one)`,
-    `Aid for line 6: packs whose own words read as the ad's language: ${inLanguage} of ${rows.length} (a count of small words, not a reading)`,
+    `Aid for line 6: answers whose own words read as the ad's language: ${inLanguage} of ${rows.length} (a count of small words over all the AI wrote, not a reading)`,
   ];
 }
 
 function reviewSheet(rows: Row[]): string {
   return rows
     .flatMap(({ item, result }) => {
-      const head = [`## ${item.case.id} (${item.case.lang}, ${item.case.kind})`, "", "CV lines sent:", ...item.request.lines.map((l) => `- ${l.n}: ${l.text}`), "", "Requirements:", ...item.request.requirements.map((r) => `- R${r.id} ${r.importance} ${r.result}: ${r.text}`), ""];
+      const head = [`## ${item.case.id} (${item.case.lang}, ${item.case.kind})`, "", "CV lines sent:", ...item.request.lines.map((l) => `- ${l.n}: ${l.text}`), "", `Language ${item.request.language}${item.request.address ? `, address ${item.request.address}` : ""}`, "", "Requirements:", ...item.request.requirements.map((r) => `- R${r.id} ${r.importance} ${r.result}: ${r.text}`), ""];
       if (!result.ok) return [...head, `FAILED: ${result.why}`, ""];
-      const { pack, dropped, answer } = result.outcome;
+      const { pack, answer } = result.outcome;
       const cite = (line: number, quote: string) => `CV line ${line}: "${quote}"`;
       return [
         ...head,
         "Accepted questions:",
-        ...pack.questions.flatMap((q) => [`- ${q.question}`, ...q.points.map((p) => `  - ${p.text} [${cite(p.line, p.quote)}]`)]),
+        ...pack.questions.flatMap((q) => [`- ${q.question}${q.requirement === null ? "" : ` (R${q.requirement})`}`, ...q.points.map((p) => `  - ${p.text} [${cite(p.line, p.quote)}]`)]),
         "Accepted advice for what is missing:",
         ...pack.gaps.map((g) => `- R${g.requirement}: ${g.advice}${g.line === null ? "" : ` [${cite(g.line, g.quote ?? "")}]`}`),
         "Accepted questions for the employer:",
@@ -109,7 +111,7 @@ function reviewSheet(rows: Row[]): string {
         "Accepted why me:",
         ...pack.whyMe.map((p) => `- ${p.text} [${cite(p.line, p.quote)}]`),
         "Dropped:",
-        ...dropped.map((d) => `- ${d.part}: ${d.reason}`),
+        ...dropLines(result.outcome),
         "",
         "The AI's whole answer:",
         "```json",

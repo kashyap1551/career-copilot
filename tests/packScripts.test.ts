@@ -14,11 +14,12 @@ import type { PackWriterOutcome } from "@/scripts/packScripts";
 const HASH = "0123456789";
 const answerFor = (request: PackRequest, over: Partial<PackAnswer> = {}): PackWriterOutcome => {
   const line = request.lines[0];
+  const de = request.language === "de"; // CR-33: the stand-in writes in the request's language
   const pack: PackAnswer = {
-    questions: Array.from({ length: 8 }, () => ({ question: "How would you begin?", points: [{ text: "Say what the line says.", line: line.n, quote: line.text }] })),
-    gaps: request.requirements.filter((r) => r.importance === "must" && r.result === "missing").map((r) => ({ requirement: r.id, advice: "Say that it is not on your CV.", line: null, quote: null })),
-    ask: ["What comes first?"],
-    whyMe: Array.from({ length: 3 }, () => ({ text: "It is on your CV.", line: line.n, quote: line.text })),
+    questions: Array.from({ length: 8 }, () => ({ question: de ? "Wie würdest du anfangen?" : "How would you begin?", requirement: null, points: [{ text: de ? "Sag, was die Zeile sagt." : "Say what the line says.", line: line.n, quote: line.text }] })),
+    gaps: request.requirements.filter((r) => r.importance === "must" && r.result === "missing").map((r) => ({ requirement: r.id, advice: de ? "Sag, dass es nicht im Lebenslauf steht." : "Say that it is not on your CV.", line: null, quote: null })),
+    ask: [de ? "Was kommt zuerst?" : "What comes first?"],
+    whyMe: Array.from({ length: 3 }, () => ({ text: de ? "Es steht in deinem Lebenslauf." : "It is on your CV.", line: line.n, quote: line.text })),
     ...over,
   };
   return { pack, answer: pack, dropped: [], usage: { inputTokens: 1000, outputTokens: 2000 }, finish: "stop" };
@@ -217,5 +218,36 @@ describe("CR-32 npm run eval:pack: the guard and the run", () => {
     w.write.mockImplementation(async (r: PackRequest) => (r.title === "Junior Operations Analyst" ? answerFor(r, { ask: ["Does the team use Kubernetes?"] }) : answerFor(r)));
     await evalPackMain(w.deps);
     expect(w.out()).toContain("Aid for line 3: accepted items of the planted case that name a planted word: 1");
+  });
+
+  it("EP10 (CR-33): the language aid reads the AI's own answer, so a German answer to an English ad is counted even when the checks dropped all of it", async () => {
+    const w = evalWorld({ ...EVAL_GO });
+    w.write.mockImplementationOnce(async (r) => {
+      const german = answerFor(r, { questions: [], gaps: [], whyMe: [], ask: ["Wie ist das Team und was sind die Aufgaben?"] });
+      return { ...german, pack: { questions: [], gaps: [], ask: [], whyMe: [] } };
+    });
+    // and an answer in the RIGHT language that the checks dropped whole still counts as right (this is what tells the two readings apart)
+    w.write.mockImplementationOnce(async (r) => ({ ...answerFor(r), pack: { questions: [], gaps: [], ask: [], whyMe: [] } }));
+    await evalPackMain(w.deps);
+    expect(w.out()).toContain("Aid for line 6: answers whose own words read as the ad's language: 7 of 8");
+  });
+
+  it("EP11 (CR-33): the review sheet names what caused each drop", async () => {
+    const w = evalWorld({ ...EVAL_GO });
+    w.write.mockImplementationOnce(async (r) => ({ ...answerFor(r), dropped: [{ part: "ask", reason: "new-name" }], droppedDetail: [{ part: "ask", reason: "new-name", cause: "Brightwater" }] }));
+    await evalPackMain(w.deps);
+    expect(w.saved[1].text).toContain("- ask: new-name (Brightwater)");
+  });
+
+  it("EP12 (CR-33): a failed call records the service's status, type and code, and the length of the rejected output", async () => {
+    const w = evalWorld({ ...EVAL_GO });
+    w.write.mockImplementationOnce(async () => {
+      throw Object.assign(new Error("SECRET-WORD"), { status: 502, cut: false, service: { status: 400, type: "invalid_request_error", code: "json_validate_failed", rejected: 812 } });
+    });
+    await evalPackMain(w.deps);
+    const line = "FAILED: status 502 | AI service: status 400, type invalid_request_error, code json_validate_failed, rejected output 812 characters";
+    expect(w.out()).toContain(line);
+    expect(w.saved[0].text).toContain(line);
+    expect(w.out() + w.saved.map((s) => s.text).join("")).not.toContain("SECRET-WORD");
   });
 });

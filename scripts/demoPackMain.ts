@@ -10,7 +10,7 @@ import { packIsEmpty } from "../lib/engine/packCheck";
 import { openJob } from "../lib/saved/openJob";
 import { loadJob } from "../lib/saved/saved";
 import type { PackRequest } from "../lib/schemas/pack";
-import { OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type PackWriter, type PackWriterOutcome } from "./packScripts";
+import { dropLines, OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type PackWriter, type PackWriterOutcome } from "./packScripts";
 
 // The logic of `npm run demo:pack` (CR-32; docs/PLAN-INTERVIEW-PACK.md section 8): the AI writes the interview pack of three demo ads ONCE, on the invented
 // CV, our checks judge it, and only what passed is kept in lib/demo/preparedPacks.json. Everything touched from outside is PASSED IN, as in
@@ -71,12 +71,13 @@ function readPrepared(text: string | null): PreparedPackFile | null {
   }
 }
 
-// What passed, as the file keeps it: advice names its must-have by the ad's own words.
+// What passed, as the file keeps it: a question and an advice name their requirement by the ad's own words.
 function kept(request: PackRequest, outcome: PackWriterOutcome): PreparedPackAd["pack"] {
   const { pack } = outcome;
+  const words = (id: number) => request.requirements.find((r) => r.id === id)!.text;
   return {
-    questions: pack.questions,
-    gaps: pack.gaps.map((g) => ({ requirement: request.requirements.find((r) => r.id === g.requirement)!.text, advice: g.advice, line: g.line, quote: g.quote })),
+    questions: pack.questions.map((q) => ({ question: q.question, requirement: q.requirement === null ? null : words(q.requirement), points: q.points })),
+    gaps: pack.gaps.map((g) => ({ requirement: words(g.requirement), advice: g.advice, line: g.line, quote: g.quote })),
     ask: pack.ask,
     whyMe: pack.whyMe,
   };
@@ -164,7 +165,7 @@ export async function demoPackMain(deps: DemoPackDeps): Promise<number> {
         "",
         `${nameOf(item)} | tokens in ${thousands(usage.inputTokens)}, out ${thousands(usage.outputTokens)} | accepted: questions ${pack.questions.length}, gaps ${pack.gaps.length}, employer ${pack.ask.length}, why me ${pack.whyMe.length} | dropped ${dropped.length}${packIsEmpty(result.outcome.pack) ? " | nothing passed" : ""}`,
         ...packLines(pack),
-        ...(dropped.length > 0 ? ["  dropped:", ...dropped.map((d) => `  - ${d.part}: ${d.reason}`)] : []),
+        ...(dropped.length > 0 ? ["  dropped:", ...dropLines(result.outcome).map((l) => `  ${l}`)] : []),
         ...(LEVEL_WORD.test(JSON.stringify(pack)) ? ["  WARNING: a text holds a level word, which the demo's own check forbids. Tell the reviewer before committing the file."] : []),
       ]);
       const entry: PreparedPackAd = { title: item.title, company: item.company, requestHash: hash, model, date: new Date(deps.now()).toISOString().slice(0, 10), pack };
