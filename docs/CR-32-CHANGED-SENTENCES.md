@@ -46,3 +46,16 @@
 Reused unchanged for the pack: "The AI service is busy right now. Please try again in a minute." · "The AI answered, but not in the expected shape. Please try again." · "The AI did not answer in time. Please try again." · "Could not reach the server. Check your connection and try again." · "The server returned an error (N)." · "Open the privacy page in a new tab" · "Details" · the access code box's sentences.
 
 Not changed in CR-32 and now incomplete once the demo holds packs: README.md's demo line (it names AI readings and CV bullets only).
+
+## 4. CR-33 (2026-12-05)
+
+| Sentence | Status |
+|---|---|
+| Dropped reason "wrong language" (new) | the reviewer's words |
+| Dropped reason "answer points for a missing requirement" (new) | the reviewer's words |
+| Dropped reason "more than one pack shows" becomes "more than a full pack holds" | the reviewer's words |
+| Under a question about a missing requirement: "No answer outline: the fit report shows this requirement as missing." (new) | DRAFT |
+| Dropped reason "a question drawn from a requirement that was not sent" (new) | DRAFT |
+
+Not a sentence a person reads: the pack route's server log line now adds the AI service's error type and code, for example "pack: AI service error, status 400, type invalid_request_error, code json_validate_failed". /privacy's example of a log line is unchanged.
+

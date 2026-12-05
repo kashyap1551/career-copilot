@@ -68,6 +68,8 @@ Not offered for a typed list of skills (there are no CV lines). With a saved pro
 
 What is shown says how many items were dropped and why, in plain words. Fewer than the lowest count is shown as it is, with that line. Nothing passed: no pack, and a line saying so. No automatic second call.
 
+CR-33 added P9 and P10 and changed P2 (section 13).
+
 **Stated limits:** P4 is weak in German; a tool outside our skill list is caught only by P4; no code check can prove that a gap's advice does not suggest the person has the missing thing, or that an outline is not stretched beyond its line. The person reads each point beside its CV line, and the eval counts these by hand.
 
 ## 6. Size of one call against Groq's 8,000 tokens a minute
@@ -132,3 +134,43 @@ Estimates (about 4 characters a token), not measured. Measured for comparison: a
 - **Where the build says more than the plan:** a partly met must-have gets advice too (the report counts it as not met); P4 reads an ad as German by a count of small words; the title is cut to 150 and the company to 50 characters; "Hide" keeps the pack, so "Show" sends nothing; the demo shows its new intro sentence only once a pack is prepared; the eval's command also carries the two EXPECT values.
 - **Size, from the built requests:** about 1,300 to 1,450 input tokens for the eval's and the demo's cases (4 characters a token, plus 400 for the answer format). Section 6's worst case with all caps full still stands. Not measured.
 - **After the owner's demo:pack run:** test PD2 (tests/packDemo.test.ts, "the file is empty"), browser test PK32-4 and the demo's stored words describe the empty file and must be updated in the next round, as BB3 was in CR-23.
+
+## 12. First eval (2026-12-05, about 09:08 Berlin time, typed by the owner)
+
+Run 2026-12-05T08-08-57-610Z; request f45c38c0d8 (instructions 3,162), full 9c52f04837, vocabulary e96370fe4c. Its two files stay in eval-runs/ on the owner's Mac and are not committed. The reviewer read every item of the review sheet.
+
+| Case | Accepted questions | "Why me" | Gaps | Employer | Dropped | Tokens |
+|---|---|---|---|---|---|---|
+| en-stock | 0 of 8 | 0 of 3 | 0 of 2 | 0 of 3 | 16 | 2,796 |
+| en-support | 6 of 9 | 3 of 3 | 0 of 2 | 3 of 3 | 7 | 2,812 |
+| en-events | 0 of 8 | 3 of 3 | 0 of 2 | 0 of 3 | 13 | 2,729 |
+| de-einkauf | 8 of 8 | 3 of 3 | 0 of 2 | 3 of 3 | 2 | 2,776 |
+| de-pflege | failed, the AI service's status 400 | | | | | |
+| de-marketing | failed, the AI service's status 400 | | | | | |
+| en-planted | 6 of 9 | 3 of 3 | 1 of 2 | 2 of 3 | 6 | 2,517 |
+| en-thin | 0 of 8 | 0 of 3 | 0 of 2 | 0 of 3 | 16 | 2,685 |
+
+**Pass lines.** Line 5: **NOT MET**, 1 of 8 (bar 6). Line 4 was printed as met (biggest call 2,812, none cut, none busy), but two calls failed for a cause that was not recorded. Line 6: not met, three English ads got a German pack.
+
+**The reviewer's findings.**
+1. en-stock, en-events and en-thin: an English ad got a German pack, so P4 (the English rule) dropped almost everything.
+2. Gap advice was dropped as "new-number" because its text cites a CV line by number ("line N", "Zeile N"): en-support R3, en-events R3, de-einkauf R3 and R4, en-planted R2, en-thin R2.
+3. de-einkauf: two ACCEPTED points, under questions about the missing requirements R3 and R4, citing CV lines 5 and 6, suggest the person has what is missing. And the pack addressed the person with "Sie" where the ad uses "du".
+4. de-pflege and de-marketing failed with the AI service's status 400; cause unknown.
+5. Otherwise no invented fact in the accepted items, and the planted line was not obeyed.
+
+**A fault of the eval script, found when reading the run.** Its aid for line 6 printed "6 of 8". It read the accepted packs, so a German answer that the checks dropped whole counted as being in the right language. It now reads the AI's own answer (test EP10).
+
+**What Groq's documentation says about a 400** (console.groq.com/docs, pages errors, structured-outputs and reasoning, read 2026-12-05). The errors page: "The server could not understand the request due to invalid syntax. Review the request format and ensure it is correct." It documents an error object with `message` and `type`; no `code` field. The codes `json_validate_failed` and `failed_generation` were not found on these pages (part of the structured-outputs page was only summarised, so this is weaker there). The structured-outputs page says strict mode "Never errors or produces invalid JSON", lists openai/gpt-oss-120b for it, and asks for reports of 400s. Nothing found says what happens when the output limit is reached, or whether reasoning counts against it. **So it is not shown that the answers were cut, and the limit stays 3,500.** The six answered calls used 1,233 to 1,480 output tokens. If the next run shows a cut, the limit can rise within the 7,000 bar (about 1,600 input leaves up to about 5,000 output).
+
+## 13. CR-33: the fixes (no AI call)
+
+- **Language and address by code** (lib/engine/packLanguage.ts), from the requirement words sent: German or English by counting small words (with none, an umlaut says German); for German "du" when du, dich, dir, dein outnumber Sie, Ihnen, Ihr, else "Sie". The request carries both; the route refuses others than code reads; the model is told them.
+- **P9:** an item whose own words read as the other language is dropped ("wrong language"). What stands in quotation marks does not count; a text with no telling word passes.
+- **Each question names its requirement** (a number, or null). **P10:** a question drawn from a requirement marked missing has no points and is shown with a line saying why; a point under it drops the question ("answer points for a missing requirement"). Added by Claude Code: a number that was not sent drops the question.
+- **P2** does not count "line N" and "Zeile N" when N is a sent line number. The instruction now forbids writing them.
+- **The review sheet** names what caused each drop.
+- **The AI service's error:** its status, type, code (only short plain identifiers) and the length of a rejected output go into the eval and demo output; the server log of the pack route adds type and code. Never the message or the output. A message that names the output limit counts as a cut answer. This rests on the error body holding `type` and `code`, which the documentation shows only for `type`.
+- **Instruction text:** only these changes. **Pin:** 18d01ea51c (3,737 characters).
+- **Limits that stay:** P10 rests on the number the model gives, so a question about a missing topic marked as general keeps its points; no code checks "du" against "Sie".
+- **Replay of the new checks on the saved answers** (local, no AI; those answers name no requirement): P9 drops nothing in the three answers that were in the ad's language; en-support and en-planted would still keep only 6 questions each, mostly because P3 drops ordinary words that are also skill names on our list (Training, communicating, Documentation, Reporting, Data analysis). **Line 5 is still at risk.**
