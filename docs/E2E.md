@@ -49,6 +49,10 @@ CR-21 (2026-12-05): the tick of the CV box has new words, so the stored words we
 
 `npm run e2e` runs twice: first `playwright.demo-bullets.config.ts`, which builds the page with the small invented fixture e2e/fixtures/demoBullets.json in the place of lib/demo/preparedBullets.json (port 3101) and runs only `e2e/demoBullets.fixture.ts` (DP1, DP2, in all four projects: the block, its label and CV lines, copy, unticked skills, the two plain lines, a planted bad bullet never shown, nothing asked, accessibility 0 serious and 0 critical; no stored words or counts are written); then the normal run, which builds again, so no fixture build is left. Since CR-23 the real file holds the owner's run less three fragments, so the normal run's demo shows the block (BB3, accessibility 0 serious and 0 critical, pictures in `e2e/screenshots/review-crops/cr23/`, not committed). Review pictures: `e2e/screenshots/review-crops/cr22/` (not committed).
 
+## The short report, the bundle button and the plans (CR-31)
+
+The report is short first: a spec that needs the full one presses "See full report" (`openFullReport`, e2e/steps.ts). `e2e/shortReport.e2e.ts`, in all four projects: the card on the page and in the demo, worked out by hand; the bundle button (no request of any kind, nothing kept, no dialog); the full report opened and closed with the keyboard; /plans from the footer; "Details". Accessibility 0 serious and 0 critical; new stored words and counts for states 22 to 24 (counts written by hand as 0). The stored words were recorded again for the short notice lines, "Details", the short report and the footer's "Plans"; the /privacy page's visible words did not change. Review pictures: `e2e/screenshots/review-crops/cr31/` (not committed).
+
 ## The README pictures (CR-13)
 
 `npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.
