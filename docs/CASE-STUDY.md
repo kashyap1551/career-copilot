@@ -70,7 +70,7 @@ The two counted runs of the check reused the same saved readings, and the check'
 
 ## What is left, and known limits
 
-- **Before real CVs:** the live page still says to use a made-up CV, and letting real ones in also needs a new access code [app/CvBox.tsx; HANDOFF].
+- **Before the owner sends a real CV:** a new access code, which he sets himself.
 - **Two privacy checks on the live site are still to do** (F1 and F2, the cookie lists) [docs/MANUAL-CHECK-9.3.md].
 - **Bullets from a skill outside the skill list are unmeasured on a real run.** They come from a requirement the AI check judged met, or from a skill with the same name as the ad's; the counted run of 2026-11-24 saw neither. Tests with stand-in answers hold the path up to the checks, but say nothing about what the real AI writes there. One manual check on a preview produced one such bullet from a judged row, and it passed [docs/PLAN-8.3.md; tests/bulletsOutsideList.test.ts; docs/MANUAL-CHECK-CR17.md].
 - **Also unmeasured:** how many good bullets cut-start costs on a fresh run; and how long a real check takes on the live site. Cut-start also misses a bullet that loses the line's start and skips a later word [HANDOFF; DECISIONS 2026-11-26].

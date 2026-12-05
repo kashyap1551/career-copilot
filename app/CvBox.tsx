@@ -151,9 +151,6 @@ export default function CvBox({ onRead }: { onRead: (lines: string[], result: Cv
   return (
     <section ref={boxRef} id="cv" className="card flex flex-col gap-3">
       <h2 className="section-title">Your CV</h2>
-      <p className="callout callout-warn">
-        Testing only: use a made-up CV for now, not a real one.
-      </p>
       <p className="font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
       <div className="flex flex-wrap items-center gap-3">
         <input
