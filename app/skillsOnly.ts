@@ -1,6 +1,7 @@
+import { engineView, sentenceLabel, sentenceMissing, type SentenceView } from "@/lib/cv/engineView";
 import { levelName } from "@/lib/engine/explain";
 import { languageName, match, MODE_NAMES } from "@/lib/engine/match";
-import { noLevelReason, splitJudgeable, type NoLevelReason } from "@/lib/engine/judgeable";
+import { noLevelReason, type NoLevelReason } from "@/lib/engine/judgeable";
 import { skillIdFor } from "@/lib/engine/skillIds";
 import type { Job, Profile, Requirement, RequirementResult, Skill } from "@/lib/engine/types";
 
@@ -182,6 +183,8 @@ export function fitLabelText(
 
 export { NOT_JUDGED_SENTENCE };
 
+// CR-21, EC-11c (docs/PLAN-EC-11c.md section 3): an ad sentence counts once here too, by the same view as the fit report (lib/cv/engineView.ts). The list
+// profile sets no kind of constraint and keeps no unlisted skill, so nothing is rewritten but the sentences of two or more pieces.
 export function skillsOnlyReport(
   job: Job,
   cvLines: string[],
@@ -190,9 +193,18 @@ export function skillsOnlyReport(
   unlisted: Skill[],
 ): SkillsOnlyReport {
   const profile = profileFromList(cvLines, lines);
+  const built = {
+    profile,
+    set: { location: false, language: false, workMode: false, years: false, startDate: false },
+    problems: [],
+    notes: [],
+    handAdded: [],
+    unmatchable: [],
+  };
   // docs/PLAN-FIT-LEVEL.md (a): the level is decided from the requirements in our skill list only.
-  const { judged, couldNotJudge } = splitJudgeable(job);
-  const result = match(profile, skillsOnlyJob(judged));
+  const view = engineView(skillsOnlyJob(job), built, { sentences: true });
+  const { couldNotJudge } = view;
+  const result = match(view.engineProfile, view.engineJob);
   const unjudgedMusts = couldNotJudge.filter((r) => r.importance === "must").length;
   const unjudgedNices = couldNotJudge.length - unjudgedMusts;
 
@@ -202,25 +214,44 @@ export function skillsOnlyReport(
     id;
   const labelOf = (ids: string[]) => ids.map(nameOf).join(" or ");
 
-  // Rows in the ad's order, musts then nice-to-haves; an unlisted requirement keeps its place and says "could not judge".
+  const metText = (skillId: string, evidence: { line: number; text: string }) =>
+    `${nameOf(skillId)}: from your list, line ${evidence.line}: "${evidence.text}"`;
+  const unlistedText = (label: string) => `${label}: not in our skill list yet, so we could not judge it.`;
+  const missingText = (label: string) => `${label}: not on your list`;
+  const sentenceRow = (sv: SentenceView): RequirementRow => ({
+    quote: sv.words,
+    importance: sv.importance,
+    label: sentenceLabel(sv, labelOf),
+    status: sv.verdict === "met" ? "met" : sv.verdict === "notJudged" ? "unlisted" : "missing",
+    detail: sv.shown
+      .map((p) => {
+        if (p.verdict === "met") return metText(p.skillId!, p.evidence!);
+        const label = labelOf(p.original.skillIds);
+        return p.verdict === "notJudged" ? unlistedText(label) : missingText(label);
+      })
+      .join(" | "),
+  });
+
+  // Rows in the ad's order, musts then nice-to-haves; an unlisted requirement keeps its place and says "could not judge"; a sentence is one row.
   const byRequirement = new Map<Requirement, RequirementResult>();
   for (const r of [...result.musts, ...result.nices]) byRequirement.set(r.requirement, r);
-  const inOrder = [...job.requirements.filter((r) => r.importance === "must"), ...job.requirements.filter((r) => r.importance === "nice")];
-  const rows: RequirementRow[] = inOrder.map((requirement) => {
+  const sentenceByFirst = new Map((view.sentences ?? []).map((sv) => [sv.pieces[0].index, sv]));
+  const inSentence = new Set((view.sentences ?? []).flatMap((sv) => sv.pieces.map((p) => p.index)));
+  type Unit = { requirement: Requirement; importance: "must" | "nice"; sentence: SentenceView | null };
+  const units = job.requirements.flatMap((requirement, i): Unit[] => {
+    const sentence = sentenceByFirst.get(i);
+    if (sentence) return [{ requirement, importance: sentence.importance, sentence }];
+    return inSentence.has(i) ? [] : [{ requirement, importance: requirement.importance, sentence: null }];
+  });
+  const inOrder = [...units.filter((u) => u.importance === "must"), ...units.filter((u) => u.importance === "nice")];
+  const rows: RequirementRow[] = inOrder.map(({ requirement, sentence }) => {
+    if (sentence) return sentenceRow(sentence);
     const label = labelOf(requirement.skillIds);
     const base = { quote: requirement.quote, importance: requirement.importance, label };
     const r = byRequirement.get(requirement);
-    if (!r) {
-      return { ...base, status: "unlisted" as const, detail: `${label}: not in our skill list yet, so we could not judge it.` };
-    }
-    if (r.met && r.metBy) {
-      return {
-        ...base,
-        status: "met" as const,
-        detail: `${nameOf(r.metBy.skillId)}: from your list, line ${r.metBy.evidence.line}: "${r.metBy.evidence.text}"`,
-      };
-    }
-    return { ...base, status: "missing" as const, detail: `${label}: not on your list` };
+    if (!r) return { ...base, status: "unlisted" as const, detail: unlistedText(label) };
+    if (r.met && r.metBy) return { ...base, status: "met" as const, detail: metText(r.metBy.skillId, r.metBy.evidence) };
+    return { ...base, status: "missing" as const, detail: missingText(label) };
   });
 
   const noLevel = noLevelReason({
@@ -229,7 +260,13 @@ export function skillsOnlyReport(
     unjudgedMusts,
     skillCount: profile.skills.length,
   });
-  const missing = result.musts.filter((m) => !m.met).map((m) => labelOf(m.requirement.skillIds));
+  const sentenceByEngine = new Map((view.sentences ?? []).flatMap((sv) => (sv.engine ? [[sv.engine, sv] as const] : [])));
+  const missing = result.musts
+    .filter((m) => !m.met)
+    .map((m) => {
+      const sv = sentenceByEngine.get(m.requirement);
+      return sv ? sentenceMissing(sv, labelOf) : labelOf(m.requirement.skillIds);
+    });
   const usual = skillsOnlyExplanation(result.counts.mustsTotal, missing, unjudgedMusts);
   const explanation =
     noLevel === "no-requirements"

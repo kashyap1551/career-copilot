@@ -2,7 +2,7 @@ import { conflictLine, levelName } from "@/lib/engine/explain";
 import { noLevelReason } from "@/lib/engine/judgeable";
 import { languageName, match, MODE_NAMES } from "@/lib/engine/match";
 import type { FitLevel, Job, Requirement, RequirementResult, Skill } from "@/lib/engine/types";
-import { citedPieces, engineView, originalOf, type SentencePiece, type SentenceView, type ViewExtraLine, type ViewExtras } from "@/lib/cv/engineView";
+import { citedPieces, engineView, originalOf, sentenceLabel, sentenceMissing, type SentencePiece, type SentenceView, type ViewExtraLine, type ViewExtras } from "@/lib/cv/engineView";
 import { aiCountsSentence, aiRowText, thrownAwayLine } from "@/lib/engine/evidenceText";
 import { CONFLICT_KIND, KINDS, KIND_WORDS, type BuiltProfile, type Kind } from "@/lib/cv/profile";
 import {
@@ -134,10 +134,6 @@ export function profileReport(
   const sentenceByEngine = new Map((view.sentences ?? []).flatMap((sv) => (sv.engine ? [[sv.engine, sv] as const] : [])));
   const word = (sv: SentenceView) => (sv.kind === "or" ? " or " : " and ");
   const uniq = (items: string[]) => [...new Set(items)];
-  const sentenceLabel = (sv: SentenceView) => uniq(sv.pieces.map((p) => labelOf(p.original.skillIds))).join(word(sv));
-  // The pieces named as missing: an "or" sentence names all its alternatives, any other sentence only the pieces that are not met.
-  const sentenceMissing = (sv: SentenceView) =>
-    sv.kind === "or" ? sentenceLabel(sv) : uniq(sv.pieces.filter((p) => p.verdict !== "met").map((p) => labelOf(p.original.skillIds))).join(word(sv));
   const listDetail = (label: string, why: SentencePiece["reason"], expectedDate: string | null) =>
     why === "in-progress"
       ? `${label}: in progress, expected ${expectedDate}`
@@ -192,7 +188,7 @@ export function profileReport(
         {
           quote: sv.words,
           importance: sv.importance,
-          label: sentenceLabel(sv),
+          label: sentenceLabel(sv, labelOf),
           status: sv.verdict === "met" ? "met" : sv.verdict === "notJudged" ? "unlisted" : "missing",
           detail: sentenceDetails(sv).join(" | "),
         },
@@ -279,7 +275,7 @@ export function profileReport(
     .filter((m) => !m.met)
     .map((m) => {
       const sv = sentenceByEngine.get(m.requirement);
-      return sv ? sentenceMissing(sv) : labelOf(originalReq(m.requirement).skillIds);
+      return sv ? sentenceMissing(sv, labelOf) : labelOf(originalReq(m.requirement).skillIds);
     });
   const aiItems = view.aiJudged ?? [];
   const aiMusts = aiItems.filter((x) => x.original.importance === "must").length;
@@ -371,7 +367,7 @@ export function profileReport(
                 return {
                   quote: sv.words,
                   importance: sv.importance,
-                  label: sentenceLabel(sv),
+                  label: sentenceLabel(sv, labelOf),
                   verdict: x.verdict,
                   inferred: sv.shown.some((p) => p.source === "AI" && (p.entry?.inferred ?? false)),
                   text: sentenceDetails(sv).join(" | "),

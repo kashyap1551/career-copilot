@@ -89,6 +89,14 @@ export function citedPieces(sv: SentenceView): SentencePiece[] {
   return sv.shown.filter((p) => p.source !== "AI" || p === firstAi);
 }
 
+// The words of a sentence of two or more pieces, for the fit report and the typed-skills-list report: its label (every piece's own name, joined by "or" or
+// "and"), and what is named as missing (an "or" sentence names all its alternatives, any other sentence only the pieces that are not met).
+const joinedNames = (sv: SentenceView, pieces: SentencePiece[], labelOf: (ids: string[]) => string) =>
+  [...new Set(pieces.map((p) => labelOf(p.original.skillIds)))].join(sv.kind === "or" ? " or " : " and ");
+export const sentenceLabel = (sv: SentenceView, labelOf: (ids: string[]) => string) => joinedNames(sv, sv.pieces, labelOf);
+export const sentenceMissing = (sv: SentenceView, labelOf: (ids: string[]) => string) =>
+  joinedNames(sv, sv.kind === "or" ? sv.pieces : sv.pieces.filter((p) => p.verdict !== "met"), labelOf);
+
 const NO_MAP: Map<Requirement, Requirement> = new Map();
 
 // The map back (empty when nothing was rewritten).

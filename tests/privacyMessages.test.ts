@@ -26,6 +26,7 @@ import * as messages from "@/lib/privacy/messages";
 //
 //  ST-8: one more, CLAIM_C18: 39.
 //  CR-12 (step 8.3 merged; approved by the owner, CR-13): CLAIM_C13, the claim about the CV bullets, is added and CLAIM_C3B also names them: 40.
+//  CR-21: CV_TICK now also names the check and the bullets (the owner's exact words, approved in chat 2026-12-05); no constant added.
 //  CR-12 B2: the bullets button is gated by the same tick: BULLETS_TICK_NEEDED is added and CLAIM_C16 also names the bullets: 41.
 //
 //  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
@@ -40,7 +41,7 @@ const PINNED: Record<string, string> = {
     "When you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
   AD_INFO_LINE:
     "When you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept.",
-  CV_TICK: "I have read this, and I am sending my own text to be read by an AI service.",
+  CV_TICK: "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it.",
   CLAIM_C1: "A CV file you choose is read on your device. Nothing from it is sent until you press 'Send for reading'.",
   CLAIM_C2:
     "'Send for reading' sends the numbered lines shown on the page. Before that, an automatic check takes out email addresses, most phone numbers and some web links. It can miss some formats. It does not remove your name or address.",

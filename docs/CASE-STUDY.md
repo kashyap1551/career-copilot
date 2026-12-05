@@ -143,7 +143,8 @@ The page now says what was seen, including what is not said. With no point open,
 | The word "shift" was matched to the skill Swift by spelling. | No spelling help for words of up to 5 letters, decided before the measure. | DECISIONS 2026-11-16 |
 | Every opened saved ad carried the same internal id, so the roadmap named the wrong ad and miscounted. | Each ad now keeps its own id. Lesson: test data must come from the same builder the page uses. | DECISIONS 2026-11-17, defect P0 |
 | "Strong" read stronger than the evidence when must-haves were unjudged. | The label now says "At best". | DECISIONS 2026-11-25 |
-| The ad reader split one sentence into several requirements, so one "or" sentence could count as two missing must-haves. | Code now joins them in the report and the check. The "What to learn" box still counts the pieces. | DECISIONS 2026-11-30; HANDOFF, EC-11c |
+| The ad reader split one sentence into several requirements, so one "or" sentence could count as two missing must-haves. | Code joined them in the report and the check first; for five more days the "What to learn" box still counted the pieces, so it could list as missing a skill from a sentence the report showed as met. Now the box, the roadmap report, the analytics and the typed-list report count the sentence once too (built on 2026-12-05 on a branch, not merged yet). They still do not use the AI check's answers. | DECISIONS 2026-11-30 and 2026-12-05; HANDOFF, EC-11c; docs/PLAN-EC-11c.md |
+| The tick before the first send said my text would be "read", although the same tick also lets the check and the CV bullets send it. | The tick now names all three (my words, 2026-12-05; on the same branch, not merged yet). | DECISIONS 2026-12-05, CR-21 |
 | Adding example lines to the check's text made results worse (30 of 30 found fell to 26 of 30). | Taken out again the same day. | AM27, AM28 |
 | A run hit the provider's rate limit on its seventh call. | The pacing now counts a rolling 60-second window. | DECISIONS 2026-11-26 |
 | A long CV failed to read, and half of it stopped early without any error; the cause of the early stop is unknown. | Long CVs are read in parts, and the skill cap went from 60 to 150. | AM32, AM33 |
@@ -159,7 +160,7 @@ The page now says what was seen, including what is not said. With no point open,
 ## What is not done yet
 
 - The live page still asks visitors to use a made-up CV only, and reading your own text needs an access code [app/CvBox.tsx; docs/PLAN-ACCESS-CODE.md].
-- On the live site, three steps of the privacy check are still to do (F1, F2 and B8) [docs/MANUAL-CHECK-9.3; HANDOFF].
+- On the live site, two steps of the privacy check are still to do (F1 and F2, the cookie lists) [docs/MANUAL-CHECK-9.3; HANDOFF].
 - The analytics were not looked at by hand at phone width; the browser tests do run them at phone size [docs/MANUAL-CHECK-8.2; docs/E2E.md].
 - CV bullets from requirements only the AI check judged met are built on a branch (cr-17-bullets-ai-met): not merged. A manual check on a preview passed on 2026-12-05, run by the reviewer in my browser, but it is one run on one invented CV and ad that produced a single bullet (a normal window instead of a private one, and the browser tool's network and console logs, the console from about the CV read on); the counted bullet run of 2026-11-24 never saw such a case [HANDOFF; docs/MANUAL-CHECK-CR17.md; docs/PLAN-8.3.md, amendment of 2026-12-05].
 - Not ticked in the sprint plan, although several are partly or wholly built: 6.1b, 6.2, 6.3, 7.2, 7.3, 8.1, 8.2, 8.3, 9.2, 9.3, 9.4 and all of Day 10 [SPRINT].

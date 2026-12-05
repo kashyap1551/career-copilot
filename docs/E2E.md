@@ -43,6 +43,8 @@ A test fails on any console error, any page error, and any `/api` call it did no
 
 `e2e/bulletsCheck.e2e.ts` (CR-17, BB4): an ad whose only met row comes from the AI check, all answers faked: nothing to write from before the check, the button after it, exactly that pair sent; a partly answer or reading the ad again takes it away. New states 20 and 21.
 
+CR-21 (2026-12-05): the tick of the CV box has new words, so the stored words were recorded again; only that sentence changed (states 01 to 10 and 16 to 21, desktop and phone).
+
 ## The README pictures (CR-13)
 
 `npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.
