@@ -14,3 +14,7 @@ export const DEMO_TRY = "Untick a skill below and watch the fit levels change.";
 export const DEMO_LOADING = "Preparing the demo ...";
 // Not one of the seven labels of section 2.5: what the page says if the demo cannot start (for example a page that is not secure).
 export const DEMO_FAILED = "The demo could not start in this browser. Leave the demo and try again.";
+// CR-22, DRAFT for the owner (docs/PLAN-EVERY-CV.md, DRAFT list). The label over the prepared bullets of an ad, and the line for an ad that has pairs and
+// no prepared bullet. Neither is drawn while lib/demo/preparedBullets.json is empty.
+export const DEMO_BULLETS_LABEL = "Prepared in advance by AI from this invented CV, and checked by code. No AI is used here.";
+export const DEMO_NO_PREPARED_BULLETS = "No prepared bullets for this ad.";

@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { skills } from "@/fixtures/skills";
-import { buildProfile, initialConfirm, type ConfirmState } from "@/lib/cv/profile";
+import { buildProfile, type ConfirmState } from "@/lib/cv/profile";
 import { DEMO_FAILED, DEMO_LOADING, DEMO_PREPARED, DEMO_TRY } from "@/lib/demo/messages";
-import { startDemo, type DemoState } from "@/lib/demo/start";
+import { demoConfirm, startDemo, type DemoState } from "@/lib/demo/start";
 import { openJob } from "@/lib/saved/openJob";
 import { loadJob } from "@/lib/saved/saved";
 import type { SavedReading } from "@/lib/saved/types";
@@ -20,6 +20,7 @@ import { openedReadings, reportFor } from "../savedAdRows";
 import { SavedAdsList } from "../SavedControls";
 import { screenOutcomes } from "../screenOutcomes";
 import type { Saved } from "../useSaved";
+import DemoBullets from "./DemoBullets";
 
 // Step 9.1 (docs/PLAN-9.1.md): the demo page. An invented person, an invented CV and ten invented ads, all prepared in advance
 // (lib/demo/data.ts) and worked out in this tab's memory by lib/demo/start.ts. This file only wires the page's own pieces
@@ -27,7 +28,6 @@ import type { Saved } from "../useSaved";
 // levels, `roadmapAds` and `roadmapBoxSafe` for the "What to learn" box, `loadJob` and `openJob` to open an ad. It counts
 // nothing and writes no label of its own. There is no text box, no button that reads, no save and no access code here.
 
-const CITY = "Berlin";
 const quiet = "muted small";
 
 export default function DemoPage() {
@@ -42,7 +42,7 @@ export default function DemoPage() {
       (d) => {
         if (!alive) return;
         setDemo(d);
-        setConfirm({ ...initialConfirm(d.cv.result.skills), cities: CITY });
+        setConfirm(demoConfirm(d));
       },
       () => {
         if (alive) setFailed(true);
@@ -149,6 +149,9 @@ export default function DemoPage() {
           notCounted={shown.notCounted ?? []}
         />
       )}
+
+      {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
+      {shown && <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />}
     </main>
   );
 }
