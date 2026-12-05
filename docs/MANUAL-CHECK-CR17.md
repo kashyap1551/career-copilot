@@ -1,6 +1,6 @@
 # Manual check for CR-17 (CV bullets from a row the AI check judged met)
 
-Written on 2026-12-05, before any run. Not run yet (see Result at the end).
+Written on 2026-12-05, before any run; step 6 updated the same day for CR-19, still before any run. Not run yet (see Result at the end).
 
 For the reviewer, with the owner at hand to type the access code. One small action per step. Each step has **Do**, **Expect** and **Send back**. If what you see is not what is written under Expect, and the step does not say what to do then, stop, write down the step number and what you saw, and do not try to fix anything.
 
@@ -83,7 +83,7 @@ Questions to recruiter@example.org
    **Do:** press `Write CV bullets for this ad` once.
    **Expect:** exactly one request named `bullets`. Then a card Text: `CV bullets for this ad` with Text: `Each bullet is built from the words of the CV line shown under it. Read each one before you use it.` and **one** bullet (one requirement was met, so one pair was sent), with `from your CV line 4` under it, with the line's words unless the bullet is the line itself. Also valid: Text: `No bullet passed the checks, so none is shown. You can try again, or use your CV lines as they are.` (do not press again).
    Answer for the bullet: (a) is every word from line 4? (b) in the line's order? (c) is a limiting word lost? (d) is there a new fact? Expected: yes, yes, no, no.
-   **If it differs** (step 5 judged other rows `met`): there is one bullet at most for each CV line cited by a `met` row, and never more than 3 shown. The lines under the bullets are only those cited lines.
+   **If it differs** (step 5 judged other rows `met`): each `met` row sends one pair, with the CV line the row cites first (a further line after a `;` in the same row is never sent), and two rows that cite the same line send one pair between them. So there is at most one bullet for each of those lines, never more than 3 shown, and no other line stands under a bullet.
    **Send back:** the bullet, its source line and the four answers.
 
 7. **Read the same ad again: the check's answers go, and the bullets with them (AI call 5 of 5; wait about a minute).**

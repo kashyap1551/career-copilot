@@ -543,3 +543,13 @@ Owner's decision of 2026-12-05. Sections 4 and 10 chose pairs only from requirem
 - order: the engine's pairs (musts, then nice-to-haves), then the check's (musts, then nice-to-haves, in the ad's order); one pair for each CV line; at most 5; ids 1..n.
 
 Not changed: the AI instruction text, the request body, the route, the checks on every bullet, the request hash 5e3da9fa30. **The counted run of 2026-11-24 (0.35) was made on engine pairs only.** It never saw a pair from a check row, whose CV line may share fewer words with the ad's requirement; no new run was made.
+
+Added the same day (CR-19, owner's decision, no AI call): **the page's pairs follow the fit report's rows** (`chooseReportPairs`, lib/engine/bulletPairs.ts, on the same engine view as app/fitReport.ts). Only a row shown as met gives pairs, each with a CV line that row cites:
+
+- a requirement alone: its one line;
+- an "or" sentence: the line of the first met part, so one pair; if that line cannot be used, the sentence gives none and no other line takes its place;
+- an "and" sentence: the line of each part, the parts the check answered sharing its main line, so one pair for each distinct line cited;
+- a sentence shown as partly, missing or "could not judge": none, even if one part is met.
+
+A line counts as the engine's or the check's by who found it; the order, the one pair per CV line, the 5, the learning marker and the 300 and 1,000 characters are as above. The eval's pairs (`chooseBulletPairs`, requirement by requirement, no sentences) are unchanged.
+

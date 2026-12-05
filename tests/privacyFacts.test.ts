@@ -17,7 +17,7 @@ import { WORDING_APPROVED_ON } from "@/lib/privacy/messages";
 //      "quoted" or "observed", non-empty words and source, and a real ISO date YYYY-MM-DD; the 11 confirmed facts are pinned word for word, with
 //      the kind, the source and the date (2026-11-25 for U2a, U2b, U4a, U9; 2026-12-04 for U1, U3, U3b, U4b, U4c, U5, U6).
 //  F3  THE GATE (skipped unless PRIVACY_GATE=1): fails while any fact is not-confirmed, and names the ids. Today no fact is open, so it passes.
-//  F4  THE GATE (skipped unless PRIVACY_GATE=1): fails while WORDING_APPROVED_ON is null. Today it is 2026-12-04, so it passes.
+//  F4  THE GATE (skipped unless PRIVACY_GATE=1): fails while WORDING_APPROVED_ON is null. Today it is 2026-12-05, so it passes.
 //
 // COUNTS: this file has 4 tests: F1 and F2 run and pass; F3 and F4 are skipped in a normal run.
 

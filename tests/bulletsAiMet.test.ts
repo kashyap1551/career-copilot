@@ -174,15 +174,13 @@ describe("CR-17: a requirement the check judged met gives a pair", () => {
     expect(brief(bulletCandidates(job, person(), [met(0, 3), met(1, 4)]))).toEqual([[1, "You can run patient intake.", 4, CV[3]]]);
   });
 
-  it("A10: one ad sentence: 'or' with a listed piece met and the check saying partly gives only the engine's pair; with met, the check's line too", () => {
+  // CR-19 changed the second expectation: it used to add a pair with line 3, which the report's one row for this sentence does not cite.
+  it("A10: one ad sentence: 'or' with a listed piece met gives only the engine's pair, whether the check says partly or met: the row cites the listed line", () => {
     const words = "SQL or wound care is needed.";
     const job = jobOf([req("must", "sql", words), req("must", "new:wound-care", words)]);
     const partly: ViewAnswer = { ...met(1, 3), verdict: "partly" };
     expect(brief(bulletCandidates(job, person(), [partly]))).toEqual([[1, words, 2, CV[1]]]);
-    expect(brief(bulletCandidates(job, person(), [met(1, 3)]))).toEqual([
-      [1, words, 2, CV[1]],
-      [2, words, 3, CV[2]],
-    ]);
+    expect(brief(bulletCandidates(job, person(), [met(1, 3)]))).toEqual([[1, words, 2, CV[1]]]);
   });
 
   it("A10b: a sentence of two open pieces is one row: one answer, one pair", () => {

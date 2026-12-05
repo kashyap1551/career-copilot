@@ -1,9 +1,8 @@
 import { skills } from "@/fixtures/skills";
 import { engineView, type ViewAnswer } from "@/lib/cv/engineView";
 import type { BuiltProfile } from "@/lib/cv/profile";
-import { chooseBulletPairs, MAX_PAIRS, type BulletPair, type CheckedMet } from "@/lib/engine/bulletPairs";
+import { chooseReportPairs, MAX_PAIRS, type BulletPair } from "@/lib/engine/bulletPairs";
 import { bulletsFrom, MAX_SHOWN } from "@/lib/engine/bulletsFrom";
-import { listedAlternatives } from "@/lib/engine/roadmapJobs";
 import type { Job } from "@/lib/engine/types";
 import {
   BULLETS_FAILED_LINE,
@@ -27,10 +26,10 @@ export const BULLETS_TIMEOUT_MS = 30_000;
 // The candidates come from the engine view of the AD ON SCREEN (the page's own reading, never a saved job id) and the profile in use. A candidate the route would refuse is
 // NOT sent and the next one takes its place, up to MAX_PAIRS; the ids sent are renumbered 1..n (the route refuses anything else) and each pair keeps its real CV line number.
 // CR-17: `answers` are the AI check's verified answers that belong to this ad and profile (the page's `extrasFor`); the rows judged met by them are candidates too.
+// CR-19: the view is the fit report's own (`sentences: true`, as in app/fitReport.ts), so the candidates follow its rows and the CV lines they cite.
 export function bulletCandidates(job: Job, built: BuiltProfile | null, answers: ViewAnswer[] = []): BulletPair[] {
   if (built === null) return [];
-  const view = engineView(job, built);
-  const all = chooseBulletPairs(view.engineProfile, listedAlternatives(view.engineJob), Number.MAX_SAFE_INTEGER, checkedMet(job, built, answers));
+  const all = chooseReportPairs(engineView(job, built, { answers, sentences: true }), Number.MAX_SAFE_INTEGER);
   const kept: BulletPair[] = [];
   for (const pair of all) {
     if (kept.length >= MAX_PAIRS) break;
@@ -39,20 +38,6 @@ export function bulletCandidates(job: Job, built: BuiltProfile | null, answers: 
     kept.push({ ...pair, id });
   }
   return kept;
-}
-
-// CR-17: the rows the check judged met, as the report shows them (the same view as app/fitReport.ts: one ad sentence is one row), in the ad's order. The check's
-// own answer must say met: a sentence met only through a listed piece, while the check said partly or none, is not one. The line is the one the check cited
-// (its main line, never an extra one); chooseBulletPairs uses it only if it is the profile's own.
-function checkedMet(job: Job, built: BuiltProfile, answers: ViewAnswer[]): CheckedMet[] {
-  if (answers.length === 0) return [];
-  const rows = engineView(job, built, { answers, sentences: true }).aiJudged ?? [];
-  return rows.flatMap((row) => {
-    const saidMet = answers.some((a) => a.index === row.index && a.verdict === "met");
-    if (!saidMet || row.entry === null) return [];
-    const { line, text } = row.entry.evidence;
-    return [{ requirement: row.original.quote, importance: row.original.importance, line, text }];
-  });
 }
 
 export type Candidates = { kind: "pairs"; pairs: BulletPair[] } | { kind: "failed" };

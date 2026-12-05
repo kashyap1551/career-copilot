@@ -1,5 +1,6 @@
 ## START HERE (next chat, written 2026-12-05, after CR-17)
 
+- **CR-19 (2026-12-05, no AI call, same branch, NOT merged):** the bullets now send only a CV line the fit report cites for a met row (an "or" sentence: one; an "and" sentence: each line its row cites, so its words can go with two lines; a sentence not shown as met: none, which also closes the older limit named under "Known limits" below); one CR-17 expectation changed (tests/bulletsAiMet.test.ts A10); instruction text, request shape, route, checks, privacy words and pins unchanged; step 6 of docs/MANUAL-CHECK-CR17.md updated.
 - **CR-18 (2026-12-05, no AI call):** the bullets sentence on /privacy now names the line the fit report cites (approved; WORDING_APPROVED_ON 2026-12-05), the owner confirmed both CR-17 choices, and the case study no longer calls CR-16 unmerged; where lines below say no privacy word changed or the case study is behind on CR-16, this line wins.
 - **Main:** PR #4 (CR-16) is merged; main 31bac8c.
 - **CR-17 (owner's decision of 2026-12-05, no AI call):** the CV bullets may now also use a requirement the AI check judged met, with the CV line the check cited and code verified. The engine's pairs come first; one pair per CV line; at most 5. This closes open product point 2 of CR-12; points 1, 3 and 4 stay. PRIVACY_DESCRIPTION is approved (2026-12-05).

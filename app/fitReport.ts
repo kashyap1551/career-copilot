@@ -2,7 +2,7 @@ import { conflictLine, levelName } from "@/lib/engine/explain";
 import { noLevelReason } from "@/lib/engine/judgeable";
 import { languageName, match, MODE_NAMES } from "@/lib/engine/match";
 import type { FitLevel, Job, Requirement, RequirementResult, Skill } from "@/lib/engine/types";
-import { engineView, originalOf, type SentencePiece, type SentenceView, type ViewExtraLine, type ViewExtras } from "@/lib/cv/engineView";
+import { citedPieces, engineView, originalOf, type SentencePiece, type SentenceView, type ViewExtraLine, type ViewExtras } from "@/lib/cv/engineView";
 import { aiCountsSentence, aiRowText, thrownAwayLine } from "@/lib/engine/evidenceText";
 import { CONFLICT_KIND, KINDS, KIND_WORDS, type BuiltProfile, type Kind } from "@/lib/cv/profile";
 import {
@@ -147,12 +147,9 @@ export function profileReport(
   // The evidence of the pieces that count, one text each; the pieces the check answered share ONE answer, so they are one text.
   const sentenceDetails = (sv: SentenceView): string[] => {
     const out: string[] = [];
-    let aiDone = false;
-    for (const p of sv.shown) {
+    for (const p of citedPieces(sv)) {
       const label = labelOf(p.original.skillIds);
       if (p.source === "AI") {
-        if (aiDone) continue;
-        aiDone = true;
         const aiPieces = sv.shown.filter((x) => x.source === "AI");
         out.push(
           aiRowText({
