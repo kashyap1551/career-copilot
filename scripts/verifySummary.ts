@@ -1,6 +1,6 @@
 // AU-1: how `npm run verify` (scripts/verify.ts) reads what the tools print. Pure text in, a verdict and one line out.
 
-export const MAX_LINT_WARNINGS = 3; // the three old warnings; a fourth one fails
+export const MAX_LINT_WARNINGS = 0; // no warning is allowed (CR-30)
 export const TAIL_LINES = 40; // how much of a failed gate's output is shown
 
 export type GateResult = { ok: boolean; line: string };

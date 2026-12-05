@@ -1,11 +1,11 @@
-# Handoff (state on 2026-12-05, CR-29)
+# Handoff (state on 2026-12-05, CR-30)
 
 ## What is live
 
 - Main 8e5a831 (the merge of PR #9, CR-26 to CR-28), on Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
-- CR-29 (records, this short file, the old lint warnings; no app code, no AI call) is on branch cr-29-handoff. Merging needs the owner's go.
+- CR-29 and CR-30 (records, this short file, the old lint warnings, a lint gate that allows none; no app code, no AI call) are on branch cr-29-handoff. Merging needs the owner's go.
 
 ## Pins
 
@@ -14,8 +14,8 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 ## Gates
 
 - `npm run verify` on cr-29-handoff (2026-12-05): tsc OK; lint 0 errors, 0 warnings; tests: 225 files, 3,177 passed, 2 skipped; build OK.
-- Browser tests: green in CI on PR #9; not run again in CR-29.
-- The lint gate in scripts/verifySummary.ts still allows up to 3 warnings, and CLAUDE.md still names "the same 3 old warnings".
+- Browser tests: green in CI on PR #9; not run again in CR-29 or CR-30.
+- The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
 ## Wording
 
