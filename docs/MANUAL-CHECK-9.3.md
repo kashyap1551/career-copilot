@@ -1,6 +1,6 @@
 # Manual check for step 9.3 (privacy page, the tick, delete everything)
 
-STATUS: RUN 2026-12-04. On the Vercel preview of step-every-cv (aef9ece), in the owner's browser: sections A, B, C, F and G run by the reviewer; sections D and E run by the owner with his own access code (E used the AI twice), the results checked by the reviewer; all matched; no red text from the app in the Console (one request to Google Fonts for 'Mulish' came from a browser extension, not from the app). After the merge (PR #1, main bf52f3b), on the live site: DONE by the reviewer for B1 to B5, B7, F3 and G1 to G3 (see the end of this file). Still to do on the live site: F1, F2 and B8. B6 is not named in the report of the live run.
+STATUS: RUN 2026-12-04. On the Vercel preview of step-every-cv (aef9ece), in the owner's browser: sections A, B, C, F and G run by the reviewer; sections D and E run by the owner with his own access code (E used the AI twice), the results checked by the reviewer; all matched; no red text from the app in the Console (one request to Google Fonts for 'Mulish' came from a browser extension, not from the app). After the merge (PR #1, main bf52f3b), on the live site: DONE by the reviewer for B1 to B5, B7, F3 and G1 to G3 (see the end of this file). Still to do on the live site: F1 and F2 (B7 run again and B8 run by the reviewer on 2026-12-05, both passed; see the end of this file). B6 is not named in the report of the live run.
 
 For the owner. Plain words, one small action per step. Each step has **Do** and **You should see**, and a box to tick when it matches. If what you see is not what is written, stop, write down the step number and what you saw, and send it to the reviewer. Do not try to fix anything.
 
@@ -56,6 +56,7 @@ To apply, write to recruiter@example.org.
 
 ## B. The tick in the CV box (no AI)
 
+- **Since CR-21 (2026-12-05), B1:** the checkbox's words are "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it." The runs recorded below saw the earlier words. Where B1 below differs, this line wins.
 - [ ] **B1. Do:** go back to the first tab. Look at the CV box, just above the "Send for reading" button.
   **You should see:** a notice that starts "When you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device ..." and ends "The privacy page says what is kept." followed by the link "Open the privacy page in a new tab"; under it a **checkbox, not ticked**, with the words "I have read this, and I am sending my own text to be read by an AI service."; then the button.
 - [ ] **B2. Do:** look at the lines under "What will be sent" (the invented CV is still pasted).
@@ -180,3 +181,11 @@ Date: 2026-12-04  Who: the reviewer (A, B, C, F, G) and the owner (D, E), in the
 | /privacy | the eight headings are there, in order |
 | F1, F2 (the cookie list in the developer tools) and B8 | not run by the reviewer: still to do |
 | B6 | not named in the report of this run |
+
+2026-12-05, about 01:50 Berlin time, run by the reviewer on the same live address, in the owner's Chrome, normal window (not private). These lines are newer than the table above.
+
+| Steps | What was seen |
+|---|---|
+| B7 | passed: the box ticked in a first tab (nothing sent); a second tab, opened by typing the address, showed it not ticked |
+| B8 | passed: after the first tab was closed, a new tab opened by typing the address showed it not ticked |
+| F1, F2 | still open, for the owner: the reviewer's browser tool cannot open the Application tab. A look from the page side found no cookie that the page itself can see; that does not cover cookies hidden from pages |
