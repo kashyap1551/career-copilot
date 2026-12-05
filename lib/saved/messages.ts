@@ -205,7 +205,7 @@ export const droppedLine = (dropped: number) =>
 export const BULLETS_NONE_PASSED = "No bullet passed the checks, so none is shown. You can try again, or use your CV lines as they are."; // W9
 export const BULLETS_NOTHING_TO_WRITE = "No requirement of this ad is met by a line of your CV, so there is nothing to write from."; // W10
 export const BULLETS_COPY = "Copy bullets as text"; // W11
-// CR-23, DRAFT for the owner (docs/PLAN-EVERY-CV.md, DRAFT list): the reason `cut-start` of a dropped bullet in words (lib/engine/bulletCheck.ts, R12). No
+// CR-23, approved by the owner on 2026-12-05 (CR-26): the reason `cut-start` of a dropped bullet in words (lib/engine/bulletCheck.ts, R12). No
 // page shows a reason for one bullet (the block shows the count, W8); the demo run's output prints it beside the code.
 export const BULLET_CUT_START_REASON = "It leaves out the start of your CV line.";
 export const BULLETS_TIMEOUT_LINE = "The AI did not answer in time. Please try again."; // W14
