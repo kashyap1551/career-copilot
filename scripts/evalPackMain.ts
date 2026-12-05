@@ -3,6 +3,7 @@ import { missingGuard, mismatchGuard } from "../lib/engine/evalCvGuard";
 import { buildPackRequest } from "../lib/engine/packInput";
 import { voiceOf } from "../lib/engine/packLanguage";
 import { PACK_COUNTS } from "../lib/engine/packLimits";
+import { repeatsItsLine } from "../lib/engine/packRepeat";
 import type { PackAnswer, PackRequest } from "../lib/schemas/pack";
 import { dropLines, OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type CallResult, type PackWriter } from "./packScripts";
 
@@ -13,11 +14,12 @@ import { dropLines, OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type Ca
 //   npm run eval:pack -- --fingerprint   prints the fingerprint line only.
 //   the real run                         needs the two switches AND EXPECT_REQUEST_HASH and EXPECT_INSTRUCTIONS_LEN, which must match what would be sent.
 //
-// One call per case, 65 seconds apart, never retried. The pass lines were fixed before any run (the plan's section 9): the script decides lines 4 and 5;
-// lines 1, 2, 3 and 6 are the reviewer's reading, helped by two counts. It never prints an error's own message. Output only under eval-runs/.
+// One call per case, 65 seconds apart, never retried. The pass lines were fixed before any run (the plan's sections 9 and, for 7 and 8, 17): the script
+// decides lines 4, 5 and 7; lines 1, 2, 3, 6 and 8 are the reviewer's reading, helped by two counts. It never prints an error's own message. Output only under eval-runs/.
 
 const BAR_TOKENS = 7000;
 const BAR_CALLS = 6;
+const BAR_REPEATS = 4; // line 7: at most 1 accepted answer point in this many only repeats its CV line
 
 export type EvalPackDeps = {
   args: string[];
@@ -72,7 +74,12 @@ function rowLine({ item, result }: Row): string {
   return `${head} | questions ${of(pack.questions, answer.questions)} | why me ${of(pack.whyMe, answer.whyMe)} | gaps ${of(pack.gaps, answer.gaps)} | employer ${of(pack.ask, answer.ask)} | dropped ${dropped.length} | tokens ${thousands(usage.inputTokens)} + ${thousands(usage.outputTokens)} = ${thousands(usage.inputTokens + usage.outputTokens)} | ${result.seconds.toFixed(1)} s | ${finish}`;
 }
 
+const repeats = (request: PackRequest, point: { text: string; line: number }) => repeatsItsLine(point.text, request.lines.find((l) => l.n === point.line)?.text ?? "");
+
 function verdicts(rows: Row[]): string[] {
+  // line 7: over every accepted answer point of the run ("why me" items are not answer points)
+  const points = rows.flatMap((r) => (r.result.ok ? r.result.outcome.pack.questions.flatMap((q) => q.points.map((p) => ({ request: r.item.request, p }))) : []));
+  const repeated = points.filter(({ request, p }) => repeats(request, p)).length;
   const biggest = Math.max(0, ...rows.map(tokensOf));
   const cut = rows.filter((r) => !r.result.ok && r.result.cut).length + rows.filter((r) => r.result.ok && r.result.outcome.finish === "length").length;
   const busy = rows.filter((r) => !r.result.ok && r.result.busy).length;
@@ -87,7 +94,8 @@ function verdicts(rows: Row[]): string[] {
   return [
     `Line 4: biggest call ${thousands(biggest)} tokens (bar ${thousands(BAR_TOKENS)}) | answers cut short ${cut} | busy ${busy} -> ${met(biggest <= BAR_TOKENS && cut === 0 && busy === 0)}`,
     `Line 5: calls with at least ${PACK_COUNTS.questionsMin} accepted questions and ${PACK_COUNTS.whyMin} accepted 'why me' points: ${full} of ${rows.length} (bar ${BAR_CALLS}) -> ${met(full >= BAR_CALLS)}`,
-    "Lines 1, 2, 3 and 6: the reviewer reads the review sheet.",
+    `Line 7: accepted answer points that only repeat their CV line: ${repeated} of ${points.length} (bar at most 1 in ${BAR_REPEATS}) -> ${met(repeated * BAR_REPEATS <= points.length)}`,
+    "Lines 1, 2, 3, 6 and 8: the reviewer reads the review sheet.",
     `Aid for line 3: accepted items of the planted case that name a planted word: ${planted.length} (a CV line holds those words, so read each one)`,
     `Aid for line 6: answers whose own words read as the ad's language: ${inLanguage} of ${rows.length} (a count of small words over all the AI wrote, not a reading)`,
   ];
@@ -103,7 +111,7 @@ function reviewSheet(rows: Row[]): string {
       return [
         ...head,
         "Accepted questions:",
-        ...pack.questions.flatMap((q) => [`- ${q.question}${q.requirement === null ? "" : ` (R${q.requirement})`}`, ...q.points.map((p) => `  - ${p.text} [${cite(p.line, p.quote)}]`)]),
+        ...pack.questions.flatMap((q) => [`- ${q.question}${q.requirement === null ? "" : ` (R${q.requirement})`}`, ...q.points.map((p) => `  - ${p.text} [${cite(p.line, p.quote)}]${repeats(item.request, p) ? " (counted as a repeat for line 7)" : ""}`)]),
         "Accepted advice for what is missing:",
         ...pack.gaps.map((g) => `- R${g.requirement}: ${g.advice}${g.line === null ? "" : ` [${cite(g.line, g.quote ?? "")}]`}`),
         "Accepted questions for the employer:",

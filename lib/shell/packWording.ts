@@ -43,6 +43,7 @@ export const PACK_REASON_WORDS: Record<PackReason, string> = {
   "new-skill": "a skill that is in neither your CV lines nor the ad",
   "new-name": "a name that is in neither your CV lines nor the ad",
   "new-claim": "a word for a role or a result that the cited CV line does not have",
+  praise: "praise the CV line does not show", // the reviewer's words (CR-38)
   "points-for-missing": "answer points for a missing requirement", // the reviewer's words (CR-33)
   "unknown-requirement": "a question drawn from a requirement that was not sent", // approved by the reviewer (CR-34)
   "not-a-gap": "advice for something that is not a missing must-have",

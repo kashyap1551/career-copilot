@@ -192,7 +192,7 @@ describe("CR-32 npm run eval:pack: the guard and the run", () => {
     expect(w.sleeps).toEqual(Array(7).fill(65_000));
     expect(w.out()).toContain("Line 4: biggest call 3,000 tokens (bar 7,000) | answers cut short 0 | busy 1 -> NOT MET");
     expect(w.out()).toContain("Line 5: calls with at least 8 accepted questions and 3 accepted 'why me' points: 7 of 8 (bar 6) -> MET");
-    expect(w.out()).toContain("Lines 1, 2, 3 and 6: the reviewer reads the review sheet.");
+    expect(w.out()).toContain("Lines 1, 2, 3, 6 and 8: the reviewer reads the review sheet."); // CR-38: line 8 is also the reviewer's
     expect(w.saved.map((s) => s.name.replace(/-\d.*(\.\w+)$/, "$1"))).toEqual(["pack-eval.txt", "pack-eval-review.md"]);
     expect(w.out() + w.err() + w.saved.map((s) => s.text).join("")).not.toContain("SECRET-WORD");
   });

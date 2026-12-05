@@ -6,6 +6,7 @@ import { INSTRUCTIONS_PACK } from "@/lib/ai/writePack";
 import { DEMO_ADS, DEMO_CV_LINES } from "@/lib/demo/data";
 import { checkPack } from "@/lib/engine/packCheck";
 import type { PackAnswer, PackRequest } from "@/lib/schemas/pack";
+import { GERMAN, REQUEST } from "./support/packWorld";
 
 // CR-32: the interview pack's instruction text. Its made-up example shares no content word with the test material, and its example answer passes the
 // checks the real answers must pass. Invented text only.
@@ -60,10 +61,10 @@ describe("CR-32 the pack's instruction text", () => {
     };
     const answer: PackAnswer = {
       questions: [
-        { question: "How do you approach an accordion that needs repair?", requirement: 1, points: [{ text: "Describe the accordions you repaired beside the lighthouse.", line: 2, quote: "Repaired accordions" }] },
+        { question: "How do you approach an accordion that needs repair?", requirement: 1, points: [{ text: "Take a repair you did beside the lighthouse and talk through how you approached it.", line: 2, quote: "Repaired accordions" }] },
         { question: "How would you start regulating a harpsichord?", requirement: 2, points: [] },
       ],
-      gaps: [{ requirement: 2, advice: "Say openly that your CV shows no harpsichords yet, and how you would begin learning them.", line: null, quote: null }],
+      gaps: [{ requirement: 2, advice: "Say openly that your CV does not show harpsichords. If you want to learn them, say how you would begin.", line: null, quote: null }],
       ask: ["Which instruments arrive most often?"],
       whyMe: [{ text: "You repaired accordions.", line: 2, quote: "Repaired accordions beside the lighthouse" }],
     };
@@ -82,5 +83,31 @@ describe("CR-32 the pack's instruction text", () => {
       "A question drawn from a requirement marked missing has no points",
       "Never write a line number, the word line or Zeile, or a quotation inside a text",
     ]) expect(INSTRUCTIONS_PACK).toContain(w);
+  });
+
+  it("PH6: the rules of CR-38 (version 2): a point is advice, a plan to learn is conditional, no praise; under 4,500 characters", () => {
+    for (const w of [
+      "A point is advice on what to say",
+      "It must not just repeat the line, and it adds no fact the line does not hold",
+      "If no line fits a question, give it no point; never attach a weak line to fill a gap",
+      "say plainly what the CV does not show",
+      "A plan to learn is always conditional",
+      "Never promise anything, never name a time such as soon, and never hint that the person has what is missing",
+      "saying in plain words what one CV line shows",
+      "Use no praise or trait word",
+    ]) expect(INSTRUCTIONS_PACK).toContain(w);
+    expect(INSTRUCTIONS_PACK.length).toBeLessThan(4500);
+  });
+
+  it("PH7: the conditional sentences the instruction gives, in English and in German for du and Sie, pass the checks themselves", () => {
+    const sentences = [
+      ["If you want to learn it, say how you would start.", REQUEST],
+      ["Wenn du das lernen willst, sag, wie du anfangen würdest.", GERMAN],
+      ["Wenn Sie das lernen möchten, sagen Sie, wie Sie anfangen würden.", { ...GERMAN, address: "Sie" } as PackRequest],
+    ] as const;
+    for (const [advice, request] of sentences) {
+      expect(INSTRUCTIONS_PACK).toContain(`"${advice}"`);
+      expect(checkPack({ questions: [], gaps: [{ requirement: 2, advice, line: null, quote: null }], ask: [], whyMe: [] }, request, skills).dropped, advice).toEqual([]);
+    }
   });
 });

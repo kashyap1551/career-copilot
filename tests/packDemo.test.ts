@@ -63,7 +63,9 @@ describe("CR-32 the demo's pack", () => {
   });
 
   // CR-35: the file holds the owner's run of 2026-12-05 (3 calls, read and accepted by the reviewer). The counts are those the run itself printed.
-  it("PD2: the owner's run is in the file, in the shape; its three ads show every item of it; another ad has none", async () => {
+  // CR-38: P12 takes two of the first ad's three "why me" items: one says "strong", one "attention to detail", and neither CV line nor ad holds those
+  // words (read by hand in the file). Nothing else of the three packs holds a listed word.
+  it("PD2: the owner's run is in the file, in the shape; its three ads show every item of it but the two praise drops; another ad has none", async () => {
     const prepared = parsePreparedPacks(file);
     expect(prepared?.ads.map((a) => [a.title, a.company, a.requestHash, a.model, a.date])).toEqual(
       [["Insight Analyst", "Quillon Foods Ltd"], ["Dashboard Specialist", "Corvane Tools Ltd"], ["Data Platform Engineer", "Fenwick Quarry Ltd"]].map((ad) => [...ad, "18d01ea51c", "openai/gpt-oss-120b", "2026-12-05"]),
@@ -77,7 +79,7 @@ describe("CR-32 the demo's pack", () => {
       shown.push([title, [questions.length, gaps.length, ask.length, whyMe.length], out.data.dropped.length]);
     }
     expect(shown).toEqual([
-      ["Insight Analyst", [8, 0, 3, 3], 0],
+      ["Insight Analyst", [8, 0, 3, 1], 2],
       ["Dashboard Specialist", [8, 1, 3, 3], 0],
       ["Data Platform Engineer", [8, 2, 3, 5], 0],
     ]);

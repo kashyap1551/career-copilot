@@ -2,12 +2,13 @@ import type { PackAnswer, PackGap, PackPoint, PackRequest } from "../schemas/pac
 import { findNewClaim, findNewDateOrNumber, findNewSkill } from "./bulletCheck";
 import { otherAddress, readsAs, wordsOfLanguage } from "./packLanguage";
 import { PACK_COUNTS } from "./packLimits";
+import { findPraise } from "./packPraise";
 import { packGuardedSkills } from "./packSkills";
 import { hasRealWord } from "./quoteMatch";
 import { foldText } from "./text";
 import type { Skill } from "./types";
 
-// CR-32 to CR-34 (docs/PLAN-INTERVIEW-PACK.md sections 5, 13 and 14): the checks P1 to P11 of an interview pack. Pure code: no AI, no network,
+// CR-32 to CR-38 (docs/PLAN-INTERVIEW-PACK.md sections 5, 13, 14 and 17): the checks P1 to P12 of an interview pack. Pure code: no AI, no network,
 // nothing from app/ or lib/ai. The AI only writes words; this decides what may be shown. A failing item is DROPPED with its reason, never repaired, and
 // nothing is asked again.
 //
@@ -29,14 +30,16 @@ import type { Skill } from "./types";
 //      requirement.
 //  P11 (CR-34) in a German pack, an item that addresses the person in the other form than the one asked is dropped (lib/engine/packLanguage.ts
 //      otherAddress). Questions, points, advice and "why me" address the person; a question for the employer speaks to the employer and is not looked at.
+//  P12 (CR-38) a point, an advice or a "why me" that uses a praise or trait word of the fixed list (lib/engine/packPraise.ts) is dropped, unless the word
+//      stands on the CV line it cites or in the ad's words sent. Questions are not looked at.
 // STATED LIMITS: P11 does not see a formal address that stands only at the start of a sentence ("Sie haben ..."); P3 knows the hard skills of our list and
 // a few more, no others; P4 does not see a new name that opens a sentence, nor in a German pack a name without a company form; P9 reads small words only; P10
-// rests on the number the model gives the question; no rule here proves that a text is not stretched beyond its line, or that a gap's advice does not
+// rests on the number the model gives the question; P12 knows the words of its list, no others; no rule here proves that a text is not stretched beyond its line, or that a gap's advice does not
 // suggest the person has the thing. The person reads each point beside its line.
 
 export type PackReason =
   | "empty" | "bad-citation" | "wrong-language" | "wrong-address" | "new-number" | "new-skill" | "new-name" | "new-claim"
-  | "points-for-missing" | "unknown-requirement" | "not-a-gap" | "repeated-gap" | "no-point" | "over-count";
+  | "praise" | "points-for-missing" | "unknown-requirement" | "not-a-gap" | "repeated-gap" | "no-point" | "over-count";
 export type PackDrop = { part: "question" | "point" | "gap" | "ask" | "whyMe"; reason: PackReason };
 // For the eval's review sheet: what caused the drop (a word, a number, a requirement). Never sent to the page.
 export type PackDropDetail = PackDrop & { cause: string };
@@ -74,7 +77,8 @@ export function packIsEmpty(pack: PackAnswer): boolean {
 
 export function checkPackDetailed(answer: PackAnswer, request: PackRequest, vocabulary: Skill[]): { pack: PackAnswer; dropped: PackDropDetail[] } {
   const cvLines = request.lines.map((l) => l.text);
-  const sources = [...cvLines, request.title, request.company, ...request.requirements.map((r) => r.text)];
+  const adWords = [request.title, request.company, ...request.requirements.map((r) => r.text)];
+  const sources = [...cvLines, ...adWords];
   const sent = new Set(request.lines.map((l) => l.n));
   const guarded = packGuardedSkills(vocabulary);
   const dropped: PackDropDetail[] = [];
@@ -102,13 +106,18 @@ export function checkPackDetailed(answer: PackAnswer, request: PackRequest, voca
     return text !== undefined && hasRealWord(quote) && squeeze(text).includes(squeeze(quote));
   };
   const citation = (line: number | null, quote: string | null): Fault => ({ reason: "bad-citation", cause: `line ${line}: "${quote}"` });
+  // P12: against the cited line (when there is one) and the ad's words, never the other CV lines.
+  const praiseFault = (text: string, line: number | null): Fault | null => {
+    const word = findPraise(text, [...(line === null ? [] : [lineText(line) as string]), ...adWords]);
+    return word === null ? null : { reason: "praise", cause: word };
+  };
   const pointFault = (p: PackPoint): Fault | null => {
     if (p.text.trim() === "") return { reason: "empty", cause: "empty text" };
     if (!cites(p.line, p.quote)) return citation(p.line, p.quote);
     const fault = textFault(p.text);
     if (fault) return fault;
     const claim = findNewClaim(p.text, [lineText(p.line) as string]);
-    return claim === null ? null : { reason: "new-claim", cause: claim };
+    return claim === null ? praiseFault(p.text, p.line) : { reason: "new-claim", cause: claim };
   };
 
   const over = (max: number): Fault => ({ reason: "over-count", cause: `past the first ${max}` });
@@ -155,7 +164,7 @@ export function checkPackDetailed(answer: PackAnswer, request: PackRequest, voca
     if (advised.has(g.requirement)) return { reason: "repeated-gap", cause };
     if (g.advice.trim() === "") return { reason: "empty", cause: "empty text" };
     if ((g.line !== null || g.quote !== null) && (g.line === null || g.quote === null || !cites(g.line, g.quote))) return citation(g.line, g.quote);
-    return textFault(g.advice);
+    return textFault(g.advice) ?? praiseFault(g.advice, g.line);
   };
   const gaps = keep(answer.gaps, "gap", PACK_COUNTS.gapsMax, (g) => {
     const fault = gapFault(g);
