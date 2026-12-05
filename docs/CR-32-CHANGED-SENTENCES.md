@@ -69,3 +69,9 @@ Not a sentence a person reads: the pack route's server log line now adds the AI 
 |---|---|
 | Dropped reason "wrong form of address" (new) | the reviewer's words |
 
+## 6. CR-38 (2026-12-05)
+
+| Sentence | Status |
+|---|---|
+| Dropped reason "praise the CV line does not show" (new) | the reviewer's words |
+

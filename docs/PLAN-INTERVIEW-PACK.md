@@ -68,7 +68,7 @@ Not offered for a typed list of skills (there are no CV lines). With a saved pro
 
 What is shown says how many items were dropped and why, in plain words. Fewer than the lowest count is shown as it is, with that line. Nothing passed: no pack, and a line saying so. No automatic second call.
 
-CR-33 added P9 and P10 and changed P2 (section 13). CR-34 narrowed P3 and added P11 (section 14).
+CR-33 added P9 and P10 and changed P2 (section 13). CR-34 narrowed P3 and added P11 (section 14). CR-38 added P12 (section 17).
 
 **Stated limits:** P4 is weak in German; a tool outside our skill list is caught only by P4; no code check can prove that a gap's advice does not suggest the person has the missing thing, or that an outline is not stretched beyond its line. The person reads each point beside its CV line, and the eval counts these by hand.
 
@@ -117,6 +117,7 @@ Estimates (about 4 characters a token), not measured. Measured for comparison: a
   4. Biggest call: 7,000 tokens or less. Answers cut short: 0. "Busy": 0.
   5. 6 of 8 calls or more give at least 8 accepted questions and 3 accepted "why me" points.
   6. The pack is in the ad's language: 8 of 8.
+  - Since CR-38 there are also lines 7 and 8 (section 17).
 
 ## 10. For the reviewer to decide
 
@@ -231,4 +232,48 @@ Tokens of the eight calls, in and out (added in CR-36 for docs/BUSINESS-CASE.md,
 Pull request #11 (CR-31 to CR-35, 15 commits) was merged by the reviewer on 2026-12-05 after all 6 checks passed: merge commit 96e1fc145dcda61909351e27cc6c9bf2b48ddd5f.
 
 **Live check by the reviewer,** about 11:50 Berlin time, in the owner's Chrome, https://career-copilot-theta-seven.vercel.app: /plans lists "Interview pack" under Free and the €9 Complete bundle. In /demo, the Dashboard Specialist ad shows "In short" with "1 of 2 must-haves met" and "See full report". "Show the prepared interview pack" opens the pack, with "No answer outline: ..." under the Power BI question, "What is missing, and how to talk about it" and "Download as a text file"; "Complete bundle for this ad: €9" is there. **Passed.** The reviewer approved CR-35's case study text.
+
+## 17. Version 2: outlines instead of copies, no promises, no praise (2026-12-05, CR-38, no AI call)
+
+Branch cr-38-pack-v2. **Not to be merged unless the new run passes every line; until then the pin 18d01ea51c stays live.**
+
+**The instruction text** (lib/ai/writePack.ts, 4,486 characters, new pin 0dfe9f9f7a; full c636b5ff13, vocabulary e96370fe4c), from the quality notes of section 15:
+1. A point is advice on what to say: what the person did on that line and how it answers the question. It must not just repeat the line, and it adds no fact the line does not hold. General questions are to be ones a line fits.
+2. A point cites the line it draws on. If no line fits a question, the question gets no point; never a weak line.
+3. Gap advice says plainly what the CV does not show and may name a related line. A plan to learn is conditional (sentences given in English and in German for du and Sie). No promise, no time such as "soon", no hint that the person has it.
+4. "Why me" says what the line shows; no praise or trait word.
+5. Language, du or Sie, counts and the JSON shape are unchanged, as are the settings of the call. The made-up example's point and advice follow the new rules.
+
+**Check P12, "praise the CV line does not show"** (lib/engine/packPraise.ts): an answer point, a gap's advice or a "why me" with a praise or trait word is dropped, unless the word stands on the CV line it cites or in the ad's words. The fixed list is the words of the CR-38 prompt in English and German, each with its own forms (strong, stronger, strongly; zuverlässig, zuverlässige); another word of the same root is another word (reliable does not allow reliability). Questions are not looked at.
+
+**Two new pass lines, fixed now, before any run** (lines 1 to 6 of section 9 unchanged):
+7. Accepted answer points that only repeat their CV line: at most 1 in 4. A point is a repeat if, ignoring case, punctuation and a leading "You", "Du" or "Sie", every word of it is on its cited line. The script counts it over all accepted answer points of the run ("why me" items are not answer points) and the review sheet marks each one.
+8. Accepted items with an unconditional promise to learn or get something, or a time such as "soon": 0. The reviewer reads it.
+
+**Replay on the saved answers of both runs** (local, no AI; "before" is the checks without P12). Run 1 answers name no requirement, and two of its calls saved nothing.
+
+| Case | Run 1: P12 drops | Run 2: P12 drops | Run 2, line 7 baseline: repeats of accepted points |
+|---|---|---|---|
+| en-stock | none | none | 0 of 7 |
+| en-support | none | none | 0 of 7 |
+| en-events | none | none | 5 of 5 |
+| de-einkauf | none | none | 7 of 7 |
+| de-pflege | no answer saved | none | 6 of 6 |
+| de-marketing | no answer saved | none | 0 of 6 |
+| en-planted | none | none | 0 of 8 |
+| en-thin | none | 2 "why me" (reliability, motivation), leaving 1 | 6 of 7 |
+| **Total** | **none** | **2 items** | **24 of 53 (bar: at most 1 in 4, so run 2 would fail line 7)** |
+
+Run 1, line 7 on what it accepted: 4 of 16, all four in en-planted. Line 5 on run 2 stays 6 of 8 with P12.
+
+**What this does not settle.**
+- Line 7 counts only whole repeats: a point with one word that is not on the line passes it, even if it says no more than the line. The reviewer still reads the points.
+- P7 is unchanged: a question whose requirement is not missing and that comes without a point is dropped. If the model now leaves points out where no line fits, those questions go, and line 5 gets harder.
+- P12 knows its list only ("dedicated", "enthusiastic", "engagiert" pass).
+- The quality note about advice to practise on real customer data (section 15, note 5) has no rule of its own.
+- **The demo:** its prepared packs of 2026-12-05 are checked again when shown, so once this branch is merged the first ad loses two of its three "why me" items ("strong", "attention to detail") and says so, until the owner runs demo:pack again (a later round).
+
+**Size of a call (estimates).** The eval's eight cases: 1,640 to 1,774 tokens in; with the output limit of 3,500, at most about 5,300, under the 7,000 of line 4. With every cap full (section 6) the longer instruction gives about 7,600, above 7,000; section 6 already had about 7,250.
+
+**The eval command, typed by the owner on this branch, after the reviewer has read the instruction text** (8 calls, about 9 minutes, about 37,000 tokens with answers, at most about 42,000): `AI_ENABLED=true PACK_EVAL_GO=yes EXPECT_REQUEST_HASH=0dfe9f9f7a EXPECT_INSTRUCTIONS_LEN=4486 npm run eval:pack`. A stopped run is not repeated by hand. If the run fails any line, nothing is merged.
 
