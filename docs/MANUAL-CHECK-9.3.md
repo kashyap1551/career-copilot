@@ -199,3 +199,14 @@ Date: 2026-12-04  Who: the reviewer (A, B, C, F, G) and the owner (D, E), in the
 | F2 (private, Incognito window) | passed: the cookie table is empty |
 
 Every step of this check is now done.
+
+### The live site after the merge of PR #9
+
+2026-12-05, about 06:38 Berlin time, run by the reviewer in the owner's Chrome on https://career-copilot-theta-seven.vercel.app, after PR #9 (CR-26 to CR-28) was merged (8e5a831). This is a look at the CV step only, not a run of the steps above.
+
+| What was looked at | What was seen |
+|---|---|
+| The CV step | no "use a made-up CV for now" notice. It shows the file chooser, the notice for "Send for reading" and the tick "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it." |
+| Sending | no CV was sent and no AI call was made |
+
+Passed.
