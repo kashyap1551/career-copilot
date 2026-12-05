@@ -7,6 +7,8 @@ import ReportShell from "./ReportShell";
 import { PackButton, PackNotice, PackOffer, PackPanel, PackProvider } from "./PackView";
 import { packInputFor } from "@/lib/cv/packFor";
 import ShortNotice from "./ShortNotice";
+import { LinkedInPeople } from "./LinkedIn";
+import { LINK_APPLICATIONS } from "@/lib/shell/boardWording";
 import { AD_SHORT, LINK_PLANS } from "@/lib/shell/launchWording";
 import ProgressStrip from "./ProgressStrip";
 import { currentStep } from "./shell";
@@ -367,6 +369,7 @@ export default function Home() {
             report={report.view}
             source={report.kind}
             resetOn={result}
+            people={<LinkedInPeople company={result.job.company} />}
             notice={<PackNotice />}
             main={<PackButton place="summary" />}
             panel={<PackPanel />}
@@ -500,6 +503,9 @@ export default function Home() {
         </Link>{" "}
         <Link href="/plans" prefetch={false} className="link ml-3 inline-block py-2">
           {LINK_PLANS}
+        </Link>{" "}
+        <Link href="/applications" prefetch={false} className="link ml-3 inline-block py-2">
+          {LINK_APPLICATIONS}
         </Link>
       </footer>
       </div>

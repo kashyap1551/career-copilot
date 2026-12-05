@@ -146,7 +146,7 @@ test("D1 to D6: the access code and delete everything", async ({ page, api, guar
   expect(api.calls).toHaveLength(1);
 
   await deleteAll(page).click(); // D3
-  await expect(page.getByText("Delete the saved profile and everything else saved on this device?")).toBeVisible();
+  await expect(page.getByText("Delete the saved profile, the saved ads, the applications board and everything else saved on this device?")).toBeVisible();
   await yesDelete(page).click();
   await expect(page.getByText(DELETE_ALL_DONE)).toBeVisible();
   await expect(tick(page)).not.toBeChecked();

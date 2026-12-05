@@ -37,10 +37,13 @@ export function citeText(lines: number[], source: "cv" | "list"): string | null 
 
 // ---- C: the bundle button. It sells nothing. -------------------------------------------------------------------------------------------------
 
+// CR-36 E: two more planned items of the bundle, the reviewer's words. Neither is built.
+const PLAN_HIRING_MANAGER = "Hiring manager finder: likely hiring managers at the company, and a work email where a data provider has one";
+const PLAN_WORKFLOW = "Application workflow: reminders, and follow-up emails drafted for you to send";
+
 export const BUNDLE_BUTTON = "Complete bundle for this ad: €9";
-// The owner's words (CR-31 C).
-export const BUNDLE_NOTE =
-  "Not available yet. A planned paid bundle: a CV tailored to this ad, a cover letter in English or German, a short brief on the company, and a mock interview. Career Co-pilot is a portfolio project: nothing is sold and no payment is taken.";
+// The owner's words (CR-31 C), with the two items of CR-36 after the four.
+export const BUNDLE_NOTE = `Not available yet. A planned paid bundle: a CV tailored to this ad, a cover letter in English or German, a short brief on the company, and a mock interview. ${PLAN_HIRING_MANAGER}. ${PLAN_WORKFLOW}. Career Co-pilot is a portfolio project: nothing is sold and no payment is taken.`;
 export const BUNDLE_LINK = "See the plans";
 
 // ---- D: the plans page -----------------------------------------------------------------------------------------------------------------------
@@ -58,6 +61,6 @@ export const PLAN_FREE_ITEMS = [
 ];
 export const PLAN_BUNDLE = "Complete bundle";
 export const PLAN_BUNDLE_PRICE = "€9 per ad (planned)";
-export const PLAN_BUNDLE_ITEMS = ["A CV tailored to the ad", "A cover letter in English or German", "A short brief on the company", "A mock interview"];
+export const PLAN_BUNDLE_ITEMS = ["A CV tailored to the ad", "A cover letter in English or German", "A short brief on the company", "A mock interview", PLAN_HIRING_MANAGER, PLAN_WORKFLOW];
 // The footer link of the first screen.
 export const LINK_PLANS = "Plans";

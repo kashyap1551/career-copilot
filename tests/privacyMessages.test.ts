@@ -31,6 +31,7 @@ import * as messages from "@/lib/privacy/messages";
 //
 //  CR-32 (approved by the reviewer, docs/PLAN-INTERVIEW-PACK.md): CV_TICK is new words, CLAIM_C3B, CLAIM_C15 and CLAIM_C16 also name the interview pack,
 //  and CLAIM_C19 and PACK_TICK_NEEDED are added: 43.
+//  CR-36 (the applications board and the LinkedIn link; DRAFT for the reviewer): CLAIM_C20 and CLAIM_C21 are added: 45.
 //  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
 //  CR-14: two facts are open again (U3b, U4c), so the plural sentence approved before CR-13 is back, word for word.
 //  CR-16: no fact is open (U3b and U4c are confirmed, observed), so PRIVACY_DESCRIPTION no longer ends with "and what is not confirmed yet" (DRAFT
@@ -101,13 +102,16 @@ const PINNED: Record<string, string> = {
   CLAIM_C19:
     "'Make my interview pack' sends the ad's title and company, up to 12 requirement lines of the ad with what the fit report found for each, and up to 30 lines of your CV, each with its line number, to our server and on to an AI service (Groq), which writes likely interview questions and answer outlines. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: nothing is sent if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The ad's words are not cleaned: an email address or phone number in them is sent as it is. Our server code keeps nothing from it: no cache, no file, no database. The pack is shown on the screen and is not saved; a file you download is made in your browser. It is sent once: nothing is sent again by itself.",
   PACK_TICK_NEEDED: "Tick the box before you make the interview pack.",
+  // CR-36, DRAFT for the reviewer: the applications board (the reviewer's words) and the LinkedIn link.
+  CLAIM_C20: "The applications board keeps statuses, dates and notes in this browser only; nothing on it is sent.",
+  CLAIM_C21: "A 'People at … on LinkedIn' link opens LinkedIn's people search in a new tab, only when you click it; LinkedIn sees the company name and, as with any visit to its site, what your browser sends with it.",
 };
 
 const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certified", "guarantee", "legally", "secure", "consent"];
 
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
-    expect(Object.keys(PINNED).length).toBe(43); // CR-32: CLAIM_C19 and PACK_TICK_NEEDED
+    expect(Object.keys(PINNED).length).toBe(45); // CR-32: CLAIM_C19 and PACK_TICK_NEEDED; CR-36: CLAIM_C20 and CLAIM_C21
     const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());

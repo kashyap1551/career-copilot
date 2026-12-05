@@ -103,6 +103,26 @@
     "26-pack-busy": {
       "serious": 0,
       "critical": 0
+    },
+    "30-report-linkedin": {
+      "serious": 0,
+      "critical": 0
+    },
+    "31-board": {
+      "serious": 0,
+      "critical": 0
+    },
+    "32-board-delete-question": {
+      "serious": 0,
+      "critical": 0
+    },
+    "33-board-empty": {
+      "serious": 0,
+      "critical": 0
+    },
+    "34-demo-board": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -207,6 +227,26 @@
       "critical": 0
     },
     "26-pack-busy": {
+      "serious": 0,
+      "critical": 0
+    },
+    "30-report-linkedin": {
+      "serious": 0,
+      "critical": 0
+    },
+    "31-board": {
+      "serious": 0,
+      "critical": 0
+    },
+    "32-board-delete-question": {
+      "serious": 0,
+      "critical": 0
+    },
+    "33-board-empty": {
+      "serious": 0,
+      "critical": 0
+    },
+    "34-demo-board": {
       "serious": 0,
       "critical": 0
     }

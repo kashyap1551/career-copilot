@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { skills } from "@/fixtures/skills";
 import { buildProfile, type ConfirmState } from "@/lib/cv/profile";
@@ -9,7 +10,9 @@ import { openJob } from "@/lib/saved/openJob";
 import { loadJob } from "@/lib/saved/saved";
 import type { SavedReading } from "@/lib/saved/types";
 import { openView } from "@/lib/saved/ui";
+import { LINK_APPLICATIONS } from "@/lib/shell/boardWording";
 import ConfirmBox from "../ConfirmBox";
+import { LinkedInOff } from "../LinkedIn";
 import { reportNote } from "../reportText";
 import ReportShell from "../ReportShell";
 import ReportView from "../ReportView";
@@ -129,6 +132,11 @@ export default function DemoPage() {
       {/* CR-32: the sentence names the interview packs once the file holds one, and not before. */}
       <p className={quiet}>{PREPARED_PACKS && PREPARED_PACKS.ads.length > 0 ? DEMO_PREPARED_WITH_PACKS : DEMO_PREPARED}</p>
       <p className="callout">{DEMO_TRY}</p>
+      <p>
+        <Link href="/demo/applications" prefetch={false} className="link inline-block py-2">
+          {LINK_APPLICATIONS}
+        </Link>
+      </p>
 
       <section className="stack">
         <h2 className="section-title">The invented CV</h2>
@@ -151,7 +159,7 @@ export default function DemoPage() {
       {/* CR-31: first the short report of the opened ad; the full report and its prepared bullets are drawn when they are asked for. */}
       {shown && report && (
         <DemoPackProvider job={shown.job} title={shownTitle} input={packInputFor(shown.job.title, shown.job.company, report.picks, built)}>
-          <ReportShell title={shownTitle} report={report} source="cv" resetOn={shown} main={<DemoPackButton />} panel={<DemoPackPanel />}>
+          <ReportShell title={shownTitle} report={report} source="cv" resetOn={shown} people={<LinkedInOff company={shown.job.company} />} main={<DemoPackButton />} panel={<DemoPackPanel />}>
             <ReportView title={shownTitle} report={report} note={reportNote("cv")} notCounted={shown.notCounted ?? []} />
 
             {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}

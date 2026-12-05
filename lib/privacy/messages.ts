@@ -11,6 +11,8 @@
 // APPROVED by the owner on 2026-12-05 (CR-18): the changed words of CLAIM_C13 (the cited line), and PRIVACY_DESCRIPTION (CR-17). WORDING_APPROVED_ON covers
 // everything approved up to that day.
 // APPROVED by the owner on 2026-12-05 too (CR-21): the new words of CV_TICK (shown only outside /privacy; WORDING_APPROVED_ON stays 2026-12-05).
+// CR-36: CLAIM_C20 and CLAIM_C21 are DRAFT, not yet approved. WORDING_APPROVED_ON therefore still names the older approval and does not cover them; it
+// is set when they are approved.
 //
 // Every sentence is a claim about OUR code and is tied to a place in the code and to a test (PLAN-9.3 section 2). What the AI service and the hosting
 // service do comes only from lib/privacy/facts.ts, never from here. The claims C11 and C12 are not here.
@@ -57,6 +59,11 @@ export const CLAIM_C3B =
 // C4. Code: lib/saved/types.ts (SavedProfile, SavedJob), lib/saved/profile.ts, lib/cv/profile.ts (ConfirmState), lib/saved/idbStore.ts. Tests: I1b, S1b.
 export const CLAIM_C4 =
   "A saved ad and a saved profile stay in this browser (IndexedDB). Saving sends nothing. A saved ad holds the whole ad text and the AI's reading of it. A saved profile holds the skills you confirmed, with the CV line each one was found on (word for word; this includes skills that are not in our skill list yet, and a note of which ones the AI read from your wording rather than from a name written in the line), the skills you added by hand, the skills you are learning with the date you expect them, and the cities, languages, work modes, years of experience and start date you entered. It also holds the date you saved it. It does not hold your whole CV.";
+
+// C20 (CR-36; the reviewer's words; DRAFT until approved). Rendered on /privacy under HEADING_STORED. Code: lib/saved/applications.ts, lib/saved/saved.ts
+// (saveApplication: the status, date and note are a field of the saved ad's record), app/applications/LiveBoard.tsx (writes only from clicks),
+// app/ApplicationsBoard.tsx (the CSV file is made in the browser). Tests: board BD2, BD13; privacyInventory I1b, I11; e2e/applications.
+export const CLAIM_C20 = "The applications board keeps statuses, dates and notes in this browser only; nothing on it is sent.";
 
 // C5. Code: app/accessFetch.ts:13, :23, :28, :63-79, :102-109. Tests: accessFetch.test.ts, accessGuards P7, I5.
 export const CLAIM_C5 =
@@ -107,6 +114,12 @@ export const CLAIM_C13 =
 // browser). Tests: packInput PI8 to PI10, packRoute RP1 and RP5, packAi PA5, packPage, privacyInventory I1, I4, I8.
 export const CLAIM_C19 =
   "'Make my interview pack' sends the ad's title and company, up to 12 requirement lines of the ad with what the fit report found for each, and up to 30 lines of your CV, each with its line number, to our server and on to an AI service (Groq), which writes likely interview questions and answer outlines. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: nothing is sent if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The ad's words are not cleaned: an email address or phone number in them is sent as it is. Our server code keeps nothing from it: no cache, no file, no database. The pack is shown on the screen and is not saved; a file you download is made in your browser. It is sent once: nothing is sent again by itself.";
+
+// C21 (CR-36; DRAFT until approved): the LinkedIn link, the one thing on the report and the board that leaves the browser, and only on a click. Code:
+// app/LinkedIn.tsx (a plain anchor, new tab, noopener noreferrer; off in the demo), lib/shell/linkedin.ts (the company name is the only thing put in
+// the address). Tests: linkedin LI1 to LI4; privacyInventory I3; e2e/applications.
+export const CLAIM_C21 =
+  "A 'People at … on LinkedIn' link opens LinkedIn's people search in a new tab, only when you click it; LinkedIn sees the company name and, as with any visit to its site, what your browser sends with it.";
 
 // ---- the headings of the /privacy page, in the order of section 6 --------------------------------------------------------------------------
 

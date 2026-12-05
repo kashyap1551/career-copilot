@@ -81,6 +81,12 @@ import { MemoryStore } from "@/lib/saved/store";
 //       (iii) the 11 lines above are the only calls and definitions; and in app/SavedControls.tsx each call sits inside its own click handler:
 //            saveProfile in onSave, saveJob in onSaveAd, deleteProfile in onDeleteProfile, deleteJob in onDeleteAd, deleteAll in onDeleteAll.
 //
+//  CR-36 (the applications board and the LinkedIn link, hand-worked BEFORE the files existed): I3 ONE external address, in lib/shell/linkedin.ts (LinkedIn's
+//       people search), and ONE `href={` in app/, in app/LinkedIn.tsx (a plain anchor the person must click; no request before it). New links:
+//       "/applications" in app/TopBar.tsx and app/page.tsx, "/" in app/applications/page.tsx, "/demo/applications" in app/demo/page.tsx and "/demo" in
+//       app/demo/applications/page.tsx. I11 a sixth write function, saveApplication: its definition in lib/saved/saved.ts and one call in
+//       app/applications/LiveBoard.tsx (onSaveRow); deleteJob gains one call there (onDeleteAd). 11 lines + 3 = 14.
+//
 //  CR-32 (the interview pack, approved plan docs/PLAN-INTERVIEW-PACK.md): I1 a fifth route, app/api/pack/route.ts. I2 one more `postJson(` line, in
 //       app/pack.ts; no effect there or in app/PackView.tsx and app/PackBody.tsx. I3 the bare word `fetch` on 2 code lines of app/pack.ts (as in
 //       app/bullets.ts); the notice link at the pack button: app/PackView.tsx "/privacy" once. I4 a ninth console line, app/api/pack/route.ts. I8 no cache.
@@ -157,9 +163,12 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(code.length).toBeGreaterThan(1000); // the scope really was read
     const zero = [
       /fetch\(/, /globalThis\.fetch/, /window\.fetch/, /new Request\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/,
-      /<form/, /<img/, /<iframe/, /next\/script/, /next\/image/, /https?:\/\//,
+      /<form/, /<img/, /<iframe/, /next\/script/, /next\/image/,
     ];
     for (const re of zero) expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
+    const outside = matching(code, /https?:\/\//); // CR-36: LinkedIn's people search, and nothing else
+    expect(perFile(outside), where(outside).join("\n")).toEqual({ "lib/shell/linkedin.ts": 1 });
+    expect(outside[0].text).toContain('"https://www.linkedin.com/search/results/people/?keywords="');
     const scripts = matching(code, /<script/); // ST-8b: the theme script of the page head, and nothing else
     expect(perFile(scripts), where(scripts).join("\n")).toEqual({ "app/layout.tsx": 1 });
 
@@ -169,7 +178,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(perFile(doFetch), where(doFetch).join("\n")).toEqual({ "app/accessFetch.ts": 1 });
 
     const appCode = codeLines(walk("app").filter(isSource));
-    expect(where(matching(appCode, /href=\{/))).toEqual([]);
+    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/LinkedIn.tsx": 1 }); // CR-36
     const hrefs: Record<string, string[]> = {};
     for (const l of appCode) for (const m of l.text.matchAll(/href="([^"]*)"/g)) (hrefs[l.file] ??= []).push(m[1]);
     for (const k of Object.keys(hrefs)) hrefs[k].sort();
@@ -179,12 +188,15 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/CvBox.tsx": ["/privacy"],
       "app/CheckBox.tsx": ["/privacy"], // EC-4b: the notice link at the check button
       "app/BulletsView.tsx": ["/privacy"], // CR-12: the notice link at the bullets button
-      "app/page.tsx": ["/plans", "/privacy", "/privacy"], // CR-31: the footer link to the plans
+      "app/page.tsx": ["/applications", "/plans", "/privacy", "/privacy"], // CR-31: the footer link to the plans; CR-36: to the board
       "app/privacy/page.tsx": ["/", "/demo"],
       "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
       "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
       "app/PackView.tsx": ["/privacy"], // CR-32: the notice link at the interview pack button
-      "app/TopBar.tsx": ["/demo", "/privacy"], // ST-8
+      "app/TopBar.tsx": ["/applications", "/demo", "/privacy"], // ST-8; CR-36: the board
+      "app/applications/page.tsx": ["/"], // CR-36: back to the app
+      "app/demo/page.tsx": ["/demo/applications"], // CR-36: the demo's board
+      "app/demo/applications/page.tsx": ["/demo"],
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
     });
 
@@ -322,7 +334,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
   });
 
   it("I11: no save or delete function runs from an effect or while rendering; each is called only from its own click handler", () => {
-    const FIVE = ["saveProfile", "saveJob", "deleteProfile", "deleteJob", "deleteAll"];
+    const FIVE = ["saveProfile", "saveJob", "deleteProfile", "deleteJob", "deleteAll", "saveApplication"]; // six since CR-36
     const calls = (src: string, name: string) => src.split(`${name}(`).length - 1;
 
     // The body of every useEffect( ... ) in a file: from the first "{" after "useEffect(" to its matching "}".
@@ -366,11 +378,11 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
 
     // (iii)
     const found = codeLines(allSource()).filter((l) => FIVE.some((f) => l.text.includes(`${f}(`)));
-    expect(perFile(found), where(found).join("\n")).toEqual({ "app/SavedControls.tsx": 5, "lib/demo/start.ts": 1, "lib/saved/saved.ts": 5 });
+    expect(perFile(found), where(found).join("\n")).toEqual({ "app/SavedControls.tsx": 5, "app/applications/LiveBoard.tsx": 2, "lib/demo/start.ts": 1, "lib/saved/saved.ts": 6 });
     expect(found.filter((l) => l.file === "lib/demo/start.ts").map((l) => l.text.includes("saveJob("))).toEqual([true]);
-    const HANDLER: Record<string, string> = { saveProfile: "onSave", saveJob: "onSaveAd", deleteProfile: "onDeleteProfile", deleteJob: "onDeleteAd", deleteAll: "onDeleteAll" };
-    const lines = read("app/SavedControls.tsx").split("\n");
-    for (const l of found.filter((x) => x.file === "app/SavedControls.tsx")) {
+    const HANDLER: Record<string, string> = { saveProfile: "onSave", saveJob: "onSaveAd", deleteProfile: "onDeleteProfile", deleteJob: "onDeleteAd", deleteAll: "onDeleteAll", saveApplication: "onSaveRow" };
+    for (const l of found.filter((x) => x.file === "app/SavedControls.tsx" || x.file === "app/applications/LiveBoard.tsx")) {
+      const lines = read(l.file).split("\n");
       const name = FIVE.find((f) => l.text.includes(`${f}(`)) as string;
       let enclosing = "";
       for (let i = l.no - 1; i >= 0; i--) {
@@ -380,7 +392,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
           break;
         }
       }
-      expect(enclosing, `${name}( at app/SavedControls.tsx:${l.no} is inside ${enclosing}`).toBe(HANDLER[name]);
+      expect(enclosing, `${name}( at ${l.file}:${l.no} is inside ${enclosing}`).toBe(HANDLER[name]);
     }
   });
 });

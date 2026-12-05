@@ -10,6 +10,7 @@ import { forgetTheme } from "./theme";
 import { DELETE_ALL_DONE, TAB_ONLY_CONFIRM, TAB_ONLY_DONE, deleteAllMode, deleteAllShows, isDeleteAllDone } from "./deleteAll";
 import { THEME_REMOVED_TOO } from "@/lib/shell/wording";
 import { deleteStatus, SAVE_NOTICE, saveStatus } from "@/lib/saved/messages";
+import { DELETE_AD_CANCEL, DELETE_AD_QUESTION, DELETE_AD_YES } from "@/lib/shell/boardWording";
 import { SAVE_SHORT } from "@/lib/shell/launchWording";
 import ShortNotice from "./ShortNotice";
 import { summarizeProfile } from "@/lib/saved/profile";
@@ -245,7 +246,7 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
       {confirming ? (
         <>
           <span>
-            {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile and everything else saved on this device?</span>} {THEME_REMOVED_TOO}
+            {tabOnly ? <span>{TAB_ONLY_CONFIRM}</span> : <span>Delete the saved profile, the saved ads, the applications board and everything else saved on this device?</span>} {THEME_REMOVED_TOO}
           </span>
           <button className={danger} onClick={onDeleteAll}>
             Yes, delete everything
@@ -338,6 +339,7 @@ export function SavedAdsList({
   readOnly?: boolean; // the demo list (step 9.1): no Delete button
 }) {
   const { state, setAdStatus, setAds } = saved;
+  const [asking, setAsking] = useState<string | null>(null); // CR-36: the ad whose "Delete" was pressed
   const adList = state.phase === "ready" ? state.ads.list : NO_ADS.list;
   const stamps = state.phase === "ready" && state.ctx ? state.ctx.stamps : null;
   // Step 1 depends on the ads and the stamps only; step 2 also on the profile in use (so the rows follow the confirm screen).
@@ -349,8 +351,9 @@ export function SavedAdsList({
   const notice = listNotice(ads.corrupted, ads.newer);
   if (view.rows.length === 0 && notice === null) return null;
 
-  // Click handler: delete ONE saved ad; the list is updated from the result.
+  // Click handler (after the question, CR-36): delete ONE saved ad; the list is updated from the result.
   async function onDeleteAd(id: string) {
+    setAsking(null);
     const result = await deleteJob(ctx, id);
     setAdStatus(deleteStatus(result, "ad"));
     if (result.ok) setAds({ ...ads, list: ads.list.filter((j) => j.id !== id) });
@@ -387,10 +390,21 @@ export function SavedAdsList({
             <button className={button} onClick={() => onOpen(r.id)}>
               Open
             </button>
-            {!readOnly && (
-              <button className={button} onClick={() => onDeleteAd(r.id)}>
+            {!readOnly && asking !== r.id && (
+              <button className={button} onClick={() => setAsking(r.id)}>
                 Delete
               </button>
+            )}
+            {!readOnly && asking === r.id && (
+              <div className="small flex w-full flex-wrap items-center gap-x-4 gap-y-1">
+                <span>{DELETE_AD_QUESTION}</span>
+                <button className={danger} onClick={() => onDeleteAd(r.id)}>
+                  {DELETE_AD_YES}
+                </button>
+                <button className="btn-text" onClick={() => setAsking(null)}>
+                  {DELETE_AD_CANCEL}
+                </button>
+              </div>
             )}
           </li>
         ))}

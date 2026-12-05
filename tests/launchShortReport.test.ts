@@ -60,7 +60,7 @@ describe("CR-31 the bundle button sells nothing", () => {
   it("BO2: open: the owner's words and the one link to the plans, no form, no field, no dialog", () => {
     const html = body(true);
     expect(text(html)).toContain(
-      "Not available yet. A planned paid bundle: a CV tailored to this ad, a cover letter in English or German, a short brief on the company, and a mock interview. Career Co-pilot is a portfolio project: nothing is sold and no payment is taken.",
+      "Not available yet. A planned paid bundle: a CV tailored to this ad, a cover letter in English or German, a short brief on the company, and a mock interview. Hiring manager finder: likely hiring managers at the company, and a work email where a data provider has one. Application workflow: reminders, and follow-up emails drafted for you to send. Career Co-pilot is a portfolio project: nothing is sold and no payment is taken.",
     );
     expect([...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([["/plans", "See the plans"]]);
     expect(html).not.toMatch(/<form|<input|<dialog|<textarea|<select/);
