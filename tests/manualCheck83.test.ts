@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { bulletEvalCvFixtures, bulletEvalJobs } from "@/fixtures/bullet-eval";
 import * as access from "@/lib/ai/accessMessages";
 import { toReadError } from "@/lib/ai/errors";
+import { numberLines } from "@/lib/cv/numberLines";
+import { removeContactDetails } from "@/lib/cv/redact";
 import { chooseBulletPairs, MAX_PAIRS } from "@/lib/engine/bulletPairs";
 import { evalCvs, profileFromKey } from "@/lib/engine/evalBulletsProfile";
 import * as privacy from "@/lib/privacy/messages";
@@ -171,8 +173,15 @@ describe("M5: the material the doc carries", () => {
   const job = bulletEvalJobs.find((j) => j.id === "kestrel-product-owner")!;
   const GUARD_WORDS = /\b(ready|tailored|improve|boost|optimi[sz]e)\b/i;
 
-  it("M5a: the CV block is the invented CV of fixtures/bullet-eval, word for word", () => {
-    expect(fencedAfter("CV text:").trimEnd()).toBe(fixture.text.trimEnd());
+  // CR-24 (the owner's OK in chat, 2026-12-05): the fixture's contact line (line 2) now holds the reserved fakes; the doc is the record of the run of 2026-12-04 and
+  // keeps the line as it was pasted that day. Every other line is word for word, and the page removes either contact line.
+  it("M5a: the CV block is the invented CV of fixtures/bullet-eval, word for word but for the contact line, which the page removes", () => {
+    const block = fencedAfter("CV text:").trimEnd();
+    const own = fixture.text.trimEnd();
+    const rest = (t: string) => t.split("\n").filter((_, i) => i !== 1);
+    expect(own.split("\n")[1]).toBe("jane.sample@example.com | +49 30 0000000");
+    expect(rest(block)).toEqual(rest(own));
+    expect(numberLines(removeContactDetails(block))).toEqual(numberLines(removeContactDetails(own)));
   });
 
   it("M5b: AD A has 10 to 16 lines, and every requirement sentence of kestrel-product-owner stands in it word for word, as a line of its own", () => {

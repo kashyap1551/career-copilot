@@ -1,4 +1,25 @@
-## START HERE (next chat, written 2026-12-05, after CR-23)
+## START HERE (next chat, written 2026-12-05, after CR-25)
+
+- **README and case study: APPROVED** by the owner (in chat, 2026-12-05), with two small fixes by the reviewer: the fit report picture is back in README.md, and the case study says "against a target of 94". Their DRAFT markers are gone. Where the CR-24 block below differs, this one wins.
+- **Branch:** cr-24-polish, pushed, NOT merged. Merging needs the owner's go. Main: e21de8b.
+- **CR-25 (docs only, no AI call):** no code, test, pin or user-facing sentence in the app changed.
+- **Gates (2026-12-05):** npm run verify green (224 test files, 3,174 passed, 2 skipped; lint 0 errors, the 3 old warnings). npm run e2e not run: no test reads README.md, and no code changed.
+- **DRAFT, waiting for the owner:** `BULLET_CUT_START_REASON`.
+- **Left:** F1 and F2 on the live site; a new access code and the "use a made-up CV for now" notice before real CVs; `BULLET_CUT_START_REASON`.
+
+## Before CR-25 (written 2026-12-05, after CR-24)
+
+- **Main:** e21de8b, the merge of PR #7 (CR-22 and CR-23), merged by the reviewer on the owner's go at about 03:55 Berlin time. Where lines below call that branch not merged, this block wins.
+- **Live check (reviewer, about 04:08 Berlin time, the owner's Chrome, /demo): passed.** The intro shows the approved `DEMO_PREPARED` words. The Insight Analyst ad's "CV bullets for this ad" shows the label "Prepared in advance by AI from this invented CV, and checked by code. No AI is used here.", three bullets, "Wrote SQL queries" (from your CV line 3, with the full line), "Built monthly dashboards in Tableau" (line 4) and "Kept the weekly sales sheet in Excel" (line 5), and "Copy bullets as text" (also in docs/PLAN-8.3.md).
+- **Branch:** cr-24-polish, from main, pushed, NOT merged. Merging needs the owner's go.
+- **CR-24 (no AI call):** open product points 4 and 3 of CR-12 are closed (docs/PLAN-8.3.md, amendment CR-24): 8.3's four invented CVs hold the reserved fake contact details; bullets from a skill outside the skill list are kept, held by stand-in tests, and stay unmeasured on a real run.
+- **Gates (2026-12-05):** npm run verify green (224 test files, 3,174 passed, 2 skipped; lint 0 errors, the 3 old warnings); npm run e2e green (186 passed, and 8 on the demo-bullets fixture build; no stored word changed). No pin moved; the bullets eval's full fingerprint is d8ccc171c6 as in the counted run.
+- **DRAFT, waiting for the owner:** README.md (now one screen, without the pictures), docs/CASE-STUDY.md (rewritten), `BULLET_CUT_START_REASON`. The changed sentences: docs/CR-24-CHANGED-SENTENCES.md.
+- **Still other made-up contact details, not touched:** the 4.2 CVs in fixtures/synthetic-cvs/ and some inline strings in older tests; records keep their words.
+- **Next:** the reviewer reads the changed sentences for the owner; then the owner's merge go.
+- **Left:** F1 and F2 on the live site; the "use a made-up CV for now" notice (and a new access code before real CVs); the unmeasured paths named in the case study.
+
+## Before CR-24 (written 2026-12-05, after CR-23)
 
 - **Main:** 3a05ab9. **Branch:** cr-22-demo-bullets, pushed, NOT merged. Merging needs the owner's go. Where the CR-22 block below differs, this one wins.
 - **The owner's run is recorded (2026-12-05):** 9 calls, 15 bullets accepted by the checks of that time (docs/PLAN-8.3.md, CR-23 block). The reviewer found 3 fragments by reading.

@@ -3,7 +3,7 @@ import type { CvKey } from "../../lib/engine/cvKey";
 // Made-up CV for the bullets eval (docs/PLAN-8.3.md amendment 0.30): every name, employer, number, email and phone is invented. Raw text, with the contact line as
 // written; the page removes the contact details and numbers the lines. Written without running any checker on it.
 export const text = `Morgan Imaginary, Quality Officer, Nowhereton
-morgan.imaginary@example.com | 0113 555 0187
+jane.sample@example.com | +49 30 0000000
 2017-2024 Quality Officer, Specimen Foods Ltd
 Carried out internal audits against ISO 9001 in 6 production areas each year
 Wrote and updated work instructions and kept the document register up to date
