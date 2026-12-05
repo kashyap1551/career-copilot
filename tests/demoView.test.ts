@@ -42,7 +42,7 @@ describe("the demo screens and what the source may contain (PLAN-9.1 sections 2.
     const m = await load<typeof MessagesModule>("@/lib/demo/messages");
     expect(m.DEMO_BANNER).toBe("Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere.");
     expect(m.DEMO_PREPARED).toBe(
-      "The AI readings in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI.",
+      "The AI readings and CV bullets in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI, and can write CV bullets from your CV.", // approved by the owner 2026-12-05 (CR-23)
     );
     expect(m.DEMO_ENTRY).toBe("Try a demo with invented data");
     expect(m.DEMO_ENTRY_HINT).toBe("No upload and no access code. About one minute.");
