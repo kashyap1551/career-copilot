@@ -759,7 +759,7 @@ From CR-9 (the dated timeline, the roadmap report and the analytics, brought in 
 - `lib/engine/explain.ts`: `explainTimelineEntry` (the "By <date> (...)" lines, until now only in the command-line report).
 - `lib/saved/messages.ts` (report): `REPORT_BUTTON_OPEN`, `REPORT_BUTTON_CLOSE`, `REPORT_TITLE`, `reportBasisLine`, `reportAskedLine`, `REPORT_FOOTNOTE`, `REPORT_COPY`, `REPORT_COPIED`, `REPORT_COPY_FAILED`, `REPORT_FAILED_LINE`.
 - `lib/saved/messages.ts` (analytics): `ANALYTICS_BUTTON_OPEN`, `ANALYTICS_BUTTON_CLOSE`, `ANALYTICS_TITLE`, `LEVELS_TITLE`, `LEVELS_NOTE`, `levelCountLine`, `NO_LEVEL_NAME`, `NO_LEVEL_NOTE`, `askedTitle`, `ON_PROFILE_NOTE`, `NOT_ON_PROFILE_NOTE`, `moreSkillsLine`, `yoursTitle`, `yoursNoneLine`, `ANALYTICS_FAILED_LINE`.
-- Note before the approval (the first half is fixed by CR-11, fix 3): the analytics level counts dropped "At best" (an "At best Strong" ad counts under "Strong"), while `LEVELS_NOTE` says these are the levels shown on the saved ads. The report, like the box, still counts an ad sentence read as several pieces piece by piece.
+- Note before the approval (the first half is fixed by CR-11, fix 3): the analytics level counts dropped "At best" (an "At best Strong" ad counts under "Strong"), while `LEVELS_NOTE` says these are the levels shown on the saved ads. The report, like the box, still counts an ad sentence read as several pieces piece by piece. (Since CR-21, 2026-12-05, both count it once: docs/PLAN-EC-11c.md.)
 
 Known limits of the check eval (EC-5):
 - The eval runs the route in this process, so it measures the model's time plus our code, not Vercel's network or time limit; one real click on the deployed site is timed later.
