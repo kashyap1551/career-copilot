@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { createContext, useContext, useId, useMemo, useState } from "react";
+import type { ViewAnswer } from "@/lib/cv/engineView";
 import type { BuiltProfile } from "@/lib/cv/profile";
 import { MAX_PAIRS } from "@/lib/engine/bulletPairs";
 import type { Job } from "@/lib/engine/types";
@@ -22,7 +23,7 @@ import {
   REPORT_COPY_FAILED,
 } from "@/lib/saved/messages";
 import AccessBox from "./AccessBox";
-import { bulletCandidatesSafe, bulletsAsText, createBulletsRunner, type BulletsOutcome, type BulletsPhase } from "./bullets";
+import { bulletCandidatesSafe, bulletsAsText, createBulletsRunner, pairsKey, shownPhase, type BulletsOutcome, type BulletsPhase, type HeldPhase } from "./bullets";
 import { copyReport, shownCopyStatus, type CopyRecord, type CopyStatus } from "./roadmapReport";
 
 // Step 8.3 (docs/PLAN-8.3.md v2, stage 4): the "CV bullets for this ad" block, drawn. The logic is in app/bullets.ts; every sentence comes from lib/saved/messages.ts or from
@@ -134,12 +135,19 @@ export function BulletsBody({
 
 const toPhase = (o: BulletsOutcome): BulletsPhase => (o.kind === "access" ? { kind: "idle" } : o);
 
+// CR-17: the AI check's answers that belong to the ad and profile on screen; the page provides them around the block (none: undefined).
+export const CheckAnswers = createContext<ViewAnswer[] | undefined>(undefined);
+
 // Mounted by the page (with a key that changes with the ad and the profile) whenever a profile is in use and an ad is on screen.
 export default function BulletsView({ job, built }: { job: Job; built: BuiltProfile | null }) {
-  const candidates = useMemo(() => bulletCandidatesSafe(job, built), [job, built]);
+  const answers = useContext(CheckAnswers);
+  const candidates = useMemo(() => bulletCandidatesSafe(job, built, answers), [job, built, answers]);
   const [runner] = useState(() => createBulletsRunner());
-  const [phase, setPhase] = useState<BulletsPhase>({ kind: "idle" });
+  const [held, setHeld] = useState<HeldPhase>({ key: "", phase: { kind: "idle" } });
   const [record, setRecord] = useState<CopyRecord | null>(null);
+  const key = candidates.kind === "pairs" ? pairsKey(candidates.pairs) : "";
+  // CR-17: bullets (or a message) of other pairs are dropped for good, so they never come back without a click (React's "adjust state while drawing").
+  if (held.key !== key && held.phase.kind !== "waiting" && held.phase.kind !== "idle") setHeld({ key, phase: { kind: "idle" } });
 
   if (candidates.kind === "failed") {
     return (
@@ -158,6 +166,7 @@ export default function BulletsView({ job, built }: { job: Job; built: BuiltProf
     );
   }
   const pairs = candidates.pairs;
+  const phase = shownPhase(held, key);
 
   const text = phase.kind === "shown" ? bulletsAsText(phase.bullets) : "";
 
@@ -165,9 +174,9 @@ export default function BulletsView({ job, built }: { job: Job; built: BuiltProf
   async function onPress() {
     const started = runner.press(pairs);
     if (started === null) return;
-    setPhase({ kind: "waiting" });
+    setHeld({ key, phase: { kind: "waiting" } });
     setRecord(null);
-    setPhase(toPhase(await started));
+    setHeld({ key, phase: toPhase(await started) });
   }
 
   // Click handler: the only place the clipboard is written. It never throws: copyReport answers "failed" for a refusal or a missing browser feature.
@@ -182,7 +191,7 @@ export default function BulletsView({ job, built }: { job: Job; built: BuiltProf
       copyStatus={shownCopyStatus(record, text)}
       onPress={onPress}
       onHide={() => {
-        setPhase({ kind: "idle" });
+        setHeld({ key, phase: { kind: "idle" } });
         setRecord(null);
       }}
       onCopy={onCopy}

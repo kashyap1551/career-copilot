@@ -8,11 +8,13 @@
 // An owner edit changes the constant and its pinned string in the test in ONE commit. Plain words; no legal claim of any kind. The word "consent" is
 // not used: the tick is an acknowledgement.
 // APPROVED by the owner on 2026-12-04 too (CR-13), as written in CR-12: CLAIM_C13 and BULLETS_TICK_NEEDED (new), CLAIM_C3B and CLAIM_C16 (changed).
+// APPROVED by the owner on 2026-12-05 (CR-18): the changed words of CLAIM_C13 (the cited line), and PRIVACY_DESCRIPTION (CR-17). WORDING_APPROVED_ON covers
+// everything approved up to that day.
 //
 // Every sentence is a claim about OUR code and is tied to a place in the code and to a test (PLAN-9.3 section 2). What the AI service and the hosting
 // service do comes only from lib/privacy/facts.ts, never from here. The claims C11 and C12 are not here.
 
-export const WORDING_APPROVED_ON: string | null = "2026-12-04";
+export const WORDING_APPROVED_ON: string | null = "2026-12-05";
 
 // ---- the notices at the buttons and the tick (section 4, option C) ----------------------------------------------------------------------------
 
@@ -89,11 +91,11 @@ export const CLAIM_C17 =
   "The check sends the requirement lines of the ad and the lines of your CV, each with its line number, to our server and on to an AI service (Groq). The CV lines are the same text that was sent when your CV was read. A requirement line is cut after 300 characters and a CV line after 240, and at most 30 requirement lines and 120 CV lines are sent. Our server code keeps nothing from it: no cache, no file, no database. The answers are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.";
 
 // C13 (CR-12: step 8.3 is merged; APPROVED 2026-12-04). Code: app/bullets.ts (bulletCandidates: only a requirement the engine says is met, with
-// its evidence line; a pair the route would refuse is left out), lib/engine/bulletPairs.ts (MAX_PAIRS 5), lib/schemas/bullets.ts (300 and 1,000 characters,
+// its evidence line, or, CR-17, one the AI check judged met, with the CV line it cited and code verified; a pair the route would refuse is left out), lib/engine/bulletPairs.ts (MAX_PAIRS 5), lib/schemas/bullets.ts (300 and 1,000 characters,
 // no contact details in a CV line; the requirement is not cleaned), app/api/bullets/route.ts (no cache, no file, no database), app/BulletsView.tsx (the bullets
 // stay in memory). Tests: bulletsPage T37, bulletsRoute T17 to T19, bulletsAsk T39, privacyInventory I1, I4, I8.
 export const CLAIM_C13 =
-  "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with one line of your CV that shows you meet it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.";
+  "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with the one line of your CV that the fit report cites for it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.";
 
 // ---- the headings of the /privacy page, in the order of section 6 --------------------------------------------------------------------------
 
@@ -109,7 +111,7 @@ export const HEADING_NOT_CONFIRMED = "Not confirmed yet";
 // ---- the labels of the /privacy page (stage 2.3): no word of the page is typed in its component --------------------------------------------------
 
 export const PRIVACY_TITLE = "Privacy";
-// CR-16: DRAFT (waiting for the owner). With no open fact the old ending, "and what is not confirmed yet", was no longer true.
+// CR-16, APPROVED by the owner on 2026-12-05 (in chat, CR-17). With no open fact the old ending, "and what is not confirmed yet", was no longer true.
 export const PRIVACY_DESCRIPTION = "What leaves your browser, and what is kept where.";
 export const LABEL_SOURCE = "Source";
 export const LABEL_CHECKED_ON = "Checked on";

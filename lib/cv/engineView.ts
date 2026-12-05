@@ -82,6 +82,13 @@ export type ViewExtras = { answers?: ViewAnswer[]; unlistedKept?: KeptEntry[]; s
 // For a sentence of two or more pieces there is ONE item: `original` is the sentence's representative, `sentence` says the rest.
 export type AiJudgedItem = { index: number; original: Requirement; verdict: ViewAnswer["verdict"]; entry: KeptEntry | null; quote: string | null; more?: ViewExtraLine[]; sentence?: SentenceView };
 
+// CR-19: the pieces whose CV line a sentence's row cites, in order: the pieces that count (`shown`), and of those the check answered only the first (they share
+// one answer, so the row names its line once). The report's row text (app/fitReport.ts) and the CV bullets (lib/engine/bulletPairs.ts) both read it here.
+export function citedPieces(sv: SentenceView): SentencePiece[] {
+  const firstAi = sv.shown.find((p) => p.source === "AI");
+  return sv.shown.filter((p) => p.source !== "AI" || p === firstAi);
+}
+
 const NO_MAP: Map<Requirement, Requirement> = new Map();
 
 // The map back (empty when nothing was rewritten).

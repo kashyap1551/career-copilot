@@ -1,9 +1,8 @@
 import { skills } from "@/fixtures/skills";
-import { engineView } from "@/lib/cv/engineView";
+import { engineView, type ViewAnswer } from "@/lib/cv/engineView";
 import type { BuiltProfile } from "@/lib/cv/profile";
-import { chooseBulletPairs, MAX_PAIRS, type BulletPair } from "@/lib/engine/bulletPairs";
+import { chooseReportPairs, MAX_PAIRS, type BulletPair } from "@/lib/engine/bulletPairs";
 import { bulletsFrom, MAX_SHOWN } from "@/lib/engine/bulletsFrom";
-import { listedAlternatives } from "@/lib/engine/roadmapJobs";
 import type { Job } from "@/lib/engine/types";
 import {
   BULLETS_FAILED_LINE,
@@ -26,10 +25,11 @@ export const BULLETS_TIMEOUT_MS = 30_000;
 // ---- the pairs ---------------------------------------------------------------------------------------------------------------------------------
 // The candidates come from the engine view of the AD ON SCREEN (the page's own reading, never a saved job id) and the profile in use. A candidate the route would refuse is
 // NOT sent and the next one takes its place, up to MAX_PAIRS; the ids sent are renumbered 1..n (the route refuses anything else) and each pair keeps its real CV line number.
-export function bulletCandidates(job: Job, built: BuiltProfile | null): BulletPair[] {
+// CR-17: `answers` are the AI check's verified answers that belong to this ad and profile (the page's `extrasFor`); the rows judged met by them are candidates too.
+// CR-19: the view is the fit report's own (`sentences: true`, as in app/fitReport.ts), so the candidates follow its rows and the CV lines they cite.
+export function bulletCandidates(job: Job, built: BuiltProfile | null, answers: ViewAnswer[] = []): BulletPair[] {
   if (built === null) return [];
-  const view = engineView(job, built);
-  const all = chooseBulletPairs(view.engineProfile, listedAlternatives(view.engineJob), Number.MAX_SAFE_INTEGER);
+  const all = chooseReportPairs(engineView(job, built, { answers, sentences: true }), Number.MAX_SAFE_INTEGER);
   const kept: BulletPair[] = [];
   for (const pair of all) {
     if (kept.length >= MAX_PAIRS) break;
@@ -43,9 +43,9 @@ export function bulletCandidates(job: Job, built: BuiltProfile | null): BulletPa
 export type Candidates = { kind: "pairs"; pairs: BulletPair[] } | { kind: "failed" };
 
 // A throw while choosing (a damaged reading, say) is a plain line in the block, never an error page.
-export function bulletCandidatesSafe(job: Job, built: BuiltProfile | null): Candidates {
+export function bulletCandidatesSafe(job: Job, built: BuiltProfile | null, answers?: ViewAnswer[]): Candidates {
   try {
-    return { kind: "pairs", pairs: bulletCandidates(job, built) };
+    return { kind: "pairs", pairs: bulletCandidates(job, built, answers) };
   } catch {
     return { kind: "failed" };
   }
@@ -108,6 +108,14 @@ export type BulletsPhase =
   | { kind: "none-passed" }
   | { kind: "failed"; line: string }
   | { kind: "tick" };
+
+// CR-17: what the block shows belongs to the pairs it was written for. A check that changes the pairs closes the block (bullets, a failure or a message of the
+// old pairs are not shown); a call that is still waiting stays shown as waiting, and its late reply belongs to the old pairs.
+export type HeldPhase = { key: string; phase: BulletsPhase };
+export const pairsKey = (pairs: BulletPair[]) => JSON.stringify(pairs);
+export function shownPhase(held: HeldPhase, key: string): BulletsPhase {
+  return held.key === key || held.phase.kind === "waiting" ? held.phase : { kind: "idle" };
+}
 
 type Post = (body: unknown, signal: AbortSignal) => Promise<PostResult>;
 

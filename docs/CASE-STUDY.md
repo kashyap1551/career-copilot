@@ -1,6 +1,6 @@
 # Career Co-pilot: case study (DRAFT)
 
-DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
+DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16, CR-18, CR-20), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
 
 ## In short
 
@@ -8,7 +8,7 @@ Career Co-pilot lets a person add a CV, confirm their skills, paste a job ad and
 
 The biggest piece of work, "works on every CV", met its pass bar in two counted runs on 2026-12-03 and 2026-12-04 [AM38, AM39]. That bar had been changed late. Under the rules as first accepted, neither run would have passed. Both facts are explained below.
 
-On 2026-12-04 that work, a new look, a privacy page, a roadmap report, analytics, CV bullets and five newly confirmed privacy facts were merged into the main branch, which the live site is built from [HANDOFF; merge commits bf52f3b, e7ae6fd and 789d42b]. The last two privacy facts were confirmed after that, on a branch that was not yet merged when this was written.
+On 2026-12-04 that work, a new look, a privacy page, a roadmap report, analytics, CV bullets and five newly confirmed privacy facts were merged into the main branch, which the live site is built from [HANDOFF; merge commits bf52f3b, e7ae6fd and 789d42b]. The last two privacy facts were confirmed after that and merged on 2026-12-05 (pull request #4, merge commit 31bac8c).
 
 ## The problem
 
@@ -110,7 +110,7 @@ Other rules about how rows are counted also changed along the way, each written 
 | Roadmap report, dated timeline, analytics | Skills to build in order, what each unlocks, what changes by the date I expect to learn one, fit levels and most-asked skills; all counted by plain code | Live (pull request #2). Their manual checks were run on the live site and passed, with some steps done differently | DECISIONS 2026-12-04, CR-9 and CR-16; MANUAL-CHECK-7.3, 8.1, 8.2 |
 | CV bullets | Short bullets for an ad, each written from one CV line that shows a requirement is met | Live (pull request #3). Their manual check was run on a preview before the merge; no separate live check of the bullets is recorded | DECISIONS 2026-12-04, CR-12; MANUAL-CHECK-8.3; merge commit 789d42b |
 | Five more privacy facts | See below | Live (pull request #3) | DECISIONS 2026-12-04, CR-13; merge commit 789d42b |
-| The last two privacy facts | See below | On the branch cr-16-privacy-checks; not merged | DECISIONS 2026-12-04, CR-16 |
+| The last two privacy facts | See below | Merged on 2026-12-05 (pull request #4); no separate live check is recorded | DECISIONS 2026-12-04, CR-16; merge commit 31bac8c |
 
 ### CV bullets: the AI writes, code forbids new words
 
@@ -131,7 +131,7 @@ The page keeps two kinds of statement apart: claims about our own code, each tie
 - **Data centre:** Groq's Trust Center says enterprise tier customers can work with Groq to call regional endpoints. This site is on the free plan, so it cannot choose which data centre handles the text.
 - **Firewall records:** on this plan the hosting service's view shows at most the past day, longer views need a paid add-on, and its documentation on this view does not say how long it keeps the records.
 
-The page now says what was seen, including what is not said. With no point open, it no longer shows a "Not confirmed yet" list, and the check meant to run before the link is shared for AI use passes on the branch. Until the branch is merged, the live page still lists the two points as not confirmed [DECISIONS 2026-12-04, CR-14 and CR-16; lib/privacy/facts.ts; tests/privacyFacts.test.ts].
+The page now says what was seen, including what is not said. With no point open, it no longer shows a "Not confirmed yet" list, and the check meant to run before the link is shared for AI use passes. This change was merged into the main branch on 2026-12-05 [DECISIONS 2026-12-04, CR-14 and CR-16; lib/privacy/facts.ts; tests/privacyFacts.test.ts; merge commit 31bac8c].
 
 ## Mistakes and changed decisions
 
@@ -158,11 +158,10 @@ The page now says what was seen, including what is not said. With no point open,
 
 ## What is not done yet
 
-- The last two privacy facts, and the page change that goes with them, are not on the main branch yet [HANDOFF, top block].
 - The live page still asks visitors to use a made-up CV only, and reading your own text needs an access code [app/CvBox.tsx; docs/PLAN-ACCESS-CODE.md].
 - On the live site, three steps of the privacy check are still to do (F1, F2 and B8) [docs/MANUAL-CHECK-9.3; HANDOFF].
 - The analytics were not looked at by hand at phone width; the browser tests do run them at phone size [docs/MANUAL-CHECK-8.2; docs/E2E.md].
-- CV bullets use requirements marked met by the skill list or a same-name skill, not those only the AI check judged met [HANDOFF].
+- CV bullets from requirements only the AI check judged met are built on a branch (cr-17-bullets-ai-met): not merged. A manual check on a preview passed on 2026-12-05, run by the reviewer in my browser, but it is one run on one invented CV and ad that produced a single bullet (a normal window instead of a private one, and the browser tool's network and console logs, the console from about the CV read on); the counted bullet run of 2026-11-24 never saw such a case [HANDOFF; docs/MANUAL-CHECK-CR17.md; docs/PLAN-8.3.md, amendment of 2026-12-05].
 - Not ticked in the sprint plan, although several are partly or wholly built: 6.1b, 6.2, 6.3, 7.2, 7.3, 8.1, 8.2, 8.3, 9.2, 9.3, 9.4 and all of Day 10 [SPRINT].
 - The roadmap report is counted and worded by code; the AI-written sentences planned for it are not built [SPRINT 8.1; docs/BRANCH-INVENTORY.md].
 - **No outside testers yet.** Nothing here says whether people find it useful [SPRINT 10.1].
@@ -172,7 +171,7 @@ The page now says what was seen, including what is not said. With no point open,
 
 ## Where the build stands
 
-On the branch with the last two privacy facts (cr-16-privacy-checks): 3,071 tests passed and 2 were skipped (214 test files), 182 browser tests passed on desktop and phone in light and dark with every AI answer faked, and the accessibility scan found 0 serious and 0 critical problems [HANDOFF, top block].
+On the branch with the last two privacy facts (cr-16-privacy-checks, since merged): 3,071 tests passed and 2 were skipped (214 test files), 182 browser tests passed on desktop and phone in light and dark with every AI answer faked, and the accessibility scan found 0 serious and 0 critical problems [HANDOFF, top block].
 
 ## The timeline
 
@@ -186,6 +185,6 @@ On the branch with the last two privacy facts (cr-16-privacy-checks): 3,071 test
 | 2026-12-03 | Browser tests and the new look | DECISIONS |
 | 2026-12-04 | Merged to main: the every-CV check, the look and the privacy page; then the roadmap report, timeline and analytics | merge commits bf52f3b, e7ae6fd |
 | 2026-12-04 | Merged to main: CV bullets and five confirmed privacy facts | DECISIONS, CR-12 and CR-13; merge commit 789d42b |
-| 2026-12-04 | Manual checks of the timeline, report and analytics passed on the live site; on a branch, the last two privacy facts | MANUAL-CHECK-7.3, 8.1, 8.2; DECISIONS, CR-16 |
+| 2026-12-04 | Manual checks of the timeline, report and analytics passed on the live site; on a branch, the last two privacy facts (merged on 2026-12-05) | MANUAL-CHECK-7.3, 8.1, 8.2; DECISIONS, CR-16; merge commit 31bac8c |
 
 The plan said 10 build days to a live product [SPRINT]. A live page came early; the full plan is not finished.

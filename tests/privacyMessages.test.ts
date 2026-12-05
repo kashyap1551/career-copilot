@@ -8,7 +8,7 @@ import * as messages from "@/lib/privacy/messages";
 //
 // HAND-WORKED EXPECTATIONS:
 //  M3  messages.ts exports exactly these 38 string constants (3 info and tick lines, 12 claims, 8 headings, 7 labels of the /privacy page, 2 lines of the processors section, 3 lines of the consent stage, counted below) and one
-//      constant that is not a sentence, WORDING_APPROVED_ON, the date of the owner's approval ("2026-12-04", CR-10; changed with the owner's OK), left out of the strings by name. Each string equals the pinned string below, copied by hand BEFORE the constants were written; the
+//      constant that is not a sentence, WORDING_APPROVED_ON, the date of the owner's approval ("2026-12-05", CR-18; changed with the owner's OK), left out of the strings by name. Each string equals the pinned string below, copied by hand BEFORE the constants were written; the
 //      test names every constant that differs, and a constant that is added or removed without a pin also fails.
 //        pinned strings: CV_INFO_LINE, AD_INFO_LINE, CV_TICK (3);  CLAIM_C1, CLAIM_C2, CLAIM_C3A, CLAIM_C3B, CLAIM_C4, CLAIM_C5, CLAIM_C6, CLAIM_C7,
 //        CLAIM_C8, CLAIM_C9, CLAIM_C10, CLAIM_C15 (12);  HEADING_LEAVES, HEADING_STORED, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_COOKIES,
@@ -92,7 +92,7 @@ const PINNED: Record<string, string> = {
   // ST-8 (this sentence approved by the owner on 2026-12-04): the Light/Dark choice is a new browser-storage key, so the page says it.
   // CR-12: the CV bullets are a new data flow (/api/bullets).
   CLAIM_C13:
-    "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with one line of your CV that shows you meet it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
+    "'Write CV bullets for this ad' sends up to 5 requirement lines of the ad, each with the one line of your CV that the fit report cites for it, to our server and on to an AI service (Groq), which writes a short bullet from the CV line. The CV lines are the same text that was sent when your CV was read. They are looked at again with the same automatic check: a line in which it still finds an email address, a phone number or a web link is not sent, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. A requirement line longer than 300 characters or a CV line longer than 1,000 is not sent. Our server code keeps nothing from it: no cache, no file, no database. The bullets are shown on the screen and are not saved. If the AI service answers with an error or says it is busy, our server asks again up to two more times, as described above, so the same text can reach the AI service up to three times for one click.",
   CLAIM_C18: "If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it.",
 };
 
@@ -107,7 +107,7 @@ describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A1
     const differ = strings.filter(([k, v]) => v !== PINNED[k]).map(([k]) => k);
     expect(differ, `constants that differ from their pinned string: ${differ.join(", ")}`).toEqual([]);
     expect(Object.keys(messages).filter((k) => typeof (messages as Record<string, unknown>)[k] !== "string")).toEqual([]);
-    expect(messages.WORDING_APPROVED_ON).toBe("2026-12-04");
+    expect(messages.WORDING_APPROVED_ON).toBe("2026-12-05");
   });
 
   it("M5: none of the forbidden words is in any constant of messages.ts or in the words of a fact that is not a quotation (quoted facts are exempt: Groq's own sentence says compliance)", () => {
