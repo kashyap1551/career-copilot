@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { PAUSED_MESSAGE } from "../lib/ai/enabled";
 import { partProgress } from "../lib/cv/partMessages";
 import { adAnswer, cvAnswer, emptyReading, LONG_CV } from "./material";
-import { pasteAndReadAd, pasteAndSendCv, sendCv, cvBox } from "./steps";
+import { openFullReport, pasteAndReadAd, pasteAndSendCv, sendCv, cvBox } from "./steps";
 import { expect, halfEmptyText, longestLine, test } from "./support";
 
 // ST-6b: the look the owner asked for in the second round, measured. Sizes and places only; the words are guarded by e2e/text-baseline.json.
@@ -20,6 +20,7 @@ async function toReport(page: Page, api: { answer: (p: string, f: () => ReturnTy
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page);
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await openFullReport(page);
 }
 
 // ST-8 (hand-updated with the owner's approval): the product name is larger on the first screen, 44px on a wide screen and 32px on a phone (before: 32 and 26).
@@ -62,7 +63,8 @@ test("L3: the optional groups of the confirm box are quieter, each under a hairl
   for (const name of ["Add a skill by hand", "What the job should be judged against"]) {
     const h = page.getByRole("heading", { name, exact: true });
     const title = (await h.boundingBox())!;
-    const note = (await h.locator("xpath=following-sibling::p[1]").boundingBox())!;
+    // CR-31: the note about a hand-added skill is a short notice (its line stands in the notice's box)
+    const note = (await h.locator("xpath=following-sibling::*[1]/descendant-or-self::p[1]").boundingBox())!;
     const space = note.y - (title.y + title.height);
     expect(space, `${name}: space under the title`).toBeGreaterThanOrEqual(4);
     expect(space, `${name}: space under the title`).toBeLessThanOrEqual(12);
@@ -139,6 +141,8 @@ test("L7: no box holds a half-empty text column, in any state", async ({ page, a
   await look("confirm");
   await pasteAndReadAd(page);
   await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await look("short report");
+  await openFullReport(page);
   await page.getByRole("button", { name: "Save this ad" }).click();
   await expect(page.getByRole("button", { name: "Open" })).toBeVisible();
   await look("report, saved ad and what to learn");
@@ -160,6 +164,8 @@ test("L7: no box holds a half-empty text column, in any state", async ({ page, a
   await page.goto("/demo");
   await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
   await page.getByRole("button", { name: "Open" }).first().click();
+  await look("demo with a short report");
+  await openFullReport(page);
   await look("demo with an open report");
   console.log(`longest | ${info.project.name} | ${longest} characters`);
 });

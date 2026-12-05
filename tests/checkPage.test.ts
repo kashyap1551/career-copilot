@@ -13,6 +13,7 @@ import {
   CHECK_BAD_ANSWER, CHECK_BUTTON, CHECK_CONTACT, CHECK_DONE, CHECK_NO_ENTRIES, CHECK_NOT_CHECKED, CHECK_SERVER_ERROR, CHECK_STALE, CHECK_UNREACHABLE,
 } from "@/lib/cv/checkWording";
 import { CHECK_INFO_LINE, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
+import { CHECK_SHORT, DETAILS } from "@/lib/shell/launchWording";
 import { job } from "./support/evidenceFixtures";
 import { LINES_W, personW, REPLY_W } from "./support/checkWorld";
 
@@ -224,7 +225,7 @@ describe("EC-4b the box (CP3, CP8)", () => {
   it("CP3d: the box has no sentence of its own: with everything showing, what is left after the known words are taken out is only spaces", () => {
     const p = { ...planW(), notChecked: 5 };
     let left = text(html(p, { checked: { key: "other", answers: [], thrownAway: 0, sent: 3 } }));
-    for (const w of [CHECK_INFO_LINE, LINK_PRIVACY_NOTICE, CHECK_BUTTON(3), CHECK_NOT_CHECKED(5), CHECK_STALE]) left = left.replace(w, "");
+    for (const w of [CHECK_SHORT, DETAILS, CHECK_INFO_LINE, LINK_PRIVACY_NOTICE, CHECK_BUTTON(3), CHECK_NOT_CHECKED(5), CHECK_STALE]) left = left.replace(w, ""); // CR-31: the short line and Details
     expect(left.trim()).toBe("");
   });
 });

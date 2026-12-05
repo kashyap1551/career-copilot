@@ -5,6 +5,7 @@ import { checkYourselfRows, couldNotJudgeCounts, couldNotJudgeNote, notCountedSe
 import { toneOfLabel, toneOfStatus } from "./tone";
 import ToneIcon from "./ToneIcon";
 import type { RequirementRow } from "./skillsOnly";
+import type { SummaryPick } from "./summary";
 
 // The fit report as shown on the page: the same for a confirmed CV profile and
 // for a typed list (the data is built by pure functions in app/fitReport.ts and
@@ -15,6 +16,8 @@ export type ReportViewData = {
   explanation: string;
   counts: { mustsMet: number; mustsTotal: number; nicesMet: number; nicesTotal: number };
   rows: RequirementRow[];
+  picks?: SummaryPick[]; // CR-31: what the short report shows (app/ReportShell.tsx)
+  namedReason?: string | null; // CR-31: why a Long shot, said on the short report too
   unlistedRequirements: number; // requirements not in our skill list yet: "could not judge", never counted
   couldNotJudge?: { musts: number; nices: number };
   notJudged: string[];

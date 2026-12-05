@@ -10,6 +10,7 @@ import type { Job, Requirement } from "@/lib/engine/types";
 import { showAccess } from "@/app/accessFetch";
 import { ACCESS_LABEL, NEED_CODE_MESSAGE } from "@/lib/ai/accessMessages";
 import * as messages from "@/lib/saved/messages";
+import { bulletsShort } from "@/lib/shell/launchWording";
 import { ad } from "./support/roadmapFixtures";
 import { adsViaPage } from "./support/viaPage";
 
@@ -64,7 +65,7 @@ describe("T21: the states of the block", () => {
   it("T21 closed: one button 'Write CV bullets for this ad' and the notice, nothing else", () => {
     const html = body({ kind: "idle" });
     expect(buttons(html)).toEqual([{ text: "Write CV bullets for this ad", disabled: false }]);
-    expect(paras(html).map((p) => p.text)).toEqual([messages.bulletsNotice(5)]);
+    expect(paras(html).map((p) => p.text)).toEqual([bulletsShort(5), messages.bulletsNotice(5)]); // CR-31: short line, then the full notice under Details
     expect(html).not.toContain("<ul");
   });
   it("T21 waiting: one disabled button 'Writing bullets...'", () => {
@@ -98,7 +99,7 @@ describe("T21: the states of the block", () => {
   });
   it("T21 nothing passed: the line W9 alone (no dropped line), then the closed block so the person may press again", () => {
     const html = body({ kind: "none-passed" });
-    expect(paras(html).map((p) => p.text)).toEqual([messages.BULLETS_NONE_PASSED, messages.bulletsNotice(5)]);
+    expect(paras(html).map((p) => p.text)).toEqual([messages.BULLETS_NONE_PASSED, bulletsShort(5), messages.bulletsNotice(5)]);
     expect(buttons(html)).toEqual([{ text: "Write CV bullets for this ad", disabled: false }]);
   });
   it("T21 a failure: one plain line, then the closed block (a new press is a new call)", () => {
@@ -138,7 +139,7 @@ describe("T28 and T42: the block on the page's ads", () => {
   it("T28: a profile that meets a requirement: the closed block (button and notice)", () => {
     const html = view(onScreen([req("excel", "Excel is required.")]), withExcel);
     expect(buttons(html)).toEqual([{ text: "Write CV bullets for this ad", disabled: false }]);
-    expect(paras(html).map((p) => p.text)).toEqual([messages.bulletsNotice(5)]);
+    expect(paras(html).map((p) => p.text)).toEqual([bulletsShort(5), messages.bulletsNotice(5)]); // CR-31: short line, then the full notice under Details
   });
   it("T28: a requirement the profile does not meet: only the line 'No requirement of this ad is met ...', no button", () => {
     const html = view(onScreen([req("python", "Python is required.")]), withExcel);

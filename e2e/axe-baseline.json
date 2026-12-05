@@ -83,6 +83,18 @@
     "21-bullets-check-written": {
       "serious": 0,
       "critical": 0
+    },
+    "22-short-report": {
+      "serious": 0,
+      "critical": 0
+    },
+    "23-bundle-note": {
+      "serious": 0,
+      "critical": 0
+    },
+    "24-plans": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -167,6 +179,18 @@
       "critical": 0
     },
     "21-bullets-check-written": {
+      "serious": 0,
+      "critical": 0
+    },
+    "22-short-report": {
+      "serious": 0,
+      "critical": 0
+    },
+    "23-bundle-note": {
+      "serious": 0,
+      "critical": 0
+    },
+    "24-plans": {
       "serious": 0,
       "critical": 0
     }

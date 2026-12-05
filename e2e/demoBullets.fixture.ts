@@ -5,6 +5,7 @@ import type { Page, TestInfo } from "@playwright/test";
 import { DEMO_BULLETS_LABEL, DEMO_NO_PREPARED_BULLETS } from "../lib/demo/messages";
 import { CV_TICK } from "../lib/privacy/messages";
 import { BULLETS_BUTTON_OPEN, BULLETS_COPY, BULLETS_INTRO, BULLETS_NOTHING_TO_WRITE, BULLETS_TITLE, bulletsNotice, REPORT_COPIED, sourceLine, sourceLineOnly } from "../lib/saved/messages";
+import { openFullReport } from "./steps";
 import { expect, goodLayout, test } from "./support";
 
 // CR-22: the bullets block of the demo, on desktop and phone, light and dark, on a build that holds the small invented fixture e2e/fixtures/demoBullets.json
@@ -37,6 +38,7 @@ async function openDemo(page: Page) {
 
 async function openAd(page: Page, title: string) {
   await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Open" }).click();
+  await openFullReport(page);
   await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${title},`) })).toBeVisible();
 }
 

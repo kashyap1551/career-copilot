@@ -7,7 +7,7 @@ import { buildJob } from "../lib/engine/fromAd";
 import { BULLETS_BUTTON_OPEN, BULLETS_NOTHING_TO_WRITE, BULLETS_TITLE, sourceLineOnly } from "../lib/saved/messages";
 import type { ExtractedAd } from "../lib/schemas/job";
 import { cvAnswer } from "./material";
-import { pasteAndReadAd, pasteAndSendCv } from "./steps";
+import { openFullReport, pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, scan, snap, test, type Answer } from "./support";
 
 // CR-17: the CV bullets may also use a row the AI check judged met. The whole page, on desktop and phone, light and dark, with every /api call answered here
@@ -60,6 +60,7 @@ test("BB4: the only met row comes from the check: the button is there and sends 
   await expect(page.getByText(/2 skills found/)).toBeVisible();
   await pasteAndReadAd(page, AD);
   await expect(page.getByText(/^Fit: /)).toBeVisible();
+  await openFullReport(page);
 
   // before a check: nothing is met, so nothing to write from
   await expect(nothing(page)).toBeVisible();
@@ -94,6 +95,7 @@ test("BB4: the only met row comes from the check: the button is there and sends 
 
   // the same ad read again: the check's answers go, and with them the pair
   await pasteAndReadAd(page, AD);
+  await openFullReport(page); // a new reading starts with the short report again
   await expect(nothing(page)).toBeVisible();
   await expect(writeButton(page)).toHaveCount(0);
   expect(api.of("/api/bullets")).toHaveLength(1);

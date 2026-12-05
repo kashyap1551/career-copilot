@@ -1,4 +1,6 @@
 import { UNCITED_HOW, uncitedIntro } from "@/lib/cv/partMessages";
+import { UNCITED_SHORT } from "@/lib/shell/launchWording";
+import ShortNotice from "./ShortNotice";
 
 // EC-7: under the confirm box, the lines that look like lists of skills and gave none, with their own text so they can be copied. Display only: which
 // lines these are is decided by lib/cv/parts.ts (uncitedListLines).
@@ -12,7 +14,9 @@ export default function UncitedLines({ lines, numbers }: { lines: string[]; numb
           <li key={n} className="break-words">{`${n}: ${lines[n - 1]}`}</li>
         ))}
       </ul>
-      <p>{UNCITED_HOW}</p>
+      <div className="notice">
+        <ShortNotice short={UNCITED_SHORT} full={UNCITED_HOW} />
+      </div>
     </div>
   );
 }

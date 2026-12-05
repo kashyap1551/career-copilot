@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import DemoEntry from "./DemoEntry";
+import ReportShell from "./ReportShell";
+import ShortNotice from "./ShortNotice";
+import { AD_SHORT, LINK_PLANS } from "@/lib/shell/launchWording";
 import ProgressStrip from "./ProgressStrip";
 import { currentStep } from "./shell";
 import { AD_INFO_LINE, LINK_PRIVACY, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
@@ -218,6 +221,8 @@ export default function Home() {
   // Names the reader matched by close spelling (stage 2): one short line each; exact matches show nothing.
   const closeLines = result ? closeMatchLines(result.job.requirements, (id) => skills.find((k) => k.id === id)?.name ?? id) : [];
 
+  const adTitle = result ? `${result.job.title}${result.job.company ? `, ${result.job.company}` : ""}` : "";
+
   // ST-8: the sections the progress strip can point to.
   const hasProfileSection = usingSaved !== null || Boolean(cvRead && confirm && built);
   const hasReportSection = Boolean(result && report);
@@ -311,12 +316,12 @@ export default function Home() {
         />
 
         <div className="flex flex-col gap-3">
-          <p className="muted small">
-            {AD_INFO_LINE}{" "}
+          <div className="notice muted small">
+            <ShortNotice short={AD_SHORT} full={AD_INFO_LINE} />
             <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
               {LINK_PRIVACY_NOTICE}
             </Link>
-          </p>
+          </div>
           <div>
             <button
               onClick={readAd}
@@ -348,31 +353,42 @@ export default function Home() {
 
       {result && report && (
         <div id="report" className="report-zone">
-          {fresh && (
-            <SaveAdButton
-              saved={saved}
-              adText={fresh.adText}
-              extraction={fresh.extraction}
-              reading={{ job: result.job, removed: result.removed, moved: result.moved, unlisted: result.unlisted, notCounted: result.notCounted }}
-            />
-          )}
-          {rereadOffered && (
-            <div>
-              {/* Nothing is sent until this click: it runs the normal read flow (one AI call) on the text shown above. */}
-              <button
-                onClick={() => {
-                  setRereadOffered(false);
-                  readAd();
-                }}
-                disabled={loading}
-                className="btn btn-primary"
-              >
-                Read it again with the AI
-              </button>
-            </div>
-          )}
+          {/* CR-31: first the short report; the full report below it is drawn when it is asked for (app/ReportShell.tsx). */}
+          <ReportShell
+            title={adTitle}
+            report={report.view}
+            source={report.kind}
+            resetOn={result}
+            after={
+              <>
+                {fresh && (
+                  <SaveAdButton
+                    saved={saved}
+                    adText={fresh.adText}
+                    extraction={fresh.extraction}
+                    reading={{ job: result.job, removed: result.removed, moved: result.moved, unlisted: result.unlisted, notCounted: result.notCounted }}
+                  />
+                )}
+                {rereadOffered && (
+                  <div>
+                    {/* Nothing is sent until this click: it runs the normal read flow (one AI call) on the text shown above. */}
+                    <button
+                      onClick={() => {
+                        setRereadOffered(false);
+                        readAd();
+                      }}
+                      disabled={loading}
+                      className="btn btn-primary"
+                    >
+                      Read it again with the AI
+                    </button>
+                  </div>
+                )}
+              </>
+            }
+          >
           <ReportView
-            title={`${result.job.title}${result.job.company ? `, ${result.job.company}` : ""}`}
+            title={adTitle}
             report={report.view}
             note={reportNote(report.kind)}
             notCounted={result.notCounted ?? []}
@@ -454,12 +470,16 @@ export default function Home() {
               </pre>
             </details>
           </section>
+          </ReportShell>
         </div>
       )}
 
       <footer className="small muted border-t border-[var(--line-soft)] pt-4">
         <Link href="/privacy" prefetch={false} className="link inline-block py-2">
           {LINK_PRIVACY}
+        </Link>{" "}
+        <Link href="/plans" prefetch={false} className="link ml-3 inline-block py-2">
+          {LINK_PLANS}
         </Link>
       </footer>
       </div>

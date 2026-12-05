@@ -4,6 +4,7 @@ import { languageName, match, MODE_NAMES } from "@/lib/engine/match";
 import { noLevelReason, type NoLevelReason } from "@/lib/engine/judgeable";
 import { skillIdFor } from "@/lib/engine/skillIds";
 import type { Job, Profile, Requirement, RequirementResult, Skill } from "@/lib/engine/types";
+import type { SummaryPick } from "./summary";
 
 // Step 3.4 page logic, as pure functions (no AI, no network): a pasted list of
 // skills becomes a provisional profile, and the job is judged on skills only.
@@ -82,6 +83,7 @@ export type SkillsOnlyReport = {
   explanation: string;
   counts: { mustsMet: number; mustsTotal: number; nicesMet: number; nicesTotal: number };
   rows: RequirementRow[];
+  picks: SummaryPick[]; // CR-31: for the short report (app/summary.ts), in the ad's order
   unlistedRequirements: number; // requirements whose skills are all unlisted: shown as "could not judge", never counted
   couldNotJudge: { musts: number; nices: number }; // the same, apart (docs/PLAN-FIT-LEVEL.md (a))
   notJudged: string[];
@@ -254,6 +256,19 @@ export function skillsOnlyReport(
     return { ...base, status: "missing" as const, detail: missingText(label) };
   });
 
+  // CR-31: the same results once more, as picks for the short report, with the list's own line numbers.
+  const picks = units.map(({ requirement, sentence }): SummaryPick => {
+    if (sentence) {
+      const base = { quote: sentence.words, importance: sentence.importance };
+      if (sentence.verdict !== "met") return { ...base, state: sentence.verdict === "notJudged" ? "unjudged" : "missing", lines: [] };
+      return { ...base, state: "met", lines: [...new Set(sentence.shown.flatMap((p) => (p.verdict === "met" && p.evidence ? [p.evidence.line] : [])))] };
+    }
+    const base = { quote: requirement.quote, importance: requirement.importance };
+    const r = byRequirement.get(requirement);
+    if (!r) return { ...base, state: "unjudged", lines: [] };
+    return r.met && r.metBy ? { ...base, state: "met", lines: [r.metBy.evidence.line] } : { ...base, state: "missing", lines: [] };
+  });
+
   const noLevel = noLevelReason({
     requirements: job.requirements.length,
     judgedMusts: result.counts.mustsTotal,
@@ -282,6 +297,7 @@ export function skillsOnlyReport(
     explanation,
     counts: result.counts,
     rows,
+    picks,
     unlistedRequirements: couldNotJudge.length,
     couldNotJudge: { musts: unjudgedMusts, nices: unjudgedNices },
     notJudged: notJudgedLines(job),

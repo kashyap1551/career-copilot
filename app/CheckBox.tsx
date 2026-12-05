@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import AccessBox from "./AccessBox";
+import ShortNotice from "./ShortNotice";
+import { CHECK_SHORT } from "@/lib/shell/launchWording";
 import { liveMessage, runCheck, type CheckOutcome } from "./runCheck";
 import { checkBoxState, type CheckPlan, type Checked } from "@/lib/cv/checkPlan";
 import { CHECK_BUTTON, CHECK_NO_ENTRIES, CHECK_NOT_CHECKED, CHECK_RUNNING } from "@/lib/cv/checkWording";
@@ -46,12 +48,12 @@ export default function CheckBox({
 
   return (
     <section className="check-box stack border-t border-[var(--line-soft)] pt-4">
-      <p className="muted small">
-        {CHECK_INFO_LINE}{" "}
+      <div className="notice muted small">
+        <ShortNotice short={CHECK_SHORT} full={CHECK_INFO_LINE} />
         <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
           {LINK_PRIVACY_NOTICE}
         </Link>
-      </p>
+      </div>
       <div className="check-action">
         <button
           onClick={onCheck}

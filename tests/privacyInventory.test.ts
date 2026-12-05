@@ -176,8 +176,10 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/CvBox.tsx": ["/privacy"],
       "app/CheckBox.tsx": ["/privacy"], // EC-4b: the notice link at the check button
       "app/BulletsView.tsx": ["/privacy"], // CR-12: the notice link at the bullets button
-      "app/page.tsx": ["/privacy", "/privacy"],
+      "app/page.tsx": ["/plans", "/privacy", "/privacy"], // CR-31: the footer link to the plans
       "app/privacy/page.tsx": ["/", "/demo"],
+      "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
+      "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
       "app/TopBar.tsx": ["/demo", "/privacy"], // ST-8
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
     });

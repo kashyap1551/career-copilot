@@ -11,6 +11,7 @@ import type { SavedReading } from "@/lib/saved/types";
 import { openView } from "@/lib/saved/ui";
 import ConfirmBox from "../ConfirmBox";
 import { reportNote } from "../reportText";
+import ReportShell from "../ReportShell";
 import ReportView from "../ReportView";
 import AnalyticsView from "../AnalyticsView";
 import { roadmapAds, roadmapBoxSafe } from "../roadmap";
@@ -117,6 +118,9 @@ export default function DemoPage() {
     );
   }
 
+  const report = shown ? reportFor(shown, built, skills, demo.cv.result.unlisted) : null;
+  const shownTitle = shown ? `${shown.job.title}${shown.job.company ? `, ${shown.job.company}` : ""}` : "";
+
   return (
     <main className="page">
       <h1 className="title">Career Co-pilot demo</h1>
@@ -141,17 +145,15 @@ export default function DemoPage() {
       {outcomes.report.kind !== "none" && <RoadmapReportView outcome={outcomes.report} />}
       {outcomes.report.kind !== "none" && <AnalyticsView outcome={outcomes.analytics} />}
 
-      {shown && (
-        <ReportView
-          title={`${shown.job.title}${shown.job.company ? `, ${shown.job.company}` : ""}`}
-          report={reportFor(shown, built, skills, demo.cv.result.unlisted)}
-          note={reportNote("cv")}
-          notCounted={shown.notCounted ?? []}
-        />
-      )}
+      {/* CR-31: first the short report of the opened ad; the full report and its prepared bullets are drawn when they are asked for. */}
+      {shown && report && (
+        <ReportShell title={shownTitle} report={report} source="cv" resetOn={shown}>
+          <ReportView title={shownTitle} report={report} note={reportNote("cv")} notCounted={shown.notCounted ?? []} />
 
-      {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
-      {shown && <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />}
+          {/* CR-22: the prepared bullets of the ad on screen, for the pairs of the ticks as they are now. Keyed, so a copy note never moves to another ad. */}
+          <DemoBullets key={`${shown.job.title}|${shown.job.company ?? ""}`} job={shown.job} built={built} />
+        </ReportShell>
+      )}
     </main>
   );
 }

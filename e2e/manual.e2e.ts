@@ -8,6 +8,7 @@ import {
   HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LABEL_TO_DEMO, LINK_PRIVACY, LINK_PRIVACY_NOTICE, NOT_CONFIRMED_POINTER,
 } from "../lib/privacy/messages";
 import { SAVE_NOTICE, SAVED_OK } from "../lib/saved/messages";
+import { AD_SHORT, CV_SHORT, SAVE_SHORT } from "../lib/shell/launchWording";
 import { AD, adAnswer, CV, cvAnswer, noCode, sentLines } from "./material";
 import { cvBox, pasteAndReadAd, pasteAndSendCv, readAd, sendCv, tick } from "./steps";
 import { expect, scan, snap, test } from "./support";
@@ -77,7 +78,8 @@ test("B1 to B8 and C1: the tick in the CV box, and what leaves the browser", asy
   api.answer("/api/cv", () => noCode);
   await page.goto("/");
   await cvBox(page).fill(CV);
-  await expect(page.getByText(CV_INFO_LINE)).toBeVisible(); // B1
+  await expect(page.getByText(CV_SHORT)).toBeVisible(); // B1 (CR-31: the full notice is under Details)
+  await expect(page.getByText(CV_INFO_LINE)).toBeHidden();
   await expect(tick(page)).not.toBeChecked();
   await expect(page.locator("pre").first()).toContainText("2: Email: [email removed]"); // B2
   await expect(page.locator("pre").first()).toContainText("3: Phone: [phone removed]");
@@ -118,7 +120,8 @@ test("C2 to C4: the ad goes as it is and needs no tick; a chosen file stays on t
   guard.expectStatus(401);
   api.answer("/api/read", () => noCode);
   await page.goto("/");
-  await expect(page.getByText(AD_INFO_LINE)).toBeVisible();
+  await expect(page.getByText(AD_SHORT)).toBeVisible(); // CR-31: the full notice is under Details
+  await expect(page.getByText(AD_INFO_LINE)).toBeHidden();
   await expect(page.getByRole("checkbox")).toHaveCount(1); // C3: only the CV box's tick
   await pasteAndReadAd(page); // C2
   await expect(page.getByText(NEED_CODE_MESSAGE)).toBeVisible();
@@ -172,7 +175,8 @@ test("E1 to E7 (with faked AI answers): save, cancel, delete", async ({ page, ap
   await sendCv(page).click();
   await expect(page.getByText(/2 skills found\. Confirm them below\./)).toBeVisible();
   expect(api.calls[1].headers["x-access-code"]).toBe(FAKE_CODE);
-  await expect(page.getByText(SAVE_NOTICE).first()).toBeVisible();
+  await expect(page.getByText(SAVE_SHORT).first()).toBeVisible(); // CR-31
+  await expect(page.getByText(SAVE_NOTICE).first()).toBeHidden();
 
   await page.getByRole("button", { name: "Save on this device" }).click(); // E2
   await expect(page.getByText(SAVED_OK).first()).toBeVisible();
