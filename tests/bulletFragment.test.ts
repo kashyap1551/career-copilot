@@ -61,7 +61,7 @@ describe("C and A1: the controls that must still be accepted", () => {
   it("C5: starts in lower case on a real word; 'with' stands inside, not at an end", () => {
     expect(
       check("agreed the order of work with the team each sprint", ["Kept the backlog in Jira and agreed the order of work with the team each sprint"]),
-    ).toEqual(OK);
+    ).toEqual(NO("cut-start")); // CR-23: it was OK; R11 still does not fire, R12 does
   });
   it("C6: ends on a number-and-word, 'about' kept", () => {
     expect(check("Made about 30 cold calls a day", ["Made about 30 cold calls a day to find new customers"])).toEqual(OK);
@@ -70,7 +70,7 @@ describe("C and A1: the controls that must still be accepted", () => {
     expect(check("Gave product demos to prospects", ["Gave product demos to prospects and answered technical questions"])).toEqual(OK);
   });
   it("A1: 'A/B tests on sign-up pages' starts mid-line; its first chunk 'A/B' folds to 'a/b', which is not the article 'a'; no pronoun (the tokeniser would have read 'a')", () => {
-    expect(check("A/B tests on sign-up pages", ["Ran A/B tests on sign-up pages"])).toEqual(OK);
+    expect(check("A/B tests on sign-up pages", ["Ran A/B tests on sign-up pages"])).toEqual(NO("cut-start")); // CR-23: it was OK; R11 still does not fire, R12 does
   });
 });
 

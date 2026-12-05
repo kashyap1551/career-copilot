@@ -12,11 +12,11 @@ const NO = (reason: BulletReason) => ({ ok: false, reason }) as const;
 const check = (bullet: string, lines: string[], cited: number[] = [1]) => checkBullet(bullet, cited, { lines, vocabulary: skills });
 
 describe("I: the two false rejects of stage 8b are gone", () => {
-  it("I1: ACCEPT: 'IT' is an acronym, not the pronoun 'it' (R6: 'IT' has an inner capital and the line holds it)", () => {
-    expect(check("IT support to the sales team", ["Gave IT support to the sales team and ordered new laptops"])).toEqual(OK);
+  it("I1: not `fragment`: 'IT' is an acronym, not the pronoun 'it' (R6: 'IT' has an inner capital and the line holds it); since CR-23 `cut-start`", () => {
+    expect(check("IT support to the sales team", ["Gave IT support to the sales team and ordered new laptops"])).toEqual(NO("cut-start"));
   });
-  it("I2: ACCEPT: 'ER' is an acronym, not the German pronoun 'er'", () => {
-    expect(check("ER diagrams for the stock database", ["Drew ER diagrams for the stock database and the order list"])).toEqual(OK);
+  it("I2: not `fragment`: 'ER' is an acronym, not the German pronoun 'er'; since CR-23 `cut-start`", () => {
+    expect(check("ER diagrams for the stock database", ["Drew ER diagrams for the stock database and the order list"])).toEqual(NO("cut-start"));
   });
   it("I3: ACCEPT: the whole line starts with 'In': it starts at the line's first word, so check (a) does not fire", () => {
     const line = "In 2023 moved the order list to a new spreadsheet";

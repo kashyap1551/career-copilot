@@ -28,7 +28,7 @@ const CV_A = [
 ];
 
 type Reason =
-  | "bad-citation" | "bad-length" | "new-date" | "new-number" | "new-skill" | "new-name" | "new-claim" | "lost-qualifier" | "new-word" | "reordered" | "check-failed";
+  | "bad-citation" | "bad-length" | "new-date" | "new-number" | "new-skill" | "new-name" | "new-claim" | "lost-qualifier" | "new-word" | "reordered" | "cut-start" | "check-failed";
 type Verdict = { ok: true } | { ok: false; reason: Reason };
 const OK: Verdict = { ok: true };
 const NO = (reason: Reason): Verdict => ({ ok: false, reason });
@@ -41,7 +41,7 @@ const one = (line: string, bullet: string): Verdict => run(bullet, [1], [line]);
 // ---- the hand table of section 3.1 (V1 to V32, V11b and L1) ----------------------------------------------------------------------
 type Case = { id: string; cited: number[]; bullet: string; verdict: Verdict };
 const CASES: Case[] = [
-  { id: "V1", cited: [3], bullet: "Kept the stock sheet up to date in Excel", verdict: OK },
+  { id: "V1", cited: [3], bullet: "Kept the stock sheet up to date in Excel", verdict: NO("cut-start") }, // CR-23: it was OK; it leaves out the start of line 3
   { id: "V2", cited: [7], bullet: "Built monthly Tableau dashboards for the sales team", verdict: NO("reordered") },
   { id: "V3", cited: [7], bullet: "Built a monthly dashboard in Tableau for sales teams", verdict: OK },
   { id: "V4", cited: [4], bullet: "Handled about 40 orders a day", verdict: OK },
@@ -271,7 +271,7 @@ describe("T8: citations", () => {
     expect(run(b, [CV_A.length + 1])).toEqual(NO("bad-citation"));
   });
   it("T8: one or two distinct valid lines are fine", () => {
-    expect(run(b, [3])).toEqual(OK);
+    expect(run(b, [3])).toEqual(NO("cut-start")); // CR-23: it was OK; the citation is still accepted, R12 speaks
     expect(run("Kept the stock sheet in Excel and wrote SQL queries", [3, 5])).toEqual(OK);
   });
   it("T8: an empty cited line is a bad citation", () => {

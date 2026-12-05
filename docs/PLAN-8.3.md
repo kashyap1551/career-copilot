@@ -193,7 +193,7 @@ Invented CV "CV-A", numbered as the page numbers it (contact line already remove
 
 | # | Cited | Bullet | Verdict | Reason (hand work) |
 |---|---|---|---|---|
-| V1 | 3 | Kept the stock sheet up to date in Excel | ACCEPT | every word is in line 3 or allowed; Excel is in line 3 |
+| V1 | 3 | Kept the stock sheet up to date in Excel | REJECT `cut-start` | ACCEPT until CR-23 (2026-12-05): every word is in line 3 or allowed, but it leaves out the start of line 3 (R12) |
 | V2 | 7 | Built monthly Tableau dashboards for the sales team | REJECT `reordered` | every word is in line 7, but "Tableau" now comes before "dashboards" (R10; v1 said ACCEPT) |
 | V3 | 7 | Built a monthly dashboard in Tableau for sales teams | ACCEPT | "a" allowed; dashboard/dashboards and team/teams differ by `s`; the singular "dashboard" is not a vocabulary form, so R5 has nothing to ask |
 | V4 | 4 | Handled about 40 orders a day | ACCEPT | 40 is in line 4; words in line 4 |

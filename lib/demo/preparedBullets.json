@@ -44,18 +44,7 @@
       "requestHash": "5e3da9fa30",
       "model": "openai/gpt-oss-120b",
       "date": "2026-12-05",
-      "bullets": [
-        {
-          "requirement": "SQL is required.",
-          "line": 3,
-          "text": "SQL queries to reconcile order data"
-        },
-        {
-          "requirement": "Excel is required.",
-          "line": 5,
-          "text": "sales sheet in Excel"
-        }
-      ]
+      "bullets": []
     },
     {
       "title": "BI Engineer",
@@ -68,11 +57,6 @@
           "requirement": "SQL is required.",
           "line": 3,
           "text": "Wrote SQL queries"
-        },
-        {
-          "requirement": "Tableau is a plus.",
-          "line": 4,
-          "text": "dashboards in Tableau"
         }
       ]
     },

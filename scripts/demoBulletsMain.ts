@@ -9,6 +9,7 @@ import type { BulletPair } from "../lib/engine/bulletPairs";
 import { bulletsFrom } from "../lib/engine/bulletsFrom";
 import { runBulletsEval, type BulletsEvalRow, type BulletsWriter } from "../lib/engine/evalBulletsRun";
 import { openJob } from "../lib/saved/openJob";
+import { BULLET_CUT_START_REASON } from "../lib/saved/messages";
 import { loadJob } from "../lib/saved/saved";
 import { writeBulletsRequestSchema } from "../lib/schemas/bullets";
 
@@ -92,7 +93,8 @@ function judge(row: BulletsEvalRow, pairs: BulletPair[]): Judged {
       const reason = byWriter?.reason ?? again.dropped.find((d) => d.pair === p.id)?.reason ?? "over the page's limit";
       const texts = byWriter ? (row.droppedDetail?.find((d) => d.pair === p.id)?.texts ?? []) : row.accepted.filter((b) => b.pair === p.id).map((b) => b.text);
       const said = texts.length > 0 ? texts.map((t) => JSON.stringify(t)).join(" and ") : "(no text from the AI)";
-      return `  - pair ${p.id}, CV line ${p.line}, ${reason}: ${said}`;
+      const why = reason === "cut-start" ? `${reason} (${BULLET_CUT_START_REASON})` : reason;
+      return `  - pair ${p.id}, CV line ${p.line}, ${why}: ${said}`;
     });
   return { accepted, dropped };
 }

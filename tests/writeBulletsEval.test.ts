@@ -17,7 +17,7 @@ const LINES = [
 const PAIRS = LINES.map((line, i) => ({ id: i + 1, requirement: `Requirement ${i + 1}.`, line }));
 const ANSWER = {
   bullets: [
-    { pair: 1, text: "Kept the stock sheet up to date in Excel" },
+    { pair: 1, text: "Answered the phone and kept the stock sheet" },
     { pair: 2, text: "Wrote 300 SQL queries" },
     { pair: 3, text: "customers at the counter" },
     { pair: 4, text: "Built monthly dashboards" },
@@ -59,7 +59,7 @@ const DROPPED = [
 describe("writeBulletsForEval: the AI's own text of the dropped bullets, for the eval only", () => {
   it("W5: it returns the same bullets, asked, dropped and usage as writeBullets, plus the text of every dropped bullet", async () => {
     const r = await writeBulletsForEval(PAIRS, 5);
-    expect(r.bullets).toEqual([{ pair: 1, text: "Kept the stock sheet up to date in Excel" }]);
+    expect(r.bullets).toEqual([{ pair: 1, text: "Answered the phone and kept the stock sheet" }]);
     expect(r.asked).toBe(5);
     expect(r.dropped).toEqual(DROPPED);
     expect(r.usage).toEqual({ inputTokens: 7, outputTokens: 3 });
