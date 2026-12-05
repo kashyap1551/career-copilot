@@ -4,7 +4,7 @@ import type { Skill } from "./types";
 
 // Step 8.3 (docs/PLAN-8.3.md v2, section 3): the verifier of a CV bullet. Pure code: no AI, no network, no clock, nothing from app/ or lib/ai.
 // `checkBullet(bullet, cited, ctx)` says whether a bullet may be shown: every word of it must stand in the cited CV line(s), numbers by value,
-// and the limiting words and the order of the line must be kept. The FIRST failing rule (R1 to R11, in this order) gives the reason. It never
+// and the limiting words and the order of the line must be kept. The FIRST failing rule (R1 to R12, in this order) gives the reason. It never
 // throws and never changes its input. A failing bullet is dropped by the caller, never repaired here.
 
 export type BulletReason =
@@ -19,6 +19,7 @@ export type BulletReason =
   | "new-word" // R9
   | "reordered" // R10
   | "fragment" // R11
+  | "cut-start" // R12
   | "check-failed"; // not a rule: the check itself crashed (the bullet is not shown)
 
 export type BulletVerdict = { ok: true } | { ok: false; reason: BulletReason };
@@ -212,6 +213,20 @@ function inOrder(bullet: Item[], line: Item[]): boolean {
   return true;
 }
 
+// ---- the start of the line (R12) ---------------------------------------------------------------------------------------------------------------
+// Every word and number of a text, in order, as the checks normalise them (folded words, numbers by value; punctuation and symbols are not words).
+function allWords(tokens: Token[]): string[] {
+  return tokens.flatMap((tok) => {
+    if (tok.k === "word") {
+      const nw = NUMBER_WORDS.get(tok.f);
+      return [nw === undefined ? `w:${tok.f}` : `n:${nw}`];
+    }
+    return tok.k === "num" ? [tok.key] : tok.k === "date" ? [`d:${tok.key}`] : [];
+  });
+}
+// The places in `line` where `run` stands as an unbroken run.
+const startsOfRun = (run: string[], line: string[]): number[] => line.flatMap((_, at) => (run.every((w, i) => line[at + i] === w) ? [at] : []));
+
 // ---- the check -------------------------------------------------------------------------------------------------------------------------------
 const reject = (reason: BulletReason): BulletVerdict => ({ ok: false, reason });
 const OK: BulletVerdict = { ok: true };
@@ -318,6 +333,12 @@ function check(bullet: string, cited: readonly number[], ctx: BulletContext): Bu
   if (!startsAtLineStart && FRAGMENT_FUNCTION_WORDS.has(chunkWord(chunks[0]))) return reject("fragment");
   if (FRAGMENT_FUNCTION_WORDS.has(chunkWord(chunks[chunks.length - 1]))) return reject("fragment");
   if (!startsAtLineStart && words.some((w) => FRAGMENT_PRONOUNS.has(w.f) && !isAcronym(w.raw))) return reject("fragment");
+
+  // R12 (CR-23, decided by the owner 2026-12-05). The start of the line is not left out: a bullet that is an unbroken run of a cited line's words, and
+  // stands at the first word of none of them, has lost how the line begins (often its verb). A bullet that is not such a run is not judged here.
+  const run = allWords(tokens);
+  const places = facts.tokenLists.flatMap((line) => startsOfRun(run, allWords(line)));
+  if (places.length > 0 && !places.includes(0)) return reject("cut-start");
 
   return OK;
 }

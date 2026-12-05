@@ -663,7 +663,7 @@ Note: `toViewAnswers` (route answer positions to `engineView`'s `ViewAnswer`) is
 
 ## DRAFT wording awaiting the owner's approval
 
-**Waiting now: `README.md` (CR-13), listed below.** Nothing else is waiting. CR-17 (2026-12-05): the owner approved `PRIVACY_DESCRIPTION` (CR-16). CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
+**Waiting now: `README.md` (CR-13; its demo line is approved, CR-23) and `BULLET_CUT_START_REASON` (CR-23), listed below.** Nothing else is waiting. CR-17 (2026-12-05): the owner approved `PRIVACY_DESCRIPTION` (CR-16). CR-13 (2026-12-04): the owner approved every piece on the "From CR-12" list below, as written. CR-11: EVERY other piece listed below (step 9.3 notices and tick messages, `app/deleteAll.ts`, EC-1, EC-2, EC-3b, EC-4a, EC-7c, EC-7, EC-8a, EC-9 and CR-9) is APPROVED by the owner on 2026-12-04, with 4 fixes:
 1. `CONTACT_REFUSAL` and its copy `CHECK_CONTACT`: now say to take the detail out of the CV text, press 'Send for reading' again, then run the check.
 2. `CHECK_NOT_CHECKED`: now says the requirements are left out of this check (no past tense).
 3. `levelCountLine`: now also says how many of a level's ads are "At best", when there is at least one.
@@ -688,6 +688,15 @@ From CR-16 (2026-12-04): APPROVED (2026-12-05) by the owner in chat (CR-17), so 
 
 From CR-16 (2026-12-04): APPROVED (2026-12-04) by the owner in chat, so not DRAFT:
 - `lib/privacy/facts.ts`, PRIVACY: the words, sources and dates of U3b and U4c (now confirmed, observed).
+
+From CR-23 (2026-12-05): DRAFT, waiting:
+- `lib/saved/messages.ts`: `BULLET_CUT_START_REASON` (new; the reason of the check `cut-start` in words; no page shows it, the demo run's output prints it).
+
+From CR-22 (2026-12-05): APPROVED (2026-12-05) by the owner in chat (CR-23), so no longer DRAFT:
+- `lib/demo/messages.ts`: `DEMO_BULLETS_LABEL` (new; the label over the prepared bullets of an ad in the demo).
+- `lib/demo/messages.ts`: `DEMO_NO_PREPARED_BULLETS` (new; an ad of the demo that has pairs and no prepared bullet).
+- `lib/demo/messages.ts`: `DEMO_PREPARED` (changed: it now also names the CV bullets).
+- `README.md`: the line of the demo link (changed). The rest of README.md stays DRAFT (CR-13, below).
 
 From CR-13 (2026-12-04): DRAFT, waiting:
 - `README.md` (the whole file, rewritten for the portfolio, with the three pictures in docs/img/). `docs/CASE-STUDY.md` stays "DRAFT for the owner" too.

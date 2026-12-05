@@ -1,6 +1,6 @@
 # Career Co-pilot: case study (DRAFT)
 
-DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16, CR-18, CR-20), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
+DRAFT for the owner, not approved. Written 2026-12-04 and brought up to date since (CR-13, CR-15, CR-16, CR-18, CR-20, CR-22, CR-23), from the repository's own records only. Square brackets name where a number comes from: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md, LOG = docs/LEARNING-LOG.md.
 
 ## In short
 
@@ -118,6 +118,8 @@ Code cannot recognise an invented employer or job title, so it forbids every new
 
 In its counted run of 2026-11-24 the reviewer read 62 accepted bullets against their CV lines and found 0 invented. Code had accepted 56 of 61 in the main runs. The limits, from the same record: invented material, one reader; zero in 62 still allows a true rate of up to about 5%; one rule was built from the practice run on the same material; 19 of the 56 simply repeat their line [docs/PLAN-8.3.md 0.35]. The run was also made before skills outside the skill list could lead to a bullet [HANDOFF].
 
+On 2026-12-05 the AI wrote 15 bullets for the demo's invented CV: our checks accepted 15 of 15, the reviewer found 3 fragments by reading them, and a check now drops such bullets, as it would 9 of the 62 above, 7 of them a whole second activity of their line [DECISIONS 2026-12-05, CR-23].
+
 The manual check of the bullets block was run on 2026-12-04 on a preview, by the reviewer in my browser, and passed. Three steps were done differently (a pasted CV instead of a file, a simulated offline press, no phone-width window) and the copied text was not checked. One watch item: after the offline step the access code was refused once; typing it again worked, and the cause is not proven [docs/MANUAL-CHECK-8.3.md].
 
 ### The timeline, the roadmap report and the analytics: checked on the live site
@@ -143,8 +145,8 @@ The page now says what was seen, including what is not said. With no point open,
 | The word "shift" was matched to the skill Swift by spelling. | No spelling help for words of up to 5 letters, decided before the measure. | DECISIONS 2026-11-16 |
 | Every opened saved ad carried the same internal id, so the roadmap named the wrong ad and miscounted. | Each ad now keeps its own id. Lesson: test data must come from the same builder the page uses. | DECISIONS 2026-11-17, defect P0 |
 | "Strong" read stronger than the evidence when must-haves were unjudged. | The label now says "At best". | DECISIONS 2026-11-25 |
-| The ad reader split one sentence into several requirements, so one "or" sentence could count as two missing must-haves. | Code joined them in the report and the check first; for five more days the "What to learn" box still counted the pieces, so it could list as missing a skill from a sentence the report showed as met. Now the box, the roadmap report, the analytics and the typed-list report count the sentence once too (built on 2026-12-05 on a branch, not merged yet). They still do not use the AI check's answers. | DECISIONS 2026-11-30 and 2026-12-05; HANDOFF, EC-11c; docs/PLAN-EC-11c.md |
-| The tick before the first send said my text would be "read", although the same tick also lets the check and the CV bullets send it. | The tick now names all three (my words, 2026-12-05; on the same branch, not merged yet). | DECISIONS 2026-12-05, CR-21 |
+| The ad reader split one sentence into several requirements, so one "or" sentence could count as two missing must-haves. | Code joined them in the report and the check first; for five more days the "What to learn" box still counted the pieces, so it could list as missing a skill from a sentence the report showed as met. Now the box, the roadmap report, the analytics and the typed-list report count the sentence once too (built on 2026-12-05 and merged the same day, pull request #6, merge commit 3a05ab9). They still do not use the AI check's answers. | DECISIONS 2026-11-30 and 2026-12-05; HANDOFF, EC-11c; docs/PLAN-EC-11c.md |
+| The tick before the first send said my text would be "read", although the same tick also lets the check and the CV bullets send it. | The tick now names all three (my words, 2026-12-05; merged in the same pull request #6). | DECISIONS 2026-12-05, CR-21 |
 | Adding example lines to the check's text made results worse (30 of 30 found fell to 26 of 30). | Taken out again the same day. | AM27, AM28 |
 | A run hit the provider's rate limit on its seventh call. | The pacing now counts a rolling 60-second window. | DECISIONS 2026-11-26 |
 | A long CV failed to read, and half of it stopped early without any error; the cause of the early stop is unknown. | Long CVs are read in parts, and the skill cap went from 60 to 150. | AM32, AM33 |
@@ -162,7 +164,7 @@ The page now says what was seen, including what is not said. With no point open,
 - The live page still asks visitors to use a made-up CV only, and reading your own text needs an access code [app/CvBox.tsx; docs/PLAN-ACCESS-CODE.md].
 - On the live site, two steps of the privacy check are still to do (F1 and F2, the cookie lists) [docs/MANUAL-CHECK-9.3; HANDOFF].
 - The analytics were not looked at by hand at phone width; the browser tests do run them at phone size [docs/MANUAL-CHECK-8.2; docs/E2E.md].
-- CV bullets from requirements only the AI check judged met are built on a branch (cr-17-bullets-ai-met): not merged. A manual check on a preview passed on 2026-12-05, run by the reviewer in my browser, but it is one run on one invented CV and ad that produced a single bullet (a normal window instead of a private one, and the browser tool's network and console logs, the console from about the CV read on); the counted bullet run of 2026-11-24 never saw such a case [HANDOFF; docs/MANUAL-CHECK-CR17.md; docs/PLAN-8.3.md, amendment of 2026-12-05].
+- CV bullets from requirements only the AI check judged met are merged (pull request #5, merge commit f65eb92), but thinly checked; no separate live check of them is recorded. A manual check on a preview passed before the merge, on 2026-12-05, run by the reviewer in my browser, but it is one run on one invented CV and ad that produced a single bullet (a normal window instead of a private one, and the browser tool's network and console logs, the console from about the CV read on); the counted bullet run of 2026-11-24 never saw such a case [HANDOFF; docs/MANUAL-CHECK-CR17.md; docs/PLAN-8.3.md, amendment of 2026-12-05; merge commit f65eb92].
 - Not ticked in the sprint plan, although several are partly or wholly built: 6.1b, 6.2, 6.3, 7.2, 7.3, 8.1, 8.2, 8.3, 9.2, 9.3, 9.4 and all of Day 10 [SPRINT].
 - The roadmap report is counted and worded by code; the AI-written sentences planned for it are not built [SPRINT 8.1; docs/BRANCH-INVENTORY.md].
 - **No outside testers yet.** Nothing here says whether people find it useful [SPRINT 10.1].

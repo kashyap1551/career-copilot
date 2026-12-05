@@ -24,7 +24,7 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
 const L4 = "Answered the phone and kept the stock sheet up to date in Excel";
 const L5 = "Helped customers at the counter";
 const TWO = { pairs: [{ id: 1, requirement: "Excel is required.", line: L4 }, { id: 2, requirement: "Customer service is a plus.", line: L5 }] };
-const ANSWER = { bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }], asked: 2, dropped: [{ pair: 2, reason: "new-date" }] };
+const ANSWER = { bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }], asked: 2, dropped: [{ pair: 2, reason: "new-date" }] };
 
 const realFetch = globalThis.fetch;
 beforeEach(() => {
@@ -207,7 +207,7 @@ describe("T17: errors become their own status and plain message", () => {
 describe("T18: the route returns only checked bullets and the dropped list", () => {
   it("T18a: with a fake writer: exactly bullets, asked and dropped; never usage, limits, ignored or a line number", async () => {
     fake.mockResolvedValue({
-      bullets: [{ pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel" }],
+      bullets: [{ pair: 1, line: 4, text: "Answered the phone and kept the stock sheet" }],
       asked: 2,
       dropped: [{ pair: 2, reason: "new-date" }],
       ignored: 1,
@@ -224,21 +224,21 @@ describe("T18: the route returns only checked bullets and the dropped list", () 
   });
   it("T18b: the real writer on a fake Groq: a good bullet is shown, a bullet that adds a date is dropped with its reason", async () => {
     await useRealWriter();
-    fakeGroq({ bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 2, text: "Helped customers at the counter since 2021" }] });
+    fakeGroq({ bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 2, text: "Helped customers at the counter since 2021" }] });
     const res = await post(TWO);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }],
+      bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }],
       asked: 2,
       dropped: [{ pair: 2, reason: "new-date" }],
     });
   });
   it("T18b: a bullet for a pair that was not asked is ignored, and a pair that was not answered is `missing`", async () => {
     await useRealWriter();
-    fakeGroq({ bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 7, text: "Helped customers at the counter" }] });
+    fakeGroq({ bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 7, text: "Helped customers at the counter" }] });
     const res = await post(TWO);
     expect(await res.json()).toEqual({
-      bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }],
+      bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }],
       asked: 2,
       dropped: [{ pair: 2, reason: "missing" }],
     });

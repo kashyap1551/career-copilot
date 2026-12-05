@@ -39,11 +39,15 @@ A test fails on any console error, any page error, and any `/api` call it did no
 
 ## The CV bullets (CR-12)
 
-`e2e/bullets.e2e.ts`, in all four projects, with the answers of `/api/bullets` given by the test: closed, the press without the tick (nothing sent), the written bullet with its CV line, copy, hide, an error answer (BB1); "Yes, delete everything" takes the bullets and the tick away (BB2); the demo has no bullets block (BB3). Accessibility 0 serious and 0 critical in states 16 to 19. The stored words were recorded again only for 08-ad-report and 10-keyboard (the block's notice, link and button), 11-privacy (the new and changed privacy sentences) and the new states 16 to 19. Review pictures: `e2e/screenshots/review-crops/cr12/` (not committed).
+`e2e/bullets.e2e.ts`, in all four projects, with the answers of `/api/bullets` given by the test: closed, the press without the tick (nothing sent), the written bullet with its CV line, copy, hide, an error answer (BB1); "Yes, delete everything" takes the bullets and the tick away (BB2); the demo shows only prepared bullets, with no button that writes (BB3). Accessibility 0 serious and 0 critical in states 16 to 19. The stored words were recorded again only for 08-ad-report and 10-keyboard (the block's notice, link and button), 11-privacy (the new and changed privacy sentences) and the new states 16 to 19. Review pictures: `e2e/screenshots/review-crops/cr12/` (not committed).
 
 `e2e/bulletsCheck.e2e.ts` (CR-17, BB4): an ad whose only met row comes from the AI check, all answers faked: nothing to write from before the check, the button after it, exactly that pair sent; a partly answer or reading the ad again takes it away. New states 20 and 21.
 
 CR-21 (2026-12-05): the tick of the CV box has new words, so the stored words were recorded again; only that sentence changed (states 01 to 10 and 16 to 21, desktop and phone).
+
+## The demo's prepared bullets (CR-22)
+
+`npm run e2e` runs twice: first `playwright.demo-bullets.config.ts`, which builds the page with the small invented fixture e2e/fixtures/demoBullets.json in the place of lib/demo/preparedBullets.json (port 3101) and runs only `e2e/demoBullets.fixture.ts` (DP1, DP2, in all four projects: the block, its label and CV lines, copy, unticked skills, the two plain lines, a planted bad bullet never shown, nothing asked, accessibility 0 serious and 0 critical; no stored words or counts are written); then the normal run, which builds again, so no fixture build is left. Since CR-23 the real file holds the owner's run less three fragments, so the normal run's demo shows the block (BB3, accessibility 0 serious and 0 critical, pictures in `e2e/screenshots/review-crops/cr23/`, not committed). Review pictures: `e2e/screenshots/review-crops/cr22/` (not committed).
 
 ## The README pictures (CR-13)
 

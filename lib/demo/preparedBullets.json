@@ -1,0 +1,144 @@
+{
+  "ads": [
+    {
+      "title": "Insight Analyst",
+      "company": "Quillon Foods Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "SQL is required.",
+          "line": 3,
+          "text": "Wrote SQL queries"
+        },
+        {
+          "requirement": "Tableau is required.",
+          "line": 4,
+          "text": "Built monthly dashboards in Tableau"
+        },
+        {
+          "requirement": "Excel is a plus.",
+          "line": 5,
+          "text": "Kept the weekly sales sheet in Excel"
+        }
+      ]
+    },
+    {
+      "title": "Records Clerk",
+      "company": "Marrowby Freight Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "Excel is required.",
+          "line": 5,
+          "text": "Kept the weekly sales sheet in Excel"
+        }
+      ]
+    },
+    {
+      "title": "Revenue Analyst",
+      "company": "Tarnbridge Mills Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": []
+    },
+    {
+      "title": "BI Engineer",
+      "company": "Pellwick Print Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "SQL is required.",
+          "line": 3,
+          "text": "Wrote SQL queries"
+        }
+      ]
+    },
+    {
+      "title": "Budget Analyst",
+      "company": "Ostrander Glass Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "Excel is required.",
+          "line": 5,
+          "text": "Kept the weekly sales sheet in Excel"
+        }
+      ]
+    },
+    {
+      "title": "Data Platform Engineer",
+      "company": "Fenwick Quarry Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "SQL is required.",
+          "line": 3,
+          "text": "Wrote SQL queries"
+        }
+      ]
+    },
+    {
+      "title": "Dashboard Specialist",
+      "company": "Corvane Tools Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "Tableau is required.",
+          "line": 4,
+          "text": "Built monthly dashboards in Tableau"
+        },
+        {
+          "requirement": "SQL is a plus.",
+          "line": 3,
+          "text": "Wrote SQL queries to reconcile order data"
+        }
+      ]
+    },
+    {
+      "title": "Management Reporting Lead",
+      "company": "Haldane Paper Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "Excel is required.",
+          "line": 5,
+          "text": "Kept the weekly sales sheet in Excel"
+        }
+      ]
+    },
+    {
+      "title": "Site Coordinator",
+      "company": "Wexcombe Textiles Ltd",
+      "requestHash": "5e3da9fa30",
+      "model": "openai/gpt-oss-120b",
+      "date": "2026-12-05",
+      "bullets": [
+        {
+          "requirement": "SQL is required.",
+          "line": 3,
+          "text": "Wrote SQL queries"
+        },
+        {
+          "requirement": "Tableau is required.",
+          "line": 4,
+          "text": "Built monthly dashboards in Tableau"
+        }
+      ]
+    }
+  ]
+}

@@ -25,9 +25,9 @@ const run = (answer: { pair: number; text: string }[], pairs: BulletPair[], show
 
 describe("T12: the answer check", () => {
   it("T12 a good answer: both bullets are shown with the line each came from, nothing dropped", () => {
-    expect(run([{ pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 2, text: "Helped customers at the counter" }], TWO)).toEqual({
+    expect(run([{ pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 2, text: "Helped customers at the counter" }], TWO)).toEqual({
       bullets: [
-        { pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel" },
+        { pair: 1, line: 4, text: "Answered the phone and kept the stock sheet" },
         { pair: 2, line: 5, text: "Helped customers at the counter" },
       ],
       asked: 2,
@@ -37,14 +37,14 @@ describe("T12: the answer check", () => {
   });
 
   it("T12 the shown bullets are in pair order even when the answer is in another order", () => {
-    const got = run([{ pair: 2, text: "Helped customers at the counter" }, { pair: 1, text: "Kept the stock sheet up to date in Excel" }], TWO);
+    const got = run([{ pair: 2, text: "Helped customers at the counter" }, { pair: 1, text: "Answered the phone and kept the stock sheet" }], TWO);
     expect(got.bullets.map((b) => b.pair)).toEqual([1, 2]);
   });
 
   it("T12 an unknown pair: its bullet is ignored (not a dropped pair), and the pair that was not answered is `missing`", () => {
-    const got = run([{ pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 9, text: "Helped customers at the counter" }], TWO);
+    const got = run([{ pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 9, text: "Helped customers at the counter" }], TWO);
     expect(got).toEqual({
-      bullets: [{ pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel" }],
+      bullets: [{ pair: 1, line: 4, text: "Answered the phone and kept the stock sheet" }],
       asked: 2,
       dropped: [{ pair: 2, reason: "missing" }],
       ignored: 1,
@@ -54,13 +54,13 @@ describe("T12: the answer check", () => {
   it("T12 a repeated pair: every bullet of that pair id is dropped (`repeated-pair`) and the pair counts once", () => {
     const got = run(
       [
-        { pair: 1, text: "Kept the stock sheet up to date in Excel" },
+        { pair: 1, text: "Answered the phone and kept the stock sheet" },
         { pair: 2, text: "Helped customers at the counter" },
         { pair: 2, text: "Helped customers at the counter" },
       ],
       TWO,
     );
-    expect(got.bullets).toEqual([{ pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel" }]);
+    expect(got.bullets).toEqual([{ pair: 1, line: 4, text: "Answered the phone and kept the stock sheet" }]);
     expect(got.dropped).toEqual([{ pair: 2, reason: "repeated-pair" }]);
     expect(got.ignored).toBe(0);
   });

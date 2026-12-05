@@ -1,4 +1,5 @@
 import { skills } from "@/fixtures/skills";
+import { initialConfirm, type ConfirmState } from "@/lib/cv/profile";
 import { buildJob } from "@/lib/engine/fromAd";
 import { fromCv, type CvBuildResult } from "@/lib/engine/fromCv";
 import { currentStamps } from "@/lib/saved/currentStamps";
@@ -17,6 +18,10 @@ import { DEMO_ADS, DEMO_CV_LINES, DEMO_EXTRACTED_CV } from "./data";
 // The store lives in the tab's memory only and dies with it.
 
 export type DemoState = { cv: { lines: string[]; result: CvBuildResult }; ctx: SavedContext; ads: SavedJob[] };
+
+// What a visitor first sees: the skills the reading names are ticked, and the city is Berlin. CR-22: the page and the bullets script start from this one.
+const DEMO_CITY = "Berlin";
+export const demoConfirm = (demo: DemoState): ConfirmState => ({ ...initialConfirm(demo.cv.result.skills), cities: DEMO_CITY });
 
 export async function startDemo(): Promise<DemoState> {
   const result = fromCv(DEMO_EXTRACTED_CV, DEMO_CV_LINES, skills);

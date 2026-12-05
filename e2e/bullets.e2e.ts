@@ -1,8 +1,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page, TestInfo } from "@playwright/test";
+import { DEMO_BULLETS_LABEL, DEMO_NO_PREPARED_BULLETS } from "../lib/demo/messages";
 import { BULLETS_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "../lib/privacy/messages";
-import { BULLETS_BUTTON_CLOSE, BULLETS_BUTTON_OPEN, BULLETS_COPY, BULLETS_INTRO, BULLETS_TITLE, bulletsNotice, REPORT_COPIED, sourceLine } from "../lib/saved/messages";
+import { BULLETS_BUTTON_CLOSE, BULLETS_BUTTON_OPEN, BULLETS_COPY, BULLETS_INTRO, BULLETS_TITLE, bulletsNotice, REPORT_COPIED, sourceLine, sourceLineOnly } from "../lib/saved/messages";
 import { adAnswer, cvAnswer } from "./material";
 import { pasteAndReadAd, pasteAndSendCv, tick } from "./steps";
 import { expect, goodLayout, scan, snap, test } from "./support";
@@ -32,6 +34,21 @@ async function picture(page: Page, info: TestInfo, name: string) {
   const dir = join("e2e", "screenshots", "review-crops", "cr12");
   mkdirSync(dir, { recursive: true });
   await page.evaluate(() => window.scrollTo(0, 0));
+  const b = (await block(page).boundingBox())!;
+  await page.screenshot({ path: join(dir, `${info.project.name}-${name}.png`), fullPage: true, clip: b });
+}
+
+// Not a stored count: the demo's bullets block allows nothing serious or critical.
+async function noSerious(page: Page, info: TestInfo, name: string) {
+  const result = await new AxeBuilder({ page }).analyze();
+  const bad = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  console.log(`axe | ${info.project.name} | ${name} | ${bad.map((v) => `${v.impact} ${v.id} x${v.nodes.length}`).join(", ") || "0 serious, 0 critical"}`);
+  expect(bad.map((v) => v.id), name).toEqual([]);
+}
+
+async function demoPicture(page: Page, info: TestInfo, name: string) {
+  const dir = join("e2e", "screenshots", "review-crops", "cr23");
+  mkdirSync(dir, { recursive: true });
   const b = (await block(page).boundingBox())!;
   await page.screenshot({ path: join(dir, `${info.project.name}-${name}.png`), fullPage: true, clip: b });
 }
@@ -126,11 +143,41 @@ test("BB2: 'Yes, delete everything' takes the bullets off the screen and the tic
   expect(api.of("/api/bullets")).toHaveLength(1);
 });
 
-test("BB3: the demo has no bullets block", async ({ page, api }) => {
+// CR-23: by hand from the owner's run of 2026-12-05 (lib/demo/preparedBullets.json) less its three fragments: the first ad has three bullets, each equal to
+// the start of or the whole of its CV line (3, 4, 5); "Revenue Analyst" lost both of its bullets.
+const DEMO_FIRST = [`Wrote SQL queries${sourceLine(3, "Wrote SQL queries to reconcile order data")}`, `Built monthly dashboards in Tableau${sourceLineOnly(4)}`, `Kept the weekly sales sheet in Excel${sourceLineOnly(5)}`];
+
+async function openDemoAd(page: Page, title: string) {
+  await page.getByRole("listitem").filter({ hasText: title }).getByRole("button", { name: "Open" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${title},`) })).toBeVisible();
+}
+
+test("BB3: the demo shows only prepared bullets, with no button that writes", async ({ page, api }, info) => {
   await page.goto("/demo");
-  await page.getByRole("button", { name: "Open" }).first().click();
-  await expect(page.getByText(/^Fit: /).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+
+  await openDemoAd(page, "Insight Analyst");
+  await expect(card(page).getByText(DEMO_BULLETS_LABEL)).toBeVisible();
+  await expect(card(page).getByRole("listitem")).toHaveText(DEMO_FIRST);
   await expect(writeButton(page)).toHaveCount(0);
-  await expect(block(page)).toHaveCount(0);
-  expect(api.calls).toEqual([]);
+  await expect(block(page).getByRole("button")).toHaveText([BULLETS_COPY]);
+  await expect(block(page).getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByText(bulletsNotice(5))).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await goodLayout(page, "demo bullets");
+  await noSerious(page, info, "demo-bullets-shown");
+  await demoPicture(page, info, "insight-analyst");
+
+  await openDemoAd(page, "Revenue Analyst");
+  await expect(block(page)).toHaveText(DEMO_NO_PREPARED_BULLETS);
+  await expect(block(page).getByRole("button")).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await goodLayout(page, "demo no prepared bullets");
+  await noSerious(page, info, "demo-bullets-none");
+  await demoPicture(page, info, "revenue-analyst");
+
+  expect([api.calls, asked]).toEqual([[], []]);
 });

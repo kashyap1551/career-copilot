@@ -10,7 +10,7 @@ import { evalBulletsMain, type BulletsMainDeps } from "@/scripts/evalBulletsMain
 // the reason code and the cited CV line, so the reviewer can tell a rule that is too strict from a bad bullet. Invented material only; fake answers; no AI.
 //
 // The hand-worked fake answer (five asked pairs, CV lines 4 to 8):
-//   pair 1 "Answered the phone and kept the stock sheet up to date in Excel"  -> "Kept the stock sheet up to date in Excel": a stretch of the line: ACCEPTED.
+//   pair 1 "Answered the phone and kept the stock sheet up to date in Excel"  -> "Answered the phone and kept the stock sheet": the start of the line: ACCEPTED (CR-23: the sample was a stretch from the middle of the line, which R12 now drops).
 //   pair 2 "Wrote SQL queries to reconcile order data"                        -> "Wrote 300 SQL queries": 300 is not in the line: DROPPED, new-number (R4).
 //   pair 3 "Helped customers at the counter"                                  -> "customers at the counter": the limiting word "Helped" is lost: DROPPED, lost-qualifier (R8).
 //   pair 4 "Built monthly dashboards in Tableau for the sales team"           -> answered TWICE ("Built monthly dashboards", "Built monthly dashboards in Tableau"): DROPPED, repeated-pair; both texts are listed, in the AI's order.
@@ -28,7 +28,7 @@ const FIRST_LINE_NUMBER = 4;
 const PAIRS: BulletPair[] = LINES.map((text, i) => ({ id: i + 1, requirement: `Requirement ${i + 1}.`, skillId: "", line: FIRST_LINE_NUMBER + i, text }));
 const ANSWER = {
   bullets: [
-    { pair: 1, text: "Kept the stock sheet up to date in Excel" },
+    { pair: 1, text: "Answered the phone and kept the stock sheet" },
     { pair: 2, text: "Wrote 300 SQL queries" },
     { pair: 3, text: "customers at the counter" },
     { pair: 4, text: "Built monthly dashboards" },
@@ -47,7 +47,7 @@ describe("T36: the dropped bullets, with the AI's own text, for the eval", () =>
   it("T36a: bulletsFromDetailed lists every dropped pair with the AI's own text(s), and agrees with bulletsFrom on everything else", () => {
     const d = bulletsFromDetailed(ANSWER, PAIRS, skills, 5);
     expect(d.droppedDetail).toEqual(DETAIL);
-    expect(d.bullets).toEqual([{ pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel" }]);
+    expect(d.bullets).toEqual([{ pair: 1, line: 4, text: "Answered the phone and kept the stock sheet" }]);
     expect(d.asked).toBe(5);
     expect(d.ignored).toBe(1);
     expect(d.dropped).toEqual(DETAIL.map((x) => ({ pair: x.pair, reason: x.reason })));
@@ -61,7 +61,7 @@ describe("T36: the dropped bullets, with the AI's own text, for the eval", () =>
     cv: CV, job: JOB, lang: "de",
     pairs: PAIRS.map((p) => ({ id: p.id, requirement: p.requirement, line: p.line, text: p.text })),
     asked: 5,
-    accepted: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }],
+    accepted: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }],
     dropped: DETAIL.map((x) => ({ pair: x.pair, reason: x.reason as never })),
     droppedDetail: DETAIL.map((x) => ({ pair: x.pair, reason: x.reason as never, texts: x.texts })),
     usage: { inputTokens: 10, outputTokens: 5 },
@@ -81,7 +81,7 @@ describe("T36: the dropped bullets, with the AI's own text, for the eval", () =>
   it("T36c: the review sheet has a second section with the same four rows, and the accepted section is not changed", () => {
     const sheet = reviewSheet(RUN);
     const [accepted, dropped] = sheet.split("\n## ");
-    expect(accepted).toContain(`| ${CV} x ${JOB} | 1 | line 4: "Answered the phone and kept the stock sheet up to date in Excel" | "Kept the stock sheet up to date in Excel" |  |  |`);
+    expect(accepted).toContain(`| ${CV} x ${JOB} | 1 | line 4: "Answered the phone and kept the stock sheet up to date in Excel" | "Answered the phone and kept the stock sheet" |  |  |`);
     expect(accepted).not.toContain("Wrote 300"); // the accepted section lists accepted bullets only
     expect(dropped.split("\n")[0]).toBe("Dropped bullets: the AI's own text next to the reason code and the cited CV line (read them for a rule that is too strict, and for wrong-line facts by eye)");
     const rows = dropped.split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| run") && !l.startsWith("| ---"));

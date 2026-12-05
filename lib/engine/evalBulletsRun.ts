@@ -27,6 +27,7 @@ export type BulletsRunDeps = {
   serverRetryMs?: number; // wait before the one retry after a 5xx (default 20000)
   firstEstimate?: number; // tokens one call is assumed to use before one has been seen
   noHeaderWaitMs?: number; // the wait when Groq's headers are missing (default 30000)
+  onRow?: (row: BulletsEvalRow) => void; // CR-22: each answered run as soon as it is in, so a caller can save it before the next call; a throw here stops the run
 };
 
 export type BulletsEvalRow = {
@@ -89,10 +90,11 @@ export async function runBulletsEval(items: BulletsEvalItem[], deps: BulletsRunD
     const requestPairs: RequestPair[] = item.pairs.map((p) => ({ id: p.id, requirement: p.requirement, line: p.text }));
     const note: { serverCode?: number } = {};
     const started = deps.now();
+    let answered: BulletsEvalRow | undefined;
     try {
       const out = await writeWithRetry(requestPairs, deps, note);
       const seconds = Math.round(((deps.now() - started) / 1000) * 10) / 10;
-      run.rows.push({
+      answered = {
         cv: item.cv,
         job: item.job,
         lang: item.lang,
@@ -104,7 +106,8 @@ export async function runBulletsEval(items: BulletsEvalItem[], deps: BulletsRunD
         droppedDetail: out.droppedDetail?.map((d) => ({ pair: d.pair, reason: d.reason, texts: [...d.texts] })),
         usage: out.usage,
         seconds,
-      });
+      };
+      run.rows.push(answered);
       if (out.usage) largestCall = Math.max(largestCall, out.usage.inputTokens + out.usage.outputTokens);
       if (out.limits) lastLimits = out.limits;
     } catch (error) {
@@ -112,6 +115,7 @@ export async function runBulletsEval(items: BulletsEvalItem[], deps: BulletsRunD
       run.failed.push({ cv: item.cv, job: item.job, reason: reasonFor(error), ...(item.set ? { set: item.set } : {}) });
       run.complete = false;
     }
+    if (answered) deps.onRow?.(answered);
   }
   return run;
 }

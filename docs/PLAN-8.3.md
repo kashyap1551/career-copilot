@@ -193,7 +193,7 @@ Invented CV "CV-A", numbered as the page numbers it (contact line already remove
 
 | # | Cited | Bullet | Verdict | Reason (hand work) |
 |---|---|---|---|---|
-| V1 | 3 | Kept the stock sheet up to date in Excel | ACCEPT | every word is in line 3 or allowed; Excel is in line 3 |
+| V1 | 3 | Kept the stock sheet up to date in Excel | REJECT `cut-start` | ACCEPT until CR-23 (2026-12-05): every word is in line 3 or allowed, but it leaves out the start of line 3 (R12) |
 | V2 | 7 | Built monthly Tableau dashboards for the sales team | REJECT `reordered` | every word is in line 7, but "Tableau" now comes before "dashboards" (R10; v1 said ACCEPT) |
 | V3 | 7 | Built a monthly dashboard in Tableau for sales teams | ACCEPT | "a" allowed; dashboard/dashboards and team/teams differ by `s`; the singular "dashboard" is not a vocabulary form, so R5 has nothing to ask |
 | V4 | 4 | Handled about 40 orders a day | ACCEPT | 40 is in line 4; words in line 4 |
@@ -553,3 +553,35 @@ Added the same day (CR-19, owner's decision, no AI call): **the page's pairs fol
 
 A line counts as the engine's or the check's by who found it; the order, the one pair per CV line, the 5, the learning marker and the 300 and 1,000 characters are as above. The eval's pairs (`chooseBulletPairs`, requirement by requirement, no sentences) are unchanged.
 
+## Amendment 2026-12-05 (CR-22): prepared bullets in the demo (no AI call in this round)
+
+Owner's decision of 2026-12-05. The demo showed prepared readings and no bullets, so a visitor never saw the bullets. Same idea as the readings: the AI writes them ONCE on the invented material, our checks judge them, the demo shows only accepted ones, labelled. This replaces "the demo has no bullets block" (CR-12) once the file is filled.
+
+- **The generator:** `npm run demo:bullets` (scripts/demoBullets.ts, the only place the writer is wired; logic in scripts/demoBulletsMain.ts). Without BOTH `AI_ENABLED=true` and `DEMO_BULLETS_GO=yes` in the terminal it prints what it would do, reads no settings file and calls nothing. With them: the pairs of `bulletCandidates` on the demo as a visitor first sees it; the page's request body; `writeBulletsForEval` (the same call and checks as the route, and the AI's words of dropped bullets); then the page's own second check. It refuses a request hash other than 5e3da9fa30. Pacing is the bullets eval's (`runBulletsEval`, which gained an optional `onRow`), with at least 60 seconds between calls; after a 429 it waits 15 and then 45 seconds, after a 5xx it tries once more. 9 calls expected (the Campaign Analyst ad has no pair). The file is saved after every ad; an ad already in it is skipped. The full output is also saved in eval-runs/.
+- **The file:** lib/demo/preparedBullets.json (shape: lib/demo/prepared.ts), per ad: title, company, request hash, model, date, and the accepted bullets with the requirement's words and the CV line number. EMPTY in this round.
+- **The block** (app/demo/DemoBullets.tsx, app/demo/preparedBullets.ts): not drawn while the file is empty. Otherwise, for the ad on screen: only bullets whose pair (words and line) the page would build now, each checked again; the label and the line for an ad with no prepared bullet are new DRAFT words (docs/PLAN-EVERY-CV.md); no pair: today's "nothing to write from" sentence. No write button, no tick, no notice, no request. The live page is unchanged. No data flow of a visitor changed, so no privacy word changed.
+- **Not changed:** the instruction text, the request body, the route, the checks, every pin.
+- **Tests:** tests/demoBulletsFile, demoBulletsBlock, demoBulletsScript (DF, DB, DS; hand-worked pairs: tests/demoBulletsHand.ts: 15 pairs in 9 ads); e2e/demoBullets.fixture.ts on a build with e2e/fixtures/demoBullets.json.
+- **What the next round must do after the owner's run:** commit the filled file; change e2e/bullets.e2e.ts BB3 ("the demo has no bullets block"), which turns red in all four projects once the file is filled (tried with a fixture build; the other browser tests and all unit tests stayed green, the unit tests with a stand-in filled file); apply the words below as the owner approves them.
+
+**Words that the prepared bullets make incomplete or wrong (nothing changed yet; proposals for the owner):**
+
+1. /demo, `DEMO_PREPARED` (approved). Now: "The AI readings in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI." It stays true but names only the readings. Proposed: "The AI readings and CV bullets in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI, and can write CV bullets from your CV."
+2. README.md (DRAFT, not yet approved). Now: "**Demo with invented data, no AI, nothing you do there is sent:**". "no AI" would read as if nothing there came from AI. Proposed: "**Demo with invented data; its AI readings and CV bullets were prepared in advance, no AI is used there, and nothing you do there is sent:**"
+3. docs/E2E.md and the test name BB3 (records, not shown to visitors). Now: "the demo has no bullets block (BB3)". Proposed: "the demo shows only prepared bullets, with no button that writes (BB3)".
+
+Checked and still true, so no change proposed: `CLAIM_C8` (/privacy, "The demo"): "The demo uses invented data. What you do in the demo is not sent anywhere and not saved." `DEMO_BANNER`: "Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere." `DEMO_ENTRY_HINT`, `DEMO_TRY`, `CLAIM_C13` (it speaks of the button, which the demo does not have). docs/CASE-STUDY.md holds no sentence about the demo's bullets; "the demo has no bullets block" stands in dated records (docs/HANDOFF.md, docs/DECISIONS.md), which are left as history.
+
+### The owner's run, and the check added after it (CR-23, 2026-12-05; no AI call by Claude Code)
+
+**The run.** Typed by the owner on branch cr-22-demo-bullets, finished at about 03:10 Berlin time; full output in eval-runs/demo-bullets-2026-12-05T02-10-34-731Z.txt (on the owner's Mac, never committed). Request 5e3da9fa30, model openai/gpt-oss-120b. 9 calls, 15 pairs sent, 15 accepted by the checks of that time, 0 dropped, 0 ads failed; the Campaign Analyst ad has no pair and made no call. The file as the run wrote it: commit 7521793.
+
+**The reading.** The reviewer read all 15 bullets: 12 good, 3 fragments that cut off the start of their CV line and so lose their verb (Revenue Analyst, CV lines 3 and 5; BI Engineer, CV line 4).
+
+**R12 `cut-start` (owner's decision).** After R11, in `checkBullet`: take every word and number of the bullet and of the cited line as the checks normalise them (folded words, numbers by value; punctuation and symbols are not words). If the bullet is an unbroken run of a cited line and stands at the first word of no cited line, it is dropped. A bullet that keeps the start, or that is not such a run, is not judged by this rule: so a bullet that leaves out the start AND skips or swaps a small word further on still passes it. Reason in words (DRAFT): "It leaves out the start of your CV line." No page shows a reason for one bullet (the block shows the count); the demo run's output prints it.
+
+**What it costs.** A whole second activity of a line (after "and") is dropped too; the owner kept the rule as written (docs/DECISIONS.md). On the saved bullets of the counted run of 2026-11-24, today's checks drop 9 of 62; that run's record (0.35) is unchanged, as it measured the checks of its day. Hand row V1 of section 3.1 is now REJECT `cut-start`. The bullets' AI text still invites "one stretch" of a line, which may start mid-line; it is frozen and was not changed.
+
+**The file now:** 12 bullets in 9 ads; the Revenue Analyst ad keeps its entry with no bullet, and the demo shows "No prepared bullets for this ad." there. BB3 now tests that the demo shows only prepared bullets, with no button that writes. Words 1 to 3 above are applied as proposed (approved by the owner, 2026-12-05).
+
+**Not changed:** the instruction text, the request bodies, the routes, every pin (ad 85357f8fac, CV 193e02ee3f, vocabulary e96370fe4c, check d8d0785f78, bullets 5e3da9fa30, every-CV fingerprint c0f9620f98).

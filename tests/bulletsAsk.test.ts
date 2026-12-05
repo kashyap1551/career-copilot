@@ -38,11 +38,11 @@ const memoryStore = () => {
 describe("T22: the page re-checks every returned bullet against its own pair's line (D9)", () => {
   it("T22: a bullet the route sent that fails the checks is not shown, and counts as dropped with the route's own dropped pairs", () => {
     const got = checkAnswer(
-      { bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 2, text: "Helped customers at the counter since 2021" }], dropped: [] },
+      { bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 2, text: "Helped customers at the counter since 2021" }], dropped: [] },
       TWO,
     );
     expect(got.shown).toEqual([
-      { pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel", source: `from your CV line 4: "${L4}"` },
+      { pair: 1, line: 4, text: "Answered the phone and kept the stock sheet", source: `from your CV line 4: "${L4}"` },
     ]);
     expect(got.dropped).toBe(1);
   });
@@ -66,7 +66,7 @@ describe("T22: the page re-checks every returned bullet against its own pair's l
   });
 
   it("T22: a bullet that equals its line (lower-case, spaces collapsed) shows the source once: 'from your CV line N' with no quote", () => {
-    const got = checkAnswer({ bullets: [{ pair: 2, text: "helped  CUSTOMERS at the counter" }, { pair: 1, text: "Kept the stock sheet up to date in Excel" }], dropped: [] }, TWO);
+    const got = checkAnswer({ bullets: [{ pair: 2, text: "helped  CUSTOMERS at the counter" }, { pair: 1, text: "Answered the phone and kept the stock sheet" }], dropped: [] }, TWO);
     expect(got.shown.find((b) => b.pair === 2)?.source).toBe("from your CV line 5");
     expect(got.shown.find((b) => b.pair === 1)?.source).toBe(`from your CV line 4: "${L4}"`);
   });
@@ -74,7 +74,7 @@ describe("T22: the page re-checks every returned bullet against its own pair's l
   it("T22: a pair that was not asked is ignored; a pair answered twice is dropped", () => {
     const got = checkAnswer(
       {
-        bullets: [{ pair: 9, text: "Helped customers at the counter" }, { pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 1, text: "Kept the stock sheet up to date in Excel" }],
+        bullets: [{ pair: 9, text: "Helped customers at the counter" }, { pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 1, text: "Answered the phone and kept the stock sheet" }],
         dropped: [{ pair: 2, reason: "missing" }], // completed: the pair the AI skipped is on the route's dropped list
       },
       TWO,
@@ -122,7 +122,7 @@ describe("D1 (0.27): W8 counts only the pairs a CHECK dropped, never a pair the 
     expect(got.dropped).toBe(1);
   });
   it("D1 g: two pairs, two valid bullets, nothing dropped: dropped 0", () => {
-    const got = checkAnswer({ bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }, { pair: 2, text: "Helped customers at the counter" }], dropped: [] }, TWO);
+    const got = checkAnswer({ bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }, { pair: 2, text: "Helped customers at the counter" }], dropped: [] }, TWO);
     expect(ids(got)).toEqual([1, 2]);
     expect(got.dropped).toBe(0);
   });
@@ -206,7 +206,7 @@ describe("T38: the 30-second timer", () => {
     const p = askBullets(TWO, { post });
     await vi.advanceTimersByTimeAsync(30_000);
     expect(await p).toEqual({ kind: "failed", line: BULLETS_TIMEOUT_LINE });
-    answer(json({ bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }], asked: 2, dropped: [] }));
+    answer(json({ bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }], asked: 2, dropped: [] }));
     await vi.advanceTimersByTimeAsync(0);
     expect(await p).toEqual({ kind: "failed", line: BULLETS_TIMEOUT_LINE });
   });
@@ -226,10 +226,10 @@ describe("T41: the answer, and every way it can be wrong, as a plain line", () =
   const ask = (res: Response | Error) => askBullets(TWO, { post: async () => { if (res instanceof Error) throw res; return { kind: "answer", res }; } });
 
   it("T41: a good answer: the bullets are shown with their real line numbers; the dropped count is every dropped pair", async () => {
-    const out = await ask(json({ bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }], asked: 2, dropped: [{ pair: 2, reason: "new-date" }] }));
+    const out = await ask(json({ bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }], asked: 2, dropped: [{ pair: 2, reason: "new-date" }] }));
     expect(out).toEqual({
       kind: "shown",
-      bullets: [{ pair: 1, line: 4, text: "Kept the stock sheet up to date in Excel", source: `from your CV line 4: "${L4}"` }],
+      bullets: [{ pair: 1, line: 4, text: "Answered the phone and kept the stock sheet", source: `from your CV line 4: "${L4}"` }],
       dropped: 1,
     });
   });
@@ -292,7 +292,7 @@ describe("T39: nothing is stored by the block", () => {
     g.indexedDB = idb;
     try {
       const answers = [
-        json({ bullets: [{ pair: 1, text: "Kept the stock sheet up to date in Excel" }], asked: 2, dropped: [{ pair: 2, reason: "missing" }] }),
+        json({ bullets: [{ pair: 1, text: "Answered the phone and kept the stock sheet" }], asked: 2, dropped: [{ pair: 2, reason: "missing" }] }),
         json({ bullets: [], asked: 2, dropped: [] }),
         json({ error: "The AI service is busy right now. Please try again in a minute." }, 429),
       ];
