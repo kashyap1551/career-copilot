@@ -3,7 +3,7 @@ import type { CvKey } from "../../lib/engine/cvKey";
 // Made-up CV for the bullets eval (docs/PLAN-8.3.md amendment 0.30): every name, employer, number, email and phone is invented. Raw text, with the contact line as
 // written; the page removes the contact details and numbers the lines. Written without running any checker on it.
 export const text = `Riley Fictional, Product Owner, Madeupton
-riley.fictional@example.com | 0161 555 0142
+jane.sample@example.com | +49 30 0000000
 2019-2024 Product Owner, Fabricated Apps Ltd
 Wrote user stories and acceptance criteria for a team of 8 developers
 Ran customer interviews every month and summarised what we heard

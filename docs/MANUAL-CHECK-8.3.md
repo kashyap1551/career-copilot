@@ -36,6 +36,8 @@ Copy the texts below exactly. They are made up: the person, the company, the pla
 
 Open a plain-text editor (on a Mac: TextEdit, then **Format → Make Plain Text**), paste the twelve lines below, and save the file as `riley-cv.txt` on your Desktop.
 
+Note (CR-24, 2026-12-05): the contact line of the CV changed after the run. The block below is what was pasted on the day of the run; the same invented CV in fixtures/bullet-eval now has the project's reserved fakes in line 2, `jane.sample@example.com | +49 30 0000000`. If this check is run again, paste that line in place of line 2. The page removes either one, so every Expect below stays as it is.
+
 CV text:
 
 ```text
