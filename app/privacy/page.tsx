@@ -47,7 +47,8 @@ import {
 // (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
 // CLAIM_C13 and the changes to C3b and C16 made since then (CR-12, the CV bullets) were approved by the owner the same day (CR-13); the later change to C13 and the description on 2026-12-05 (CR-18).
 // CLAIM_C19 and the changes to C3b, C15 and C16 for the interview pack were approved by the reviewer on 2026-12-05 (CR-32), under the owner's delegation.
-// CLAIM_C20 (the applications board) and CLAIM_C21 (the LinkedIn link), CR-36, are DRAFT.
+// CLAIM_C20 (the applications board) and CLAIM_C21 (the LinkedIn link), CR-36, were approved by the reviewer on 2026-12-05 (CR-37); the owner's final look
+// follows after the merge.
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,

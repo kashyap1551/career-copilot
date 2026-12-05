@@ -10,7 +10,7 @@ export const DEMO_PREPARED =
 // CR-32, approved by the reviewer in CR-35: said instead of DEMO_PREPARED once lib/demo/preparedPacks.json holds a pack (the owner's `npm run demo:pack`).
 export const DEMO_PREPARED_WITH_PACKS =
   "The AI readings, CV bullets and interview packs in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI, and can write CV bullets and an interview pack from your CV.";
-// CR-36, DRAFT for the reviewer: the demo's applications board.
+// CR-36, approved by the reviewer in CR-37: the demo's applications board.
 export const DEMO_BOARD_NOTE = "Invented statuses, dates and notes for the demo's ten ads. Nothing here is saved or sent.";
 export const DEMO_BOARD_BACK = "Back to the demo";
 export const DEMO_ENTRY = "Try a demo with invented data";

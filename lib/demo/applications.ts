@@ -1,7 +1,7 @@
 import type { Application } from "../saved/applications";
 
 // CR-36 C: the invented statuses, dates and notes of the demo's board, by the ad's title; an ad that is not here has none. They are part of this page:
-// nothing is saved and nothing is sent. DRAFT for the reviewer.
+// nothing is saved and nothing is sent. Approved by the reviewer in CR-37.
 
 export const DEMO_APPLICATIONS: Record<string, Application> = {
   "Insight Analyst": { status: "applied", nextStepDate: "2026-12-11", note: "Sent the CV on the company's job page." },

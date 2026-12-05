@@ -31,8 +31,8 @@ describe("CR-36 the bundle's two planned items", () => {
 });
 
 describe("CR-36 the privacy claims", () => {
-  it("BL4: the board's claim in the reviewer's words, and the LinkedIn fact, both on /privacy", () => {
-    expect(CLAIM_C20).toBe("The applications board keeps statuses, dates and notes in this browser only; nothing on it is sent.");
+  it("BL4: the board's claim in the reviewer's words (CR-37), and the LinkedIn fact, both on /privacy", () => {
+    expect(CLAIM_C20).toBe("The applications board keeps statuses, dates and notes in this browser only; they are never sent."); // the reviewer's words, changed in CR-37
     expect(CLAIM_C21).toBe("A 'People at … on LinkedIn' link opens LinkedIn's people search in a new tab, only when you click it; LinkedIn sees the company name and, as with any visit to its site, what your browser sends with it.");
     expect(LINKEDIN_SHORT).toBe("Opens LinkedIn's people search in a new tab; LinkedIn sees the company name.");
     const page = read("app/privacy/page.tsx");

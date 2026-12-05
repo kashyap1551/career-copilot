@@ -1,8 +1,7 @@
 import { NOTE_MAX, type Status } from "../saved/applications";
 
-// CR-36: the words of the applications board and the LinkedIn link, in one place. Pure text. DRAFT for the reviewer (docs/CR-36-CHANGED-SENTENCES.md),
-// except the sentences the CR-36 prompt gave: the five statuses, "Download as CSV", DELETE_AD_QUESTION, the CSV column names, the link's words,
-// LINKEDIN_SHORT and LINKEDIN_DEMO. The privacy claims are in lib/privacy/messages.ts.
+// CR-36: the words of the applications board and the LinkedIn link, in one place. Pure text. APPROVED by the reviewer on 2026-12-05 (CR-37; list in
+// docs/CR-36-CHANGED-SENTENCES.md); the owner's final look follows after the merge. The privacy claims are in lib/privacy/messages.ts.
 
 // ---- the link beside the other page links, and the page ------------------------------------------------------------------------------------------
 export const LINK_APPLICATIONS = "Applications";
