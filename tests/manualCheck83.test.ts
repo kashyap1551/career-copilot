@@ -27,6 +27,10 @@ afterEach(() => vi.restoreAllMocks());
 const doc = readFileSync(join(process.cwd(), "docs/MANUAL-CHECK-8.3.md"), "utf8");
 const docLines = doc.split("\n");
 
+// CR-21: the doc is the record of the run of 2026-12-04, so its step 3 keeps the tick's words as they were on the page that day. The words today are
+// lib/privacy/messages.ts CV_TICK (changed on 2026-12-05); the doc says so in a note.
+const CV_TICK_AT_THE_RUN = "I have read this, and I am sending my own text to be read by an AI service.";
+
 // A fenced block that follows the first line starting with `marker` (the block's own text, without its fences).
 function fencedAfter(marker: string): string {
   const at = docLines.findIndex((l) => l.startsWith(marker));
@@ -51,6 +55,7 @@ describe("M1: the on-screen texts the doc quotes are the constants of the code",
       ...stringExports(messages),
       ...stringExports(access),
       ...stringExports(privacy), // CR-12
+      CV_TICK_AT_THE_RUN, // CR-21
       messages.bulletsNotice(MAX_PAIRS),
       messages.droppedLine(1),
       messages.droppedLine(2),
@@ -84,7 +89,7 @@ describe("M1: the on-screen texts the doc quotes are the constants of the code",
       access.WRONG_CODE_MESSAGE,
       access.CODE_KEPT_MESSAGE,
       access.CODE_FORGOTTEN_MESSAGE,
-      privacy.CV_TICK, // CR-12: the tick of the CV box, which the bullets button waits for
+      CV_TICK_AT_THE_RUN, // CR-12: the tick of the CV box, which the bullets button waits for (CR-21: as on the day of the run)
       privacy.BULLETS_TICK_NEEDED, // CR-12
       privacy.LINK_PRIVACY_NOTICE, // CR-12
     ];

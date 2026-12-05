@@ -33,7 +33,7 @@ STATUS: NOT RUN. Written 2026-12-04 from docs/MANUAL-CHECK-9.3.md and the curren
 
 | # | Do | You should see | ✓ |
 |---|---|---|---|
-| 13 | Look above "Send for reading" | A notice and an unticked box "I have read this, and I am sending my own text to be read by an AI service." | [ ] |
+| 13 | Look above "Send for reading" | A notice and an unticked box "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it." | [ ] |
 | 14 | Look at lines 2 and 3 of "What will be sent" | "[email removed]" and "[phone removed]" | [ ] |
 | 15 | Look at line 4 (Mobile) | Its number is still there (a format the check misses) | [ ] |
 | 16 | Clear the Network list | An empty list | [ ] |

@@ -10,6 +10,7 @@
 // APPROVED by the owner on 2026-12-04 too (CR-13), as written in CR-12: CLAIM_C13 and BULLETS_TICK_NEEDED (new), CLAIM_C3B and CLAIM_C16 (changed).
 // APPROVED by the owner on 2026-12-05 (CR-18): the changed words of CLAIM_C13 (the cited line), and PRIVACY_DESCRIPTION (CR-17). WORDING_APPROVED_ON covers
 // everything approved up to that day.
+// APPROVED by the owner on 2026-12-05 too (CR-21): the new words of CV_TICK (shown only outside /privacy; WORDING_APPROVED_ON stays 2026-12-05).
 //
 // Every sentence is a claim about OUR code and is tied to a place in the code and to a test (PLAN-9.3 section 2). What the AI service and the hosting
 // service do comes only from lib/privacy/facts.ts, never from here. The claims C11 and C12 are not here.
@@ -31,8 +32,8 @@ export const AD_INFO_LINE =
 export const CHECK_INFO_LINE =
   "When you press the check button, the requirement lines of the ad and the lines of your CV, each with its line number, leave your device. They go to our server and on to an AI service (Groq) that says which CV line shows which requirement. The CV lines are the same text that was already sent when your CV was read, cleaned of email addresses and most phone numbers. The check looks at them again with the same automatic check and sends nothing if it still finds an email address, a phone number or a web link, but it can miss some formats, and it does not touch your name or address. The requirement lines come from the ad, which is not cleaned: an email address or phone number in it is sent as it is. Long lines are cut short. The privacy page says what is kept.";
 
-// The tick before the first CV send in a tab.
-export const CV_TICK = "I have read this, and I am sending my own text to be read by an AI service.";
+// The tick before the first CV send in a tab. CR-21: it names the three uses it gates (the read, the check, the CV bullets).
+export const CV_TICK = "I have read this, and I am sending my own text to an AI service, which reads it and, when I ask, checks it against an ad or writes CV bullets from it.";
 
 // ---- the claims, in the order of use (section 2) --------------------------------------------------------------------------------------------
 
