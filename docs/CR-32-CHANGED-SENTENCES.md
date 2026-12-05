@@ -13,7 +13,9 @@
 | Demo, over a prepared pack | the bullets' label, reused unchanged | "Prepared in advance by AI from this invented CV, and checked by code. No AI is used here." |
 | Plans page | "Interview pack (coming soon, not built yet)" | "Interview pack" |
 
-## 2. Changed privacy claims: the plan said what they gain; this is the exact wording (please read)
+## 2. Changed privacy claims: the plan said what they gain; this is the exact wording
+
+APPROVED by the reviewer as written (CR-35, 2026-12-05).
 
 | Claim | Old ending or phrase | New |
 |---|---|---|
@@ -23,7 +25,9 @@
 
 `WORDING_APPROVED_ON` stays 2026-12-05.
 
-## 3. DRAFT for the reviewer (lib/shell/packWording.ts unless a file is named)
+## 3. The pack's other words (lib/shell/packWording.ts unless a file is named)
+
+APPROVED by the reviewer (CR-35, 2026-12-05), with two changes: every sentence with a count reads right for 1 ("Only 1 question passed ...", "1 requirement of the ad was left out: ...", "1 line of your CV was left out: ...", "1 item was dropped by the checks:"), on screen and in the download; and "The interview pack could not be worked out." became "The interview pack could not be made.". CR-33 and CR-34 added reasons and changed one (sections 4 and 5).
 
 | Where | Sentence |
 |---|---|
@@ -35,7 +39,7 @@
 | Fewer than a full pack | "Only N questions passed the checks (a full pack has at least 8)." · "Only N questions for the employer passed the checks (a full pack has 3)." · "Only N “why me” points passed the checks (a full pack has at least 3)." |
 | Left out by a cap | "N requirements of the ad were left out: one pack takes at most 12." · "N lines of your CV were left out: one pack takes at most 30." |
 | Dropped items | "N items were dropped by the checks:" then "n: " and one of: "an empty text" · "the quoted words are not on the cited CV line" · "a number or date that is in neither your CV lines nor the ad" · "a skill that is in neither your CV lines nor the ad" · "a name that is in neither your CV lines nor the ad" · "a word for a role or a result that the cited CV line does not have" · "advice for something that is not a missing must-have" · "a second advice for the same must-have" · "a question with no point left" · "more than one pack shows" |
-| No pack | "Nothing passed the checks, so no pack is shown. You can try again in a minute." · "The interview pack could not be worked out." |
+| No pack | "Nothing passed the checks, so no pack is shown. You can try again in a minute." · "The interview pack could not be made." |
 | Contact details found | "Some CV lines still contain an email address, a phone number or a web link, so nothing was sent. Remove it from your CV text, press 'Send for reading' again, then make the pack." |
 | Download | "Download as a text file" (the file starts "Interview pack: <ad title>" and holds the same sentences as the screen) |
 | Server error (lib/ai/errors.ts) | "Something went wrong while making the interview pack. Please try again." |
@@ -45,7 +49,7 @@
 
 Reused unchanged for the pack: "The AI service is busy right now. Please try again in a minute." · "The AI answered, but not in the expected shape. Please try again." · "The AI did not answer in time. Please try again." · "Could not reach the server. Check your connection and try again." · "The server returned an error (N)." · "Open the privacy page in a new tab" · "Details" · the access code box's sentences.
 
-Not changed in CR-32 and now incomplete once the demo holds packs: README.md's demo line (it names AI readings and CV bullets only).
+README.md's demo line, changed in CR-35 as the reviewer asked: "Demo with invented data; its AI readings, CV bullets and interview packs were prepared in advance, no AI is used there, and nothing you do there is sent:"
 
 ## 4. CR-33 (2026-12-05)
 
