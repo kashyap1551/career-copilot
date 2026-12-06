@@ -3,7 +3,7 @@ import type { ModelCallError } from "./callModel";
 // CR-45c part D.2: the pacing and the waiting of the two live scripts (Day 0B and CV-2). Pure but for the clock and the sleep it is given; no AI call here.
 //
 //  Pacing: before each call, wait until this model's tokens in the last 60 seconds, plus this call's worst case, are at most 90% of its per-minute limit. The limit is
-//  read from Groq's header x-ratelimit-limit-tokens; until the first header is seen it is 6,000. An empty window never waits (the worst case alone could pass the share,
+//  read from Groq's header x-ratelimit-limit-tokens; until the first header is seen it is the last one saved with that model's answers (CR-49), or 6,000 when none is saved. An empty window never waits (the worst case alone could pass the share,
 //  and waiting would not help).
 //  After a 429 that names a wait (the retry-after header): wait that time and ask again, up to 3 waits for one call. This is an exception to "a stopped real AI call is
 //  never retried" (CLAUDE.md, CR-45c), for scripts/v2/day0Main.ts (Day 0B) and scripts/v2/cv2Main.ts only.
@@ -32,18 +32,37 @@ export class DailyLimitStop extends Error {
   }
 }
 
+// CR-49 part D: the limit a saved answer's headers name (null when it names none: a failed answer, a header that is 0 or not a number)
+export function limitOf(limits: Record<string, string> | undefined): number | null {
+  const n = Number((limits?.["x-ratelimit-limit-tokens"] ?? "").replace(/,/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+// CR-49 part D: the LAST limit seen in a model's saved answers, given in the order they were made (null when none names one). A pacer started with it paces the first call of a run
+// against the model's real limit; with none saved it keeps DEFAULT_LIMIT until the first answer's header arrives.
+export function lastLimitSeen(saved: { limits?: Record<string, string> }[]): number | null {
+  let last: number | null = null;
+  for (const s of saved) last = limitOf(s.limits) ?? last;
+  return last;
+}
+
 export class Pacer {
   private events: { at: number; tokens: number }[] = [];
-  private perMinute = DEFAULT_LIMIT;
-  constructor(private readonly clock: Clock) {}
+  private perMinute: number;
+  constructor(
+    private readonly clock: Clock,
+    start?: number | null,
+  ) {
+    this.perMinute = start !== undefined && start !== null && start > 0 ? start : DEFAULT_LIMIT;
+  }
 
   limit(): number {
     return this.perMinute;
   }
 
   observe(limits: Record<string, string> | undefined): void {
-    const n = Number((limits?.["x-ratelimit-limit-tokens"] ?? "").replace(/,/g, ""));
-    if (Number.isFinite(n) && n > 0) this.perMinute = n;
+    const n = limitOf(limits);
+    if (n !== null) this.perMinute = n;
   }
 
   // a call that started at `at` and used `tokens` (0 when not known)

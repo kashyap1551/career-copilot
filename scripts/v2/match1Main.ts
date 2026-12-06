@@ -4,14 +4,14 @@ import type { Answered, ModelCallError } from "../../lib/v2/callModel";
 import { candidateCall, MATCH_STEP_ENV, matchStepFrom } from "../../lib/v2/matchStep";
 import { checkAdRead } from "../../lib/v2/check";
 import { V2_MODELS, type V2Model } from "../../lib/v2/models";
-import { DailyLimitStop, fitOutput, Pacer, pacedCall } from "../../lib/v2/pacer";
+import { DailyLimitStop, fitOutput, lastLimitSeen, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { instructionsHashD } from "../../lib/v2/promptsD";
 import { matchPrompt } from "../../lib/v2/prompts";
 import { instructionsHashB, MATCH_INSTRUCTIONS_B } from "../../lib/v2/promptsB";
 import { withRescoredSection } from "../../lib/v2/rescoreReport";
 import { readRequirementId, type RuleOptions } from "../../lib/v2/cantTellRule";
 import { matchSchema, type AdRead, type MatchAnswer } from "../../lib/v2/schemas";
-import { costOf, loadRun, score, type ModelRun, type Saved } from "./day0Main";
+import { costOf, loadRun, savedOf, score, type ModelRun, type Saved } from "./day0Main";
 import { buildResults, type ModelResult } from "./day0Report";
 import { prepare, type Prepared } from "./day0Prepare";
 import { rescoreSection } from "./rescoreSection";
@@ -190,7 +190,9 @@ const savedFile = (mode: Mode, target: Target, pairId: string) => `${mode.folder
 async function runModel(pl: Plan, p: Prepared, d: Match1Deps, budget: Budget, mode: Mode): Promise<string | null> {
   const { target } = pl;
   const model = target.model;
-  const pacer = new Pacer({ now: d.now, sleep: d.sleep });
+  // CR-49 part D: start with the last limit saved with this model's answers: its Day 0B readings, then the matchings of this run that are already saved; 6,000 only when none names one
+  const ownSaved = pl.calls.map((c) => d.read(savedFile(mode, target, c.pairId))).filter((t): t is string => t !== null).map((t) => JSON.parse(t) as Saved);
+  const pacer = new Pacer({ now: d.now, sleep: d.sleep }, lastLimitSeen([...savedOf(loadRun(target.label, p, READINGS_DIR, d.read)), ...ownSaved]));
   let lastEnd = 0;
   let wrote: number | null = null;
   const learn = (s: Saved) => {

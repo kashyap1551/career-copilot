@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { waitForTokens } from "../../lib/engine/evalCvRun";
-import { DailyLimitStop, fitOutput, Pacer, pacedCall } from "../../lib/v2/pacer";
+import { DailyLimitStop, fitOutput, lastLimitSeen, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { Budget, estimateInput, MODEL_CAP, TOTAL_CAP } from "../../lib/v2/budget";
 import type { Answered, ModelCallError } from "../../lib/v2/callModel";
 import { checkAdRead, checkMatch, type CheckedRequirement, type CheckedResult } from "../../lib/v2/check";
@@ -254,7 +254,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
     if (wait > 0) await d.sleep(wait);
   };
 
-  const pacer = new Pacer({ now: d.now, sleep: d.sleep });
+  const pacer = new Pacer({ now: d.now, sleep: d.sleep }, lastLimitSeen(savedOf(loadRun(label, p, config.dir, d.read)))); // CR-49: the limit saved with this model's answers
   // CR-46: the most this model's answered calls of each kind wrote (saved ones too): the least a lowered output limit may be sized by
   const wrote: Partial<Record<"cv" | "ad" | "match", number>> = {};
   const learn = (kind: "cv" | "ad" | "match", s: Saved) => {
@@ -342,6 +342,9 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
 // ---- scoring -----------------------------------------------------------------------------------------------------------------------------------------
 
 // CR-45c: the saved answers of a run, read again without asking anything (the amended keys are scored against them: scripts/v2/keysCompare.ts)
+// CR-49 part D: every saved answer of a run, in the order cv, ad, match (the order loadRun reads them), for the pacer's first limit (lastLimitSeen)
+export const savedOf = (run: ModelRun): Saved[] => [...Object.values(run.cvs), ...Object.values(run.ads), ...Object.values(run.matches)].filter((s): s is Saved => s !== null);
+
 export function loadRun(label: "A" | "B", p: Prepared, dir: string, read: (path: string) => string | null): ModelRun {
   const run = emptyRun();
   const get = (kind: "cv" | "ad" | "match", id: string): Saved | null => {

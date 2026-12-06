@@ -6,7 +6,7 @@ import { buildV2Cv, type V2Cv } from "../../lib/v2/cvProfile";
 import { MUST_BE_SKILLS, NOT_SKILLS, scoreCv1, type InventedRead } from "../../lib/v2/cv1";
 import type { LogicalLine } from "../../lib/v2/logicalLines";
 import { V2_OUT, V2_TASK_MODELS } from "../../lib/v2/models";
-import { DailyLimitStop, Pacer, pacedCall } from "../../lib/v2/pacer";
+import { DailyLimitStop, lastLimitSeen, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { cvPrompt } from "../../lib/v2/prompts";
 import { CV_INSTRUCTIONS_C, cvInstructionsHashC } from "../../lib/v2/promptsC";
 import { toLogical } from "../../lib/v2/readCvV2";
@@ -91,7 +91,9 @@ export async function cv2Main(d: Cv2Deps): Promise<number> {
 
   const model = V2_TASK_MODELS.cv;
   const budget = new Budget(CV2_CAP, CV2_CAP);
-  const pacer = new Pacer({ now: d.now, sleep: d.sleep });
+  // CR-49 part D: start with the last limit saved with this model's answers (the readings of this script), 6,000 when none names one
+  const ownSaved = cvs.map((c) => d.read(`${CV2_DIR}/${c.id}.json`)).filter((t): t is string => t !== null).map((t) => JSON.parse(t) as Saved);
+  const pacer = new Pacer({ now: d.now, sleep: d.sleep }, lastLimitSeen(ownSaved));
   const got: Record<string, Got | null> = {};
   let stopped: string | null = null;
   let lastEnd = 0;
