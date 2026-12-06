@@ -4,7 +4,7 @@ import { checkPack, checkPackDetailed, type PackDrop, type PackDropDetail } from
 import { packAnswerSchema, type PackAnswer, type PackRequest } from "@/lib/schemas/pack";
 import { toReadError } from "./errors";
 import { getModel } from "./model";
-import { serviceError, type ServiceError } from "./serviceError";
+import { retryAfterMs, serviceError, type ServiceError } from "./serviceError";
 import { GENERATION_SETTINGS } from "./settings";
 import { pickRateLimitHeaders } from "./usage";
 
@@ -102,7 +102,7 @@ export async function writePack(request: PackRequest): Promise<WrittenPack> {
 
 // FOR THE EVAL AND THE DEMO SCRIPT ONLY: the same call and the same checks, and also the AI's own answer, what caused each drop (so a reader can judge a
 // rule) and why the model stopped. The route and the page do not import this. A failed call throws the reader's error, marked `cut` when the answer was
-// cut off (or the service's message names the output limit) and with what may be recorded of the service's error (lib/ai/serviceError.ts).
+// cut off (or the service's message names the output limit), with what may be recorded of the service's error and with the wait it asks for (lib/ai/serviceError.ts).
 export type WrittenPackForEval = WrittenPack & { answer: PackAnswer; finish: string; droppedDetail: PackDropDetail[] };
 
 export async function writePackForEval(request: PackRequest): Promise<WrittenPackForEval> {
@@ -114,6 +114,7 @@ export async function writePackForEval(request: PackRequest): Promise<WrittenPac
     const service = serviceError(error);
     const cut = (NoObjectGeneratedError.isInstance(error) && error.finishReason === "length") || service?.limitNamed === true;
     const info: ServiceError | undefined = service?.info;
-    throw Object.assign(toReadError(error, "pack"), { cut, ...(info ? { service: info } : {}) });
+    const wait = retryAfterMs(error); // CR-39: the eval waits this long before its one more try after a 429
+    throw Object.assign(toReadError(error, "pack"), { cut, ...(info ? { service: info } : {}), ...(wait !== null ? { retryAfterMs: wait } : {}) });
   }
 }
