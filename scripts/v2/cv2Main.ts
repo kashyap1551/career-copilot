@@ -42,8 +42,11 @@ export type Cv2Deps = {
   err: (t: string) => void;
 };
 
-type Saved = { read?: CvReadC; lines?: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; limits?: Record<string, string>; failed?: { status: number | undefined } };
+type Saved = { read?: CvReadC; lines?: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; limits?: Record<string, string>; failed?: { status: number | undefined; type?: string; code?: string; retryAfterMs?: number; message?: string } };
 type Got = Saved & { cv?: V2Cv };
+
+// CR-46: the failed record keeps the status, the service's type and code, the wait it named and its own words about the limit (organisation id removed); no CV text
+const failedRecord = (e: ModelCallError) => ({ status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}) });
 
 export async function cv2Main(d: Cv2Deps): Promise<number> {
   const dry = d.args.includes("--dry");
@@ -127,10 +130,12 @@ export async function cv2Main(d: Cv2Deps): Promise<number> {
         now: d.now,
         sleep: d.sleep,
         log: (line) => d.out(`${line}\n`),
+        count: "requested", // CR-46: a call counts as its input plus the most it may write, for a minute after it ended
+        maxOut: V2_OUT.cv,
       });
       saved = outcome.ok
         ? { read: outcome.result.data, lines, tokens: outcome.result.usage.inputTokens + outcome.result.usage.outputTokens, seconds: outcome.result.seconds, repaired: outcome.result.repaired, limits: outcome.result.limits }
-        : { tokens: 0, seconds: 0, repaired: false, failed: { status: (outcome.error as ModelCallError).status } };
+        : { tokens: 0, seconds: 0, repaired: false, failed: failedRecord(outcome.error as ModelCallError) };
     } catch (error) {
       if (error instanceof DailyLimitStop) {
         d.err(`Stopped: the daily allowance of ${error.model} is used up. Tomorrow's allowance is needed: type the same command again then. Every saved reading is kept; no results file was written.\n`);

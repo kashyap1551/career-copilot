@@ -152,12 +152,14 @@ describe("CR-45c CV-2 run", () => {
     expect(w.out()).toContain("Stopped: the token cap would be passed");
   });
 
-  it("W7: the pace: the worst case of a reading is about 3,700 tokens (the instructions and the lines, about 1,200, and the 2,500 it may write); each call used 1,000. Before the 2nd: 1,000 + 3,700 = 4,700 <= 5,400, no wait. Before the 3rd: 2,000 + 3,700 = 5,700 > 5,400: it waits until the first call has left the minute", async () => {
+  it("W7: the pace (CR-46: a call counts as its input plus the most it may write, from its end plus 2 s, not as the tokens it used): the worst case of a reading is about 3,700 tokens; the first call counts 700 + 2,500 = 3,200; 3,200 + 3,700 = 6,900 > 5,400, so before the 2nd and again before the 3rd it waits until the previous call has left the minute (60,500 ms: its 2 s, the 1.5 s gap already slept)", async () => {
+    // HAND-WORKED (CR-46 changes the CR-45c numbers of this test, which counted the 1,000 tokens each call used: then only the 3rd call waited). The stand-in clock moves 2,000 ms a call.
+    // Call 1 ends at T+2,000 and counts from T+4,000. The min gap sleeps 1,500 (T+3,500). 3,200 + 3,700 > 5,400: it sleeps 4,000 + 60,000 - 3,500 = 60,500. Likewise before the 3rd: 60,500.
     const w = world();
     go(w);
     await cv2Main(w.deps);
     expect(w.calls).toHaveLength(3);
-    expect(w.sleeps.filter((ms) => ms >= 30_000 && ms <= 60_000)).toHaveLength(1);
+    expect(w.sleeps.filter((ms) => ms >= 60_000 && ms <= 62_000)).toEqual([60_500, 60_500]);
   });
 
   it("W8: a 429 that names a wait: waited, asked again, up to three waits; the daily limit stops the run cleanly (exit 2, the model named, no results)", async () => {

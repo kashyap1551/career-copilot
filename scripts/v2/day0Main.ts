@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { waitForTokens } from "../../lib/engine/evalCvRun";
-import { DailyLimitStop, Pacer, pacedCall } from "../../lib/v2/pacer";
+import { DailyLimitStop, fitOutput, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { Budget, estimateInput, MODEL_CAP, TOTAL_CAP } from "../../lib/v2/budget";
 import type { Answered, ModelCallError } from "../../lib/v2/callModel";
 import { checkAdRead, checkMatch, type CheckedRequirement, type CheckedResult } from "../../lib/v2/check";
@@ -45,7 +45,7 @@ export type Day0Deps = {
   err: (t: string) => void;
 };
 
-export type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean } };
+export type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean; retryAfterMs?: number; message?: string } };
 class StopRun extends Error {}
 const valueOf = (args: string[], flag: string): string | null => {
   const i = args.indexOf(flag);
@@ -223,14 +223,14 @@ export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): P
   }
   const results = labels.map((label) => score(label, prepared, runs[label], budget.usedBy(assignment[label]!)));
   d.write(config.results, buildResults(results, { stoppedBy, title: config.title, intro: config.intro, models: config.blind ? undefined : Object.fromEntries(labels.map((l) => [l, assignment[l]!])) }));
-  d.out(`\nResults written to ${config.results}. ${results.map((r) => `Tokens ${r.label}: ${r.tokens}. Every bar met for ${r.label}: ${r.bars.every((b) => b.met)}.`).join(" ")}\n`);
+  d.out(`\nResults written to ${config.results}. ${results.map((r) => (r.incomplete ? `Tokens ${r.label}: ${r.tokens}. Incomplete: ${r.failedCalls} calls failed, ${r.incomplete.notAsked} never asked; not scored. Type the same command again to finish.` : `Tokens ${r.label}: ${r.tokens}. Every bar met for ${r.label}: ${r.bars.every((b) => b.met)}.`)).join(" ")}\n`);
   return 0;
 }
 
 // ---- one model ----------------------------------------------------------------------------------------------------------------------------------------
 
 export type ModelRun = { ads: Record<string, Saved | null>; matches: Record<string, Saved | null>; cvs: Record<string, Saved | null>; costs: CallCost[] };
-const costOf = (kind: "cv" | "ad" | "match", id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed) } : {}) });
+const costOf = (kind: "cv" | "ad" | "match", id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed), ...(s.failed.message ? { message: s.failed.message } : {}) } : {}) });
 const emptyRun = (): ModelRun => ({ ads: {}, matches: {}, cvs: {}, costs: [] });
 
 function parseBlind(text: string | null): { A: string; B: string } | null {
@@ -254,6 +254,12 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
   };
 
   const pacer = new Pacer({ now: d.now, sleep: d.sleep });
+  // CR-46: the most this model's answered calls of each kind wrote (saved ones too): the least a lowered output limit may be sized by
+  const wrote: Partial<Record<"cv" | "ad" | "match", number>> = {};
+  const learn = (kind: "cv" | "ad" | "match", s: Saved) => {
+    if (s.data !== undefined && !s.failed) wrote[kind] = Math.max(wrote[kind] ?? 0, s.usage.outputTokens);
+    pacer.observe(s.limits);
+  };
   async function step<T>(kind: "cv" | "ad" | "match", id: string, system: string, prompt: string, schema: z.ZodType<T>): Promise<Saved | null> {
     const file = `${config.dir}/${label}/${kind}-${id}.json`;
     const kept = d.read(file);
@@ -261,6 +267,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
       const saved = JSON.parse(kept) as Saved;
       if (!(config.rerunFailed && saved.failed)) {
         budget.add(model.id, saved.usage.inputTokens + saved.usage.outputTokens);
+        learn(kind, saved);
         record(saved);
         return saved;
       }
@@ -269,14 +276,22 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
       while (d.read(`${config.dir}/${label}/failed/${kind}-${id}-${n}.json`) !== null) n++;
       d.write(`${config.dir}/${label}/failed/${kind}-${id}-${n}.json`, kept);
     }
-    const worst = estimateInput(system.length + prompt.length) + config.out[kind];
+    const inputEstimate = estimateInput(system.length + prompt.length);
+    let maxOut: number = config.out[kind];
+    if (config.pacing === "window") {
+      const fit = fitOutput({ what: `${kind} ${id}`, inputEstimate, configured: config.out[kind], limit: pacer.limit(), floor: wrote[kind] ?? null });
+      if ("stop" in fit) throw new StopRun(fit.stop);
+      maxOut = fit.max;
+      if (fit.note) d.out(`${fit.note}\n`);
+    }
+    const worst = inputEstimate + maxOut;
     if (!budget.allows(model.id, worst)) throw new StopRun(`the token cap would be passed before ${kind} ${id} (model ${label})`);
     let saved: Saved;
-    const failedAs = (e: ModelCallError & { usage?: { inputTokens: number; outputTokens: number } }): Saved => ({ usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}) } });
-    const ask = () => d.call({ model, system, prompt, schema, maxOutputTokens: config.out[kind] });
+    const failedAs = (e: ModelCallError & { usage?: { inputTokens: number; outputTokens: number } }): Saved => ({ usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}) } });
+    const ask = () => d.call({ model, system, prompt, schema, maxOutputTokens: maxOut });
     if (config.pacing === "window") {
       if (lastEnd !== 0 && d.now() - lastEnd < MIN_GAP_MS) await d.sleep(MIN_GAP_MS - (d.now() - lastEnd));
-      const outcome = await pacedCall({ pacer, model: model.id, worst, call: ask, now: d.now, sleep: d.sleep, log: (line) => d.out(`${line}\n`) });
+      const outcome = await pacedCall({ pacer, model: model.id, worst, call: ask, now: d.now, sleep: d.sleep, log: (line) => d.out(`${line}\n`), count: "requested", maxOut });
       saved = outcome.ok ? { usage: outcome.result.usage, seconds: outcome.result.seconds, repaired: outcome.result.repaired, limits: outcome.result.limits, data: outcome.result.data } : failedAs(outcome.error);
     } else {
       await pace(worst);
@@ -299,6 +314,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
     d.write(file, `${JSON.stringify(saved)}\n`);
     budget.add(model.id, saved.usage.inputTokens + saved.usage.outputTokens);
     lastEnd = d.now();
+    learn(kind, saved);
     lastLimits = saved.limits;
     lastUsed = saved.usage.inputTokens + saved.usage.outputTokens;
     record(saved);
@@ -382,6 +398,14 @@ export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: numb
     });
   }
   const failedCalls = run.costs.filter((c) => c.failed).length;
+  // CR-46 part A: any failed or never-asked call makes the run incomplete; a pair with a missing reading or matching is "not run"
+  const planned = p.cvs.length + p.ads.length + p.pairs.length;
+  const notAsked = Math.max(0, planned - run.costs.length);
+  const notRun = p.pairs.flatMap(({ pair, ad, cv }) => {
+    const reason = !run.cvs[cv.id]?.data ? `the CV reading ${cv.id} did not answer` : !run.ads[ad.id]?.data ? `the ad reading ${ad.id} did not answer` : !run.matches[pair.id]?.data ? `the matching ${pair.id} did not answer` : null;
+    return reason ? [{ pair: pair.id, why: reason }] : [];
+  });
+  const incomplete = failedCalls > 0 || notAsked > 0 ? { failed: failedCalls, asked: run.costs.length, notAsked, calls: run.costs.filter((c) => c.failed).map((c) => ({ call: `${c.kind} ${c.id}`, why: c.why ?? "failed", ...(c.message ? { message: c.message } : {}) })), notRun } : null;
   const group = (name: string, f: (x: { lang: string; kind: string }) => boolean) => ({ name, bars: bars(adScores.filter(f), pairScores.filter(f), pairCosts) });
   const splits = [
     ...[...new Set(p.ads.map((a) => a.key.kind))].map((k) => group(`ad kind ${k}`, (x) => x.kind === k)),
@@ -398,5 +422,6 @@ export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: numb
     tokens,
     worst: worst.sort((a, b) => a.rank - b.rank).slice(0, 3).map(({ kind, pair, text }) => ({ kind, pair, text })),
     failedCalls,
+    incomplete,
   };
 }

@@ -47,3 +47,15 @@ Results committed first. If gpt-oss meets every bar: it is named for each task i
 - `npm run v2:day0b -- --dry --model qwen/qwen3.8-27b`, then `V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=005a88c15d npm run v2:day0b -- --model qwen/qwen3.8-27b`;
 - `npm run v2:cv2 -- --dry`, then `V2_CV2_GO=yes EXPECT_INSTRUCTIONS_HASH=e514ead2ab npm run v2:cv2`.
 Each needs its own day's allowance of its model; a daily stop is not a failure of the run, only a pause.
+
+## Amendment 2026-12-06 (CR-46, before any new call): qwen's run failed on our pacing; the rules that replace the CR-45c pacing
+
+The first Qwen run (CR-45c) was refused with 429 in 11 of 19 calls (type tokens, the output limit named in the message) and its results file scored pairs that never ran. Both were faults of our script, not a test of the model. Changed, before any new call:
+
+1. **A run with a failed or never-asked call is not scored.** The results file starts with "Incomplete: {n} of {m} calls failed. Not scored.", lists the calls, and shows no bars, splits or verdicts. A pair whose CV reading, ad reading or matching did not answer is "not run", never a verdict. The Day 0B bars apply to a full run only.
+2. **The pacer counts what the service counts.** Groq's pages do not say whether `max_completion_tokens` counts against the minute when a request is sent (docs/rounds/CR-46-report.md quotes what they say); Qwen's refusals named it. So each answered call stays in the window as its input tokens plus its `maxOutputTokens` (twice if repaired), from the moment it ended plus 2 s, and a call waits until the window plus its own worst case is at most 90% of the per-minute limit.
+3. **A 429 that names the token limit but no wait:** wait until the window is empty (a whole minute if it already is), ask again; one of the 3 waits.
+4. **A call whose worst case alone is over 90% of the limit** gets a lower `maxOutputTokens` for that model so that input estimate plus output fits; never below 150% of the most that model's answered calls of that kind wrote; with nothing answered yet it goes as configured; if it cannot fit, the run stops with a plain message. The cut is written in the run's output.
+5. **The failed record keeps the 429's own words** (the organisation id removed, 400 characters at most; no CV or ad text), so the next failure shows what the service counted.
+
+The prompts are not touched: the hash stays 005a88c15d. The same command asks only what failed or is missing and keeps every answered call.

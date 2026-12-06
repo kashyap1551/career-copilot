@@ -50,5 +50,20 @@ export function dailyLimitNamed(raw: unknown): boolean {
   }
 }
 
+// CR-46 part B.1: the words of a 429 (the limit, what was used, what was requested), kept for the failed record. Only for a 429; the organisation id is removed; at most 400 characters.
+// A 429 body holds no CV or ad text; the message only is read, never the request or any "failed_generation".
+const ORGANISATION = /org_[A-Za-z0-9]+/g;
+export function serviceMessage(raw: unknown): string | null {
+  const error = RetryError.isInstance(raw) && raw.lastError !== undefined ? raw.lastError : raw;
+  if (!APICallError.isInstance(error) || error.statusCode !== 429) return null;
+  try {
+    const message = (JSON.parse(error.responseBody ?? "") as { error?: { message?: unknown } }).error?.message;
+    if (typeof message !== "string") return null;
+    return message.replace(ORGANISATION, "[organisation id removed]").replace(/\s+/g, " ").trim().slice(0, 400) || null;
+  } catch {
+    return null;
+  }
+}
+
 export const serviceWords = (e: ServiceError) =>
   `status ${e.status ?? "unknown"}${e.type ? `, type ${e.type}` : ""}${e.code ? `, code ${e.code}` : ""}${e.rejected !== undefined ? `, rejected output ${e.rejected} characters` : ""}`;
