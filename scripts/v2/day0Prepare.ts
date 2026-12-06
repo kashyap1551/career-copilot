@@ -15,12 +15,12 @@ export type Prepared = {
 
 export const KEYS_DIR = "fixtures/answer-keys/v2";
 
-export function prepare(read: (path: string) => string | null): { prepared: Prepared | null; problems: string[] } {
+export function prepare(read: (path: string) => string | null, keysDir: string = KEYS_DIR): { prepared: Prepared | null; problems: string[] } {
   const problems: string[] = [];
   const ads: Prepared["ads"] = [];
   for (const a of ADS) {
     const text = read(a.file);
-    const keyText = read(`${KEYS_DIR}/ads/${a.id}.key.txt`);
+    const keyText = read(`${keysDir}/ads/${a.id}.key.txt`);
     if (text === null) problems.push(`${a.id}: the ad file ${a.file} is missing`);
     if (keyText === null) problems.push(`${a.id}: the ad key is missing`);
     if (text === null || keyText === null) continue;
@@ -43,7 +43,7 @@ export function prepare(read: (path: string) => string | null): { prepared: Prep
   for (const p of PAIRS) {
     const ad = ads.find((a) => a.id === p.ad);
     const cv = cvs.find((c) => c.id === p.cv);
-    const keyText = read(`${KEYS_DIR}/pairs/${p.id}.key.txt`);
+    const keyText = read(`${keysDir}/pairs/${p.id}.key.txt`);
     if (keyText === null) problems.push(`${p.id}: the pair key is missing`);
     if (!ad || !cv || keyText === null) continue;
     try {

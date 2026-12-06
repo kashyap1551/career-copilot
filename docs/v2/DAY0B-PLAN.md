@@ -28,3 +28,22 @@ The set (12 ads, 3 CVs, 12 pairs), the answer keys, the bars of docs/v2/DAY0-PLA
 
 ## After the run
 Results committed first. If gpt-oss meets every bar: it is named for each task it won in `lib/v2/models.ts` and in DECISIONS. If not: the table says which bars, and fix 2 and a reread of the keys (the reviewer reads three) are the next step. The verdict code of CR-45 part 1 stays whatever the result.
+
+---
+
+## Amendment of 2026-12-06 (CR-45c), written before any further call
+
+**What happened.** The owner typed Day 0B and stopped it with Ctrl+C at 13:35 Berlin time: the free daily token allowance of gpt-oss-120b was used up (docs/v2/DAY0-RESULTS.md, the last section). The 3 CV readings and 11 ad readings are saved; ad v2-03 failed again with 400; no matching ran. **The partial run is not scored.**
+
+**What changes** (prompts, set, keys' rule, bars, caps are not changed by this amendment; the hash is still 005a88c15d):
+1. **The same command goes on where it stopped.** `npm run v2:day0b` asks only what is missing or failed (ad v2-03 and the 12 matchings), keeps every saved answer, and keeps the failed record of a call it asks again under `local-data/v2-day0b/B/failed/`. A saved answer that worked is never asked again. The tokens of the saved answers count toward the 150,000.
+2. **Pacing and waits (both live scripts, Day 0B and CV-2):** before each call, wait so that this model's tokens in the last 60 seconds plus this call's worst case stay under 90% of its per-minute limit (from Groq's headers; 6,000 until the first header is seen). After a 429 that names a wait: wait that time, up to 3 times for one call. A 429 that names a daily limit (or a wait over 5 minutes) stops the run cleanly, says which model and that tomorrow's allowance is needed, and writes no results.
+3. **A fair run for qwen:** `npm run v2:day0b -- --model qwen/qwen3.8-27b`: the same B prompts, set, keys and bars; 150,000 tokens; its answers in `local-data/v2-day0b/A/`, its results in `docs/v2/DAY0B-QWEN-RESULTS.md`. Day 0 refused 13 of its 27 calls with 429; this run is paced so that it is not.
+4. **The keys follow one rule** (docs/v2/KEYS-AMENDMENT.md): one key row changed. Day 0B is scored against the amended keys.
+5. **One skill per item** is a separate check (docs/v2/CV-2-PLAN.md); Day 0B does not measure the CV prompt.
+
+**The owner's commands, in this order, each with `--dry` first:**
+- `npm run v2:day0b -- --dry`, then `V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=005a88c15d npm run v2:day0b` (finishes gpt-oss-120b);
+- `npm run v2:day0b -- --dry --model qwen/qwen3.8-27b`, then `V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=005a88c15d npm run v2:day0b -- --model qwen/qwen3.8-27b`;
+- `npm run v2:cv2 -- --dry`, then `V2_CV2_GO=yes EXPECT_INSTRUCTIONS_HASH=e514ead2ab npm run v2:cv2`.
+Each needs its own day's allowance of its model; a daily stop is not a failure of the run, only a pause.

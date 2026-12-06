@@ -5,7 +5,8 @@ import { callModel } from "../../lib/v2/callModel";
 import { DAY0B_CONFIG, day0Main } from "./day0Main";
 
 // The command-line entry of `npm run v2:day0b` (CR-45b). The logic is scripts/v2/day0Main.ts with DAY0B_CONFIG, tested with a stand-in model. No test imports this file.
-// One model, the added prompt rules, 150,000 tokens at most. Like scripts/v2/day0.ts it may wait once after a 429 that names a wait; nothing else retries.
+// One model (`--model qwen/qwen3.8-27b` picks the other), the added prompt rules, 150,000 tokens at most. CR-45c: the same command goes on where it stopped (only what is missing or
+// failed is asked); it is paced by the last 60 seconds' tokens and waits after a 429 that names a wait, up to 3 times for one call; a daily limit stops it cleanly (lib/v2/pacer.ts).
 
 const root = process.cwd();
 

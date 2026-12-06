@@ -1,5 +1,6 @@
 import { isHeading, type LogicalLine } from "./logicalLines";
 import { quoteInText, stripForQuote } from "./quoteInText";
+import { splitSkill } from "./skillSplit";
 import type { CvRead } from "./schemas";
 
 // CR-45 part 4 (docs/V2-PRD.md section 4.1): the v2 CV reading AFTER the AI. The AI returns sections that cite line ids; plain code
@@ -23,6 +24,8 @@ export type CvItem = {
   lines: string[];
   evidence: boolean; // true when the item stands on a checked line (or a kept item that cites a line that exists)
   keptByYou: boolean;
+  level?: string | null; // skills only (CR-45c): "basics", "fluent", as the CV words it; absent when there is none
+  quote?: string; // skills only (CR-45c): the AI's own phrase, when the code split it into more than one item or took a level out of it
 };
 export type Unconfirmed = { item: CvItem; reason: Refusal };
 export type Profile = {
@@ -81,7 +84,11 @@ function checkItem(words: string[], cited: string[], byId: Map<string, string>):
 
 const item = (kind: CvKind, text: string, lines: string[], extra: Partial<CvItem> = {}): CvItem => ({ kind, text, detail: null, dates: null, group: null, lines, evidence: true, keptByYou: false, ...extra });
 
-export function buildV2Cv(read: CvRead, lines: LogicalLine[], now: Date = new Date()): V2Cv {
+// what the reader of a CV answer needs: CvRead as Day 0 asked for it, or the answer of CV-2 whose skills also have a level
+export type ReadSkill = { name: string; group: SkillGroup; lines: string[]; level?: string | null };
+export type AnyCvRead = Omit<CvRead, "skills"> & { skills: ReadSkill[] };
+
+export function buildV2Cv(read: AnyCvRead, lines: LogicalLine[], now: Date = new Date()): V2Cv {
   const byId = new Map(lines.map((l) => [l.id, l.text]));
   const sections = sectionsOf(lines);
   const hasSkillsSection = [...sections.values()].some((s) => s !== null && SKILLS_HEADINGS.has(s));
@@ -118,10 +125,21 @@ export function buildV2Cv(read: CvRead, lines: LogicalLine[], now: Date = new Da
     if (accept(c, [p.name])) cv.projects.push(c);
   }
   for (const s of read.skills) {
-    const c = item("skill", s.name, s.lines, { group: s.group });
-    if (!accept(c, [s.name])) continue;
-    const inSkills = !hasSkillsSection || s.lines.some((id) => SKILLS_HEADINGS.has(sections.get(id) ?? ""));
-    (inSkills ? cv.skills : cv.elsewhere).push(c);
+    // CR-45c: one skill, one item. The AI's phrase may hold several ("Git and GitHub", "CRM (HubSpot)"); each piece is checked on its own words in the cited lines.
+    for (const piece of splitSkill(s.name)) {
+      const changed = piece.name !== s.name.trim() || piece.level !== null;
+      const level = piece.level ?? s.level ?? null;
+      const c = item("skill", piece.name, s.lines, { group: s.group, ...(level !== null ? { level } : {}), ...(changed ? { quote: piece.quote } : {}) });
+      if (!accept(c, [piece.name])) continue;
+      const inSkills = !hasSkillsSection || s.lines.some((id) => SKILLS_HEADINGS.has(sections.get(id) ?? ""));
+      const list = inSkills ? cv.skills : cv.elsewhere;
+      const twin = list.find((x) => x.text.toLowerCase() === c.text.toLowerCase());
+      if (twin) {
+        if (!twin.level && c.level) twin.level = c.level; // the same skill named twice: one item, with the level if either has one
+        continue;
+      }
+      list.push(c);
+    }
   }
   fillProfile(cv, byId, now);
   return cv;

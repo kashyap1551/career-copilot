@@ -2,7 +2,7 @@ import { createGroq } from "@ai-sdk/groq";
 import { generateText, NoObjectGeneratedError, Output } from "ai";
 import type { z } from "zod";
 import { pickRateLimitHeaders } from "../ai/usage";
-import { retryAfterMs, serviceError } from "../ai/serviceError";
+import { dailyLimitNamed, retryAfterMs, serviceError } from "../ai/serviceError";
 import { V2_SETTINGS, type V2Model } from "./models";
 
 // CR-44 part E: ONE call of the Day 0 test, as the app makes its calls: generateText with Output.object and a strict schema, no retry by the SDK
@@ -13,7 +13,7 @@ import { V2_SETTINGS, type V2Model } from "./models";
 export type Generated = { output: unknown; usage: { inputTokens?: number; outputTokens?: number }; response?: { headers?: Record<string, string> }; finishReason?: string };
 export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number }) => Promise<Generated>;
 export type Answered<T> = { data: T; usage: { inputTokens: number; outputTokens: number }; limits: Record<string, string>; seconds: number; repaired: boolean };
-export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean };
+export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean; dailyLimit?: boolean };
 
 const realGenerate: Generate = async ({ model, system, prompt, schema, maxOutputTokens }) =>
   generateText({
@@ -43,6 +43,7 @@ export function toCallError(raw: unknown): ModelCallError {
     ...(info?.code ? { code: info.code } : {}),
     ...(info?.rejected !== undefined ? { rejected: info.rejected } : {}),
     ...(found?.limitNamed ? { limitNamed: true } : {}),
+    ...(dailyLimitNamed(raw) ? { dailyLimit: true } : {}),
   });
 }
 

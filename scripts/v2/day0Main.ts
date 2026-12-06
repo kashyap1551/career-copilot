@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { waitForTokens } from "../../lib/engine/evalCvRun";
+import { DailyLimitStop, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { Budget, estimateInput, MODEL_CAP, TOTAL_CAP } from "../../lib/v2/budget";
 import type { Answered, ModelCallError } from "../../lib/v2/callModel";
 import { checkAdRead, checkMatch, type CheckedRequirement, type CheckedResult } from "../../lib/v2/check";
@@ -44,8 +45,12 @@ export type Day0Deps = {
   err: (t: string) => void;
 };
 
-type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean } };
+export type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean } };
 class StopRun extends Error {}
+const valueOf = (args: string[], flag: string): string | null => {
+  const i = args.indexOf(flag);
+  return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : null;
+};
 const why = (f: NonNullable<Saved["failed"]>) => `status ${f.status ?? "none"}${f.type ? `, type ${f.type}` : ""}${f.code ? `, code ${f.code}` : ""}${f.rejected !== undefined ? `, rejected output ${f.rejected} characters` : ""}${f.limitNamed ? ", the output limit was named" : ""}`;
 
 export const COMMAND = "V2_DAY0_GO=yes EXPECT_INSTRUCTIONS_HASH=<the hash above> npm run v2:day0";
@@ -67,6 +72,11 @@ export type Day0Config = {
   blind: boolean; // true: the two models of V2_MODELS under the labels A and B by a coin; false: only `fixed`, under its label
   fixed: { label: "A" | "B"; model: V2Model } | null;
   modelsLine: string;
+  // CR-45c: how the run paces and what it does again. "headers": the first run's pacing and one wait after a 429 (the run is over; its tests stay). "window": the rule of
+  // lib/v2/pacer.ts (the last 60 seconds' tokens plus the call stay under 90% of the model's per-minute limit; up to 3 waits after a 429 that names one; a daily limit stops).
+  pacing: "headers" | "window";
+  rerunFailed: boolean; // a saved answer that is a failed call is asked again (the failed record is kept under failed/); a saved answer that worked never is
+  forModel?: (id: string) => Day0Config | null; // `--model <id>` picks the run for one model
 };
 
 export const DAY0_CONFIG: Day0Config = {
@@ -84,16 +94,20 @@ export const DAY0_CONFIG: Day0Config = {
   blind: true,
   fixed: null,
   modelsLine: "Models: two, shown only as A and B.",
+  pacing: "headers",
+  rerunFailed: false,
 };
 
 // The second run: the model that answered the first (B, gpt-oss-120b, unblinded in docs/v2/DAY0-RESULTS.md), the added prompt rules, a larger output limit for the ad reading, 150,000 tokens in all.
+// CR-45c: the same command goes on where it stopped (only what is missing or failed is asked), with the new pacing; `--model qwen/qwen3.8-27b` runs the same for the other model.
+const DAY0B_COMMAND = "V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=<the hash above> npm run v2:day0b";
 export const DAY0B_CONFIG: Day0Config = {
   dir: "local-data/v2-day0b",
   results: "docs/v2/DAY0B-RESULTS.md",
   title: "Day 0B results (CR-45b)",
   intro: "Written by `scripts/v2/day0b.ts` (docs/v2/DAY0B-PLAN.md): the same set, keys and bars as Day 0, the added prompt rules of lib/v2/promptsB.ts, one model: Model B of Day 0, which was `openai/gpt-oss-120b` (unblinded in docs/v2/DAY0-RESULTS.md).",
   goEnv: "V2_DAY0B_GO",
-  command: "V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=<the hash above> npm run v2:day0b",
+  command: DAY0B_COMMAND,
   hash: instructionsHashB,
   instructions: { cv: CV_INSTRUCTIONS, ad: AD_INSTRUCTIONS_B, match: MATCH_INSTRUCTIONS_B },
   out: { cv: 2500, ad: 5000, match: 3500 },
@@ -102,7 +116,26 @@ export const DAY0B_CONFIG: Day0Config = {
   blind: false,
   fixed: { label: "B", model: V2_MODELS[1] },
   modelsLine: "Model: one, the model that answered Day 0 (named in the results file).",
+  pacing: "window",
+  rerunFailed: true,
+  forModel: (id) => day0bConfigFor(id),
 };
+
+const DAY0B_QWEN_CONFIG: Day0Config = {
+  ...DAY0B_CONFIG,
+  results: "docs/v2/DAY0B-QWEN-RESULTS.md",
+  intro: "Written by `scripts/v2/day0b.ts --model qwen/qwen3.8-27b` (docs/v2/DAY0B-PLAN.md, CR-45c amendment): the same set, keys, prompts and bars as Day 0B for gpt-oss-120b, one model: Model A of Day 0, which was `qwen/qwen3.8-27b`.",
+  command: `${DAY0B_COMMAND} -- --model qwen/qwen3.8-27b`,
+  fixed: { label: "A", model: V2_MODELS[0] },
+  modelsLine: "Model: one, qwen/qwen3.8-27b (named in the results file).",
+};
+
+// the run for one model of V2_MODELS (null for any other id)
+export function day0bConfigFor(id: string | null): Day0Config | null {
+  if (id === V2_MODELS[1].id) return DAY0B_CONFIG;
+  if (id === V2_MODELS[0].id) return DAY0B_QWEN_CONFIG;
+  return null;
+}
 
 function describe(p: Prepared): string {
   const lines = ["The set: " + p.ads.length + " ads, " + p.cvs.length + " CVs, " + p.pairs.length + " pairs.", "", "| Ad | Language | Kind | Must | Nice | Task |", "|---|---|---|---|---|---|"];
@@ -115,6 +148,15 @@ function describe(p: Prepared): string {
 }
 
 export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): Promise<number> {
+  const wanted = valueOf(d.args, "--model");
+  if (wanted !== null) {
+    const chosen = config.forModel?.(wanted) ?? null;
+    if (!chosen) {
+      d.err(`The model "${wanted}" is not one this run knows. Nothing was sent.\n`);
+      return 1;
+    }
+    config = chosen;
+  }
   const dry = d.args.includes("--dry");
   const { prepared, problems } = prepare(d.read);
   if (!prepared) {
@@ -169,6 +211,11 @@ export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): P
     try {
       await runModel(label, model, prepared, d, budget, runs[label], config);
     } catch (e) {
+      if (e instanceof DailyLimitStop) {
+        // CR-45c: the day's allowance of this model is used up. Nothing is scored from a half run; every saved answer stays and the same command goes on tomorrow.
+        d.err(`Stopped: the daily allowance of ${e.model} is used up. Tomorrow's allowance is needed: type the same command again then. Every saved answer is kept; no results file was written.\n`);
+        return 2;
+      }
       if (!(e instanceof StopRun)) throw e;
       stoppedBy = stoppedBy ? `${stoppedBy}; ${e.message}` : e.message;
       d.err(`Stopped: ${e.message}\n`);
@@ -182,7 +229,8 @@ export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): P
 
 // ---- one model ----------------------------------------------------------------------------------------------------------------------------------------
 
-type ModelRun = { ads: Record<string, Saved | null>; matches: Record<string, Saved | null>; cvs: Record<string, Saved | null>; costs: CallCost[] };
+export type ModelRun = { ads: Record<string, Saved | null>; matches: Record<string, Saved | null>; cvs: Record<string, Saved | null>; costs: CallCost[] };
+const costOf = (kind: "cv" | "ad" | "match", id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed) } : {}) });
 const emptyRun = (): ModelRun => ({ ads: {}, matches: {}, cvs: {}, costs: [] });
 
 function parseBlind(text: string | null): { A: string; B: string } | null {
@@ -205,32 +253,47 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
     if (wait > 0) await d.sleep(wait);
   };
 
+  const pacer = new Pacer({ now: d.now, sleep: d.sleep });
   async function step<T>(kind: "cv" | "ad" | "match", id: string, system: string, prompt: string, schema: z.ZodType<T>): Promise<Saved | null> {
     const file = `${config.dir}/${label}/${kind}-${id}.json`;
     const kept = d.read(file);
     if (kept !== null) {
       const saved = JSON.parse(kept) as Saved;
-      budget.add(model.id, saved.usage.inputTokens + saved.usage.outputTokens);
-      record(saved);
-      return saved;
+      if (!(config.rerunFailed && saved.failed)) {
+        budget.add(model.id, saved.usage.inputTokens + saved.usage.outputTokens);
+        record(saved);
+        return saved;
+      }
+      // CR-45c: a failed call is asked again; its record is kept
+      let n = 1;
+      while (d.read(`${config.dir}/${label}/failed/${kind}-${id}-${n}.json`) !== null) n++;
+      d.write(`${config.dir}/${label}/failed/${kind}-${id}-${n}.json`, kept);
     }
     const worst = estimateInput(system.length + prompt.length) + config.out[kind];
     if (!budget.allows(model.id, worst)) throw new StopRun(`the token cap would be passed before ${kind} ${id} (model ${label})`);
-    await pace(worst);
     let saved: Saved;
-    for (let attempt = 0; ; attempt++) {
-      try {
-        const r = await d.call({ model, system, prompt, schema, maxOutputTokens: config.out[kind] });
-        saved = { usage: r.usage, seconds: r.seconds, repaired: r.repaired, limits: r.limits, data: r.data };
-        break;
-      } catch (error) {
-        const e = error as ModelCallError & { usage?: { inputTokens: number; outputTokens: number } };
-        if (e.status === 429 && e.retryAfterMs !== undefined && attempt === 0) {
-          await d.sleep(e.retryAfterMs);
-          continue;
+    const failedAs = (e: ModelCallError & { usage?: { inputTokens: number; outputTokens: number } }): Saved => ({ usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}) } });
+    const ask = () => d.call({ model, system, prompt, schema, maxOutputTokens: config.out[kind] });
+    if (config.pacing === "window") {
+      if (lastEnd !== 0 && d.now() - lastEnd < MIN_GAP_MS) await d.sleep(MIN_GAP_MS - (d.now() - lastEnd));
+      const outcome = await pacedCall({ pacer, model: model.id, worst, call: ask, now: d.now, sleep: d.sleep, log: (line) => d.out(`${line}\n`) });
+      saved = outcome.ok ? { usage: outcome.result.usage, seconds: outcome.result.seconds, repaired: outcome.result.repaired, limits: outcome.result.limits, data: outcome.result.data } : failedAs(outcome.error);
+    } else {
+      await pace(worst);
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const r = await ask();
+          saved = { usage: r.usage, seconds: r.seconds, repaired: r.repaired, limits: r.limits, data: r.data };
+          break;
+        } catch (error) {
+          const e = error as ModelCallError & { usage?: { inputTokens: number; outputTokens: number } };
+          if (e.status === 429 && e.retryAfterMs !== undefined && attempt === 0) {
+            await d.sleep(e.retryAfterMs);
+            continue;
+          }
+          saved = failedAs(e);
+          break;
         }
-        saved = { usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}) } };
-        break;
       }
     }
     d.write(file, `${JSON.stringify(saved)}\n`);
@@ -242,7 +305,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
     return saved;
 
     function record(s: Saved) {
-      run.costs.push({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed) } : {}) });
+      run.costs.push(costOf(kind, id, s));
     }
   }
 
@@ -261,7 +324,23 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
 
 // ---- scoring -----------------------------------------------------------------------------------------------------------------------------------------
 
-function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: number): ModelResult {
+// CR-45c: the saved answers of a run, read again without asking anything (the amended keys are scored against them: scripts/v2/keysCompare.ts)
+export function loadRun(label: "A" | "B", p: Prepared, dir: string, read: (path: string) => string | null): ModelRun {
+  const run = emptyRun();
+  const get = (kind: "cv" | "ad" | "match", id: string): Saved | null => {
+    const text = read(`${dir}/${label}/${kind}-${id}.json`);
+    if (text === null) return null;
+    const saved = JSON.parse(text) as Saved;
+    run.costs.push(costOf(kind, id, saved));
+    return saved;
+  };
+  for (const cv of p.cvs) run.cvs[cv.id] = get("cv", cv.id);
+  for (const ad of p.ads) run.ads[ad.id] = get("ad", ad.id);
+  for (const { pair, ad } of p.pairs) run.matches[pair.id] = run.ads[ad.id]?.data ? get("match", pair.id) : null;
+  return run;
+}
+
+export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: number): ModelResult {
   const adScores: AdScore[] = [];
   const pairScores: PairScore[] = [];
   const cost: { adId: string; tokens: number; seconds: number }[] = [];

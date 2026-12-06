@@ -407,3 +407,22 @@ Always answering Long shot would be right in 9 of 12 pairs (75.0%).
 - **Every bar met: no model.** B misses 5 bars (found, status, evidence, verdict level, verdict beats baseline) and "within one level"; A is not judged.
 
 **Unblinded (CR-45b, after the commit above): model A was `qwen/qwen3.8-27b`; model B was `openai/gpt-oss-120b`.** So the model that was refused 13 times with 429 is qwen; gpt-oss-120b, the model v1 already uses, is the one that answered.
+
+---
+
+## Day 0B, stopped by the owner on 2026-12-06 (CR-45c): not scored
+
+The owner stopped the Day 0B run (`npm run v2:day0b`, model `openai/gpt-oss-120b`) with Ctrl+C on 2026-12-06 at 13:35 Berlin time. The free daily token allowance of `openai/gpt-oss-120b` was used up, so the calls came 10 to 25 minutes apart (the saved files agree: the first six calls were answered between 12:12 and 12:15; the later ones at 12:20, 12:37, 12:46, 13:10, 13:21 and 13:35). **This partial run is not scored**: no results file was written and none is made from it. It is finished by the same command on a day with allowance (docs/v2/DAY0B-PLAN.md, CR-45c amendment).
+
+What the saved files in `local-data/v2-day0b/B` hold (read by Claude Code, no call):
+
+| What | State |
+|---|---|
+| The 3 CV readings | all 3 answered |
+| Ad readings | 11 of 12 answered; `ad-v2-03` failed with status 400 (type `invalid_request_error`, code `json_validate_failed`, a rejected output of 2,910 characters; 0 tokens counted); see the note below on `ad-v2-09` |
+| The 12 matchings | none was run |
+| Tokens in the saved answers | 39,825 of the 150,000 allowed |
+
+**A difference between the owner's note and the saved files, stated as found.** The owner's note says 10 ads were read and `ad-v2-09` never ran. The saved files hold an answered reading of `ad-v2-09`, saved at 13:35 (the minute of the stop; 1,520 tokens in, 908 out), so by the files 11 ads were read. The command keeps every saved answer, so it will not ask `ad-v2-09` again and asks only `ad-v2-03` and the 12 matchings; if the owner knows that file is not a finished reading, deleting that one file makes the command ask it too.
+
+The failure of `ad-v2-03` (a 400 saying the model's JSON did not fit the schema) is the same kind as the two 400s of the first run (ads v2-06 and v2-09). It was asked again with the Day 0B prompts and the larger limit and failed again, so asking it a third time may fail the same way; the results will say.

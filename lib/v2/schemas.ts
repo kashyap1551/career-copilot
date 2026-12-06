@@ -20,6 +20,14 @@ export const cvReadSchema = z.strictObject({
 });
 export type CvRead = z.infer<typeof cvReadSchema>;
 
+// CR-45c part C: the CV reading of CV-2: the same answer, and each skill has its level in its own field (null if the CV gives none). cvReadSchema stays as it was: Day 0
+// and Day 0B were run with it.
+export const cvReadSchemaC = z.strictObject({
+  ...cvReadSchema.shape,
+  skills: z.array(z.strictObject({ name: z.string(), group: z.enum(SKILL_GROUPS), level: z.string().nullable(), lines: ids })),
+});
+export type CvReadC = z.infer<typeof cvReadSchemaC>;
+
 export const adReadSchema = z.strictObject({
   title: z.string().nullable(),
   company: z.string().nullable(),

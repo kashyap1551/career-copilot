@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-06, CR-45b)
+# Handoff (state on 2026-12-06, CR-45c)
 
 ## What is live
 
@@ -9,6 +9,7 @@
 ## CR-44 to CR-45b: version 2 (branch cr-44-v2-day0, NOT merged; the live v1 pages are unchanged)
 
 - Plan: docs/V2-PRD.md. Day 0 (two models, blind, 12 real ads, 3 CVs, 12 pairs): docs/v2/DAY0-PLAN.md and DAY0-RESULTS.md. No model met every bar; qwen was refused by the service (429), gpt-oss-120b answered but matches weakly. The second run, Day 0B (prompts only), is planned in docs/v2/DAY0B-PLAN.md: the owner types `npm run v2:day0b` (hash 005a88c15d). CV-1 (the live check of the v2 CV reading) did not meet its bar: docs/v2/CV-1-RESULTS.md; its second run waits for the CV naming rule.
+- **CR-45c (2026-12-06, no AI call by Claude Code):** Day 0B was stopped by the owner at 13:35 (the daily allowance of gpt-oss-120b was used up); the partial run is not scored (docs/v2/DAY0-RESULTS.md, last section). Built: the same command goes on where it stopped (only what is missing or failed), new pacing and waits for both live scripts, `--model qwen/qwen3.8-27b` for qwen's own run, the answer keys amended to one rule (docs/v2/KEYS-AMENDMENT.md: one row changed), one skill per item (CV prompt of lib/v2/promptsC.ts and the code split lib/v2/skillSplit.ts), CV-2 (docs/v2/CV-2-PLAN.md, `npm run v2:cv2`, hash e514ead2ab). The owner's commands, each with `--dry` first, are in docs/rounds/CR-45c-report.md. Day 0B hash still 005a88c15d.
 - `/v2` is step 1 of the new flow (the CV): logical lines, a profile that fills itself, skill chips, "Couldn't confirm" with Keep, "Pick the line". Steps 2 and 3 are placeholders. The new words are DRAFT (docs/v2/DRAFT-SENTENCES.md).
 - **A step for the round that replaces v1 with v2:** the /privacy page, lib/privacy/messages.ts and facts.ts change only then (the reviewer's answer, CR-45b). The data-flow guard tests (tests/privacyInventory.test.ts I1 to I3, tests/manualCheck83.test.ts M7a) already list `/api/v2/cv` and `app/v2/V2Flow.tsx`.
 - **Known limit:** a CV whose skills part has none of the known headings (Skills, Tools, Tech stack, Core skills, Competencies, Skills and tools, Technical skills, Key skills, Kenntnisse, Fähigkeiten, IT-Kenntnisse, EDV-Kenntnisse) gets no section rule, so the AI's skills are shown after the code checks only. Also: two full-width lines in a row can be joined by the width rule.

@@ -37,5 +37,18 @@ export function retryAfterMs(raw: unknown): number | null {
   return /^\d+(\.\d+)?$/.test(value) ? Math.ceil(Number(value) * 1000) : null;
 }
 
+// CR-45c: does a 429 name the DAY's allowance (tokens or requests per day)? The message is only looked at; none of it is kept.
+const DAILY = /per day|\((?:TPD|RPD)\)/i;
+export function dailyLimitNamed(raw: unknown): boolean {
+  const error = RetryError.isInstance(raw) && raw.lastError !== undefined ? raw.lastError : raw;
+  if (!APICallError.isInstance(error)) return false;
+  try {
+    const message = (JSON.parse(error.responseBody ?? "") as { error?: { message?: unknown } }).error?.message;
+    return typeof message === "string" && DAILY.test(message);
+  } catch {
+    return false;
+  }
+}
+
 export const serviceWords = (e: ServiceError) =>
   `status ${e.status ?? "unknown"}${e.type ? `, type ${e.type}` : ""}${e.code ? `, code ${e.code}` : ""}${e.rejected !== undefined ? `, rejected output ${e.rejected} characters` : ""}`;
