@@ -79,6 +79,7 @@ const go = (w: ReturnType<typeof world>) => {
 describe("CR-47 v2:match1", () => {
   it("M1: --dry: no call, no settings read; the hash, the pairs that can run, the budget and the command with the flag, the go word and the hash; nothing is written", async () => {
     const w = world();
+    w.env.V2_MATCH_STEP = "candidates"; // CR-48: the parked mode is now the one that needs the flag; the default mode is tested in match1Default.test.ts
     const before = Object.keys(w.fs).length;
     w.deps.args = ["--dry"];
     expect(await match1Main(w.deps)).toBe(0);
