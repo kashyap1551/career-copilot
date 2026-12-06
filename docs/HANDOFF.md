@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-06, CR-39)
+# Handoff (state on 2026-12-06, CR-40)
 
 ## What is live
 
@@ -6,13 +6,14 @@
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
 
-## CR-39 (2026-12-06, no AI call)
+## CR-39 and CR-40 (2026-12-06, no AI call)
 
-- Branch cr-39-records, cut from main e63cbf5. **Ready for the reviewer; NOT merged.**
+- Branch cr-39-records, cut from main e63cbf5. **Approved by the reviewer (CR-40) and ready to merge; NOT merged yet.** Next: the reviewer opens the pull request and merges it once all checks pass.
 - **Version 2 of the interview pack is shelved** (the reviewer; the table is in DECISIONS 2026-12-06). The live text (pin 18d01ea51c) stays for the launch on Tuesday 8 December. Branch cr-38-pack-v2 stays on GitHub as a record, not merged; its own records (the PLAN-INTERVIEW-PACK section 17) are only there.
 - **eval:pack pacing:** at least 65 seconds between starts (as before), longer when Groq's headers ask; after a 429 with a retry-after time, one more try; the total waiting time is printed. No live run. eval-check and demo:pack are unchanged.
-- **For the reviewer:** the round file said six calls went out within about 25 seconds; the code already waited 65 seconds between starts, so they did not. The case study says what happened instead, and why those calls failed is not settled (DECISIONS). CLAUDE.md's "never retried" line does not yet name the eval:pack exception.
-- The case study has one new paragraph under "The Interview pack", DRAFT for the reviewer.
+- The CR-39 round file's pacing fact was wrong (the eval already waited 65 seconds between starts); the reviewer recorded it as their error, and the decision on version 2 stands on the 13:39 run. Why the later calls failed is still open (DECISIONS).
+- CLAUDE.md's retry rule now names the eval:pack exception. Other, older automatic retries exist in the app's calls and in other eval scripts (DECISIONS, CR-40).
+- The case study's new paragraph under "The Interview pack" is approved by the reviewer, 2026-12-06.
 
 ## The business layer (CR-36 and CR-37, merged)
 
@@ -30,12 +31,12 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
-- On cr-39-records (2026-12-06, CR-39): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 249 files, 3,387 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
+- On cr-39-records (2026-12-06, CR-40): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 249 files, 3,387 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
 ## Wording
 
-The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. Waiting: the CR-39 case study paragraph (the reviewer) and the owner's final look. docs/BUSINESS-CASE.md keeps its "DRAFT for the owner" line until then.
+The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. The five CR-39 case study sentences are approved by the reviewer, 2026-12-06 (CR-40). Waiting: the owner's final look. docs/BUSINESS-CASE.md keeps its "DRAFT for the owner" line until then.
 
 ## The owner's open steps (before Tuesday 8 December)
 
