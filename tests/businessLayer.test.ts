@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -26,7 +26,7 @@ describe("CR-36 the bundle's two planned items", () => {
     expect(html.indexOf(FINDER)).toBeLessThan(html.indexOf(WORKFLOW));
   });
   it("BL3: nowhere does the product say it applies by itself", () => {
-    for (const f of ["lib/shell/launchWording.ts", "lib/shell/boardWording.ts", "lib/demo/applications.ts", "README.md", "docs/BUSINESS-CASE.md"]) expect(read(f), f).not.toMatch(/auto[- ]?appl/i);
+    for (const f of ["lib/shell/launchWording.ts", "lib/shell/boardWording.ts", "lib/demo/applications.ts", "README.md"]) expect(read(f), f).not.toMatch(/auto[- ]?appl/i);
   });
 });
 
@@ -56,8 +56,10 @@ describe("CR-36 the demo's board", () => {
 });
 
 describe("CR-36 the business case and the README", () => {
-  it("BL6: one page: the seven parts, at most 900 words, marked as a draft", () => {
-    const doc = read("docs/BUSINESS-CASE.md");
+  // CR-41: the business case waits for the owner's approval in private/, which git ignores, so GitHub's checks do not have the file and skip this test.
+  it.skipIf(!existsSync("private/BUSINESS-CASE.md"))("BL6: one page: the seven parts, at most 900 words, marked as a draft, and it names no country as the market", () => {
+    const doc = read("private/BUSINESS-CASE.md");
+    expect(doc).not.toContain("Germany");
     expect([...doc.matchAll(/^## (\d)\. /gm)].map((m) => m[1])).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
     expect(doc.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length).toBeLessThanOrEqual(900);
     expect(doc).toMatch(/DRAFT/);
@@ -65,15 +67,28 @@ describe("CR-36 the business case and the README", () => {
     expect(doc).toContain("no user interviews");
     expect(doc).toMatch(/Article 14/);
   });
-  it("BL7: the README's business side links the plans and the business case, and names the board and the link", () => {
+  it("BL7: the README's business side links the plans and mentions the business case without a link to it, and names the board and the link", () => {
     const readme = read("README.md");
     const part = readme.slice(readme.indexOf("## The business side"));
     expect(readme).toContain("## The business side");
     const section = part.slice(0, part.indexOf("\n## ", 3));
     expect(section).toContain("https://career-copilot-theta-seven.vercel.app/plans");
-    expect(section).toContain("(docs/BUSINESS-CASE.md)");
+    expect(section).toContain("business case");
+    expect(section).not.toContain("docs/BUSINESS-CASE.md");
     const intro = readme.slice(0, readme.indexOf("## "));
     expect(intro).toMatch(/board/i);
     expect(intro).toContain("LinkedIn");
+  });
+});
+
+describe("CR-41 a draft for the owner stays off GitHub", () => {
+  it("BL8: docs/BUSINESS-CASE.md does not exist", () => {
+    expect(existsSync("docs/BUSINESS-CASE.md")).toBe(false);
+  });
+  it("BL9: .gitignore has the line /private/", () => {
+    expect(read(".gitignore").split("\n")).toContain("/private/");
+  });
+  it("BL10: CLAUDE.md says where a document waiting for the owner lives", () => {
+    expect(read("CLAUDE.md")).toContain("lives in `private/`");
   });
 });
