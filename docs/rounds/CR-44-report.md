@@ -49,9 +49,9 @@ The round has me run scripts/v2/day0.ts live (F.2). The project rules say a real
 ## The set (12 ads, 3 CVs, 12 pairs)
 - Kept: ad-01 and ad-05 as senior contrast cases (they do not count toward the junior bar), ad-08 (sales).
 - Nine new ads, v2-01 to v2-09, one company each. 5 of the 12 are German; 7 are junior product-type (v2-01, 02, 03, 04, 07, 08, 09). Each row is in fixtures/real-ads/SOURCES.md.
-- How they were fetched: v2-01, 03, 05, 06 from the companies' public Greenhouse board API; v2-04, 08, 09 from berlinstartupjobs; v2-02 and 07 from freehire and mindtheproduct (the job data a page publishes for programs). No browser faking, nothing around a block. In v2-04 I removed an email and replaced two colleague names with job titles.
+- How they were fetched: v2-01, 03, 05, 06 from the companies' public Greenhouse board API; v2-04, 08, 09 from berlinstartupjobs; v2-02 and 07 from freehire and mindtheproduct (the job data a page publishes for programs). No browser faking, nothing around a block. In v2-04 I removed an email and replaced five colleague names with job titles.
 - Sources that could not be used (not worked around): stepstone (closes the connection), SAP (403), cloover (404), Project A's named ad (closed; I used their current founders-associate ad).
-- Date rule: I could not check "posted in the last 60 days" for every ad; the dates the sources gave are in SOURCES.md. Please look at that column.
+- Date rule: only v2-01 (20 Nov), v2-03 (27 Nov), v2-05 (1 Dec) and v2-06 (19 Nov) carry a posting date from their source (the note in SOURCES.md); the berlinstartupjobs ads and v2-02 and v2-07 give none, so the 60-day rule is unchecked for them. The date column in the table is the fetch date.
 - CVs: the owner's (git-ignored), the demo analyst, and a new invented developer CV (fixtures/known-cases/sam-example-cv.txt).
 - Pairs: P01 to P12; 8 use the owner's CV, including both senior ads (list in docs/v2/DAY0-PLAN.md).
 
