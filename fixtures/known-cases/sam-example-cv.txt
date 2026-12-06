@@ -1,0 +1,23 @@
+Sam Example
+Junior developer
+jane.sample@example.com | Berlin, Germany | github.com/sam-example
+Profile
+Computer science student who builds small web tools and likes clean,
+tested code. Looking for a working student role in software
+development.
+Experience
+Working Student Developer, Imaginary Apps GmbH, Berlin, 2025-2026
+Built and tested features for a booking app in TypeScript and React;
+fixed bugs reported by the support team.
+Wrote unit tests with Vitest and kept the build green in GitHub
+Actions.
+Projects
+Recipe Box: a small web app for saving recipes, built with Next.js,
+a SQL database and a REST API; deployed on Vercel.
+Education
+B.Sc. Computer Science, Example University, Germany, expected 2027
+Skills
+Technical: TypeScript, JavaScript, React, Next.js, Node.js, SQL, REST
+APIs, Git and
+GitHub, Docker basics, automated testing Vitest, Playwright).
+Languages: English (fluent), German (native), French (A2).
