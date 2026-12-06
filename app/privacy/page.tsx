@@ -13,6 +13,7 @@ import {
   CLAIM_C2,
   CLAIM_C20,
   CLAIM_C21,
+  CLAIM_C22,
   CLAIM_C3A,
   CLAIM_C3B,
   CLAIM_C4,
@@ -44,11 +45,12 @@ import {
 // types no sentence (tests/privacyPage.test.ts M1, M4, M8). Each fact is shown once: a confirmed fact under its topic (CR-13: COOKIE_FACT_IDS), a not-confirmed fact only
 // under the last heading, as its fixed sentence; that heading and the line pointing to it are there only while a fact is open (CR-16). A quoted fact is shown in quotation marks (the <q> element) with its source and date; an observed
 // fact as a plain statement with its source and date. The rate limit (claim C14) is fact U9. No Impressum and no contact line: the owner decides
-// (PLAN-9.3 section 7). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
+// (PLAN-9.3 section 7; CR-42 added the feedback link, see below). The wording of this page was approved by the owner on 2026-12-04 (WORDING_APPROVED_ON);
 // CLAIM_C13 and the changes to C3b and C16 made since then (CR-12, the CV bullets) were approved by the owner the same day (CR-13); the later change to C13 and the description on 2026-12-05 (CR-18).
 // CLAIM_C19 and the changes to C3b, C15 and C16 for the interview pack were approved by the reviewer on 2026-12-05 (CR-32), under the owner's delegation.
 // CLAIM_C20 (the applications board) and CLAIM_C21 (the LinkedIn link), CR-36, were approved by the reviewer on 2026-12-05 (CR-37); the owner's final look
 // follows after the merge.
+// CLAIM_C22 (the "Send feedback" mailto link in every footer), CR-42, was approved by the reviewer on 2026-12-06. There is still no Impressum: the one contact is that link.
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
@@ -89,6 +91,7 @@ export default function PrivacyPage() {
         <p>{CLAIM_C13}</p>
         <p>{CLAIM_C19}</p>
         <p>{CLAIM_C21}</p>
+        <p>{CLAIM_C22}</p>
       </section>
 
       <section className="stack">

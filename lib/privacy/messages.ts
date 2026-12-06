@@ -122,6 +122,11 @@ export const CLAIM_C19 =
 export const CLAIM_C21 =
   "A 'People at … on LinkedIn' link opens LinkedIn's people search in a new tab, only when you click it; LinkedIn sees the company name and, as with any visit to its site, what your browser sends with it.";
 
+// C22 (CR-42; approved by the reviewer as written in docs/rounds/CR-42.md, 2026-12-06), rendered on /privacy under HEADING_LEAVES: the "Send feedback" link in the
+// footer of every page is a plain mailto link. Code: app/SiteFooter.tsx, lib/shell/feedback.ts. Tests: feedbackLink FB1 to FB5; privacyInventory I3.
+export const CLAIM_C22 =
+  "Send feedback opens your own email app with a message to the owner's address; nothing is sent until you send it yourself, and the owner reads it in his own mailbox.";
+
 // ---- the headings of the /privacy page, in the order of section 6 --------------------------------------------------------------------------
 
 export const HEADING_LEAVES = "What leaves your browser, and when";

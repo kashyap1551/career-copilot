@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { THEME_BEFORE_PAINT } from "./theme";
+import SiteFooter from "./SiteFooter";
 import TopBar from "./TopBar";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <TopBar />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

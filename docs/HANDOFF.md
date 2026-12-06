@@ -1,14 +1,18 @@
-# Handoff (state on 2026-12-06, CR-41)
+# Handoff (state on 2026-12-06, CR-42)
 
 ## What is live
 
-- Main 4d2be05 (the merge of PR #13, CR-39 and CR-40; no page changed). Before it, e63cbf5 (the merge of PR #12, CR-36 and CR-37) was checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed. On Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
+- Main db47475 (the merge of PR #14, CR-41; no page changed). Before it, 4d2be05 (the merge of PR #13, CR-39 and CR-40) and e63cbf5 (the merge of PR #12, CR-36 and CR-37); e63cbf5 was checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed. On Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
 
+## CR-42 (2026-12-06, no AI call)
+
+- Branch cr-42-ready, cut from main db47475. **NOT merged.** The owner's decisions are recorded (DECISIONS, 2026-12-06): the business case is approved and stays in private/; his final look is skipped; no analytics; no launch work for now. New: a "Send feedback" email link in the footer of every page (the demo too; app/SiteFooter.tsx, lib/shell/feedback.ts) and one sentence on /privacy (C22). docs/rounds/CR-42-report.md lists every changed sentence.
+
 ## CR-41 (2026-12-06, no AI call, no page changed)
 
-- Branch cr-41-private-drafts, cut from main 4d2be05. **NOT merged.** The owner's rule: a document waiting for his approval lives in `private/`, which git ignores (`.gitignore`, and a line in CLAUDE.md). The business case moved there (git rm of docs/BUSINESS-CASE.md); its two mentions of Germany were removed at his request. The README and the case study now mention it without a link. Older copies stay in the git history and in pull request #12. docs/rounds/CR-41-report.md lists every changed sentence.
+- Merged by the reviewer (pull request #14). The owner's rule: a document waiting for his approval lives in `private/`, which git ignores (`.gitignore`, and a line in CLAUDE.md). The business case moved there (git rm of docs/BUSINESS-CASE.md); its two mentions of Germany were removed at his request. The README and the case study now mention it without a link. Older copies stay in the git history and in pull request #12. docs/rounds/CR-41-report.md lists every changed sentence.
 
 ## CR-39 and CR-40 (2026-12-06, no AI call)
 
@@ -35,19 +39,21 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
-- On cr-41-private-drafts (2026-12-06, CR-41): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 249 files, 3,387 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
+- On cr-42-ready (2026-12-06, CR-42): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 250 files, 3,395 passed, 2 skipped; build OK. `npm run e2e` green: 246 passed (12 of them new, the feedback link), and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
 ## Wording
 
-The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. The five CR-39 case study sentences are approved by the reviewer, 2026-12-06 (CR-40). Waiting: the owner's final look. The business case is in `private/BUSINESS-CASE.md`, not on GitHub, and keeps its "DRAFT for the owner" line until the owner approves it.
+The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. The five CR-39 case study sentences are approved by the reviewer, 2026-12-06 (CR-40), and so are the feedback link and the privacy sentence C22 (CR-42). Every sentence is approved, by the reviewer; the owner skipped his final look on 2026-12-06. The business case is in `private/BUSINESS-CASE.md`, not on GitHub: the owner approved it on 2026-12-06 and it stays private until he decides to publish it.
 
 ## The owner's open steps (before Tuesday 8 December)
 
-1. The access code: the owner does this himself (his words in chat, 2026-12-06); closed here.
-2. The final look at the words, where he sees all the new ones (his decision of CR-31, and CR-36's), and the business case.
+None before launch.
 
-Later, not a launch step: on fresh Groq allowance and only on the owner's go, a live run of the check, and of the CV bullets with the cut-start rule. No yield with that rule has been measured yet.
+1. The access code: the owner does this himself (his words in chat, 2026-12-06); closed here.
+2. The final look at the words: closed by the owner's decision of 2026-12-06 (CR-42); he skips it.
+
+Later, not a launch step: on fresh Groq allowance and only on the owner's go, a live run of the check, and of the CV bullets with the cut-start rule. No yield with that rule has been measured yet. A measured live run of the check and of the CV bullets with cut-start comes only on the owner's go.
 
 ## Known limits
 
