@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildV2Cv, keepUnconfirmed, monthsWorked, sectionsOf, totalYears } from "@/lib/v2/cvProfile";
+import { buildV2Cv, evidenceFor, keepUnconfirmed, monthsWorked, pickLine, sectionsOf, totalYears } from "@/lib/v2/cvProfile";
 import type { LogicalLine } from "@/lib/v2/logicalLines";
 import type { CvRead } from "@/lib/v2/schemas";
 
@@ -116,10 +116,10 @@ describe("CR-45 v2 CV reading, after the AI", () => {
     expect(cv.unconfirmed.filter((u) => u.item.kind !== "skill").map((u) => u.item.text)).toEqual(["Berlin", "French"]);
   });
 
-  it("CP7: Keep: a kept item is marked 'kept by you'; it counts as evidence only if one of its cited lines exists, else it is 'your word'", () => {
+  it("CP7: Keep (the stricter rule of CR-45b): a kept item is marked 'kept by you'; whatever line it cites, it is 'your word' and NOT evidence, because the check refused it", () => {
     const cv = buildV2Cv(READ, LINES, NOW);
-    const tableau = keepUnconfirmed(cv, 1); // cites L12, which exists
-    expect(tableau.skills.find((s) => s.text === "Tableau")).toMatchObject({ keptByYou: true, evidence: true });
+    const tableau = keepUnconfirmed(cv, 1); // cites L12, which exists, but the word Tableau is not in it
+    expect(tableau.skills.find((s) => s.text === "Tableau")).toMatchObject({ keptByYou: true, evidence: false });
     const docker = keepUnconfirmed(cv, 0); // cites L99, which does not exist
     expect(docker.skills.find((s) => s.text === "Docker")).toMatchObject({ keptByYou: true, evidence: false });
     const excel = keepUnconfirmed(cv, 2); // cites no line
@@ -131,10 +131,46 @@ describe("CR-45 v2 CV reading, after the AI", () => {
     expect(cv.skills.every((s) => s.evidence && !s.keptByYou)).toBe(true);
   });
 
+  it("CP7b: Pick the line: the person points to a line; if it holds the item's words the item has evidence on that line, otherwise nothing changes", () => {
+    const cv = keepUnconfirmed(buildV2Cv(READ, LINES, NOW), 1); // Tableau, kept, no evidence
+    const wrong = pickLine(cv, "skill", "Tableau", "L12", LINES); // L12 does not hold "Tableau"
+    expect(wrong.ok).toBe(false);
+    expect(wrong.cv).toBe(cv);
+    const withTableau: LogicalLine[] = [...LINES, { id: "L17", text: "Built monthly dashboards in Tableau", from: [17] }];
+    const right = pickLine(cv, "skill", "Tableau", "L17", withTableau);
+    expect(right.ok).toBe(true);
+    expect(right.cv.skills.find((s) => s.text === "Tableau")).toMatchObject({ keptByYou: true, evidence: true, lines: ["L17"] });
+    expect(pickLine(cv, "skill", "Tableau", "L99", withTableau).ok).toBe(false); // no such line
+    expect(pickLine(cv, "skill", "Nothing", "L17", withTableau).ok).toBe(false); // no such item
+    expect(pickLine(cv, "skill", "SQL", "L12", LINES).ok).toBe(false); // an item the check confirmed is not picked again
+  });
+
+  it("CP7c: a kept item without a valid line never counts as evidence: the lines that can make a requirement 'met' come only from items with evidence", () => {
+    const cv0 = buildV2Cv(READ, LINES, NOW);
+    expect(evidenceFor(cv0, "SQL")).toEqual(["L12"]);
+    expect(evidenceFor(cv0, "sql")).toEqual(["L12"]); // case does not matter
+    expect(evidenceFor(cv0, "Docker")).toBeNull(); // refused, not kept
+    const kept = keepUnconfirmed(keepUnconfirmed(cv0, 0), 0); // Docker, then Tableau
+    expect(kept.skills.map((s) => s.text)).toContain("Docker");
+    expect(evidenceFor(kept, "Docker")).toBeNull(); // kept, "your word": no evidence
+    expect(evidenceFor(kept, "Tableau")).toBeNull();
+    const withLine: LogicalLine[] = [...LINES, { id: "L17", text: "Built monthly dashboards in Tableau", from: [17] }];
+    expect(evidenceFor(pickLine(kept, "skill", "Tableau", "L17", withLine).cv, "Tableau")).toEqual(["L17"]);
+  });
+
   it("CP8: a CV with no skills section: every checked skill is a skill (the section rule only applies when the CV has a skills section)", () => {
     const flat: LogicalLine[] = ["Sam Example", "Built dashboards with React and wrote SQL every day."].map((text, i) => ({ id: `L${i + 1}`, text, from: [i + 1] }));
     const read: CvRead = { ...READ, location: null, languages: [], education: [], experience: [], projects: [], skills: [skill("React", "tool", ["L2"]), skill("SQL", "tool", ["L2"])] };
     expect(names(buildV2Cv(read, flat, NOW).skills)).toEqual(["React", "SQL"]);
+  });
+
+  it("CP10: the skills headings of CR-45b: Tools, Tech stack, Core skills, Competencies, Skills and tools, Kenntnisse, Fähigkeiten, IT-Kenntnisse, EDV-Kenntnisse each make a skills section", () => {
+    for (const heading of ["Tools", "Tech stack", "Core skills", "Competencies", "Skills and tools", "Kenntnisse", "Fähigkeiten", "IT-Kenntnisse", "EDV-Kenntnisse", "Skills"]) {
+      const ls: LogicalLine[] = ["Sam Example", "Projects", "Built a dashboard with Tableau for the team.", heading, "Python, SQL"].map((text, i) => ({ id: `L${i + 1}`, text, from: [i + 1] }));
+      const read: CvRead = { ...READ, location: null, languages: [], education: [], experience: [], projects: [], skills: [skill("SQL", "tool", ["L5"]), skill("Tableau", "tool", ["L3"])] };
+      const cv = buildV2Cv(read, ls, NOW);
+      expect([heading, names(cv.skills), names(cv.elsewhere)]).toEqual([heading, ["SQL"], ["Tableau"]]); // SQL stands under the heading, Tableau only under Projects
+    }
   });
 
   it("CP9: a one- or two-letter skill is checked as a whole word, not as part of another word", () => {

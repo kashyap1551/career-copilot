@@ -11,7 +11,7 @@ import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { CV_INFO_LINE, CV_TICK, CV_TICK_NEEDED, LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { CV_SHORT } from "@/lib/shell/launchWording";
 import { cvLogicalLines } from "@/lib/v2/cvLines";
-import { keepUnconfirmed, type CvItem, type V2Cv } from "@/lib/v2/cvProfile";
+import { keepUnconfirmed, pickLine, type CvItem, type V2Cv } from "@/lib/v2/cvProfile";
 import * as W from "@/lib/v2/wording";
 
 // CR-45 part 4: version 2, step 1 of 3 (the CV). The file is read on this device; contact details are removed here and the text is cut into LOGICAL lines (lib/v2/
@@ -119,7 +119,9 @@ export default function V2Flow() {
     else forgetConsent();
   }
 
-  const lineIds = useMemo(() => new Set(lines.map((_, i) => `L${i + 1}`)), [lines]);
+  const logical = useMemo(() => lines.map((text, i) => ({ id: `L${i + 1}`, text, from: [i + 1] })), [lines]);
+  const [pickMessage, setPickMessage] = useState<string | null>(null);
+  const yourWord = cv ? [...cv.skills, ...cv.languages, ...cv.education, ...cv.experience, ...cv.projects, ...(cv.location ? [cv.location] : [])].filter((i) => i.keptByYou && !i.evidence) : [];
   const groups = (["tool", "method", "domain"] as const).map((g) => ({ g, items: cv?.skills.filter((s) => s.group === g) ?? [] })).filter((x) => x.items.length > 0);
 
   return (
@@ -297,7 +299,7 @@ export default function V2Flow() {
                               className="btn btn-secondary"
                               aria-label={`${W.V2_KEEP} ${u.item.text}`}
                               onClick={() => {
-                                const kept = keepUnconfirmed(cv, i, lineIds);
+                                const kept = keepUnconfirmed(cv, i);
                                 setCv(kept);
                                 if (u.item.kind === "language") setDraft((d) => (d ? { ...d, languages: [...d.languages, { language: u.item.text, level: u.item.detail ?? "" }] } : d));
                                 if (u.item.kind === "location") setDraft((d) => (d && d.place === "" ? { ...d, place: u.item.text } : d));
@@ -308,6 +310,40 @@ export default function V2Flow() {
                           </li>
                         ))}
                       </ul>
+                    </div>
+                  )}
+                  {yourWord.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <h3 className="font-semibold">{W.V2_WORD_TITLE}</h3>
+                      <p className="muted small">{W.V2_WORD_NOTE}</p>
+                      <ul className="flex flex-col gap-2">
+                        {yourWord.map((item) => (
+                          <li key={`${item.kind}-${item.text}`} className="unconfirmed-row">
+                            <span className="min-w-0">{item.text}</span>
+                            <select
+                              aria-label={`${W.V2_PICK_LINE}: ${item.text}`}
+                              value=""
+                              onChange={(e) => {
+                                const r = pickLine(cv, item.kind, item.text, e.target.value, logical);
+                                setPickMessage(r.ok ? null : W.V2_PICK_WRONG);
+                                if (r.ok) setCv(r.cv);
+                              }}
+                            >
+                              <option value="">{W.V2_PICK_NONE}</option>
+                              {logical.map((l) => (
+                                <option key={l.id} value={l.id}>
+                                  {l.id}: {l.text.slice(0, 50)}
+                                </option>
+                              ))}
+                            </select>
+                          </li>
+                        ))}
+                      </ul>
+                      {pickMessage && (
+                        <p role="alert" className="small error-text">
+                          {pickMessage}
+                        </p>
+                      )}
                     </div>
                   )}
                   {(cv.experience.length > 0 || cv.projects.length > 0) && (

@@ -10,7 +10,7 @@ export type LogicalLines = { lines: LogicalLine[]; notes: LineNote[] };
 
 const HEADINGS = new Set([
   "profile", "summary", "about", "about me", "experience", "work experience", "professional experience", "education", "skills", "languages", "projects", "product work",
-  "writing", "certifications", "interests", "publications", "volunteering", "awards", "courses", "profil", "berufserfahrung", "ausbildung", "kenntnisse", "sprachen", "projekte",
+  "writing", "tools", "tech stack", "core skills", "competencies", "skills and tools", "technical skills", "key skills", "it-kenntnisse", "edv-kenntnisse", "fähigkeiten", "certifications", "interests", "publications", "volunteering", "awards", "courses", "profil", "berufserfahrung", "ausbildung", "kenntnisse", "sprachen", "projekte",
 ]);
 // A line that ends with one of these is not finished, even when the next line starts with a capital.
 const DANGLING = new Set(["and", "or", "of", "with", "to", "the", "a", "an", "in", "on", "at", "for", "by", "as", "from", "into", "und", "oder", "mit", "für", "von", "im", "zu", "der", "die", "das", "ein", "eine", "&"]);

@@ -1,0 +1,30 @@
+# Day 0B: the second run (CR-45b), written before any call
+
+The first run (docs/v2/DAY0-RESULTS.md, unblinded: A was `qwen/qwen3.8-27b`, B was `openai/gpt-oss-120b`) did not give a model that meets every bar. This is the plan for one more run, within what CR-45 allows: prompts and the order of calls only, at most 150,000 tokens in all, run once.
+
+## What the first run showed
+- **qwen (A) was not judged.** 13 of its 27 calls were refused with status 429. Its numbers measure the refusals.
+- **gpt-oss-120b (B) answered 24 of 27 calls.** 3 failed with status 400 (ads v2-06 and v2-09, and the owner's CV), cause unknown; they cost two unread ads and two unmatched pairs.
+- Where it answered: ad reading is close (134 of the 147 key requirements of the 10 ads it read, 91.2%; over all 178, 75.3%), no invention to speak of (1 of 149), tasks 83.3%. It missed mostly logistics (6 of 11).
+- **Matching is the weak part:** status agrees in 48.9% (bar 75%). "Partly" became "can't tell" 17 times and "missing" 14 times; "missing" became "can't tell" 16 times.
+
+## The two fixes I propose
+1. **Prompt rules for the two readings that failed, plus diagnostics (built, run in Day 0B).**
+   - Ad prompt: the facts of the job (hours a week, duration, start date, place, contract type, work permit, working language) are must items of type logistics even in a list of facts; summaries at most 12 words (shorter answers, in case the 400s were an output that ran too long).
+   - Match prompt: a skill, tool, degree, language or kind of experience is never "can't tell"; "partly" is for something related but smaller (same field, other tool; fewer years; lower level; course instead of job).
+   - The ad output limit goes from 3,500 to 5,000 tokens (matching 3,000 to 3,500), because gpt-oss spends part of the limit on its own reasoning.
+   - A failed call now records the service's error type and code (short identifiers) and the length of a rejected output; never its words. So if a 400 comes again, the results say why.
+   - Texts: `lib/v2/promptsB.ts` (the first prompts are untouched; their hash stays fddb66ae19). New hash: **005a88c15d**.
+2. **Not built, for the reviewer to decide: the CV reading names each skill alone.** CV-1 showed the model returns "Git and GitHub", "SQL basics", "CRM (HubSpot)" as one item, so the exact-name bar fails though the words are there. Either one more rule in the CV prompt ("one tool or skill for each item; leave out words such as basics") with a second CV-1, or a code step that splits and strips. It changes the CV prompt, which Day 0B does not measure, so it needs its own CV-1 plan.
+
+## What is the same
+The set (12 ads, 3 CVs, 12 pairs), the answer keys, the bars of docs/v2/DAY0-PLAN.md with its CR-45 amendment (including "beats always answering the most common key level"), the scoring code, the CR-44 line numbers.
+
+## What is different
+- One model: gpt-oss-120b (`reasoningEffort` low, as before). qwen is not run again here: its limit was hit, and 150,000 tokens do not cover two models. It can get its own run when its limit has reset.
+- Raw answers in `local-data/v2-day0b/` (not in git); results in `docs/v2/DAY0B-RESULTS.md`. The model is named in the file, since the blind part is over.
+- Budget: at most 150,000 tokens in all (the first run used 62,729 for this model). Each call is asked of the budget at its worst case first. One run; a call that fails is not asked again. Like Day 0 it may wait once after a 429 that names a wait (CLAUDE.md).
+- The owner types it: `npm run v2:day0b -- --dry`, then `V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=005a88c15d npm run v2:day0b`. The Day 0 word and hash do not open it.
+
+## After the run
+Results committed first. If gpt-oss meets every bar: it is named for each task it won in `lib/v2/models.ts` and in DECISIONS. If not: the table says which bars, and fix 2 and a reread of the keys (the reviewer reads three) are the next step. The verdict code of CR-45 part 1 stays whatever the result.

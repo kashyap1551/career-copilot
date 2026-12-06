@@ -5,6 +5,7 @@ import type { Answered, ModelCallError } from "../../lib/v2/callModel";
 import { checkAdRead, checkMatch, type CheckedRequirement, type CheckedResult } from "../../lib/v2/check";
 import { V2_MODELS, type V2Model } from "../../lib/v2/models";
 import { AD_INSTRUCTIONS, adPrompt, CV_INSTRUCTIONS, cvPrompt, instructionsHash, MATCH_INSTRUCTIONS, matchPrompt } from "../../lib/v2/prompts";
+import { AD_INSTRUCTIONS_B, instructionsHashB, MATCH_INSTRUCTIONS_B } from "../../lib/v2/promptsB";
 import { adReadSchema, cvReadSchema, matchSchema, type AdRead, type MatchAnswer } from "../../lib/v2/schemas";
 import { bars, mapKeyToRead, scoreAd, scorePair, type AdScore, type PairScore } from "../../lib/v2/score";
 import { prepare, type Prepared } from "./day0Prepare";
@@ -43,10 +44,65 @@ export type Day0Deps = {
   err: (t: string) => void;
 };
 
-type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined } };
+type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean } };
 class StopRun extends Error {}
+const why = (f: NonNullable<Saved["failed"]>) => `status ${f.status ?? "none"}${f.type ? `, type ${f.type}` : ""}${f.code ? `, code ${f.code}` : ""}${f.rejected !== undefined ? `, rejected output ${f.rejected} characters` : ""}${f.limitNamed ? ", the output limit was named" : ""}`;
 
 export const COMMAND = "V2_DAY0_GO=yes EXPECT_INSTRUCTIONS_HASH=<the hash above> npm run v2:day0";
+
+// What differs between the first run (CR-44) and the second (CR-45b, docs/v2/DAY0B-PLAN.md): the files, the prompts, the limits, the models and the go word. The set, the
+// keys, the scoring and the bars are the same code.
+export type Day0Config = {
+  dir: string;
+  results: string;
+  title: string;
+  intro: string;
+  goEnv: string;
+  command: string;
+  hash: () => string;
+  instructions: { cv: string; ad: string; match: string };
+  out: { cv: number; ad: number; match: number };
+  totalCap: number;
+  modelCap: number;
+  blind: boolean; // true: the two models of V2_MODELS under the labels A and B by a coin; false: only `fixed`, under its label
+  fixed: { label: "A" | "B"; model: V2Model } | null;
+  modelsLine: string;
+};
+
+export const DAY0_CONFIG: Day0Config = {
+  dir: DIR,
+  results: RESULTS,
+  title: "Day 0 results (CR-44)",
+  intro: "Written by `scripts/v2/day0.ts`. The two models are shown only as A and B (docs/v2/DAY0-PLAN.md); the mapping is in a local file and is named below only after this file is committed.",
+  goEnv: "V2_DAY0_GO",
+  command: COMMAND,
+  hash: instructionsHash,
+  instructions: { cv: CV_INSTRUCTIONS, ad: AD_INSTRUCTIONS, match: MATCH_INSTRUCTIONS },
+  out: OUT,
+  totalCap: TOTAL_CAP,
+  modelCap: MODEL_CAP,
+  blind: true,
+  fixed: null,
+  modelsLine: "Models: two, shown only as A and B.",
+};
+
+// The second run: the model that answered the first (B, gpt-oss-120b, unblinded in docs/v2/DAY0-RESULTS.md), the added prompt rules, a larger output limit for the ad reading, 150,000 tokens in all.
+export const DAY0B_CONFIG: Day0Config = {
+  dir: "local-data/v2-day0b",
+  results: "docs/v2/DAY0B-RESULTS.md",
+  title: "Day 0B results (CR-45b)",
+  intro: "Written by `scripts/v2/day0b.ts` (docs/v2/DAY0B-PLAN.md): the same set, keys and bars as Day 0, the added prompt rules of lib/v2/promptsB.ts, one model: Model B of Day 0, which was `openai/gpt-oss-120b` (unblinded in docs/v2/DAY0-RESULTS.md).",
+  goEnv: "V2_DAY0B_GO",
+  command: "V2_DAY0B_GO=yes EXPECT_INSTRUCTIONS_HASH=<the hash above> npm run v2:day0b",
+  hash: instructionsHashB,
+  instructions: { cv: CV_INSTRUCTIONS, ad: AD_INSTRUCTIONS_B, match: MATCH_INSTRUCTIONS_B },
+  out: { cv: 2500, ad: 5000, match: 3500 },
+  totalCap: 150_000,
+  modelCap: 150_000,
+  blind: false,
+  fixed: { label: "B", model: V2_MODELS[1] },
+  modelsLine: "Model: one, the model that answered Day 0 (named in the results file).",
+};
 
 function describe(p: Prepared): string {
   const lines = ["The set: " + p.ads.length + " ads, " + p.cvs.length + " CVs, " + p.pairs.length + " pairs.", "", "| Ad | Language | Kind | Must | Nice | Task |", "|---|---|---|---|---|---|"];
@@ -58,28 +114,34 @@ function describe(p: Prepared): string {
   return lines.join("\n");
 }
 
-export async function day0Main(d: Day0Deps): Promise<number> {
+export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): Promise<number> {
   const dry = d.args.includes("--dry");
   const { prepared, problems } = prepare(d.read);
   if (!prepared) {
     d.err(`The set or its keys are not ready:\n- ${problems.join("\n- ")}\n`);
     return 1;
   }
-  const hash = instructionsHash();
-  d.out(`${describe(prepared)}\n\nInstructions hash (the three prompt texts): ${hash}\nBudget: at most ${TOTAL_CAP} tokens in all and ${MODEL_CAP} for each model; each call is asked of the budget at its worst case first.\nModels: two, shown only as A and B.\n`);
-  let blind = parseBlind(d.read(`${DIR}/blind.json`));
-  if (!blind) {
-    const [first, second] = V2_MODELS;
-    blind = d.coin() ? { A: first.id, B: second.id } : { A: second.id, B: first.id };
-    d.write(`${DIR}/blind.json`, `${JSON.stringify(blind)}\n`);
+  const hash = config.hash();
+  d.out(`${describe(prepared)}\n\nInstructions hash (the three prompt texts): ${hash}\nBudget: at most ${config.totalCap} tokens in all and ${config.modelCap} for each model; each call is asked of the budget at its worst case first.\n${config.modelsLine}\n`);
+  let assignment: Partial<Record<"A" | "B", string>>;
+  if (config.blind) {
+    let blind = parseBlind(d.read(`${config.dir}/blind.json`));
+    if (!blind) {
+      const [first, second] = V2_MODELS;
+      blind = d.coin() ? { A: first.id, B: second.id } : { A: second.id, B: first.id };
+      d.write(`${config.dir}/blind.json`, `${JSON.stringify(blind)}\n`);
+    }
+    d.out(`The blind mapping is in ${config.dir}/blind.json (not printed here).\n`);
+    assignment = blind;
+  } else {
+    assignment = { [config.fixed!.label]: config.fixed!.model.id };
   }
-  d.out(`The blind mapping is in ${DIR}/blind.json (not printed here).\n`);
   if (dry) {
-    d.out(`\nDry run: no AI call, no settings file read, no network. The command for the owner:\n  ${COMMAND.replace("<the hash above>", hash)}\n`);
+    d.out(`\nDry run: no AI call, no settings file read, no network. The command for the owner:\n  ${config.command.replace("<the hash above>", hash)}\n`);
     return 0;
   }
-  if (d.env.V2_DAY0_GO !== "yes") {
-    d.err("A real run needs V2_DAY0_GO=yes, typed by the owner.\n");
+  if (d.env[config.goEnv] !== "yes") {
+    d.err(`A real run needs ${config.goEnv}=yes, typed by the owner.\n`);
     return 1;
   }
   if (d.env.EXPECT_INSTRUCTIONS_HASH !== hash) {
@@ -91,29 +153,30 @@ export async function day0Main(d: Day0Deps): Promise<number> {
     d.err("GROQ_API_KEY is not set. Nothing was sent.\n");
     return 1;
   }
+  const labels = (["A", "B"] as const).filter((l) => assignment[l] !== undefined);
   const listed = await d.listModels();
-  const unlisted = (["A", "B"] as const).filter((l) => !listed.includes(blind[l]));
+  const unlisted = labels.filter((l) => !listed.includes(assignment[l]!));
   if (unlisted.length > 0) {
     d.err(`Model ${unlisted.join(" and ")} is not listed for this account. Nothing was sent.\n`);
     return 1;
   }
 
-  const budget = new Budget();
+  const budget = new Budget(config.totalCap, config.modelCap);
   const runs: Record<"A" | "B", ModelRun> = { A: emptyRun(), B: emptyRun() };
   let stoppedBy: string | null = null;
-  for (const label of ["A", "B"] as const) {
-    const model = V2_MODELS.find((m) => m.id === blind[label])!;
+  for (const label of labels) {
+    const model = V2_MODELS.find((m) => m.id === assignment[label])!;
     try {
-      await runModel(label, model, prepared, d, budget, runs[label]);
+      await runModel(label, model, prepared, d, budget, runs[label], config);
     } catch (e) {
       if (!(e instanceof StopRun)) throw e;
       stoppedBy = stoppedBy ? `${stoppedBy}; ${e.message}` : e.message;
       d.err(`Stopped: ${e.message}\n`);
     }
   }
-  const results = (["A", "B"] as const).map((label) => score(label, prepared, runs[label], budget.usedBy(blind[label])));
-  d.write(RESULTS, buildResults(results, { stoppedBy }));
-  d.out(`\nResults written to ${RESULTS}. Tokens: A ${results[0].tokens}, B ${results[1].tokens}. Every bar met: A ${results[0].bars.every((b) => b.met)}, B ${results[1].bars.every((b) => b.met)}.\n`);
+  const results = labels.map((label) => score(label, prepared, runs[label], budget.usedBy(assignment[label]!)));
+  d.write(config.results, buildResults(results, { stoppedBy, title: config.title, intro: config.intro, models: config.blind ? undefined : Object.fromEntries(labels.map((l) => [l, assignment[l]!])) }));
+  d.out(`\nResults written to ${config.results}. ${results.map((r) => `Tokens ${r.label}: ${r.tokens}. Every bar met for ${r.label}: ${r.bars.every((b) => b.met)}.`).join(" ")}\n`);
   return 0;
 }
 
@@ -131,7 +194,7 @@ function parseBlind(text: string | null): { A: string; B: string } | null {
   }
 }
 
-async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0Deps, budget: Budget, run: ModelRun): Promise<void> {
+async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0Deps, budget: Budget, run: ModelRun, config: Day0Config): Promise<void> {
   let lastEnd = 0;
   let lastLimits: Record<string, string> = {};
   let lastUsed = 0;
@@ -143,7 +206,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
   };
 
   async function step<T>(kind: "cv" | "ad" | "match", id: string, system: string, prompt: string, schema: z.ZodType<T>): Promise<Saved | null> {
-    const file = `${DIR}/${label}/${kind}-${id}.json`;
+    const file = `${config.dir}/${label}/${kind}-${id}.json`;
     const kept = d.read(file);
     if (kept !== null) {
       const saved = JSON.parse(kept) as Saved;
@@ -151,13 +214,13 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
       record(saved);
       return saved;
     }
-    const worst = estimateInput(system.length + prompt.length) + OUT[kind];
+    const worst = estimateInput(system.length + prompt.length) + config.out[kind];
     if (!budget.allows(model.id, worst)) throw new StopRun(`the token cap would be passed before ${kind} ${id} (model ${label})`);
     await pace(worst);
     let saved: Saved;
     for (let attempt = 0; ; attempt++) {
       try {
-        const r = await d.call({ model, system, prompt, schema, maxOutputTokens: OUT[kind] });
+        const r = await d.call({ model, system, prompt, schema, maxOutputTokens: config.out[kind] });
         saved = { usage: r.usage, seconds: r.seconds, repaired: r.repaired, limits: r.limits, data: r.data };
         break;
       } catch (error) {
@@ -166,7 +229,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
           await d.sleep(e.retryAfterMs);
           continue;
         }
-        saved = { usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status } };
+        saved = { usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}) } };
         break;
       }
     }
@@ -179,12 +242,12 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
     return saved;
 
     function record(s: Saved) {
-      run.costs.push({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined });
+      run.costs.push({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed) } : {}) });
     }
   }
 
-  for (const cv of p.cvs) run.cvs[cv.id] = await step("cv", cv.id, CV_INSTRUCTIONS, cvPrompt(cv.lines.lines), cvReadSchema);
-  for (const ad of p.ads) run.ads[ad.id] = await step("ad", ad.id, AD_INSTRUCTIONS, adPrompt(ad.text), adReadSchema);
+  for (const cv of p.cvs) run.cvs[cv.id] = await step("cv", cv.id, config.instructions.cv, cvPrompt(cv.lines.lines), cvReadSchema);
+  for (const ad of p.ads) run.ads[ad.id] = await step("ad", ad.id, config.instructions.ad, adPrompt(ad.text), adReadSchema);
   for (const { pair, ad, cv } of p.pairs) {
     const read = run.ads[ad.id];
     if (!read?.data) {
@@ -192,7 +255,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
       continue;
     }
     const reqs = checkAdRead(read.data as AdRead, ad.text).filter((r) => r.inAd);
-    run.matches[pair.id] = await step("match", pair.id, MATCH_INSTRUCTIONS, matchPrompt(reqs, cv.lines.lines), matchSchema);
+    run.matches[pair.id] = await step("match", pair.id, config.instructions.match, matchPrompt(reqs, cv.lines.lines), matchSchema);
   }
 }
 

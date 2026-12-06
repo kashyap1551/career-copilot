@@ -10,7 +10,7 @@ import { cvReadSchema, type CvRead } from "./schemas";
 // ONE call, never repeated here: a real call is not retried behind the person's back. The answer is checked and sorted by lib/v2/cvProfile.ts.
 
 export type CvCall = (a: { model: typeof V2_TASK_MODELS.cv; system: string; prompt: string; schema: typeof cvReadSchema; maxOutputTokens: number }) => Promise<Answered<CvRead>>;
-export type ReadCvV2Result = { cv: V2Cv; lines: LogicalLine[]; tokens: number; seconds: number; repaired: boolean };
+export type ReadCvV2Result = { cv: V2Cv; lines: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; limits: Record<string, string> };
 
 export const toLogical = (texts: string[]): LogicalLine[] => texts.map((text, i) => ({ id: `L${i + 1}`, text, from: [i + 1] }));
 
@@ -30,5 +30,5 @@ export async function readCvV2(texts: string[], opts: { call?: CvCall; now?: Dat
   } catch (error) {
     throw toError(error);
   }
-  return { cv: buildV2Cv(answered.data, lines, opts.now ?? new Date()), lines, tokens: answered.usage.inputTokens + answered.usage.outputTokens, seconds: answered.seconds, repaired: answered.repaired };
+  return { cv: buildV2Cv(answered.data, lines, opts.now ?? new Date()), lines, tokens: answered.usage.inputTokens + answered.usage.outputTokens, seconds: answered.seconds, repaired: answered.repaired, limits: answered.limits };
 }

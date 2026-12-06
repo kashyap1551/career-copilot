@@ -1,4 +1,5 @@
 import { DEMO_CV_LINES } from "../../lib/demo/data";
+import { waitForTokens } from "../../lib/engine/evalCvRun";
 import { Budget, estimateInput } from "../../lib/v2/budget";
 import { cvLogicalLines } from "../../lib/v2/cvLines";
 import { scoreCv1, MUST_BE_SKILLS, NOT_SKILLS, type Cv1Reading, type InventedRead } from "../../lib/v2/cv1";
@@ -82,6 +83,7 @@ export async function cv1Main(d: Cv1Deps): Promise<number> {
   const budget = new Budget(CV1_CAP, CV1_CAP);
   const got: Record<string, Saved | null> = {};
   let stopped: string | null = null;
+  let lastLimits: Record<string, string> | null = null; // what Groq said was left of the minute after the last call
   for (const cv of cvs) {
     const file = `${CV1_DIR}/${cv.id}.json`;
     const kept = d.read(file);
@@ -98,10 +100,13 @@ export async function cv1Main(d: Cv1Deps): Promise<number> {
       got[cv.id] = null;
       continue;
     }
+    // paced by Groq's own headers (the first live run asked three readings in 4 seconds and the last two were refused with 429)
+    if (lastLimits) await d.sleep(Math.max(1500, waitForTokens(lastLimits, worst, 0)));
     let saved: Saved;
     try {
       const r = await readCvV2(cv.texts, { call: d.call, now: d.now() });
       saved = { cv: r.cv, lines: r.lines, tokens: r.tokens, seconds: r.seconds, repaired: r.repaired };
+      lastLimits = r.limits;
     } catch (error) {
       const e = error as { status?: number };
       saved = { tokens: 0, seconds: 0, repaired: false, failed: { status: e.status } };
@@ -109,7 +114,6 @@ export async function cv1Main(d: Cv1Deps): Promise<number> {
     d.write(file, `${JSON.stringify(saved)}\n`);
     budget.add(model.id, saved.tokens);
     got[cv.id] = saved;
-    await d.sleep(1500);
   }
 
   const owner = got.owner;

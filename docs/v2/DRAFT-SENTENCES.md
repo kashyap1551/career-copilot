@@ -34,3 +34,8 @@ New or changed sentences of v2 rounds. Each stays DRAFT until approved.
 | CR-45 | /v2 (`lib/v2/wording.ts` V2_READ_SUMMARY) | {n} skill(s) confirmed, {m} to check. | DRAFT |
 | CR-45 | /v2 page title and description (`app/v2/page.tsx`) | Career Co-pilot, version 2: your CV. / The CV step of version 2. | DRAFT |
 | CR-45 | /v2 (`app/v2/V2Flow.tsx`) | Steps, Your CV, Back, Next headings and labels that repeat the words of the live page ("Send for reading", the privacy notice and the tick) are the existing approved words, unchanged. | existing |
+| CR-45b | /v2 (`lib/v2/wording.ts` V2_WORD_TITLE) | Kept without a line | DRAFT |
+| CR-45b | /v2 (`lib/v2/wording.ts` V2_WORD_NOTE) | These are your word: they show on your profile and never count as proof. Point to the line of your CV that holds the words, and they count. | DRAFT |
+| CR-45b | /v2 (`lib/v2/wording.ts` V2_PICK_LINE) | Pick the line | DRAFT |
+| CR-45b | /v2 (`lib/v2/wording.ts` V2_PICK_NONE) | Choose a line | DRAFT |
+| CR-45b | /v2 (`lib/v2/wording.ts` V2_PICK_WRONG) | That line does not hold these words. | DRAFT |

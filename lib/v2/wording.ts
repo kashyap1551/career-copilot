@@ -29,6 +29,11 @@ export const V2_YOUR_WORD = "your word";
 export const V2_UNCONFIRMED_TITLE = "Couldn't confirm";
 export const V2_UNCONFIRMED_NOTE = "The reading named these, but the lines it cited do not show them. Nothing is dropped: keep the ones that are right.";
 export const V2_KEEP = "Keep";
+export const V2_WORD_TITLE = "Kept without a line";
+export const V2_WORD_NOTE = "These are your word: they show on your profile and never count as proof. Point to the line of your CV that holds the words, and they count.";
+export const V2_PICK_LINE = "Pick the line";
+export const V2_PICK_NONE = "Choose a line";
+export const V2_PICK_WRONG = "That line does not hold these words.";
 export const V2_REASONS = {
   "no-line": "it cited no line",
   "unknown-line": "it cited a line that does not exist",

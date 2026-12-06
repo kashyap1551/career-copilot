@@ -13,7 +13,7 @@ import { V2_SETTINGS, type V2Model } from "./models";
 export type Generated = { output: unknown; usage: { inputTokens?: number; outputTokens?: number }; response?: { headers?: Record<string, string> }; finishReason?: string };
 export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number }) => Promise<Generated>;
 export type Answered<T> = { data: T; usage: { inputTokens: number; outputTokens: number }; limits: Record<string, string>; seconds: number; repaired: boolean };
-export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number };
+export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean };
 
 const realGenerate: Generate = async ({ model, system, prompt, schema, maxOutputTokens }) =>
   generateText({
@@ -34,7 +34,16 @@ const REPAIR = (previous: string) =>
 export function toCallError(raw: unknown): ModelCallError {
   const found = serviceError(raw);
   const wait = retryAfterMs(raw);
-  return Object.assign(new Error("The AI service call failed."), { status: found?.info.status, ...(wait !== null ? { retryAfterMs: wait } : {}) });
+  // CR-45b: also the service's error type and code (short plain identifiers), the length of a rejected output, and whether its message named the output limit. Never its words.
+  const info = found?.info;
+  return Object.assign(new Error("The AI service call failed."), {
+    status: info?.status,
+    ...(wait !== null ? { retryAfterMs: wait } : {}),
+    ...(info?.type ? { type: info.type } : {}),
+    ...(info?.code ? { code: info.code } : {}),
+    ...(info?.rejected !== undefined ? { rejected: info.rejected } : {}),
+    ...(found?.limitNamed ? { limitNamed: true } : {}),
+  });
 }
 
 export async function callModel<T>(opts: { model: V2Model; system: string; prompt: string; schema: z.ZodType<T>; maxOutputTokens: number; generate?: Generate; now?: () => number }): Promise<Answered<T>> {

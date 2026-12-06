@@ -53,15 +53,28 @@ test("V2-2: read a CV: the logical lines are sent, the profile fills itself, the
   await snap(page, info, "51-v2-read");
   await scan(page, info, "51-v2-read");
 
-  // Keep: a skill whose cited line exists is "kept by you"; one whose line does not exist is "your word"
+  // Keep (the stricter rule): a kept skill is "your word", whatever line it cited; it counts only after the person picks a line that holds its words
   await page.getByRole("button", { name: `${W.V2_KEEP} Tableau` }).click();
   await page.getByRole("button", { name: `${W.V2_KEEP} Docker` }).click();
   await expect(chips).toHaveCount(11);
-  await expect(chips.filter({ hasText: "Tableau" })).toContainText(W.V2_KEPT);
+  await expect(chips.filter({ hasText: "Tableau" })).toContainText(W.V2_YOUR_WORD);
   await expect(chips.filter({ hasText: "Docker" })).toContainText(W.V2_YOUR_WORD);
+  await expect(page.getByRole("heading", { name: W.V2_WORD_TITLE })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Keep / })).toHaveCount(1);
   await snap(page, info, "52-v2-kept");
   await scan(page, info, "52-v2-kept");
+
+  // Pick the line: a line that does not hold the words changes nothing and says so; one that does makes the item "kept by you" and takes it off the list of words only given
+  const pickTableau = page.getByLabel(`${W.V2_PICK_LINE}: Tableau`);
+  await pickTableau.selectOption("L12");
+  await expect(page.getByRole("alert").filter({ hasText: W.V2_PICK_WRONG })).toBeVisible();
+  await expect(chips.filter({ hasText: "Tableau" })).toContainText(W.V2_YOUR_WORD);
+  await pickTableau.selectOption("L7");
+  await expect(chips.filter({ hasText: "Tableau" })).toContainText(W.V2_KEPT);
+  await expect(page.getByLabel(`${W.V2_PICK_LINE}: Tableau`)).toHaveCount(0);
+  await expect(page.getByLabel(`${W.V2_PICK_LINE}: Docker`)).toHaveCount(1);
+  await snap(page, info, "54-v2-picked");
+  await scan(page, info, "54-v2-picked");
 });
 
 test("V2-3: on a desktop the profile panel fits one screen", async ({ page, api }) => {

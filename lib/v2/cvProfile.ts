@@ -45,7 +45,7 @@ export type V2Cv = {
 
 // ---- sections ---------------------------------------------------------------------------------------------------------------------------------------
 
-const SKILLS_HEADINGS = new Set(["skills", "technical skills", "key skills", "core skills", "competencies", "kenntnisse", "fähigkeiten", "it-kenntnisse", "edv-kenntnisse"]);
+const SKILLS_HEADINGS = new Set(["skills", "tools", "tech stack", "core skills", "competencies", "skills and tools", "technical skills", "key skills", "kenntnisse", "fähigkeiten", "it-kenntnisse", "edv-kenntnisse"]);
 const sectionName = (heading: string) => heading.toLowerCase().replace(/[:\s]+$/, "");
 
 // line id -> the section it is in (the heading's name in lower case), or null before the first heading. A heading line belongs to its own section.
@@ -215,13 +215,13 @@ export function educationLevel(entries: string[], now: Date): Profile["education
 
 // ---- Keep --------------------------------------------------------------------------------------------------------------------------------------------
 
-// The person keeps the refused item at `index` of `cv.unconfirmed`. It joins its list, marked "kept by you". It is evidence only if a line it cites exists
-// in the CV; otherwise it is "your word" and does not count. Returns a new object; the argument is not changed.
-export function keepUnconfirmed(cv: V2Cv, index: number, lineIds?: Set<string>): V2Cv {
+// The person keeps the refused item at `index` of `cv.unconfirmed`. It joins its list, marked "kept by you", and it is "your word": the check refused it, so it is NOT
+// evidence, whatever line it cites (CR-45b, the stricter rule). It becomes evidence only when the person points to a line that holds its words (pickLine).
+// Returns a new object; the argument is not changed.
+export function keepUnconfirmed(cv: V2Cv, index: number): V2Cv {
   const target = cv.unconfirmed[index];
   if (!target) return cv;
-  const known = lineIds ?? new Set([...cv.skills, ...cv.elsewhere, ...cv.languages, ...cv.education, ...cv.experience, ...cv.projects, ...(cv.location ? [cv.location] : [])].flatMap((i) => i.lines));
-  const kept: CvItem = { ...target.item, keptByYou: true, evidence: target.item.lines.some((id) => known.has(id)) };
+  const kept: CvItem = { ...target.item, keptByYou: true, evidence: false };
   const next: V2Cv = { ...cv, unconfirmed: cv.unconfirmed.filter((_, i) => i !== index) };
   const add = (key: "skills" | "languages" | "education" | "experience" | "projects") => {
     next[key] = [...cv[key], kept];
@@ -235,4 +235,29 @@ export function keepUnconfirmed(cv: V2Cv, index: number, lineIds?: Set<string>):
     case "location": next.location = kept; break;
   }
   return next;
+}
+
+const LIST_OF: Record<CvKind, "skills" | "languages" | "education" | "experience" | "projects" | "location"> = { skill: "skills", language: "languages", education: "education", experience: "experience", project: "projects", location: "location" };
+
+// "Pick the line": the person says which line of the CV holds a kept item's words. If it does, the item has evidence on that line; if not (or the line or the item
+// does not exist, or the item was confirmed by the check), nothing changes.
+export function pickLine(cv: V2Cv, kind: CvKind, text: string, lineId: string, lines: LogicalLine[]): { cv: V2Cv; ok: boolean } {
+  const line = lines.find((l) => l.id === lineId);
+  if (!line) return { cv, ok: false };
+  const key = LIST_OF[kind];
+  const fix = (i: CvItem): CvItem => ({ ...i, lines: [lineId], evidence: true });
+  const holds = (i: CvItem) => i.kind === kind && i.text === text && i.keptByYou && !i.evidence && wordsIn(i.text, line.text);
+  if (key === "location") {
+    if (!cv.location || !holds(cv.location)) return { cv, ok: false };
+    return { cv: { ...cv, location: fix(cv.location) }, ok: true };
+  }
+  if (!cv[key].some(holds)) return { cv, ok: false };
+  return { cv: { ...cv, [key]: cv[key].map((i) => (holds(i) ? fix(i) : i)) }, ok: true };
+}
+
+// The lines that stand behind a skill: only an item with evidence has any. A kept item without a valid line ("your word") never gives a line, so it can never make a
+// requirement "met". Null when there is no such skill or no evidence.
+export function evidenceFor(cv: V2Cv, name: string): string[] | null {
+  const found = cv.skills.find((s) => s.evidence && s.text.toLowerCase() === name.toLowerCase());
+  return found && found.lines.length > 0 ? found.lines : null;
 }

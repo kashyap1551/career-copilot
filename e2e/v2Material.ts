@@ -11,7 +11,7 @@ export const V2_CV = [
   "Working Student, Example Shop, Hamburg, 2022 - 2024",
   "Pick and pack customer orders in a hub.",
   "Projects",
-  "Order Tracker: a dashboard with a CSV export for the team",
+  "Order Tracker: a Tableau dashboard with a CSV export for the team",
   "Education",
   "B.Sc. Business Administration, University of Example, 2018 - 2021",
   "M.A. Marketing, University of Example, expected 2027",

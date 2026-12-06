@@ -151,6 +151,10 @@
     "53-v2-next": {
       "serious": 0,
       "critical": 0
+    },
+    "54-v2-picked": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -303,6 +307,10 @@
       "critical": 0
     },
     "53-v2-next": {
+      "serious": 0,
+      "critical": 0
+    },
+    "54-v2-picked": {
       "serious": 0,
       "critical": 0
     }

@@ -30,10 +30,11 @@ function otherRead(prompt: string): CvRead {
   return { location: null, languages: [], education: [], experience: [], projects: [], skills: [] };
 }
 
-function world(over: { read?: (n: number, prompt: string) => CvRead | "fail" | undefined } = {}) {
+function world(over: { limits?: Record<string, string>; read?: (n: number, prompt: string) => CvRead | "fail" | undefined } = {}) {
   const files: Record<string, string> = { "fixtures/private-cvs/owner-test.txt": OWNER, "fixtures/known-cases/sam-example-cv.txt": "Sam\nSkills\nTechnical: Python, Git.\nLanguages: English (fluent)\nBerlin, Germany" };
   const out: string[] = [];
   const calls: string[] = [];
+  const sleeps: number[] = [];
   const env: Record<string, string | undefined> = {};
   let loaded = 0;
   const deps: Cv1Deps = {
@@ -50,14 +51,14 @@ function world(over: { read?: (n: number, prompt: string) => CvRead | "fail" | u
       const r = over.read?.(calls.length, a.prompt);
       if (r === "fail") throw Object.assign(new Error("x"), { status: 503 });
       const read: CvRead = r ?? (calls.length === 1 ? OWNER_READ : otherRead(a.prompt));
-      return { data: read, usage: { inputTokens: 700, outputTokens: 300 }, limits: {}, seconds: 2, repaired: false };
+      return { data: read, usage: { inputTokens: 700, outputTokens: 300 }, limits: over.limits ?? {}, seconds: 2, repaired: false };
     }) as Cv1Deps["call"],
-    sleep: async () => undefined,
+    sleep: async (ms: number) => void sleeps.push(ms),
     out: (t) => void out.push(t),
     err: (t) => void out.push(t),
     now: () => new Date("2026-12-06T00:00:00Z"),
   };
-  return { deps, files, out: () => out.join(""), calls, env, loaded: () => loaded };
+  return { deps, files, out: () => out.join(""), calls, sleeps, env, loaded: () => loaded };
 }
 const go = (w: ReturnType<typeof world>) => {
   w.env.V2_CV1_GO = "yes";
@@ -136,5 +137,19 @@ describe("CR-45 CV-1 run", () => {
     await cv1Main(w.deps);
     expect(w.calls).toHaveLength(1);
     expect(w.out()).toContain("Stopped: the token cap would be passed");
+  });
+
+  it("K7: the pace (a fault found in the first live run: the two invented CVs were refused with 429 right after the owner's CV): when Groq says little of the minute is left, the next call waits for the missing part", async () => {
+    // hand-worked: 100 tokens left of a 6,000 a minute allowance (100 a second): a next call that may need about W tokens waits ceil((W - 100) / 100) seconds plus 0.5 s.
+    // The next call's worst case is at least the 2,500 it may write, so the wait is at least (2,500 - 100) / 100 = 24 seconds: well over 10 seconds.
+    const w = world({ limits: { "x-ratelimit-remaining-tokens": "100", "x-ratelimit-limit-tokens": "6000" } });
+    go(w);
+    await cv1Main(w.deps);
+    expect(w.calls).toHaveLength(3);
+    expect(w.sleeps.filter((ms) => ms >= 24_000)).toHaveLength(2); // before the second and the third call; none before the first
+    const plenty = world({ limits: { "x-ratelimit-remaining-tokens": "8000", "x-ratelimit-limit-tokens": "8000" } });
+    go(plenty);
+    await cv1Main(plenty.deps);
+    expect(Math.max(...plenty.sleeps)).toBeLessThan(5_000);
   });
 });
