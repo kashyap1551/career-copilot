@@ -149,6 +149,40 @@ export async function cv2Main(d: Cv2Deps): Promise<number> {
     got[cv.id] = { ...saved, cv: saved.read ? buildV2Cv(saved.read, lines, new Date(d.now())) : undefined };
   }
 
+  // CR-47 part D.1 (CR-46's open point): a run in which a reading failed, or was never asked, is not scored: no checks, no verdict. The same command asks only what failed or is missing.
+  const failedReads = cvs.filter((c) => got[c.id]?.failed);
+  const notAsked = cvs.filter((c) => got[c.id] === null || got[c.id] === undefined);
+  if (failedReads.length > 0 || notAsked.length > 0) {
+    const used = budget.usedTotal();
+    const why = (f: NonNullable<Saved["failed"]>) => `status ${f.status ?? "none"}${f.type ? `, type ${f.type}` : ""}${f.code ? `, code ${f.code}` : ""}${f.message ? `; its words: «${f.message.replace(/\|/g, "/")}»` : ""}`;
+    const md = [
+      "# CV-2 results (CR-45c)",
+      "",
+      "Written by `scripts/v2/cv2.ts` from the saved readings. Counts and the named skills only; no other CV words.",
+      "",
+      `Tokens used: ${used} of ${CV2_CAP}.${stopped ? ` **The run stopped early: ${stopped}.**` : ""}`,
+      "",
+      failedReads.length > 0 ? `**Incomplete: ${failedReads.length} of ${cvs.length} readings failed. Not scored.**` : `**Incomplete: the run stopped before ${notAsked.length} ${notAsked.length === 1 ? "reading was" : "readings were"} asked. Not scored.**`,
+      "",
+      ...(failedReads.length > 0 && notAsked.length > 0 ? [`${notAsked.length} more ${notAsked.length === 1 ? "reading was" : "readings were"} never asked.`, ""] : []),
+      "No checks and no verdict are shown: a run with a reading missing says nothing about the reading. The same command asks only what failed or is missing and keeps every answer.",
+      "",
+      ...(failedReads.length > 0 ? ["### Readings that failed", "", "| CV | What the service answered |", "|---|---|", ...failedReads.map((c) => `| ${c.id} | ${why(got[c.id]!.failed!)} |`), ""] : []),
+      "### Readings",
+      "",
+      "| CV | Tokens | Seconds | Repaired | Ran |",
+      "|---|---|---|---|---|",
+      ...cvs.map((c) => {
+        const g = got[c.id];
+        return `| ${c.id} | ${g?.tokens ?? 0} | ${g?.seconds ?? 0} | ${g?.repaired ? "yes" : ""} | ${g?.read ? "yes" : g?.failed ? "failed" : "not asked"} |`;
+      }),
+      "",
+    ].join("\n");
+    d.write(CV2_RESULTS, md);
+    d.out(`\nResults written to ${CV2_RESULTS}. Tokens: ${used}. Incomplete: not scored. Type the same command again to finish.\n`);
+    return 0;
+  }
+
   const owner = got.owner;
   const invented: InventedRead[] = (["analyst", "dev"] as const).map((id) => ({ name: id, answered: Boolean(got[id]?.cv), skills: got[id]?.cv?.skills.length ?? 0 }));
   const scored = owner?.cv && owner.lines ? scoreCv1({ cv: owner.cv, lines: owner.lines }, invented) : { checks: [{ name: "The owner's CV was read", ok: false, detail: owner?.failed ? `failed, status ${owner.failed.status ?? "none"}` : "not read" }], pass: false };

@@ -131,7 +131,14 @@ describe("CR-45c CV-2 run", () => {
     go(w);
     await cv2Main(w.deps);
     expect(w.calls).toHaveLength(3);
-    expect(w.files[CV2_RESULTS]).toContain("analyst: refused");
+    // CR-47 part D.1: a run with a failed call is "Incomplete" and not scored (as Day 0B since CR-46): no checks, no "Every check met", the failed call and what the service answered, the readings that ran
+    const md = w.files[CV2_RESULTS];
+    expect(md).toContain("**Incomplete: 1 of 3 readings failed. Not scored.**");
+    expect(md).toContain("| analyst | status 503 |");
+    expect(md).toContain("Tokens used: 2000 of 15000.");
+    expect(md).not.toContain("Every check met");
+    expect(md).not.toContain("analyst: refused");
+    expect(md).not.toContain("| Check | Met |");
     const before = Object.fromEntries(Object.entries(w.files).filter(([k]) => k.startsWith(`${CV2_DIR}/`)));
     const again = world();
     go(again);
@@ -140,6 +147,19 @@ describe("CR-45c CV-2 run", () => {
     expect(again.calls).toHaveLength(1); // only the analyst, whose saved answer is a failed call
     expect(again.files[CV2_RESULTS]).toContain("Every check met: **yes**");
     for (const [k, v] of Object.entries(before)) if (!k.endsWith("analyst.json")) expect(again.files[k], k).toBe(v);
+  });
+
+  it("W9: a run that stopped before every reading was asked (the cap) is Incomplete too, and says how many were never asked; the owner's reading that did run is listed", async () => {
+    // HAND-WORKED: the first reading uses 14,000 of the 15,000; the other two cannot be asked (14,000 + about 3,700 > 15,000). 1 asked and answered, 2 never asked.
+    const w = world();
+    go(w);
+    const call = w.deps.call;
+    w.deps.call = (async (a: never) => ({ ...(await (call as never as (x: never) => Promise<object>)(a)), usage: { inputTokens: 12_000, outputTokens: 2_000 } })) as never;
+    await cv2Main(w.deps);
+    const md = w.files[CV2_RESULTS];
+    expect(md).toContain("**Incomplete: the run stopped before 2 readings were asked. Not scored.**");
+    expect(md).not.toContain("Every check met");
+    expect(md).toContain("| owner | 14000 |");
   });
 
   it("W6: the cap: a call that could pass 15,000 tokens is not made", async () => {

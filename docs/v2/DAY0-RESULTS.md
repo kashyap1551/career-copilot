@@ -426,3 +426,39 @@ What the saved files in `local-data/v2-day0b/B` hold (read by Claude Code, no ca
 **A difference between the owner's note and the saved files, stated as found.** The owner's note says 10 ads were read and `ad-v2-09` never ran. The saved files hold an answered reading of `ad-v2-09`, saved at 13:35 (the minute of the stop; 1,520 tokens in, 908 out), so by the files 11 ads were read. The command keeps every saved answer, so it will not ask `ad-v2-09` again and asks only `ad-v2-03` and the 12 matchings; if the owner knows that file is not a finished reading, deleting that one file makes the command ask it too.
 
 The failure of `ad-v2-03` (a 400 saying the model's JSON did not fit the schema) is the same kind as the two 400s of the first run (ads v2-06 and v2-09). It was asked again with the Day 0B prompts and the larger limit and failed again, so asking it a third time may fail the same way; the results will say.
+
+## Rescored with the CR-47 rule (no new call)
+
+Model B (openai/gpt-oss-120b). Scored again from the saved answers in this run's folder: **no new AI call**, the same keys, the same bars. **These steps were written after the results above were seen** (CR-47); the numbers are a measure on old answers, not a claim. A fresh run is still needed before any claim.
+
+What the two steps are: **the can't-tell rule** (lib/v2/cantTellRule.ts): a "can't tell" for a tool, experience, education or language with no cited line becomes "missing" (reason: "Not found on your CV.", DRAFT); a "can't tell" that cites a line is kept and counted; qualities and logistics are untouched. **Id read** (the same file): the id is read from the start of the field `requirement`, because a model may answer with the whole line ("R3: [must, tool] ...") instead of "R3". The first step is the reviewer's; the second was found by the error analysis (docs/v2/MATCH-ERRORS.md).
+
+The ad-reading bars do not change: only the matching is checked again.
+
+| Bar | As scored (original) | Can't-tell rule only | Id read only | Both (the CR-47 steps) |
+|---|---|---|---|---|
+| Matching: status agrees with the key | 48.9% (66 of 135) (not met) | 57.0% (77 of 135) (not met) | 48.9% (66 of 135) (not met) | 57.0% (77 of 135) (not met) |
+| Matching: has evidence or none agrees | 67.4% (91 of 135) (not met) | 67.4% (91 of 135) (not met) | 67.4% (91 of 135) (not met) | 67.4% (91 of 135) (not met) |
+| Matching: after the check every met or partly cites a valid line | 12 of 12 pairs | 12 of 12 pairs | 12 of 12 pairs | 12 of 12 pairs |
+| Verdict: same level as the key | 33.3% (4 of 12) (not met) | 33.3% (4 of 12) (not met) | 33.3% (4 of 12) (not met) | 33.3% (4 of 12) (not met) |
+| Verdict: beats always answering the most common key level | 33.3% against 75.0% (always Long shot) (not met) | 33.3% against 75.0% (always Long shot) (not met) | 33.3% against 75.0% (always Long shot) (not met) | 33.3% against 75.0% (always Long shot) (not met) |
+| Verdict: within one level in every pair | 10 of 12 pairs (not met) | 11 of 12 pairs (not met) | 10 of 12 pairs (not met) | 11 of 12 pairs (not met) |
+| Verdict: never one with fewer than 3 judged | 0 pairs | 0 pairs | 0 pairs | 0 pairs |
+| Every bar met | no | no | no | no |
+
+| Pair | Key level | As scored (original) | Can't-tell rule only | Id read only | Both (the CR-47 steps) |
+|---|---|---|---|---|---|
+| P01 | Long shot | Not enough to judge | Stretch | Not enough to judge | Stretch |
+| P02 | Long shot | Strong | Stretch | Strong | Stretch |
+| P03 | Stretch | Long shot | Long shot | Long shot | Long shot |
+| P04 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P05 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P06 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P07 | Stretch | Long shot | Long shot | Long shot | Long shot |
+| P08 | Long shot | Not enough to judge | Not enough to judge | Not enough to judge | Not enough to judge |
+| P09 | Long shot | Good | Good | Good | Good |
+| P10 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P11 | Long shot | Not enough to judge | Not enough to judge | Not enough to judge | Not enough to judge |
+| P12 | Strong | Good | Good | Good | Good |
+
+What the steps did to the 12 pairs' answers: requirements with no result under their id: 0 before, 0 after the id is read. Changed to "missing" by the rule: 22 (tool 1, experience 20, education 1). A "can't tell" that cited a line, kept and counted for the reviewer: 0 (none).

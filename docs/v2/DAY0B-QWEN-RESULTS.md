@@ -200,3 +200,39 @@ Always answering Long shot would be right in 9 of 12 pairs (75.0%).
 ### The three worst errors
 
 None found.
+
+## Rescored with the CR-47 rule (no new call)
+
+Model A (qwen/qwen3.8-27b). Scored again from the saved answers in this run's folder: **no new AI call**, the same keys, the same bars. **These steps were written after the results above were seen** (CR-47); the numbers are a measure on old answers, not a claim. A fresh run is still needed before any claim.
+
+What the two steps are: **the can't-tell rule** (lib/v2/cantTellRule.ts): a "can't tell" for a tool, experience, education or language with no cited line becomes "missing" (reason: "Not found on your CV.", DRAFT); a "can't tell" that cites a line is kept and counted; qualities and logistics are untouched. **Id read** (the same file): the id is read from the start of the field `requirement`, because a model may answer with the whole line ("R3: [must, tool] ...") instead of "R3". The first step is the reviewer's; the second was found by the error analysis (docs/v2/MATCH-ERRORS.md).
+
+The ad-reading bars do not change: only the matching is checked again.
+
+| Bar | As scored (original) | Can't-tell rule only | Id read only | Both (the CR-47 steps) |
+|---|---|---|---|---|
+| Matching: status agrees with the key | 31.7% (51 of 161) (not met) | 31.7% (51 of 161) (not met) | 73.9% (119 of 161) (not met) | 73.9% (119 of 161) (not met) |
+| Matching: has evidence or none agrees | 57.1% (92 of 161) (not met) | 57.1% (92 of 161) (not met) | 77.6% (125 of 161) (not met) | 77.6% (125 of 161) (not met) |
+| Matching: after the check every met or partly cites a valid line | 12 of 12 pairs | 12 of 12 pairs | 12 of 12 pairs | 12 of 12 pairs |
+| Verdict: same level as the key | 25.0% (3 of 12) (not met) | 25.0% (3 of 12) (not met) | 58.3% (7 of 12) (not met) | 58.3% (7 of 12) (not met) |
+| Verdict: beats always answering the most common key level | 25.0% against 75.0% (always Long shot) (not met) | 25.0% against 75.0% (always Long shot) (not met) | 58.3% against 75.0% (always Long shot) (not met) | 58.3% against 75.0% (always Long shot) (not met) |
+| Verdict: within one level in every pair | 9 of 12 pairs (not met) | 9 of 12 pairs (not met) | 9 of 12 pairs (not met) | 9 of 12 pairs (not met) |
+| Verdict: never one with fewer than 3 judged | 0 pairs | 0 pairs | 0 pairs | 0 pairs |
+| Every bar met | no | no | no | no |
+
+| Pair | Key level | As scored (original) | Can't-tell rule only | Id read only | Both (the CR-47 steps) |
+|---|---|---|---|---|---|
+| P01 | Long shot | Not enough to judge | Not enough to judge | Long shot | Long shot |
+| P02 | Long shot | Not enough to judge | Not enough to judge | Long shot | Long shot |
+| P03 | Stretch | Not enough to judge | Not enough to judge | Stretch | Stretch |
+| P04 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P05 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P06 | Long shot | Not enough to judge | Not enough to judge | Stretch | Stretch |
+| P07 | Stretch | Not enough to judge | Not enough to judge | Good | Good |
+| P08 | Long shot | Not enough to judge | Not enough to judge | Good | Good |
+| P09 | Long shot | Not enough to judge | Not enough to judge | Good | Good |
+| P10 | Long shot | Long shot | Long shot | Long shot | Long shot |
+| P11 | Long shot | Not enough to judge | Not enough to judge | Good | Good |
+| P12 | Strong | Not enough to judge | Not enough to judge | Strong | Strong |
+
+What the steps did to the 12 pairs' answers: requirements with no result under their id: 139 before, 0 after the id is read. Changed to "missing" by the rule: 0 (none). A "can't tell" that cited a line, kept and counted for the reviewer: 1 (quality 1).

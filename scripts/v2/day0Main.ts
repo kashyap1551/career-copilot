@@ -9,6 +9,7 @@ import { AD_INSTRUCTIONS, adPrompt, CV_INSTRUCTIONS, cvPrompt, instructionsHash,
 import { AD_INSTRUCTIONS_B, instructionsHashB, MATCH_INSTRUCTIONS_B } from "../../lib/v2/promptsB";
 import { adReadSchema, cvReadSchema, matchSchema, type AdRead, type MatchAnswer } from "../../lib/v2/schemas";
 import { bars, mapKeyToRead, scoreAd, scorePair, type AdScore, type PairScore } from "../../lib/v2/score";
+import { checkMatchWithRule, type RuleOptions } from "../../lib/v2/cantTellRule";
 import { prepare, type Prepared } from "./day0Prepare";
 import { buildResults, tidy, type CallCost, type ModelResult, type WorstError } from "./day0Report";
 
@@ -230,7 +231,7 @@ export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): P
 // ---- one model ----------------------------------------------------------------------------------------------------------------------------------------
 
 export type ModelRun = { ads: Record<string, Saved | null>; matches: Record<string, Saved | null>; cvs: Record<string, Saved | null>; costs: CallCost[] };
-const costOf = (kind: "cv" | "ad" | "match", id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed), ...(s.failed.message ? { message: s.failed.message } : {}) } : {}) });
+export const costOf = (kind: "cv" | "ad" | "match", id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed), ...(s.failed.message ? { message: s.failed.message } : {}) } : {}) });
 const emptyRun = (): ModelRun => ({ ads: {}, matches: {}, cvs: {}, costs: [] });
 
 function parseBlind(text: string | null): { A: string; B: string } | null {
@@ -356,7 +357,9 @@ export function loadRun(label: "A" | "B", p: Prepared, dir: string, read: (path:
   return run;
 }
 
-export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: number): ModelResult {
+// CR-47: `rule` (absent in every run so far) puts the two code steps of lib/v2/cantTellRule.ts after the model's matching, so that the scoring sees what a person would see. Without it
+// the scoring is exactly the one of Day 0 and Day 0B.
+export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: number, rule?: RuleOptions): ModelResult {
   const adScores: AdScore[] = [];
   const pairScores: PairScore[] = [];
   const cost: { adId: string; tokens: number; seconds: number }[] = [];
@@ -375,7 +378,8 @@ export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: numb
     const checked = checkedOf(ad.id, ad.text);
     const ids = checked.filter((c) => c.inAd).map((c) => c.id);
     const answer = run.matches[pair.id]?.data as MatchAnswer | undefined;
-    const results: CheckedResult[] = answer ? checkMatch(answer, ids, cv.lines.lines) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
+    const typeOf = new Map(checked.map((c) => [c.id, c.type]));
+    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)! })), cv.lines.lines, rule) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
     pairScores.push(scorePair(key, ad.key, checked, results));
     const a = run.ads[ad.id];
     const m = run.matches[pair.id];
