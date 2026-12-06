@@ -14,6 +14,8 @@
 /coverage
 /e2e/screenshots/
 /e2e/screenshots-before/
+# CR-42: the pictures of the footer, kept on the owner's computer only
+/screenshots/
 /playwright-report/
 /test-results/
 

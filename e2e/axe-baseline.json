@@ -123,6 +123,18 @@
     "34-demo-board": {
       "serious": 0,
       "critical": 0
+    },
+    "40-feedback-home": {
+      "serious": 0,
+      "critical": 0
+    },
+    "41-feedback-demo": {
+      "serious": 0,
+      "critical": 0
+    },
+    "42-feedback-privacy": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -247,6 +259,18 @@
       "critical": 0
     },
     "34-demo-board": {
+      "serious": 0,
+      "critical": 0
+    },
+    "42-feedback-privacy": {
+      "serious": 0,
+      "critical": 0
+    },
+    "40-feedback-home": {
+      "serious": 0,
+      "critical": 0
+    },
+    "41-feedback-demo": {
       "serious": 0,
       "critical": 0
     }

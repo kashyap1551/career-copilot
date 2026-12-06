@@ -87,6 +87,9 @@ import { MemoryStore } from "@/lib/saved/store";
 //       app/demo/applications/page.tsx. I11 a sixth write function, saveApplication: its definition in lib/saved/saved.ts and one call in
 //       app/applications/LiveBoard.tsx (onSaveRow); deleteJob gains one call there (onDeleteAd). 11 lines + 3 = 14.
 //
+//  CR-42 (the "Send feedback" link, hand-worked BEFORE the file existed): I3 a second `href={` in app/, in app/SiteFooter.tsx (an email link; no https address, no
+//       request, no script: the address is typed once, in lib/shell/feedback.ts, which has no `http`). Its address is not an `href="..."` literal, so the href list is unchanged.
+//
 //  CR-32 (the interview pack, approved plan docs/PLAN-INTERVIEW-PACK.md): I1 a fifth route, app/api/pack/route.ts. I2 one more `postJson(` line, in
 //       app/pack.ts; no effect there or in app/PackView.tsx and app/PackBody.tsx. I3 the bare word `fetch` on 2 code lines of app/pack.ts (as in
 //       app/bullets.ts); the notice link at the pack button: app/PackView.tsx "/privacy" once. I4 a ninth console line, app/api/pack/route.ts. I8 no cache.
@@ -178,7 +181,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(perFile(doFetch), where(doFetch).join("\n")).toEqual({ "app/accessFetch.ts": 1 });
 
     const appCode = codeLines(walk("app").filter(isSource));
-    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/LinkedIn.tsx": 1 }); // CR-36
+    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/LinkedIn.tsx": 1, "app/SiteFooter.tsx": 1 }); // CR-36; CR-42: the footer's "Send feedback" link (href={FEEDBACK_HREF}, lib/shell/feedback.ts)
     const hrefs: Record<string, string[]> = {};
     for (const l of appCode) for (const m of l.text.matchAll(/href="([^"]*)"/g)) (hrefs[l.file] ??= []).push(m[1]);
     for (const k of Object.keys(hrefs)) hrefs[k].sort();

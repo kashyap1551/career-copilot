@@ -33,6 +33,7 @@ import * as messages from "@/lib/privacy/messages";
 //  and CLAIM_C19 and PACK_TICK_NEEDED are added: 43.
 //  CR-36 (the applications board and the LinkedIn link): CLAIM_C20 and CLAIM_C21 are added: 45. CR-37: CLAIM_C20 ends "they are never sent"; both approved
 //  by the reviewer on 2026-12-05, which is the date WORDING_APPROVED_ON already holds.
+//  CR-42 (the "Send feedback" link in every footer): CLAIM_C22 is added: 46. Approved by the reviewer on 2026-12-06; WORDING_APPROVED_ON is not moved.
 //  CR-13: the owner's new NOT_CONFIRMED_POINTER (one open fact) replaces the plural sentence.
 //  CR-14: two facts are open again (U3b, U4c), so the plural sentence approved before CR-13 is back, word for word.
 //  CR-16: no fact is open (U3b and U4c are confirmed, observed), so PRIVACY_DESCRIPTION no longer ends with "and what is not confirmed yet" (DRAFT
@@ -106,13 +107,15 @@ const PINNED: Record<string, string> = {
   // CR-36, the applications board and the LinkedIn link; CR-37: the board's claim changed, both approved by the reviewer (2026-12-05).
   CLAIM_C20: "The applications board keeps statuses, dates and notes in this browser only; they are never sent.",
   CLAIM_C21: "A 'People at … on LinkedIn' link opens LinkedIn's people search in a new tab, only when you click it; LinkedIn sees the company name and, as with any visit to its site, what your browser sends with it.",
+  // CR-42, the "Send feedback" link in every footer; approved by the reviewer (2026-12-06).
+  CLAIM_C22: "Send feedback opens your own email app with a message to the owner's address; nothing is sent until you send it yourself, and the owner reads it in his own mailbox.",
 };
 
 const FORBIDDEN = ["GDPR", "DSGVO", "compliant", "compliance", "lawful", "certified", "guarantee", "legally", "secure", "consent"];
 
 describe("the draft words of the privacy page (PLAN-9.3 sections 2, 4, 6; A4, A12, A13)", () => {
   it("M3: every constant of messages.ts is exactly its pinned string, and none is added or removed without a pin", () => {
-    expect(Object.keys(PINNED).length).toBe(45); // CR-32: CLAIM_C19 and PACK_TICK_NEEDED; CR-36: CLAIM_C20 and CLAIM_C21
+    expect(Object.keys(PINNED).length).toBe(46); // CR-32: CLAIM_C19 and PACK_TICK_NEEDED; CR-36: CLAIM_C20 and CLAIM_C21; CR-42: CLAIM_C22
     const strings = Object.entries(messages).filter(([k, v]) => k !== "WORDING_APPROVED_ON" && typeof v === "string") as [string, string][];
     const names = strings.map(([k]) => k).sort();
     expect(names, "constants exported but not pinned, or pinned but not exported").toEqual(Object.keys(PINNED).sort());
