@@ -55,5 +55,8 @@ next-env.d.ts
 # results of `npm run eval`
 /eval-runs/
 
+# documents waiting for the owner's approval: never on GitHub until he approves them (CR-41)
+/private/
+
 # local Claude Code settings (may hold pasted paths or tokens)
 .claude/settings.local.json

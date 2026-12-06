@@ -1,14 +1,18 @@
-# Handoff (state on 2026-12-06, CR-40)
+# Handoff (state on 2026-12-06, CR-41)
 
 ## What is live
 
-- Main e63cbf5 (the merge of PR #12, CR-36 and CR-37; checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed), on Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
+- Main 4d2be05 (the merge of PR #13, CR-39 and CR-40; no page changed). Before it, e63cbf5 (the merge of PR #12, CR-36 and CR-37) was checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed. On Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
 
+## CR-41 (2026-12-06, no AI call, no page changed)
+
+- Branch cr-41-private-drafts, cut from main 4d2be05. **NOT merged.** The owner's rule: a document waiting for his approval lives in `private/`, which git ignores (`.gitignore`, and a line in CLAUDE.md). The business case moved there (git rm of docs/BUSINESS-CASE.md); its two mentions of Germany were removed at his request. The README and the case study now mention it without a link. Older copies stay in the git history and in pull request #12. docs/rounds/CR-41-report.md lists every changed sentence.
+
 ## CR-39 and CR-40 (2026-12-06, no AI call)
 
-- Branch cr-39-records, cut from main e63cbf5. **Approved by the reviewer (CR-40) and ready to merge; NOT merged yet.** Next: the reviewer opens the pull request and merges it once all checks pass.
+- Branch cr-39-records, cut from main e63cbf5. **Approved by the reviewer (CR-40) and merged by the reviewer on 2026-12-06 (pull request #13).**
 - **Version 2 of the interview pack is shelved** (the reviewer; the table is in DECISIONS 2026-12-06). The live text (pin 18d01ea51c) stays for the launch on Tuesday 8 December. Branch cr-38-pack-v2 stays on GitHub as a record, not merged; its own records (the PLAN-INTERVIEW-PACK section 17) are only there.
 - **eval:pack pacing:** at least 65 seconds between starts (as before), longer when Groq's headers ask; after a 429 with a retry-after time, one more try; the total waiting time is printed. No live run. eval-check and demo:pack are unchanged.
 - The CR-39 round file's pacing fact was wrong (the eval already waited 65 seconds between starts); the reviewer recorded it as their error, and the decision on version 2 stands on the 13:39 run. Why the later calls failed is still open (DECISIONS).
@@ -17,7 +21,7 @@
 
 ## The business layer (CR-36 and CR-37, merged)
 
-- The applications board (/applications; in this browser only; status, next-step date, note, filters, CSV), a "People at <company> on LinkedIn" link on the report and the board, two more planned items in the €9 bundle, docs/BUSINESS-CASE.md, and the case study brought up to date. The demo has a read-only board (/demo/applications) with the LinkedIn button off.
+- The applications board (/applications; in this browser only; status, next-step date, note, filters, CSV), a "People at <company> on LinkedIn" link on the report and the board, two more planned items in the €9 bundle, the business case (in private/ since CR-41), and the case study brought up to date. The demo has a read-only board (/demo/applications) with the LinkedIn button off.
 - A saved ad's status, date and note are an optional field of its record (lib/saved/applications.ts); no database upgrade.
 - CR-37: the reviewer approved every CR-36 sentence, with one change to the board's privacy claim, and the business case (its arithmetic checked); WORDING_APPROVED_ON 2026-12-05 covers the two new claims.
 
@@ -31,16 +35,16 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
-- On cr-39-records (2026-12-06, CR-40): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 249 files, 3,387 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
+- On cr-41-private-drafts (2026-12-06, CR-41): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 249 files, 3,387 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
 ## Wording
 
-The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. The five CR-39 case study sentences are approved by the reviewer, 2026-12-06 (CR-40). Waiting: the owner's final look. docs/BUSINESS-CASE.md keeps its "DRAFT for the owner" line until then.
+The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. The five CR-39 case study sentences are approved by the reviewer, 2026-12-06 (CR-40). Waiting: the owner's final look. The business case is in `private/BUSINESS-CASE.md`, not on GitHub, and keeps its "DRAFT for the owner" line until the owner approves it.
 
 ## The owner's open steps (before Tuesday 8 December)
 
-1. A new access code in Vercel, set by the owner himself before he sends his first real CV. **NOT done.**
+1. The access code: the owner does this himself (his words in chat, 2026-12-06); closed here.
 2. The final look at the words, where he sees all the new ones (his decision of CR-31, and CR-36's), and the business case.
 
 Later, not a launch step: on fresh Groq allowance and only on the owner's go, a live run of the check, and of the CV bullets with the cut-start rule. No yield with that rule has been measured yet.
@@ -53,7 +57,7 @@ See [What is left, and known limits](CASE-STUDY.md#what-is-left-and-known-limits
 
 1. [README.md](../README.md)
 2. [docs/CASE-STUDY.md](CASE-STUDY.md)
-3. The last lines of [docs/DECISIONS.md](DECISIONS.md), and [the business case](BUSINESS-CASE.md)
+3. The last lines of [docs/DECISIONS.md](DECISIONS.md), and, on the owner's computer only, private/BUSINESS-CASE.md
 4. [CLAUDE.md](../CLAUDE.md)
 
 Older state is in [HANDOFF-HISTORY.md](HANDOFF-HISTORY.md). Where the case study or an older record cites "HANDOFF" with a date, a CR number or an item number, it means that file.
