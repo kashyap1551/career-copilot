@@ -22,6 +22,7 @@
     "demo:pack": "tsx scripts/demoPack.ts",
     "eval:pack": "tsx scripts/evalPack.ts",
     "v2:day0": "tsx scripts/v2/day0.ts",
+    "v2:cv1": "tsx scripts/v2/cv1.ts",
     "capture-names": "tsx scripts/captureNames.ts",
     "vocab-check": "tsx scripts/vocabCheck.ts",
     "vocab-pairs": "tsx scripts/vocabPairs.ts",

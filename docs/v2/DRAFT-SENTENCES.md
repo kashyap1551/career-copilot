@@ -5,3 +5,32 @@ New or changed sentences of v2 rounds. Each stays DRAFT until approved.
 | Round | Where | Sentence | State |
 |---|---|---|---|
 | CR-45 | docs/V2-PRD.md 4.4 (the report's list of qualities, built in a later round) | Your CV can't show these. Show them in your letter or interview. | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_TITLE) | Career Co-pilot, version 2 | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_LEDE) | Version 2 is built one step at a time. This round: the CV step. | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_STEPS) | Your CV / The job ad / The result | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_NEXT_ROUND) | Next round. | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_BACK) | Back | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_NEXT) | Next | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_PROFILE_TITLE) | Your profile | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_PROFILE_NOTE) | Filled from your CV. Change anything that is not right. | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_PLACE) | Place | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_YEARS) | Years of work | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_EDU_DONE) | Education completed | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_EDU_NOW) | Education in progress | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_LANGUAGES) | Languages | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_LANGUAGE) | Language | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_LEVEL) | Level | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_ADD_LANGUAGE) | Add a language | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_REMOVE) | Remove | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_SKILLS_TITLE) | Your skills | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_GROUP_NAMES) | Tools / Methods / Domains | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_NO_SKILLS) | No skill was found in the skills part of your CV. | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_KEPT) | kept by you | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_YOUR_WORD) | your word | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_UNCONFIRMED_TITLE) | Couldn't confirm | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_UNCONFIRMED_NOTE) | The reading named these, but the lines it cited do not show them. Nothing is dropped: keep the ones that are right. | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_KEEP) | Keep | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_EXPERIENCE_TITLE) | Experience and projects | DRAFT |
+| CR-45 | /v2 (`lib/v2/wording.ts` V2_READ_SUMMARY) | {n} skill(s) confirmed, {m} to check. | DRAFT |
+| CR-45 | /v2 page title and description (`app/v2/page.tsx`) | Career Co-pilot, version 2: your CV. / The CV step of version 2. | DRAFT |
+| CR-45 | /v2 (`app/v2/V2Flow.tsx`) | Steps, Your CV, Back, Next headings and labels that repeat the words of the live page ("Send for reading", the privacy notice and the tick) are the existing approved words, unchanged. | existing |

@@ -10,3 +10,12 @@ export const V2_MODELS: readonly [V2Model, V2Model] = [
 ];
 
 export const V2_SETTINGS = { temperature: 0, seed: 20261206, maxRetries: 0 } as const;
+
+// CR-45: which model does which task in the app. PROVISIONAL until docs/v2/DAY0-RESULTS.md names a winner for a task: then the winner is set here, for that
+// task, and nowhere else. Until then every task uses the model that v1 already uses (gpt-oss-120b).
+export const V2_TASK_MODELS: { cv: V2Model; ad: V2Model; match: V2Model } = {
+  cv: V2_MODELS[1],
+  ad: V2_MODELS[1],
+  match: V2_MODELS[1],
+};
+export const V2_OUT = { cv: 2500, ad: 3500, match: 3000 } as const;

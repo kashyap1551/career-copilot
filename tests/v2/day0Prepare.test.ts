@@ -56,4 +56,12 @@ describe("CR-44 day0 prepare", () => {
     const out = prepare(world({ "fixtures/answer-keys/v2/pairs/P02.key.txt": "pair: P02\ncv: dev\nad: ad-05\nr1 met L2\n" }));
     expect(out.problems).toContain("P02: the key is for dev x ad-05, not owner x ad-05");
   });
+
+  it("DP5: CR-45: the Day 0 set keeps the line numbers of CR-44 (no joining of full-width lines), because its answer keys cite them", () => {
+    // hand-worked: a full-width line that stops without a full stop, then a capitalised line. With the CR-45 rule they are ONE line (L1), without it TWO (L1, L2).
+    const full = "Wrote the order dashboard for the support team and kept it running smoothly with Cypress"; // 88 characters
+    const out = prepare(world({ "fixtures/private-cvs/owner-test.txt": `${full}\nCode reviews were done by two other developers.` }));
+    expect(out.prepared!.cvs.find((c) => c.id === "owner")!.lines.lines.map((l) => l.id)).toEqual(["L1", "L2"]);
+    expect(out.problems).toEqual([]); // the pair keys cite L2, which exists
+  });
 });

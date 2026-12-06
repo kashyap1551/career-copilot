@@ -20,14 +20,14 @@ const LABEL = /^[\p{Lu}][\p{L}\p{N} &/-]{1,28}:\s/u;
 const YEAR = /^(19|20)\d{2}\b/;
 const TERMINAL = /[.!?]$/;
 
-function isHeading(line: string): boolean {
+export function isHeading(line: string): boolean {
   const bare = line.toLowerCase().replace(/[:\s]+$/, "");
   if (HEADINGS.has(bare)) return true;
   return line === line.toUpperCase() && /\p{L}/u.test(line) && line.split(/\s+/).length <= 4;
 }
 
 // Does `next` continue `line` (the PDF wrapped between them)?
-function continues(line: string, next: string): boolean {
+function continues(line: string, next: string, lastLength: number, widest: number, byWidth: boolean): boolean {
   if (isHeading(line) || isHeading(next) || BULLET.test(next) || LABEL.test(next) || YEAR.test(next)) return false;
   if (TERMINAL.test(line)) return false;
   const last = line.split(/\s+/).pop()!.toLowerCase().replace(/[,;:]+$/, "");
@@ -36,15 +36,20 @@ function continues(line: string, next: string): boolean {
   // a list that the PDF broke in the middle: the line already holds a list (two commas or more) and the next one goes on with "item,"
   if ((line.match(/,/g) ?? []).length >= 2 && /^[\p{L}\p{N}.+#/-]+,/u.test(next)) return true;
   if (/[,;]$/.test(line) || /[\p{L}]-$/u.test(line)) return true;
-  return DANGLING.has(last);
+  if (DANGLING.has(last)) return true;
+  // CR-45: a line that runs to the full width of this CV and stops without a full stop was wrapped, even between two capitalised words ("... with Claude" + "Code ...")
+  return byWidth && lastLength >= 60 && lastLength >= 0.9 * widest;
 }
 
-export function logicalLines(text: string): LogicalLines {
+// `byWidth` (CR-45, default on) is the rule above for full-width lines. The Day 0 test set turns it OFF: its answer keys cite the line numbers of CR-44.
+export function logicalLines(text: string, options: { byWidth?: boolean } = {}): LogicalLines {
+  const byWidth = options.byWidth ?? true;
   const physical = numberLines(text);
+  const widest = Math.max(0, ...physical.map((l) => l.length));
   const lines: LogicalLine[] = [];
   physical.forEach((line, i) => {
     const previous = lines[lines.length - 1];
-    if (previous && continues(previous.text, line)) {
+    if (previous && continues(previous.text, line, physical[previous.from[previous.from.length - 1] - 1].length, widest, byWidth)) {
       const hyphen = /[\p{L}]-$/u.test(previous.text) && /^\p{Ll}/u.test(line);
       previous.text = hyphen ? `${previous.text}${line}` : `${previous.text} ${line}`;
       previous.from.push(i + 1);

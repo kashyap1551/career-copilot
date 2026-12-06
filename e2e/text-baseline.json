@@ -716,6 +716,71 @@
    "drawn": [],
    "title": "Privacy",
    "description": "What leaves your browser, and what is kept where."
+  },
+  "50-v2-start": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept."
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
+  },
+  "51-v2-read": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (16 lines, 587 characters) 1: Sam Example 2: Junior product analyst, Hamburg, Germany 3: Experience 4: Working Student, Example Shop, Hamburg, 2022 - 2024 5: Pick and pack customer orders in a hub. 6: Projects 7: Order Tracker: a dashboard with a CSV export for the team 8: Education 9: B.Sc. Business Administration, University of Example, 2018 - 2021 10: M.A. Marketing, University of Example, expected 2027 11: Skills 12: Technical: JavaScript, TypeScript, SQL, Git and GitHub, React, Node, Vitest and Playwright. 13: Business: competitor analysis, pricing research, HubSpot. 14: Languages: English (fluent), German (B1), Hindi 15: Writing 16: Blog on Medium about product thinking 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading Your profile Filled from your CV. Change anything that is not right. Place Years of work Education completed Education in progress Languages Language Level Remove Language Level Remove Language Level Remove Add a language Your skills 9 skills confirmed, 3 to check. Tools JavaScript TypeScript SQL Git GitHub React HubSpot Methods competitor analysis pricing research Couldn't confirm The reading named these, but the lines it cited do not show them. Nothing is dropped: keep the ones that are right. Docker (skill: it cited a line that does not exist) Keep Tableau (skill: its words are not in the lines it cited) Keep Excel (skill: it cited no line) Keep Experience and projects Next Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Remove English",
+    "aria-label: Remove German",
+    "aria-label: Remove Hindi",
+    "aria-label: Keep Docker",
+    "aria-label: Keep Tableau",
+    "aria-label: Keep Excel"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "Experience and projectsWorking Student, Example Shop (2022 - 2024)Order Tracker"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
+  },
+  "52-v2-kept": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (16 lines, 587 characters) 1: Sam Example 2: Junior product analyst, Hamburg, Germany 3: Experience 4: Working Student, Example Shop, Hamburg, 2022 - 2024 5: Pick and pack customer orders in a hub. 6: Projects 7: Order Tracker: a dashboard with a CSV export for the team 8: Education 9: B.Sc. Business Administration, University of Example, 2018 - 2021 10: M.A. Marketing, University of Example, expected 2027 11: Skills 12: Technical: JavaScript, TypeScript, SQL, Git and GitHub, React, Node, Vitest and Playwright. 13: Business: competitor analysis, pricing research, HubSpot. 14: Languages: English (fluent), German (B1), Hindi 15: Writing 16: Blog on Medium about product thinking 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading Your profile Filled from your CV. Change anything that is not right. Place Years of work Education completed Education in progress Languages Language Level Remove Language Level Remove Language Level Remove Add a language Your skills 11 skills confirmed, 1 to check. Tools JavaScript TypeScript SQL Git GitHub React HubSpot Tableau kept by you Docker your word Methods competitor analysis pricing research Couldn't confirm The reading named these, but the lines it cited do not show them. Nothing is dropped: keep the ones that are right. Excel (skill: it cited no line) Keep Experience and projects Next Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Remove English",
+    "aria-label: Remove German",
+    "aria-label: Remove Hindi",
+    "aria-label: Keep Excel"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "Experience and projectsWorking Student, Example Shop (2022 - 2024)Order Tracker"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
+  },
+  "53-v2-next": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result 2 The job ad Next round. Back Next Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
   }
  },
  "phone": {
@@ -1435,6 +1500,71 @@
    "drawn": [],
    "title": "Career Co-pilot",
    "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "50-v2-start": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept."
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
+  },
+  "51-v2-read": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (16 lines, 587 characters) 1: Sam Example 2: Junior product analyst, Hamburg, Germany 3: Experience 4: Working Student, Example Shop, Hamburg, 2022 - 2024 5: Pick and pack customer orders in a hub. 6: Projects 7: Order Tracker: a dashboard with a CSV export for the team 8: Education 9: B.Sc. Business Administration, University of Example, 2018 - 2021 10: M.A. Marketing, University of Example, expected 2027 11: Skills 12: Technical: JavaScript, TypeScript, SQL, Git and GitHub, React, Node, Vitest and Playwright. 13: Business: competitor analysis, pricing research, HubSpot. 14: Languages: English (fluent), German (B1), Hindi 15: Writing 16: Blog on Medium about product thinking 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading Your profile Filled from your CV. Change anything that is not right. Place Years of work Education completed Education in progress Languages Language Level Remove Language Level Remove Language Level Remove Add a language Your skills 9 skills confirmed, 3 to check. Tools JavaScript TypeScript SQL Git GitHub React HubSpot Methods competitor analysis pricing research Couldn't confirm The reading named these, but the lines it cited do not show them. Nothing is dropped: keep the ones that are right. Docker (skill: it cited a line that does not exist) Keep Tableau (skill: its words are not in the lines it cited) Keep Excel (skill: it cited no line) Keep Experience and projects Next Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Remove English",
+    "aria-label: Remove German",
+    "aria-label: Remove Hindi",
+    "aria-label: Keep Docker",
+    "aria-label: Keep Tableau",
+    "aria-label: Keep Excel"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "Experience and projectsWorking Student, Example Shop (2022 - 2024)Order Tracker"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
+  },
+  "52-v2-kept": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (16 lines, 587 characters) 1: Sam Example 2: Junior product analyst, Hamburg, Germany 3: Experience 4: Working Student, Example Shop, Hamburg, 2022 - 2024 5: Pick and pack customer orders in a hub. 6: Projects 7: Order Tracker: a dashboard with a CSV export for the team 8: Education 9: B.Sc. Business Administration, University of Example, 2018 - 2021 10: M.A. Marketing, University of Example, expected 2027 11: Skills 12: Technical: JavaScript, TypeScript, SQL, Git and GitHub, React, Node, Vitest and Playwright. 13: Business: competitor analysis, pricing research, HubSpot. 14: Languages: English (fluent), German (B1), Hindi 15: Writing 16: Blog on Medium about product thinking 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading Your profile Filled from your CV. Change anything that is not right. Place Years of work Education completed Education in progress Languages Language Level Remove Language Level Remove Language Level Remove Add a language Your skills 11 skills confirmed, 1 to check. Tools JavaScript TypeScript SQL Git GitHub React HubSpot Tableau kept by you Docker your word Methods competitor analysis pricing research Couldn't confirm The reading named these, but the lines it cited do not show them. Nothing is dropped: keep the ones that are right. Excel (skill: it cited no line) Keep Experience and projects Next Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Remove English",
+    "aria-label: Remove German",
+    "aria-label: Remove Hindi",
+    "aria-label: Keep Excel"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "Experience and projectsWorking Student, Example Shop (2022 - 2024)Order Tracker"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
+  },
+  "53-v2-next": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot, version 2 Version 2 is built one step at a time. This round: the CV step. 1 Your CV 2 The job ad 3 The result 2 The job ad Next round. Back Next Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2: your CV",
+   "description": "The CV step of version 2."
   }
  }
 }

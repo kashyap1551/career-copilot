@@ -37,7 +37,7 @@ export function prepare(read: (path: string) => string | null): { prepared: Prep
   for (const c of CVS) {
     const text = c.file === null ? (c.text ?? null) : read(c.file);
     if (text === null) problems.push(`CV ${c.id}: the file ${c.file} is missing`);
-    else cvs.push({ id: c.id, lines: cvLogicalLines(text) });
+    else cvs.push({ id: c.id, lines: cvLogicalLines(text, { byWidth: false }) });
   }
   const pairs: Prepared["pairs"] = [];
   for (const p of PAIRS) {

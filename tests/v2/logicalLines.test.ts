@@ -77,4 +77,39 @@ describe("CR-44 logicalLines", () => {
     expect(out.lines.filter((l) => /Git/.test(l.text) && /GitHub/.test(l.text) && /JavaScript/.test(l.text))).toHaveLength(1);
     expect(out.notes.length).toBeGreaterThan(0);
   });
+
+  // ---- CR-45 part 4.1: a line the PDF wrapped between two capitalised words ("... built with Claude" + "Code ..."): joined when the line runs to the full width of
+  // the CV (at least 90% of its longest line, and at least 60 characters), does not end with . ! ? and the next line is not a heading, bullet, label or year.
+  // The examples are invented; the lengths are counted by hand below.
+
+  const FULL = "Wrote the order dashboard for the support team and kept it running smoothly with Cypress"; // 88 characters: the longest line of the first example
+
+  it("LL9: a full-width line that stops between two capitalised words joins the next line; a short one does not", () => {
+    expect(FULL).toHaveLength(88);
+    const out = texts(["Sam Example", "Experience", "Junior Developer, Example Shop, Hamburg", FULL, "Code reviews were done by two other developers on the team.", "Packed boxes."].join("\n"));
+    // 39 characters is under 90% of 88 (79), so line 3 stays alone; line 4 is 88 and ends with a word, so line 5 joins it; line 5 ends with a full stop, so line 6 stays
+    expect(out).toEqual(["Sam Example", "Experience", "Junior Developer, Example Shop, Hamburg", `${FULL} Code reviews were done by two other developers on the team.`, "Packed boxes."]);
+  });
+
+  it("LL10: 'GitHub' + 'Actions.' joins", () => {
+    const line = "Tested the web app with Playwright and Vitest and deployed every change with GitHub"; // 83 characters, the longest line: 100% of itself
+    expect(line.length).toBeGreaterThanOrEqual(60);
+    expect(texts(["Skills", line, "Actions."].join("\n"))).toEqual(["Skills", `${line} Actions.`]);
+  });
+
+  it("LL11: a full-width line is NOT joined when it ends with a full stop, or when the next line is a bullet, a label, a year or a heading", () => {
+    const full = "Wrote the order dashboard for the support team and kept it running smoothly with Cypress";
+    for (const next of ["• Reviewed pull requests", "Skills: Python, SQL", "2021 Example Shop", "Education"]) expect(texts([full, next].join("\n"))).toEqual([full, next]);
+    expect(texts([`${full}.`, "Code reviews followed."].join("\n"))).toEqual([`${full}.`, "Code reviews followed."]);
+  });
+
+  it("LL12: width is judged against the CV's own longest line: in a CV of short lines nothing is joined by width", () => {
+    expect(texts(["Junior Developer, Example Shop", "Packed boxes", "Wrote tests"].join("\n"))).toEqual(["Junior Developer, Example Shop", "Packed boxes", "Wrote tests"]);
+  });
+
+  it("LL13: the width rule can be switched off (the Day 0 set does): the same lines then stay apart", () => {
+    const full = "Wrote the order dashboard for the support team and kept it running smoothly with Cypress";
+    expect(logicalLines(`${full}\nCode reviews followed`, { byWidth: false }).lines.map((l) => l.text)).toEqual([full, "Code reviews followed"]);
+    expect(logicalLines(`${full}\nCode reviews followed`).lines).toHaveLength(1);
+  });
 });

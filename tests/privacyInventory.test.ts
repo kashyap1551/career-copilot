@@ -142,9 +142,9 @@ const perFile = (lines: Line[]): Record<string, number> => {
 const where = (lines: Line[]) => lines.map((l) => `${l.file}:${l.no}: ${l.text}`);
 
 describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () => {
-  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/pack and /api/read", () => {
+  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/pack, /api/read and /api/v2/cv", () => {
     const routes = walk("app/api").filter((f) => f.endsWith("/route.ts") || f.endsWith("/route.tsx"));
-    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts"]);
+    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/cv/route.ts"]); // CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
   });
 
   it("I1b: nothing under lib/saved can send a request", () => {
@@ -155,8 +155,8 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
 
   it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts and pack.ts, and no caller has an effect", () => {
     const lines = matching(codeLines(walk("app").filter(isSource)), /postJson\(/);
-    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1 });
-    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx"]) {
+    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1 }); // CR-45: /v2, the CV step of version 2
+    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx"]) {
       expect(where(matching(codeLines([f]), /useEffect/)), `${f} must not contain useEffect`).toEqual([]);
     }
   });
@@ -201,6 +201,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/demo/page.tsx": ["/demo/applications"], // CR-36: the demo's board
       "app/demo/applications/page.tsx": ["/demo"],
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
+      "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox
     });
 
     const pdf = read("lib/cv/fileToText.ts");
