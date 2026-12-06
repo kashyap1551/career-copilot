@@ -39,3 +39,45 @@ The round has me run scripts/v2/day0.ts live (F.2). The project rules say a real
 1. Should ad-01 and ad-05 (senior PM, US and India) count as "product" type for the bar of 5? Is a set of 10 with them in it still what you want for working student PM CVs?
 2. Part E can start now; do you want it before the ads are pasted?
 3. The live run: owner types it (my rule). OK?
+
+---
+
+# CR-44b: the set is complete, the run is ready
+
+**STATUS: WAITING FOR THE OWNER'S RUN.** No AI call was made by me. Branch cr-44-v2-day0.
+
+## The set (12 ads, 3 CVs, 12 pairs)
+- Kept: ad-01 and ad-05 as senior contrast cases (they do not count toward the junior bar), ad-08 (sales).
+- Nine new ads, v2-01 to v2-09, one company each. 5 of the 12 are German; 7 are junior product-type (v2-01, 02, 03, 04, 07, 08, 09). Each row is in fixtures/real-ads/SOURCES.md.
+- How they were fetched: v2-01, 03, 05, 06 from the companies' public Greenhouse board API; v2-04, 08, 09 from berlinstartupjobs; v2-02 and 07 from freehire and mindtheproduct (the job data a page publishes for programs). No browser faking, nothing around a block. In v2-04 I removed an email and replaced two colleague names with job titles.
+- Sources that could not be used (not worked around): stepstone (closes the connection), SAP (403), cloover (404), Project A's named ad (closed; I used their current founders-associate ad).
+- Date rule: I could not check "posted in the last 60 days" for every ad; the dates the sources gave are in SOURCES.md. Please look at that column.
+- CVs: the owner's (git-ignored), the demo analyst, and a new invented developer CV (fixtures/known-cases/sam-example-cv.txt).
+- Pairs: P01 to P12; 8 use the owner's CV, including both senior ads (list in docs/v2/DAY0-PLAN.md).
+
+## The answer keys (written by me, an AI, not a person)
+- 12 ad keys: 101 must-haves, 11 nice-to-haves, 66 tasks. 12 pair keys: 177 rows: 34 met, 60 partly, 54 missing, 29 can't tell. All checked by code against the ads and CVs (quotes found, cited lines exist). Not in git.
+- Key verdicts: 9 Long shot, 1 Stretch (P03), 1 Good (P07), 1 Strong (P12). Reviewer: please read three keys; this skew means "same level" is easy to meet by always saying Long shot.
+- P12 (developer x v2-08) is Strong only because 7 qualities are "can't tell" and just 3 must-haves are judged. That looks like a weakness of the V2-PRD 4.4 rule.
+
+## Built
+lib/v2 (logical lines, quote check, verdict, schemas, prompts, checks, key format, scoring, budget, model call), scripts/v2 (prepare, report, main, day0.ts), docs/v2/DAY0-PLAN.md (committed before any call). Decision in code: an ad with no judged must-have gives "Not enough to judge", also when the ad has no must-haves.
+- The command stops by itself before a call whose worst case would pass 320,000 in all or 170,000 for one model; saved answers are reused on a rerun; after a 429 with a wait it waits once and tries that call once more; nothing else retries.
+- Tests: 9 files for v2 (the run itself is tested with a stand-in model, 9 cases). Break checks on the run logic: no token-cap check turned D7 red, an unlimited retry turned D8 red, an unchecked hash turned D2 red; each file restored and compared equal.
+- verify green: tsc OK; lint 0 errors, 0 warnings; 260 files, 3,460 tests passed, 2 skipped; build OK. e2e not run (no page changed).
+
+## Dry run (no AI call, no settings file read)
+`npx tsx scripts/v2/day0.ts --dry` printed the set (12 ads, 3 CVs, 12 pairs), the table of ads with must/nice/task counts, the pair list, the budget and: instructions hash **fddb66ae19**. It saved the blind mapping to local-data/v2-day0/blind.json and did not print it.
+
+## The owner's command (type it in the project folder)
+```
+V2_DAY0_GO=yes EXPECT_INSTRUCTIONS_HASH=fddb66ae19 npm run v2:day0
+```
+It makes 54 calls (27 per model). At 8,000 tokens a minute expect it to run about half an hour; it needs GROQ_API_KEY in .env.local (it loads the file itself; I did not read it). It writes docs/v2/DAY0-RESULTS.md with the models as A and B only. I do not read blind.json until that file is committed.
+
+## Things to know
+- One rule slip: I used `sed -i` once on a scratch copy of a helper script (not a repo file) to change a path; the rule says Python or the Edit tool. Nothing in the repo was changed that way.
+- Known limit of the logical lines: "GitHub / Actions." and "Claude / Code" in the owner's CV still stay split.
+
+## Changed sentences
+None in the app. New in docs: docs/v2/DAY0-PLAN.md; SOURCES.md rows v2-01 to v2-09 and its fetch note.
