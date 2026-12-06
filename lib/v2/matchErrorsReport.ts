@@ -9,7 +9,7 @@ const COLUMN: Record<AiStatus, string> = { met: "met", partly: "partly", missing
 const ROW: Record<string, string> = { met: "met", partly: "partly", missing: "missing", cant_tell: "can't tell" };
 const pct = (n: number, d: number) => (d === 0 ? "n/a" : `${((100 * n) / d).toFixed(1)}%`);
 
-function table(rows: MatchRow[], type?: (typeof REQ_TYPES)[number]): string[] {
+export function table(rows: MatchRow[], type?: (typeof REQ_TYPES)[number]): string[] {
   const c = confusion(rows, type);
   const out = [`| Key \\ model | ${AI_STATUSES.map((a) => COLUMN[a]).join(" | ")} | all |`, `|---|${AI_STATUSES.map(() => "---").join("|")}|---|`];
   for (const k of KEY_STATUSES) {
