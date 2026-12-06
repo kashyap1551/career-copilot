@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step 1: your CV and profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#1E5BB8}a:hover{color:#163F80}
+</style>
+</helmet>
+<div style="font-family:Inter,system-ui,sans-serif;color:#101828;background:#F5F6F8;min-height:100%">
+  <header style="background:#FFFFFF;border-bottom:1px solid #E4E7EC">
+    <div style="max-width:1200px;margin:0 auto;padding:16px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px">Career Co-pilot</div>
+      <nav aria-label="Steps" style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px">
+        <span aria-current="step" style="color:#FFFFFF;padding:8px 12px;border-radius:999px;background:#101828">1 Your CV</span>
+        <span style="color:#475467;padding:8px 12px;border-radius:999px;background:#F2F4F7">2 The job ad</span>
+        <span style="color:#475467;padding:8px 12px;border-radius:999px;background:#F2F4F7">3 Result</span>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width:1200px;margin:0 auto;padding:32px 32px 64px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <section style="flex:1 1 340px;min-width:0;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px">
+      <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px">Your CV</h1>
+      <div style="border:1px dashed #D0D5DD;border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#475467" stroke-width="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">Chinmay Kashyap CV (test).pdf</div><div style="font-size:13px;color:#475467">Read on your device, wrapped lines joined</div></div>
+        <button type="button" style="font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF">Change</button>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#475467">Reading sends your CV lines to our server and an AI service (Groq). Nothing is stored there. <a href="#">Privacy</a></p>
+      <button type="button" style="font:inherit;font-weight:600;font-size:15px;padding:12px 18px;min-height:44px;border-radius:10px;border:0;background:#101828;color:#FFFFFF;align-self:flex-start">Read my CV again</button>
+    </section>
+
+    <section style="flex:2 1 560px;min-width:0;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
+        <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px">Your profile</h2>
+        <span style="font-size:14px;color:#475467">Filled from your CV. Click anything to change it.</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+        <div style="background:#F5F6F8;border-radius:12px;padding:14px"><div style="font-size:13px;color:#475467">Languages</div><div style="font-weight:600;margin-top:4px;line-height:1.4">English, fluent<br>German, learning (towards B1)<br>Hindi, Kannada, Konkani</div></div>
+        <div style="background:#F5F6F8;border-radius:12px;padding:14px"><div style="font-size:13px;color:#475467">Where you are</div><div style="font-weight:600;margin-top:4px">Germany</div><div style="font-size:13px;color:#475467;margin-top:4px">Add a city to judge the commute</div></div>
+        <div style="background:#F5F6F8;border-radius:12px;padding:14px"><div style="font-size:13px;color:#475467">Studies</div><div style="font-weight:600;margin-top:4px;line-height:1.4">M.A. Global Trade Management, expected 2028</div></div>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 10px;font-size:15px;font-weight:600">Tools and tech <span style="font-weight:400;color:#475467">from lines 53 and 54</span></h3>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px;font-size:14px">
+          <li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">JavaScript</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">TypeScript</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">React</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">Next.js</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">REST APIs</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">Git and GitHub</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">CI</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">Vitest, Playwright</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">Vercel</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">SQL (basics)</li><li style="padding:6px 12px;border-radius:999px;background:#E8F0FC;color:#163F80">HubSpot</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin:0 0 10px;font-size:15px;font-weight:600">Product methods <span style="font-weight:400;color:#475467">from lines 48 to 52</span></h3>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px;font-size:14px">
+          <li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">PR/FAQ</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">PRDs</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">Scoping and cut orders</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">Riskiest-assumption tests</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">Success metrics</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">LLM evaluation</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">Competitor analysis</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">Pricing research</li><li style="padding:6px 12px;border-radius:999px;background:#F2F4F7">B2B lead generation</li>
+        </ul>
+      </div>
+
+      <div style="border:1px solid #F5D9A8;background:#FFFBF2;border-radius:12px;padding:16px">
+        <h3 style="margin:0 0 8px;font-size:15px;font-weight:600">Couldn't confirm 2 items</h3>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <li style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between"><span>Token budgets <span style="color:#475467">the words were not found on line 50</span></span><button type="button" style="font:inherit;font-size:14px;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF">Keep</button></li>
+          <li style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between"><span>Decision logs <span style="color:#475467">the words were not found on line 48</span></span><button type="button" style="font:inherit;font-size:14px;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid #D0D5DD;background:#FFFFFF">Keep</button></li>
+        </ul>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+        <span style="font-size:14px;color:#475467">Experience, projects and writing were read too; they are used as proof in the result.</span>
+        <a href="Main.dc.html" style="font-weight:600;font-size:15px;padding:12px 18px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#101828;color:#FFFFFF;text-decoration:none;display:inline-flex;align-items:center">Next: the job ad</a>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
