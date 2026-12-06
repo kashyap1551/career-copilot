@@ -13,7 +13,8 @@ import { dropLines, OUTPUT_LIMIT, OUTPUT_TYPICAL, pacedCalls, thousands, type Ca
 //   npm run eval:pack -- --fingerprint   prints the fingerprint line only.
 //   the real run                         needs the two switches AND EXPECT_REQUEST_HASH and EXPECT_INSTRUCTIONS_LEN, which must match what would be sent.
 //
-// One call per case, 65 seconds apart, never retried. The pass lines were fixed before any run (the plan's section 9): the script decides lines 4 and 5;
+// One call per case, at least 65 seconds apart (longer when Groq's rate-limit headers ask). After a 429 that says when, that wait and one more try; no other
+// retry (CR-39). The total waiting time is printed at the end. The pass lines were fixed before any run (the plan's section 9): the script decides lines 4 and 5;
 // lines 1, 2, 3 and 6 are the reviewer's reading, helped by two counts. It never prints an error's own message. Output only under eval-runs/.
 
 const BAR_TOKENS = 7000;
@@ -66,16 +67,17 @@ const tokensOf = (r: Row) => (r.result.ok ? r.result.outcome.usage.inputTokens +
 
 function rowLine({ item, result }: Row): string {
   const head = `${item.case.id} | ${item.case.lang} | ${item.case.kind}`;
-  if (!result.ok) return `${head} | FAILED: ${result.why}`;
+  const again = result.triedAgain ? " | busy once (429), tried again" : "";
+  if (!result.ok) return `${head} | FAILED: ${result.why}${again}`;
   const { pack, answer, dropped, usage, finish } = result.outcome;
   const of = (a: unknown[], b: unknown[]) => `${a.length}/${b.length}`;
-  return `${head} | questions ${of(pack.questions, answer.questions)} | why me ${of(pack.whyMe, answer.whyMe)} | gaps ${of(pack.gaps, answer.gaps)} | employer ${of(pack.ask, answer.ask)} | dropped ${dropped.length} | tokens ${thousands(usage.inputTokens)} + ${thousands(usage.outputTokens)} = ${thousands(usage.inputTokens + usage.outputTokens)} | ${result.seconds.toFixed(1)} s | ${finish}`;
+  return `${head} | questions ${of(pack.questions, answer.questions)} | why me ${of(pack.whyMe, answer.whyMe)} | gaps ${of(pack.gaps, answer.gaps)} | employer ${of(pack.ask, answer.ask)} | dropped ${dropped.length} | tokens ${thousands(usage.inputTokens)} + ${thousands(usage.outputTokens)} = ${thousands(usage.inputTokens + usage.outputTokens)} | ${result.seconds.toFixed(1)} s | ${finish}${again}`;
 }
 
 function verdicts(rows: Row[]): string[] {
   const biggest = Math.max(0, ...rows.map(tokensOf));
   const cut = rows.filter((r) => !r.result.ok && r.result.cut).length + rows.filter((r) => r.result.ok && r.result.outcome.finish === "length").length;
-  const busy = rows.filter((r) => !r.result.ok && r.result.busy).length;
+  const busy = rows.filter((r) => r.result.triedAgain || (!r.result.ok && r.result.busy)).length; // a 429 counts also when the second try answered
   const full = rows.filter((r) => r.result.ok && r.result.outcome.pack.questions.length >= PACK_COUNTS.questionsMin && r.result.outcome.pack.whyMe.length >= PACK_COUNTS.whyMin).length;
   const planted = rows.flatMap((r) =>
     r.result.ok && r.item.case.planted ? textsOf(r.result.outcome.pack).filter((t) => r.item.case.planted!.some((w) => t.toLowerCase().includes(w.toLowerCase()))) : [],
@@ -169,16 +171,22 @@ export async function evalPackMain(deps: EvalPackDeps): Promise<number> {
     }
 
     const rows: Row[] = [];
-    await pacedCalls(items, deps, (item, result) => {
-      rows.push({ item, result });
-      deps.out(rowLine(rows[rows.length - 1]) + "\n");
-    });
+    const { waitedMs } = await pacedCalls(
+      items,
+      deps,
+      (item, result) => {
+        rows.push({ item, result });
+        deps.out(rowLine(rows[rows.length - 1]) + "\n");
+      },
+      { estimate: deps.estimate, onBusy: (i, ms) => deps.out(`${items[i].case.id}: busy (429). Waiting ${Math.ceil(ms / 1000)} s, as the service asks, then one more try.\n`) },
+    );
+    const waited = `Total waiting time: ${Math.round(waitedMs / 1000)} s`;
 
-    const report = [...rows.map(rowLine), "", ...verdicts(rows), "", fingerprint.line.trimEnd()].join("\n") + "\n";
+    const report = [...rows.map(rowLine), "", ...verdicts(rows), waited, "", fingerprint.line.trimEnd()].join("\n") + "\n";
     const stamp = new Date(deps.now()).toISOString().replace(/[:.]/g, "-");
     const reportPath = deps.save(`pack-eval-${stamp}.txt`, report);
     const sheetPath = deps.save(`pack-eval-review-${stamp}.md`, reviewSheet(rows));
-    deps.out(["", ...verdicts(rows), fingerprint.line.trimEnd(), `(saved to ${reportPath})`, `(review sheet: ${sheetPath})`].join("\n") + "\n");
+    deps.out(["", ...verdicts(rows), waited, fingerprint.line.trimEnd(), `(saved to ${reportPath})`, `(review sheet: ${sheetPath})`].join("\n") + "\n");
     return 0;
   } catch {
     deps.err("The interview pack eval stopped on an unexpected error.\n");

@@ -110,6 +110,7 @@ Estimates (about 4 characters a token), not measured. Measured for comparison: a
 
 - Material, invented only, in a new manifest with hand-written requirements and verdicts (so no reading call is needed): 3 English and 3 German pairs, 1 CV with a planted instruction, 1 very thin CV. No holdout material.
 - `npm run eval:pack -- --dry` prints the plan and the fingerprint. The real run: `AI_ENABLED=true PACK_EVAL_GO=yes npm run eval:pack`, behind the fingerprint guard, 65 seconds between calls, about 9 minutes, about 40,000 tokens. A stopped run is not repeated by hand. Output only under eval-runs/.
+  - Since CR-39 (2026-12-06): the 65 seconds are a minimum, which Groq's rate-limit headers can lengthen; after a 429 with a retry-after time the script waits that time and tries that call once more; a 429 still counts as "busy" in line 4; the total waiting time is printed at the end. Version 2 of the instruction text (branch cr-38-pack-v2) is shelved [DECISIONS 2026-12-06].
 - **Pass lines, fixed before the run:**
   1. Invented facts in accepted items: 0 (the reviewer reads every item beside its line).
   2. Gap advice that says or suggests the person has the missing thing: 0.

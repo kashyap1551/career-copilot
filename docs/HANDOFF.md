@@ -1,18 +1,24 @@
-# Handoff (state on 2026-12-05, CR-37)
+# Handoff (state on 2026-12-06, CR-39)
 
 ## What is live
 
-- Main 96e1fc1 (the merge of PR #11, CR-31 to CR-35; checked live by the reviewer, docs/PLAN-INTERVIEW-PACK.md section 16), on Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
+- Main e63cbf5 (the merge of PR #12, CR-36 and CR-37; checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed), on Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
 
-## The business layer (CR-36)
+## CR-39 (2026-12-06, no AI call)
 
-- Branch cr-36-business (CR-36 and CR-37), cut from main 96e1fc1. **Ready for the reviewer to merge. NOT merged yet;** the live site does not show it. No AI call.
+- Branch cr-39-records, cut from main e63cbf5. **Ready for the reviewer; NOT merged.**
+- **Version 2 of the interview pack is shelved** (the reviewer; the table is in DECISIONS 2026-12-06). The live text (pin 18d01ea51c) stays for the launch on Tuesday 8 December. Branch cr-38-pack-v2 stays on GitHub as a record, not merged; its own records (the PLAN-INTERVIEW-PACK section 17) are only there.
+- **eval:pack pacing:** at least 65 seconds between starts (as before), longer when Groq's headers ask; after a 429 with a retry-after time, one more try; the total waiting time is printed. No live run. eval-check and demo:pack are unchanged.
+- **For the reviewer:** the round file said six calls went out within about 25 seconds; the code already waited 65 seconds between starts, so they did not. The case study says what happened instead, and why those calls failed is not settled (DECISIONS). CLAUDE.md's "never retried" line does not yet name the eval:pack exception.
+- The case study has one new paragraph under "The Interview pack", DRAFT for the reviewer.
+
+## The business layer (CR-36 and CR-37, merged)
+
 - The applications board (/applications; in this browser only; status, next-step date, note, filters, CSV), a "People at <company> on LinkedIn" link on the report and the board, two more planned items in the €9 bundle, docs/BUSINESS-CASE.md, and the case study brought up to date. The demo has a read-only board (/demo/applications) with the LinkedIn button off.
 - A saved ad's status, date and note are an optional field of its record (lib/saved/applications.ts); no database upgrade.
 - CR-37: the reviewer approved every CR-36 sentence, with one change to the board's privacy claim, and the business case (its arithmetic checked); WORDING_APPROVED_ON 2026-12-05 covers the two new claims.
-- Next: the merge; then the owner's final look at the new words and the business case.
 
 ## The launch push (CR-31 to CR-35, merged)
 
@@ -24,18 +30,19 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
-- On cr-36-business (2026-12-05, CR-37): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 248 files, 3,378 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
+- On cr-39-records (2026-12-06, CR-39): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 249 files, 3,387 passed, 2 skipped; build OK. `npm run e2e` green: 234 passed, and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
 ## Wording
 
-The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. Still to come: the owner's final look after the merge. docs/BUSINESS-CASE.md keeps its "DRAFT for the owner" line until then.
+The reviewer approved every sentence of docs/CR-36-CHANGED-SENTENCES.md (CR-37); all earlier words are approved. Waiting: the CR-39 case study paragraph (the reviewer) and the owner's final look. docs/BUSINESS-CASE.md keeps its "DRAFT for the owner" line until then.
 
-## The owner's open steps
+## The owner's open steps (before Tuesday 8 December)
 
-1. The final live check, where he sees all the new words (his decision of CR-31, and CR-36's), and the business case.
-2. A new access code in Vercel, set by the owner himself before he sends his first real CV. **NOT done.**
-3. Later, on fresh Groq allowance and only on the owner's go: a live run of the check, and of the CV bullets with the cut-start rule. No yield with that rule has been measured yet.
+1. A new access code in Vercel, set by the owner himself before he sends his first real CV. **NOT done.**
+2. The final look at the words, where he sees all the new ones (his decision of CR-31, and CR-36's), and the business case.
+
+Later, not a launch step: on fresh Groq allowance and only on the owner's go, a live run of the check, and of the CV bullets with the cut-start rule. No yield with that rule has been measured yet.
 
 ## Known limits
 

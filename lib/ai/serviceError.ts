@@ -29,5 +29,13 @@ export function serviceError(raw: unknown): { info: ServiceError; limitNamed: bo
   };
 }
 
+// CR-39: how long the service asks to be left alone, from its retry-after header, in milliseconds. Only a plain number of seconds counts; null otherwise.
+export function retryAfterMs(raw: unknown): number | null {
+  const error = RetryError.isInstance(raw) && raw.lastError !== undefined ? raw.lastError : raw;
+  if (!APICallError.isInstance(error)) return null;
+  const value = error.responseHeaders?.["retry-after"]?.trim() ?? "";
+  return /^\d+(\.\d+)?$/.test(value) ? Math.ceil(Number(value) * 1000) : null;
+}
+
 export const serviceWords = (e: ServiceError) =>
   `status ${e.status ?? "unknown"}${e.type ? `, type ${e.type}` : ""}${e.code ? `, code ${e.code}` : ""}${e.rejected !== undefined ? `, rejected output ${e.rejected} characters` : ""}`;
