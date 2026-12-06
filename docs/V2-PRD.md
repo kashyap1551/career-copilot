@@ -56,8 +56,9 @@ His CV against a real working student PM ad (Quantum-Systems):
 - **Code refuses a "met" or "partly"** whose line id does not exist, or whose cited words are not in that line.
 
 ### 4.4 Verdict (code; starting values, calibrated in the eval)
-- **Scoring:** must-haves count met as 1, partly as 0.5, missing as 0; "can't tell" is left out.
-- **Not enough to judge** when fewer than 3 requirements are judged in total, or no must-have is judged and the ad has must-haves.
+- **Qualities are never counted (amended in CR-45).** A requirement of type quality (curious, structured, a team player) is not judged and not scored, in any group. The report lists them apart: "Your CV can't show these. Show them in your letter or interview." (DRAFT)
+- **Scoring:** must-haves that are not qualities count met as 1, partly as 0.5, missing as 0; "can't tell" is left out.
+- **Not enough to judge** when fewer than 3 requirements are judged in total, or no must-have is judged, or fewer than half of the must-haves that are not qualities are judged (the coverage rule, CR-45). An ad with no such must-have also gives "Not enough to judge".
 - **Long shot** when a logistics blocker exists (required language level, place, permit), or the score is below 40%.
 - **Stretch** from 40%, **Good** from 65%, **Strong** from 85% with no blocker.
 - **Nice-to-haves and tasks** never change the level. They show as strengths and gaps.
@@ -107,6 +108,7 @@ His CV against a real working student PM ad (Quantum-Systems):
   - after the code check, every "met" or "partly" cites a valid line
 - **Verdict:**
   - the same level as the key in at least 80% of pairs, and within one level in all of them
+  - and better than a baseline that always answers the most common key level (CR-45)
   - never a verdict with fewer than 3 judged requirements
 - **Budget:** at most 15,000 tokens and 90 seconds a pair on the free plan.
 

@@ -87,4 +87,41 @@ describe("CR-44 verdict", () => {
     expect(levelDistance("Strong", "Long shot")).toBe(3);
     expect(levelDistance("Not enough to judge", "Long shot")).toBe(1);
   });
+
+  // ---- CR-45 part 1: the amendment (docs/v2/DAY0-PLAN.md, docs/V2-PRD.md 4.4) -------------------------------------------------------------------------
+  // A requirement of type "quality" (any group) is never counted: not judged, not in the score, not in the coverage. Coverage rule: if fewer than half of the
+  // must-haves that are not qualities are judged (met, partly or missing), the level is "Not enough to judge". The earlier tests above are unchanged.
+
+  const quality = (status: Status, group: Judged["group"] = "must"): Judged => ({ group, type: "quality", status });
+
+  it("V12: qualities are never counted: 3 met tool musts and 5 missing quality musts is Strong (it was 3 of 8 = 37.5%, a Long shot, without the rule)", () => {
+    const items = [...many(3, "met"), ...Array.from({ length: 5 }, () => quality("missing"))];
+    const v = verdict(items);
+    expect(v).toMatchObject({ level: "Strong", judged: 3, mustTotal: 3, mustJudged: 3, mustMet: 3, points: 6, qualities: 5 });
+  });
+
+  it("V13: qualities in the nice and task groups are not judged either: 2 met musts, a met quality nice and a met quality task are 2 judged: Not enough", () => {
+    const v = verdict([must("met"), must("met"), quality("met", "nice"), quality("met", "task")]);
+    expect(v).toMatchObject({ level: "Not enough to judge", judged: 2, qualities: 2 });
+  });
+
+  it("V14: the coverage rule: fewer than half of the non-quality musts judged is Not enough; exactly half is enough", () => {
+    // 6 musts, 2 judged: 2 x 2 = 4 < 6
+    expect(verdict([must("met"), must("met"), ...many(4, "cant_tell"), nice("met")]).level).toBe("Not enough to judge");
+    // 6 musts, 3 judged: 3 x 2 = 6, not fewer than half: 3 met of 3 = Strong
+    expect(verdict([...many(3, "met"), ...many(3, "cant_tell")]).level).toBe("Strong");
+    // 5 musts, 2 judged: 4 < 5, plus a judged nice makes 3 judged in all, so only the coverage rule stops it
+    expect(verdict([must("met"), must("met"), ...many(3, "cant_tell"), nice("met")]).level).toBe("Not enough to judge");
+    // 5 musts, 3 judged: 6 >= 5
+    expect(verdict([...many(3, "met"), ...many(2, "cant_tell")]).level).toBe("Strong");
+  });
+
+  it("V15: qualities are not in the coverage count: 4 tool musts (2 met, 2 can't tell), 6 quality musts can't tell, 1 nice met: 2 of 4 is half, so it is judged: Strong", () => {
+    const items = [must("met"), must("met"), must("cant_tell"), must("cant_tell"), ...Array.from({ length: 6 }, () => quality("cant_tell")), nice("met")];
+    expect(verdict(items)).toMatchObject({ level: "Strong", judged: 3, mustTotal: 4, mustJudged: 2, qualities: 6 });
+  });
+
+  it("V16: a missing quality can never make a blocker or a Long shot", () => {
+    expect(verdict([...many(3, "met"), quality("missing")]).level).toBe("Strong");
+  });
 });

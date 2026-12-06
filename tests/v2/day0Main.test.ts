@@ -21,7 +21,8 @@ const baseFiles = (): Record<string, string> => {
   }
   f["fixtures/private-cvs/owner-test.txt"] = "Sam\nSkills: beta gamma";
   f["fixtures/known-cases/sam-example-cv.txt"] = "Dev\nSkills: beta gamma";
-  for (const p of PAIRS) f[`fixtures/answer-keys/v2/pairs/${p.id}.key.txt`] = `pair: ${p.id}\ncv: ${p.cv}\nad: ${p.ad}\nr1 met L2\nr2 met L2\nr3 met L2\nr4 met L2\n`;
+  // the developer's two pairs (P11, P12) are keyed "missing" everywhere: Long shot; the other ten are Strong. So the always-Strong easy answer is right in 10 of 12 = 83.3%, and a model that is right in 12 of 12 beats it (CR-45).
+  for (const p of PAIRS) f[`fixtures/answer-keys/v2/pairs/${p.id}.key.txt`] = `pair: ${p.id}\ncv: ${p.cv}\nad: ${p.ad}\n` + (p.cv === "dev" ? "r1 missing\nr2 missing\nr3 missing\nr4 missing\n" : "r1 met L2\nr2 met L2\nr3 met L2\nr4 met L2\n");
   return f;
 };
 
@@ -54,7 +55,7 @@ function world(reply?: Reply, extra: Record<string, string> = {}) {
       const r = reply?.(kind, calls.length, a.prompt);
       if (r && "fail" in r) throw Object.assign(new Error("x"), r.fail);
       clock += 3_000;
-      const data = kind === "cv" ? { location: null, languages: [], education: [], experience: [], projects: [], skills: [] } : kind === "ad" ? { title: null, company: null, requirements: [{ group: "must", type: "tool", quote: "beta", summary: "s" }, { group: "must", type: "tool", quote: "gamma", summary: "s" }, { group: "must", type: "tool", quote: "delta", summary: "s" }, { group: "task", type: "experience", quote: "epsilon", summary: "s" }] } : { results: ["R1", "R2", "R3", "R4"].map((requirement) => ({ requirement, status: "met", lines: ["L2"], quote: /^L2: .*?(\p{L}{4,})/mu.exec(a.prompt)?.[1] ?? "", reason: "r" })) };
+      const data = kind === "cv" ? { location: null, languages: [], education: [], experience: [], projects: [], skills: [] } : kind === "ad" ? { title: null, company: null, requirements: [{ group: "must", type: "tool", quote: "beta", summary: "s" }, { group: "must", type: "tool", quote: "gamma", summary: "s" }, { group: "must", type: "tool", quote: "delta", summary: "s" }, { group: "task", type: "experience", quote: "epsilon", summary: "s" }] } : { results: ["R1", "R2", "R3", "R4"].map((requirement) => (/^L1: Dev/m.test(a.prompt) ? { requirement, status: "missing", lines: [], quote: "", reason: "r" } : { requirement, status: "met", lines: ["L2"], quote: /^L2: .*?(\p{L}{4,})/mu.exec(a.prompt)?.[1] ?? "", reason: "r" })) };
       return { data, usage: { inputTokens: 1000, outputTokens: 500 }, limits: {}, seconds: 3, repaired: false, ...(r as object) };
     }) as Day0Deps["call"],
     coin: () => true,
@@ -183,5 +184,17 @@ describe("CR-44 day0 run", () => {
     await day0Main(w.deps);
     expect(Math.min(...w.sleeps)).toBeGreaterThanOrEqual(1500);
     expect(w.sleeps.some((s) => s >= 10_000)).toBe(true);
+  });
+
+  it("D10: CR-45: the results file has the table of key level against model level and the baseline line", async () => {
+    const w = world();
+    go(w);
+    await day0Main(w.deps);
+    const md = w.files[RESULTS];
+    expect(md).toContain("### Key level against model level");
+    expect(md).toContain("| Key \\ model | Not enough to judge | Long shot | Stretch | Good | Strong |");
+    expect(md).toContain("| Strong | 0 | 0 | 0 | 0 | 10 |");
+    expect(md).toContain("| Long shot | 0 | 2 | 0 | 0 | 0 |");
+    expect(md).toContain("Always answering Strong would be right in 10 of 12 pairs (83.3%).");
   });
 });

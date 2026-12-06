@@ -2,7 +2,7 @@ import { quotesMatch } from "../engine/quoteMatch";
 import type { CheckedRequirement, CheckedResult } from "./check";
 import type { AdKey, PairKey } from "./keys";
 import { stripForQuote } from "./quoteInText";
-import { levelDistance, verdict, type Judged, type Level, type Status } from "./verdict";
+import { LEVELS, levelDistance, verdict, type Judged, type Level, type Status } from "./verdict";
 
 // CR-44 part E: scoring the AI's answers against the hand-written keys. Pure code; the bars are those of docs/V2-PRD.md section 5, fixed in
 // docs/v2/DAY0-PLAN.md before any call.
@@ -149,6 +149,24 @@ export const BARS = {
 };
 export const BUDGET = { tokensPerPair: 15_000, secondsPerPair: 90 };
 
+// CR-45 part 1: a model's verdict must beat the easy answer, "always the most common key level". A tie takes the lower level of the scale.
+export function baseline(pairs: PairScore[]): { level: Level | null; same: number; of: number } {
+  let best: { level: Level; same: number } | null = null;
+  for (const level of LEVELS) {
+    const same = pairs.filter((p) => p.keyLevel === level).length;
+    if (same > 0 && (best === null || same > best.same)) best = { level, same };
+  }
+  return best === null ? { level: null, same: 0, of: 0 } : { ...best, of: pairs.length };
+}
+
+// the table of key level (rows) against model level (columns), only for the key levels that occur, in the order of the scale
+export function levelTable(pairs: PairScore[]): { key: Level; counts: Record<Level, number> }[] {
+  return LEVELS.filter((k) => pairs.some((p) => p.keyLevel === k)).map((key) => ({
+    key,
+    counts: Object.fromEntries(LEVELS.map((l) => [l, pairs.filter((p) => p.keyLevel === key && p.aiLevel === l).length])) as Record<Level, number>,
+  }));
+}
+
 export function bars(ads: AdScore[], pairs: PairScore[], cost: { tokens: number; seconds: number }[]): Bar[] {
   const make = (name: string, num: number, den: number, target: number, atMost = false): Bar => {
     const v = pct(num, den);
@@ -166,6 +184,15 @@ export function bars(ads: AdScore[], pairs: PairScore[], cost: { tokens: number;
   out.push({ name: "Matching: after the check every met or partly cites a valid line", value: pct(valid, pairs.length), shown: `${valid} of ${pairs.length} pairs`, target: "all pairs", met: pairs.length > 0 && valid === pairs.length });
   const same = pairs.filter((p) => p.distance === 0).length;
   out.push(make("Verdict: same level as the key", same, pairs.length, BARS.sameLevel));
+  const base = baseline(pairs);
+  const beats = pairs.length > 0 && same > base.same;
+  out.push({
+    name: "Verdict: beats always answering the most common key level",
+    value: pct(same, pairs.length),
+    shown: pairs.length === 0 ? "n/a" : `${((100 * same) / pairs.length).toFixed(1)}% against ${((100 * base.same) / base.of).toFixed(1)}% (always ${base.level})`,
+    target: "more than the always-answer",
+    met: beats,
+  });
   const within = pairs.filter((p) => p.distance <= 1).length;
   out.push({ name: "Verdict: within one level in every pair", value: pct(within, pairs.length), shown: `${within} of ${pairs.length} pairs`, target: "all pairs", met: pairs.length > 0 && within === pairs.length });
   const thin = pairs.filter((p) => p.aiLevel !== "Not enough to judge" && p.aiJudged < 3).length;

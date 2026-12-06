@@ -1,4 +1,5 @@
-import type { Bar, PairScore, AdScore } from "../../lib/v2/score";
+import { baseline, levelTable, type Bar, type PairScore, type AdScore } from "../../lib/v2/score";
+import { LEVELS } from "../../lib/v2/verdict";
 
 // CR-44 part F: the results file. Models appear ONLY as "A" and "B". Pure: the run hands in the numbers. The worst errors quote our own outputs, short: the
 // AI's own quote and, for a refused citation, the one cited CV line; never a full ad and never more of a CV than the line in question.
@@ -33,6 +34,10 @@ export function buildResults(models: ModelResult[], context: { stoppedBy: string
     }
     out.push("### Verdicts, pair by pair", "", "| Pair | Ad | Key | Model | Distance |", "|---|---|---|---|---|");
     for (const p of m.pairs) out.push(`| ${p.pairId} | ${p.adId} | ${p.keyLevel} | ${p.aiLevel} | ${p.distance} |`);
+    out.push("", "### Key level against model level", "", `| Key \\ model | ${LEVELS.join(" | ")} |`, `|---|${LEVELS.map(() => "---").join("|")}|`);
+    for (const row of levelTable(m.pairs)) out.push(`| ${row.key} | ${LEVELS.map((l) => row.counts[l]).join(" | ")} |`);
+    const base = baseline(m.pairs);
+    if (base.level) out.push("", `Always answering ${base.level} would be right in ${base.same} of ${base.of} pairs (${((100 * base.same) / base.of).toFixed(1)}%).`);
     out.push("", "### Tokens and seconds, call by call", "", "| Call | Tokens | Seconds | Repaired | Failed |", "|---|---|---|---|---|");
     for (const c of m.costs) out.push(`| ${c.kind} ${c.id} | ${c.tokens} | ${c.seconds} | ${c.repaired ? "yes" : ""} | ${c.failed ? "yes" : ""} |`);
     out.push("", "### The three worst errors", "");

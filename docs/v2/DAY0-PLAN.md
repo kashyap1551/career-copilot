@@ -41,3 +41,29 @@ A model passes Day 0 only if it meets every bar. Splits (German, English, junior
 
 ## After the run
 `docs/v2/DAY0-RESULTS.md` is committed first. Only then is `blind.json` read, one line added naming which model was A, and the verdict of the Day 0 test given. If no model meets every bar: stop and propose two fixes.
+
+## Amendment, 2026-12-06 (CR-45 part 1), committed before any call
+Two problems in the plan above were found before the run. Only code changed; no prompt text changed.
+
+1. **Qualities do not decide the verdict.** A requirement of type "quality" is never counted in the verdict, in any group. **Coverage rule:** if fewer than half of the ad's must-haves that are not qualities are judged (met, partly or missing), the verdict is "Not enough to judge". Changed: `lib/v2/verdict.ts`, its tests (V12 to V16 added; V1 to V11 unchanged and still green), and V2-PRD section 4.4. The pair keys were recomputed with the same code.
+
+   | Pair | Ad | Old key verdict | New key verdict | Why |
+   |---|---|---|---|---|
+   | P01 | ad-01 | Long shot | Long shot | blocker |
+   | P02 | ad-05 | Long shot | Long shot | blocker |
+   | P03 | v2-01 | Stretch | Stretch | |
+   | P04 | v2-02 | Long shot | Long shot | blocker |
+   | P05 | v2-03 | Long shot | Long shot | blocker |
+   | P06 | v2-04 | Long shot | Long shot | blocker |
+   | P07 | v2-07 | Good | **Stretch** | the qualities no longer lift the score |
+   | P08 | v2-09 | Long shot | Long shot | blocker |
+   | P09 | v2-05 | Long shot | Long shot | blocker |
+   | P10 | v2-01 | Long shot | Long shot | blocker |
+   | P11 | v2-06 | Long shot | Long shot | blocker |
+   | P12 | v2-08 | Strong | **Strong** | unchanged: 3 of its 4 non-quality must-haves are judged and all three are met, so the coverage rule is satisfied |
+
+   New key levels: 9 Long shot, 2 Stretch (P03, P07), 1 Strong (P12). Only P07 changed. P12 was the case that raised the question; its Strong now rests on three judged must-haves of four, not on qualities, but it is still the one Strong key and the reviewer may want to read that key.
+
+2. **The verdict bar must beat the easy answer.** The bar stays: same level as the key in at least 80% of pairs and within one level in all. Added: the model's same-level rate must be strictly higher than the rate of always answering the most common key level. With the new keys that easy answer (always Long shot) is right in 9 of 12 pairs, 75.0%, so the model needs at least 10 of 12 (83.3%). The results file shows the full table of key level against model level and the baseline line.
+
+The prompts' hash is unchanged (see the run below).
