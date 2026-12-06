@@ -54,6 +54,11 @@ next-env.d.ts
 !/fixtures/real-ads/SOURCES.md
 /fixtures/answer-keys/
 
+# CVs of real people (the owner's own test CV, CR-44): on this computer only
+/fixtures/private-cvs/
+# the raw answers of the v2 Day 0 run and its blind mapping (CR-44)
+/local-data/
+
 # results of `npm run eval`
 /eval-runs/
 
