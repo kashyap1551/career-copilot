@@ -56,10 +56,13 @@ test("V2L-2: paste a CV and an ad, tick, 'Check my fit': one request, then the v
   await expect(excel).toHaveAttribute("data-status", "met");
   await expect(excel).toContainText(L.LIVE_STATUS.met);
   await expect(excel).toContainText("Excel and SQL are used for the weekly reports.");
+  await expect(excel.getByText(L.LIVE_BY_AI, { exact: true })).toHaveCount(1); // CR-55 C: the model's reason is labelled
   await expect(excel).toContainText("L3: Built weekly sales reports in Excel and SQL");
   const german = rows.filter({ hasText: "Fluent German (C1)" });
   await expect(german).toHaveAttribute("data-status", "missing");
   await expect(german).toContainText("Your CV gives a lower level than the ad asks.");
+  await expect(german.getByText(L.LIVE_BY_RULE, { exact: true })).toHaveCount(1); // CR-55 C: code's reason is labelled "Rule"
+  await expect(german.getByText(L.LIVE_BY_AI, { exact: true })).toHaveCount(0);
   await expect(german.getByText(L.LIVE_CITED)).toHaveCount(0);
   const lead = rows.filter({ hasText: "Experience leading a team of ten" });
   await expect(lead).toHaveAttribute("data-status", "partly");

@@ -24,6 +24,7 @@ export type LiveRow = {
   summary: string;
   status: Status;
   reason: string;
+  reasonBy: "ai" | "code" | null; // CR-55: who wrote the reason: the model, or code (a rule, or one of code's two fixed lines); null when there is none
   rule: Rule;
   lines: LiveLine[]; // the CV lines that show it (met or partly only)
   hints: LiveLine[]; // quality rows only: lines that may hint at it, never counted
@@ -62,7 +63,9 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
   const rows: LiveRow[] = ruled.map((r, i) => {
     const req = inAd[i];
     const unconfirmed = r.status === "unconfirmed";
-    const reason = r.rule !== null && r.reason !== null ? r.reason : unconfirmed ? UNCONFIRMED_REASON : r.asked === "none" ? NO_ANSWER_REASON : (said.get(r.requirement) ?? "");
+    const byCode = r.rule !== null && r.reason !== null;
+    const reason = byCode ? r.reason! : unconfirmed ? UNCONFIRMED_REASON : r.asked === "none" ? NO_ANSWER_REASON : (said.get(r.requirement) ?? "");
+    const reasonBy = reason === "" ? null : byCode || unconfirmed || r.asked === "none" ? "code" : "ai";
     return {
       id: req.id,
       group: req.group,
@@ -71,6 +74,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
       summary: req.summary,
       status: r.status,
       reason,
+      reasonBy,
       rule: r.rule,
       lines: unconfirmed ? [] : shown(r.lines),
       hints: shown(r.hints),

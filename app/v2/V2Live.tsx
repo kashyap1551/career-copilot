@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
+import LiveRowView from "./LiveRowView";
 import { postJson } from "../accessFetch";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
 import { fileToText, MAX_CV_CHARS } from "@/lib/cv/fileToText";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { cvLogicalLines } from "@/lib/v2/cvLines";
-import type { LiveReport, LiveRow } from "@/lib/v2/live/pipeline";
+import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { MAX_AD_CHARS } from "@/lib/schemas/job";
 import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
@@ -24,33 +25,6 @@ class Refused extends Error {
     super("not checked");
     this.shown = shown;
   }
-}
-
-const TONE: Record<LiveRow["status"], string> = { met: "tone-good", partly: "tone-warn", missing: "tone-bad", cant_tell: "muted", unconfirmed: "muted" };
-
-function Row({ row }: { row: LiveRow }) {
-  return (
-    <li className="live-row card flex flex-col gap-2" data-status={row.status}>
-      <div className="flex flex-wrap items-baseline gap-2">
-        <span className={`font-semibold ${TONE[row.status]}`}>{L.LIVE_STATUS[row.status]}</span>
-        <span className="muted small">{L.LIVE_GROUPS[row.group]}</span>
-      </div>
-      <p className="font-medium">{row.quote}</p>
-      {row.reason && <p>{row.reason}</p>}
-      {row.lines.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="muted small">{L.LIVE_CITED}</p>
-          <ul className="flex flex-col gap-1">
-            {row.lines.map((l) => (
-              <li key={l.id} className="small">
-                <span className="muted">{l.id}:</span> {l.text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </li>
-  );
 }
 
 function Report({ report }: { report: LiveReport }) {
@@ -73,7 +47,7 @@ function Report({ report }: { report: LiveReport }) {
         <h2 className="section-title">{L.LIVE_REQUIREMENTS_TITLE}</h2>
         <ul className="flex flex-col gap-3">
           {others.map((r) => (
-            <Row key={r.id} row={r} />
+            <LiveRowView key={r.id} row={r} />
           ))}
         </ul>
       </section>
