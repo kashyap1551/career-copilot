@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { liveEnabled } from "@/lib/v2/live/config";
 import V2Flow from "./V2Flow";
+import V2Live from "./V2Live";
 
 export const metadata: Metadata = {
-  title: "Career Co-pilot, version 2: your CV",
-  description: "The CV step of version 2.",
+  title: "Career Co-pilot, version 2",
+  description: "Version 2 of Career Co-pilot.",
 };
 
-// CR-45 part 4: step 1 of the three-step flow of version 2. The live pages of version 1 are unchanged.
+// CR-45 part 4: step 1 of the three-step flow of version 2 (the CV step). CR-54 part C: with the switch V2_ENABLED on, the whole three-step check (the CV, the job ad, the result); the switch is read
+// at request time (the page waits for the request first, so the build does not fix it). Off: the CV step as before, and the live pages of version 1 are unchanged.
+async function Switched() {
+  await connection();
+  return liveEnabled() ? <V2Live /> : <V2Flow />;
+}
+
 export default function V2Page() {
   return (
     <main className="flex flex-1 flex-col">
-      <V2Flow />
+      <Suspense fallback={null}>
+        <Switched />
+      </Suspense>
     </main>
   );
 }

@@ -33,9 +33,16 @@ npm run v2:set2:key -- --ad s2-01 [--lang en --kind senior]          writes an e
 npm run v2:set2:key -- --pair S01 --cv owner --ad s2-01              writes an empty pair key (one `rN TODO` row for each requirement)
 npm run v2:set2:key -- --all-pairs                                   (CR-53) writes the empty pair key of every pair of set.json whose ad key is filled in; never overwrites; names the ads still waiting
 npm run v2:set2 -- --dry                                             the set, the plan, the cost estimate, the hash; no call, no settings file read, no network
-V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=6d8412d24b npm run v2:set2   the real run, typed by the OWNER (V2_SET2_GO= is on the deny list of .claude/settings.json)
+V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=8e039e2f62 npm run v2:set2   the real run, typed by the OWNER (V2_SET2_GO= is on the deny list of .claude/settings.json); the hash is the one the dry run prints (CR-54 B moved it from 003c32d556)
 npm run v2:set2 -- --score                                           scores the saved answers again and writes docs/v2/SET-2-RESULTS.md; no call
 ```
+**The owner's steps, one at a time (CR-54 D). Nothing here is run by Claude Code.**
+1. *After the reviewer has written the 12 ad keys and the 24 pair keys* (and has dropped s2-05 and one more ad from `set.json`, CR-54 A): `npm run v2:set2 -- --dry`. It prints the set, the cost estimate at model B's prices ($2 and $10 a million tokens) and the hash. Check that the hash it prints is **8e039e2f62**. It makes no call and reads no settings file. Until the keys exist it prints the hash and says what is missing (today: every ad key is empty, no pair key exists).
+2. Read the plan and the estimate. If they are right, and only then: `V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=8e039e2f62 npm run v2:set2`. This is the one real run: 12 ads, 3 CVs, 24 pairs, one model, OpenRouter with zero data retention, a hard cap of $3. It saves every answer, never asks a stopped call again by itself, and writes `docs/v2/SET-2-RESULTS.md`.
+3. If it stops (a daily limit, a refused call, the credits): read the message, then type the same command again; it asks only what is missing or failed.
+4. `npm run v2:set2 -- --score` scores the saved answers again, with no call.
+5. Only after SET-2 has passed (every bar of Day 0C met): the go-live round. It sets `V2_ENABLED=true` in Vercel and changes the /privacy page, `lib/privacy/messages.ts` and `lib/privacy/facts.ts` in the same commit (CR-54 report, "The owner's steps").
+
 The set file, with invented values:
 ```
 { "ads": [ { "id": "s2-01", "country": "US" }, ... ],

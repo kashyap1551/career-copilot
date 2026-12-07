@@ -1,0 +1,308 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import AccessBox from "../AccessBox";
+import { postJson } from "../accessFetch";
+import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
+import { fileToText, MAX_CV_CHARS } from "@/lib/cv/fileToText";
+import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
+import { LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
+import { cvLogicalLines } from "@/lib/v2/cvLines";
+import type { LiveReport, LiveRow } from "@/lib/v2/live/pipeline";
+import * as L from "@/lib/v2/live/wording";
+import { MAX_AD_CHARS } from "@/lib/schemas/job";
+import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
+
+// CR-54 part C: version 2 in the app, shown only when the switch V2_ENABLED is on (app/v2/page.tsx, app/page.tsx through proxy.ts). Three steps: your CV, the job ad, the result. Nothing is sent
+// until "Check my fit", and only after the tick. The check is ONE request (POST /api/v2/check): the server reads the CV, reads the ad, matches; plain code decides what it may and counts the verdict.
+// Nothing is stored here. All words are in lib/v2/live/wording.ts (DRAFT until the owner approves them).
+
+class Refused extends Error {
+  shown: string | null;
+  constructor(shown: string | null) {
+    super("not checked");
+    this.shown = shown;
+  }
+}
+
+const TONE: Record<LiveRow["status"], string> = { met: "tone-good", partly: "tone-warn", missing: "tone-bad", cant_tell: "muted", unconfirmed: "muted" };
+
+function Row({ row }: { row: LiveRow }) {
+  return (
+    <li className="live-row card flex flex-col gap-2" data-status={row.status}>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className={`font-semibold ${TONE[row.status]}`}>{L.LIVE_STATUS[row.status]}</span>
+        <span className="muted small">{L.LIVE_GROUPS[row.group]}</span>
+      </div>
+      <p className="font-medium">{row.quote}</p>
+      {row.reason && <p>{row.reason}</p>}
+      {row.lines.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="muted small">{L.LIVE_CITED}</p>
+          <ul className="flex flex-col gap-1">
+            {row.lines.map((l) => (
+              <li key={l.id} className="small">
+                <span className="muted">{l.id}:</span> {l.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Report({ report }: { report: LiveReport }) {
+  const v = report.verdict;
+  const qualities = report.rows.filter((r) => r.type === "quality");
+  const others = report.rows.filter((r) => r.type !== "quality");
+  return (
+    <>
+      <section id="verdict" className="card flex flex-col gap-2">
+        <h2 className="section-title">{L.LIVE_VERDICT_TITLE}</h2>
+        {(report.title || report.company) && <p className="muted small">{[report.title, report.company].filter(Boolean).join(", ")}</p>}
+        <p className="text-xl font-semibold" data-testid="verdict-level">
+          {v.level}
+        </p>
+        <p>{L.LIVE_VERDICT_LINE(v)}</p>
+        {v.blocker && <p className="small">{L.LIVE_BLOCKER}</p>}
+        {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
+      </section>
+      <section id="requirements" className="flex flex-col gap-3">
+        <h2 className="section-title">{L.LIVE_REQUIREMENTS_TITLE}</h2>
+        <ul className="flex flex-col gap-3">
+          {others.map((r) => (
+            <Row key={r.id} row={r} />
+          ))}
+        </ul>
+      </section>
+      {qualities.length > 0 && (
+        <section id="qualities" className="card flex flex-col gap-3">
+          <h2 className="section-title">{L.LIVE_QUALITIES_TITLE}</h2>
+          <p className="muted small">{L.LIVE_QUALITIES_NOTE}</p>
+          <ul className="flex flex-col gap-3">
+            {qualities.map((q) => (
+              <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
+                <p className="font-medium">{q.quote}</p>
+                {q.hints.length > 0 && (
+                  <>
+                    <p className="muted small">{L.LIVE_HINTS}</p>
+                    <ul className="flex flex-col gap-1">
+                      {q.hints.map((h) => (
+                        <li key={h.id} className="small">
+                          <span className="muted">{h.id}:</span> {h.text}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function V2Live() {
+  const [step, setStep] = useState(0);
+  const [cvText, setCvText] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const [adText, setAdText] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [report, setReport] = useState<LiveReport | null>(null);
+  const [tickNeeded, setTickNeeded] = useState(false);
+  const acknowledged = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
+
+  const lines = useMemo(() => cvLogicalLines(cvText).lines.map((l) => l.text), [cvText]);
+  const sentChars = lines.reduce((n, l) => n + l.length, 0);
+  const cvProblem =
+    lines.length === 0
+      ? "Add your CV text first."
+      : sentChars > MAX_CV_CHARS
+        ? `Too long: ${sentChars.toLocaleString("en-US")} of ${MAX_CV_CHARS.toLocaleString("en-US")} characters.`
+        : lines.length > MAX_CV_LINES
+          ? `Too many lines: ${lines.length} of ${MAX_CV_LINES}.`
+          : lines.some((l) => l.length > MAX_LINE_CHARS)
+            ? `A line is longer than ${MAX_LINE_CHARS.toLocaleString("en-US")} characters; split it.`
+            : null;
+  const adProblem = adText.trim() === "" ? L.LIVE_AD_PROBLEM : adText.length > MAX_AD_CHARS ? `This ad is too long. The limit is ${MAX_AD_CHARS.toLocaleString("en-US")} characters.` : null;
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setReading(true);
+    setMessage(null);
+    const r = await fileToText(file);
+    setReading(false);
+    if (r.ok) {
+      setCvText(r.text);
+      setFileName(file.name);
+    } else {
+      setFileName(null);
+      setMessage(r.message);
+    }
+    input.value = "";
+  }
+
+  function onTick(e: React.ChangeEvent<HTMLInputElement>) {
+    if (e.target.checked) giveConsent();
+    else forgetConsent();
+  }
+
+  async function check() {
+    const gated = await sendIfAcknowledged(async () => {
+      setChecking(true);
+      setError(null);
+      setReport(null);
+      try {
+        const sent = await postJson("/api/v2/check", { lines, adText }, { source: "check" });
+        if (sent.kind === "access") return; // the Access code box says it
+        const data = await sent.res.json().catch(() => null);
+        if (!sent.res.ok) throw new Refused(typeof data?.error === "string" ? data.error : `The server returned an error (${sent.res.status}).`);
+        if (!data?.report) throw new Error("no answer");
+        setReport(data.report as LiveReport);
+        setStep(2);
+      } catch (e) {
+        setError(e instanceof Refused ? e.shown : "Could not reach the server. Check your connection and try again.");
+      } finally {
+        setChecking(false);
+      }
+    });
+    setTickNeeded(!gated.sent);
+  }
+
+  const notice = (
+    <div className="notice muted small">
+      <p>{L.LIVE_INFO}</p>
+      <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
+        {LINK_PRIVACY_NOTICE}
+      </Link>
+    </div>
+  );
+
+  return (
+    <>
+      <header className="hero">
+        <div className="shell flex flex-col gap-5">
+          <h1 className="title">{L.LIVE_TITLE}</h1>
+          <p className="lede">{L.LIVE_LEDE}</p>
+          <ol className="steps steps-3" aria-label="Steps">
+            {V2_STEPS.map((name, i) => (
+              <li key={name} aria-current={i === step ? "step" : undefined}>
+                <span>
+                  {i + 1} {name}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </header>
+
+      <div className="page">
+        {step === 0 && (
+          <section id="cv" className="card flex flex-col gap-3">
+            <h2 className="section-title">Your CV</h2>
+            <p className="font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <input id="cv-file" type="file" accept=".pdf,.docx,.txt" onChange={onFile} disabled={reading} className="peer sr-only" />
+              <label
+                htmlFor="cv-file"
+                className="btn btn-secondary cursor-pointer peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] peer-disabled:opacity-55"
+              >
+                Choose file
+              </label>
+              <span className="muted small min-w-0 break-all">{fileName ?? "No file chosen"}</span>
+            </div>
+            <p className="muted small">The file is read on your device. Nothing is sent until you press &ldquo;{L.LIVE_CHECK}&rdquo;.</p>
+            {reading && <p className="muted small">Reading the file…</p>}
+            {message && (
+              <p role="alert" className="callout callout-error">
+                {message}
+              </p>
+            )}
+            <label htmlFor="cv-text" className="font-medium">
+              Your CV text (what was read from the file, or paste it here)
+            </label>
+            <textarea id="cv-text" value={cvText} onChange={(e) => setCvText(e.target.value)} placeholder="Your CV text appears here…" rows={8} className="cv-text w-full" />
+            {lines.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <p className="font-medium">
+                  What will be sent ({lines.length} lines, {sentChars.toLocaleString("en-US")} characters)
+                </p>
+                <pre tabIndex={0} className="code-box max-h-48 overflow-auto">
+                  {lines.map((l, i) => `${i + 1}: ${l}`).join("\n")}
+                </pre>
+              </div>
+            )}
+            <div>
+              <button onClick={() => setStep(1)} disabled={cvProblem !== null} className="btn btn-primary">
+                {L.LIVE_NEXT_AD}
+              </button>
+              {cvProblem && lines.length > 0 && <span className="small error-text ml-3">{cvProblem}</span>}
+            </div>
+          </section>
+        )}
+
+        {step === 1 && (
+          <section id="ad" className="card flex flex-col gap-3">
+            <h2 className="section-title">The job ad</h2>
+            <label htmlFor="ad-text" className="font-medium">
+              {L.LIVE_AD_LABEL}
+            </label>
+            <textarea id="ad-text" value={adText} onChange={(e) => setAdText(e.target.value)} placeholder="Paste the job ad here…" rows={12} className="w-full" />
+            {notice}
+            <label className="tick-row flex items-center gap-3">
+              <input type="checkbox" checked={acknowledged} onChange={onTick} />
+              {L.LIVE_TICK}
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button className="btn btn-secondary" onClick={() => setStep(0)}>
+                {V2_BACK}
+              </button>
+              <button onClick={check} disabled={checking || adProblem !== null} className="btn btn-primary">
+                {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
+              </button>
+              {adProblem && adText.length > 0 && <span className="small error-text">{adProblem}</span>}
+              {tickNeeded && !acknowledged && (
+                <span role="alert" className="small error-text">
+                  {L.LIVE_TICK_NEEDED}
+                </span>
+              )}
+            </div>
+            <AccessBox source="check" />
+            {error && (
+              <p role="alert" className="callout callout-error">
+                {error}
+              </p>
+            )}
+          </section>
+        )}
+
+        {step === 2 && report && (
+          <>
+            <Report report={report} />
+            <div>
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  setReport(null);
+                  setAdText("");
+                  setStep(1);
+                }}
+              >
+                {L.LIVE_AGAIN}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

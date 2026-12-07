@@ -803,6 +803,41 @@
    "drawn": [],
    "title": "Career Co-pilot, version 2: your CV",
    "description": "The CV step of version 2."
+  },
+  "60-v2live-start": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Check my fit”. Your CV text (what was read from the file, or paste it here) Next: the job ad Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2",
+   "description": "Version 2 of Career Co-pilot."
+  },
+  "61-v2live-ad": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Paste the job ad here…"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2",
+   "description": "Version 2 of Career Co-pilot."
+  },
+  "62-v2live-report": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Where you stand Junior Analyst, Exampleworks GmbH Long shot Of 4 must-have requirements: 2 met, 1 partly, 1 missing; 0 could not be judged. A must-have language or logistics requirement is missing. 1 requirement the AI listed could not be found in the ad and was left out. Requirement by requirement Met Must-have Excel and SQL Excel and SQL are used for the weekly reports. Your CV lines L3: Built weekly sales reports in Excel and SQL Missing Must-have Fluent German (C1) Your CV gives a lower level than the ad asks. Partly Must-have Experience leading a team of ten An analyst job, but no team is led. Your CV lines L2: 2021-2024 Data analyst, Sample Foods GmbH Met Must-have 20 hours a week Your CV states this and it fits. Your CV lines L5: Based in Berlin, available 10 to 40 hours a week What a CV can't show Your CV can't show these. Show them in your letter or interview. A team player Lines that may hint at it L3: Built weekly sales reports in Excel and SQL Check another ad Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2",
+   "description": "Version 2 of Career Co-pilot."
   }
  },
  "phone": {
@@ -1609,6 +1644,41 @@
    "drawn": [],
    "title": "Career Co-pilot, version 2: your CV",
    "description": "The CV step of version 2."
+  },
+  "60-v2live-start": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Check my fit”. Your CV text (what was read from the file, or paste it here) Next: the job ad Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Your CV text appears here…"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2",
+   "description": "Version 2 of Career Co-pilot."
+  },
+  "61-v2live-ad": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps",
+    "placeholder: Paste the job ad here…"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2",
+   "description": "Version 2 of Career Co-pilot."
+  },
+  "62-v2live-report": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Where you stand Junior Analyst, Exampleworks GmbH Long shot Of 4 must-have requirements: 2 met, 1 partly, 1 missing; 0 could not be judged. A must-have language or logistics requirement is missing. 1 requirement the AI listed could not be found in the ad and was left out. Requirement by requirement Met Must-have Excel and SQL Excel and SQL are used for the weekly reports. Your CV lines L3: Built weekly sales reports in Excel and SQL Missing Must-have Fluent German (C1) Your CV gives a lower level than the ad asks. Partly Must-have Experience leading a team of ten An analyst job, but no team is led. Your CV lines L2: 2021-2024 Data analyst, Sample Foods GmbH Met Must-have 20 hours a week Your CV states this and it fits. Your CV lines L5: Based in Berlin, available 10 to 40 hours a week What a CV can't show Your CV can't show these. Show them in your letter or interview. A team player Lines that may hint at it L3: Built weekly sales reports in Excel and SQL Check another ad Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "aria-label: Steps"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Career Co-pilot, version 2",
+   "description": "Version 2 of Career Co-pilot."
   }
  }
 }

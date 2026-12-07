@@ -9,6 +9,7 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.ts",
+  testIgnore: "**/v2live.e2e.ts", // CR-54: the live v2 check needs the switch on: playwright.v2live.config.ts runs it
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   forbidOnly: Boolean(process.env.CI),

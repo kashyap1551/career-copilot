@@ -101,7 +101,11 @@ import { MemoryStore } from "@/lib/saved/store";
 //       I8: the bullets route has no cache either.
 //       I3 (CR-12 B2): the notice link at the bullets button: app/BulletsView.tsx "/privacy" once.
 //
-// COUNTS: this file has 14 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11).
+//  CR-54 (v2 behind a switch, hand-worked BEFORE the files existed): I1 a seventh route, app/api/v2/check/route.ts (answers 404 unless V2_ENABLED is "true"). I2 one more `postJson(` line, in app/v2/V2Live.tsx
+//       (no effect there). I3 one more `href="/privacy"`, in app/v2/V2Live.tsx. I4 a tenth console line, in app/api/v2/check/route.ts (one line a check, no text of the CV or the ad). I6 a ninth dependency, the
+//       official @openrouter/ai-sdk-provider (installed by the owner), imported by EXACTLY ONE file of app/ and lib/, lib/v2/live/openrouterModel.ts (I12); no hand-written network call, no address.
+//
+// COUNTS: this file has 15 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11, I12).
 
 const root = process.cwd();
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
@@ -142,9 +146,9 @@ const perFile = (lines: Line[]): Record<string, number> => {
 const where = (lines: Line[]) => lines.map((l) => `${l.file}:${l.no}: ${l.text}`);
 
 describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () => {
-  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/pack, /api/read and /api/v2/cv", () => {
+  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/pack, /api/read, /api/v2/check and /api/v2/cv", () => {
     const routes = walk("app/api").filter((f) => f.endsWith("/route.ts") || f.endsWith("/route.tsx"));
-    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/cv/route.ts"]); // CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
+    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts"]); // CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
   });
 
   it("I1b: nothing under lib/saved can send a request", () => {
@@ -155,8 +159,8 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
 
   it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts and pack.ts, and no caller has an effect", () => {
     const lines = matching(codeLines(walk("app").filter(isSource)), /postJson\(/);
-    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1 }); // CR-45: /v2, the CV step of version 2
-    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx"]) {
+    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1, "app/v2/V2Live.tsx": 1 }); // CR-45: /v2, the CV step of version 2; CR-54: the same page with the switch V2_ENABLED on (one request, POST /api/v2/check)
+    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx"]) {
       expect(where(matching(codeLines([f]), /useEffect/)), `${f} must not contain useEffect`).toEqual([]);
     }
   });
@@ -202,6 +206,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/demo/applications/page.tsx": ["/demo"],
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
       "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox
+      "app/v2/V2Live.tsx": ["/privacy"], // CR-54: the notice link at "Check my fit" (the switch on)
     });
 
     const pdf = read("lib/cv/fileToText.ts");
@@ -209,7 +214,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(pdf.split("useWasm: false").length - 1).toBe(1);
   });
 
-  it("I4: console is used in exactly 9 places, each with a fixed text", () => {
+  it("I4: console is used in exactly 10 places, each with a fixed text", () => {
     const found = matching(codeLines(allSource()), /\bconsole\./)
       .map((l) => ({ file: l.file, text: l.text }))
       .sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
@@ -219,13 +224,14 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       { file: "app/api/cv/route.ts", text: 'console.error("cv: unexpected error in route");' },
       { file: "app/api/pack/route.ts", text: 'console.error("pack: unexpected error in route");' },
       { file: "app/api/read/route.ts", text: 'console.error("read: unexpected error in route");' },
+      { file: "app/api/v2/check/route.ts", text: "log: (line) => console.log(line)," }, // CR-54: ONE line a check (calls, tokens, an estimate in dollars, or the status of a failed call), built in lib/v2/live/handler.ts: never a word of the CV or the ad
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}${why}`);" }, // CR-33: for the pack, the service's error type and code
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: missing setting`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: the model's answer did not match the schema`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: unexpected error`);" },
     ].sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
     expect(found).toEqual(expected);
-    expect(found.length).toBe(9);
+    expect(found.length).toBe(10);
   });
 
   it("I5: browser storage is touched in exactly the known places, and there are no cookies", () => {
@@ -243,9 +249,20 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     }
   });
 
-  it("I6: the 8 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {
+  it("I12 (CR-54): the OpenRouter package is imported by exactly one file of app/ and lib/, which makes no network call of its own", () => {
+    const code = codeLines(allSource());
+    const imports = matching(code, /@openrouter\//);
+    expect(perFile(imports), where(imports).join("\n")).toEqual({ "lib/v2/live/openrouterModel.ts": 1 });
+    expect(imports[0].text).toBe('import { createOpenRouter, type OpenRouterProviderSettings } from "@openrouter/ai-sdk-provider";');
+    expect(perFile(matching(code, /createOpenRouter\(/)), "one provider is made").toEqual({ "lib/v2/live/openrouterModel.ts": 1 });
+    const file = read("lib/v2/live/openrouterModel.ts");
+    for (const re of [/\bfetch\b/, /XMLHttpRequest/, /WebSocket/, /https?:\/\//]) expect(re.test(file.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n")), `${re} in openrouterModel.ts`).toBe(false);
+    expect(file).toContain("PROVIDER_OPTIONS"); // every request carries the three provider options
+  });
+
+  it("I6: the 9 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {
     const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "@openrouter/ai-sdk-provider", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
     const banned = /analytics|insights|posthog|plausible|gtag|mixpanel|amplitude|sentry|datadog|umami|hotjar|fullstory|segment/i;
     const names = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)];
     expect(names.filter((n) => banned.test(n))).toEqual([]);
