@@ -10,6 +10,7 @@ export default defineConfig({
   ...base,
   testMatch: "v2live.e2e.ts",
   testIgnore: [],
+  projects: base.projects?.map((project) => ({ ...project, testIgnore: [] })), // the dark projects of the main run ignore look.e2e.ts and this file: here they run this file
   reporter: [["list"], ["html", { outputFolder: "playwright-report/v2live", open: "never" }]],
   outputDir: "test-results/v2live",
   use: { ...base.use, baseURL: `http://127.0.0.1:${PORT}` },
