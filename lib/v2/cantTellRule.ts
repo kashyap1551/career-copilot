@@ -1,5 +1,6 @@
 import { checkMatch, type CheckedResult } from "./check";
 import { LANGUAGE_BELOW_REASON, languageBelow, type CvLanguage } from "./languageRule";
+import { decideLogistics, type AdLogistics, type CvLogistics } from "./logisticsRule";
 import type { LogicalLine } from "./logicalLines";
 import type { MatchAnswer } from "./schemas";
 import type { ReqType } from "./verdict";
@@ -19,7 +20,7 @@ import type { ReqType } from "./verdict";
 export const NOT_FOUND_ON_CV = "Not found on your CV."; // DRAFT wording (docs/v2/DRAFT-SENTENCES.md): never shown to a person before the owner approves it
 export const RULE_TYPES: readonly ReqType[] = ["tool", "experience", "education", "language"];
 
-export type Rule = "not-found" | "cited-kept" | "language-level" | null;
+export type Rule = "not-found" | "cited-kept" | "language-level" | "logistics" | null;
 export type RuledResult = CheckedResult & { rule: Rule; reason: string | null };
 
 const ID_AT_START = /^\s*(R\d+)(?=$|[\s:.,;)\]\-[])/;
@@ -31,9 +32,14 @@ export function readRequirementId(field: string): string {
 // CR-50 part B: `languages` (absent in every run before CR-50: that step is OFF unless it is given) is the CV reading's languages list; with it, a requirement of type language that names a
 // level (its `quote` is needed) becomes "missing" when a language it names is missing from the CV or below the level asked (lib/v2/languageRule.ts). It comes last and wins over the model's status
 // and over the can't-tell rule.
-export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[] }; // the first two on by default
+// CR-52 part B: `logistics` (absent in every run before CR-52: that step is OFF unless it is given) is the facts of the CV reading (place, availability, permits). With it, every requirement of type
+// logistics gets its status from lib/v2/logisticsRule.ts, from the facts the ad reading gave for it (`logistics` on the requirement; none given: can't tell). The model gives no status for these
+// rows, and one it gives anyway is not used. A met or partly cites the CV lines that state the fact; a missing or can't-tell row has none.
+export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[]; logistics?: CvLogistics }; // the first two on by default
 
-export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: string; type: ReqType; quote?: string }[], lines: LogicalLine[], options: RuleOptions = {}): RuledResult[] {
+const NO_FACTS: AdLogistics = { kinds: [], mode: null, places: [], hoursMin: null, hoursMax: null, durationWeeks: null, start: null, contract: null, permitCountry: null, otherKind: null };
+
+export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: string; type: ReqType; quote?: string; logistics?: AdLogistics | null }[], lines: LogicalLine[], options: RuleOptions = {}): RuledResult[] {
   const useRule = options.cantTell ?? true;
   const readIds = options.readIds ?? true;
   const seen = readIds ? { results: answer.results.map((r) => ({ ...r, requirement: readRequirementId(r.requirement) })) } : answer;
@@ -49,10 +55,21 @@ export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: stri
     return { ...r, rule: null, reason: null };
   });
   const languages = options.languages;
-  if (languages === undefined) return ruled;
-  return ruled.map((r, i): RuledResult => {
+  const withLanguages =
+    languages === undefined
+      ? ruled
+      : ruled.map((r, i): RuledResult => {
+          const req = requirements[i];
+          if (req.type !== "language" || req.quote === undefined || r.status === "missing" || !languageBelow(req.quote, languages)) return r;
+          return { ...r, status: "missing", lines: [], refused: null, rule: "language-level", reason: LANGUAGE_BELOW_REASON };
+        });
+  const facts = options.logistics;
+  if (facts === undefined) return withLanguages;
+  return withLanguages.map((r, i): RuledResult => {
     const req = requirements[i];
-    if (req.type !== "language" || req.quote === undefined || r.status === "missing" || !languageBelow(req.quote, languages)) return r;
-    return { ...r, status: "missing", lines: [], refused: null, rule: "language-level", reason: LANGUAGE_BELOW_REASON };
+    if (req.type !== "logistics") return r;
+    const decided = decideLogistics(req.logistics ?? NO_FACTS, facts);
+    const shown = decided.status === "met" || decided.status === "partly";
+    return { ...r, status: decided.status, lines: shown ? decided.lines : [], refused: null, rule: "logistics", reason: decided.reason };
   });
 }

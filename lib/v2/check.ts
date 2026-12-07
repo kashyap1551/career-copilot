@@ -9,7 +9,8 @@ import type { Status } from "./verdict";
 export type CheckedRequirement = AdRead["requirements"][number] & { id: string; inAd: boolean };
 
 // An ad requirement whose quote is not in the ad is marked inAd false (invented); the rest keep their number R1, R2, ... in the AI's order.
-export function checkAdRead(read: AdRead, adText: string): CheckedRequirement[] {
+// CR-52: generic, so that a reading with more fields on each requirement (lib/v2/schemasE.ts) keeps them; for the earlier reading it returns what it always did.
+export function checkAdRead<R extends AdRead["requirements"][number]>(read: { requirements: R[] }, adText: string): (R & { id: string; inAd: boolean })[] {
   return read.requirements.map((r, i) => ({ ...r, id: `R${i + 1}`, inAd: quoteInText(r.quote, adText) }));
 }
 
