@@ -1,5 +1,5 @@
 import { parseAdKey } from "../../lib/v2/keys";
-import { AD_ID_RE, PAIR_ID_RE, SET2_ADS_DIR, SET2_KEYS_DIR } from "../../lib/v2/set2";
+import { AD_ID_RE, PAIR_ID_RE, parseManifest, SET2_ADS_DIR, SET2_KEYS_DIR, SET2_MANIFEST } from "../../lib/v2/set2";
 
 // CR-52 part E.2: the two helper commands of SET-2 (docs/v2/SET-2-PLAN.md). Everything touched from outside is PASSED IN (as in scripts/v2/day0cMain.ts); the wiring is scripts/v2/set2AddAd.ts and
 // scripts/v2/set2Key.ts, and no test imports those. No AI call, no network. Neither command prints a word of an ad.
@@ -98,7 +98,11 @@ export function keyTemplate(d: ToolDeps): number {
     d.err(`Write the ad key first: ${adPath} is missing or not filled in, and a pair key has one row for each of its requirements. Nothing was written.\n`);
     return 1;
   }
-  const text = [
+  return writeNew(d, `${keysDir}/pairs/${pair}.key.txt`, pairText(pair, cv, ad, rows));
+}
+
+const pairText = (pair: string, cv: string, ad: string, rows: { id: string; group: string; type: string }[]) =>
+  [
     `# Pair key ${pair}: the reviewer fills it in BEFORE any model answer is seen. Lines that start with # are ignored.`,
     "# Replace every TODO by met, partly, missing or cant_tell; a met or partly is followed by the CV line numbers that show it, like: r1 met L10,L12.",
     ...rows.flatMap((r) => [`# ${r.id}: ${r.group}, ${r.type}`]),
@@ -108,7 +112,44 @@ export function keyTemplate(d: ToolDeps): number {
     ...rows.map((r) => `${r.id} TODO`),
     "",
   ].join("\n");
-  return writeNew(d, `${keysDir}/pairs/${pair}.key.txt`, text);
+
+// CR-53 part D.3: `--all-pairs`: the empty pair key of every pair of the set file whose ad key is filled in (a pair key has one row for each requirement). A key that is there is never overwritten;
+// the ads whose key is not filled in yet are named with the number of pairs that wait, so that the same command is typed again after the reviewer has filled them in.
+export function allPairKeys(d: ToolDeps): number {
+  const keysDir = (valueOf(d.args, "--dir") ?? SET2_KEYS_DIR).replace(/\/+$/, "");
+  let manifest: ReturnType<typeof parseManifest>;
+  try {
+    const text = d.read(`${keysDir}/set.json`) ?? d.read(SET2_MANIFEST);
+    if (text === null) throw new Error("missing");
+    manifest = parseManifest(text);
+  } catch {
+    d.err(`The set file ${SET2_MANIFEST} is missing or not valid. Nothing was written.\n`);
+    return 1;
+  }
+  let written = 0;
+  let there = 0;
+  const waiting = new Map<string, number>();
+  for (const p of manifest.pairs) {
+    const path = `${keysDir}/pairs/${p.id}.key.txt`;
+    if (d.read(path) !== null) {
+      there++;
+      continue;
+    }
+    let rows: { id: string; group: string; type: string }[];
+    try {
+      const adText = d.read(`${keysDir}/ads/${p.ad}.key.txt`);
+      if (adText === null) throw new Error("missing");
+      rows = parseAdKey(adText).requirements;
+    } catch {
+      waiting.set(p.ad, (waiting.get(p.ad) ?? 0) + 1);
+      continue;
+    }
+    if (writeNew(d, path, pairText(p.id, p.cv, p.ad, rows)) !== 0) return 1;
+    written++;
+  }
+  d.out(`${written} pair keys written, ${there} were already there.\n`);
+  for (const [ad, n] of waiting) d.out(`${ad}: the ad key is not filled in yet (${n} pairs wait).\n`);
+  return 0;
 }
 
 function writeNew(d: ToolDeps, path: string, text: string): number {

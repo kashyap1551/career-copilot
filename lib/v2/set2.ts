@@ -84,3 +84,15 @@ export function setProblems(m: Set2Manifest, kindOf: Record<string, string>, has
   for (const c of m.cvs) if (!m.pairs.some((p) => p.cv === c.id)) out.push(`CV ${c.id} is in no pair`);
   return out;
 }
+
+// CR-53 part A.3 (the reviewer's answer to question 4): the pairs of SET-2. Each ad is paired with the owner's CV and with one invented CV, alternating between the two invented CVs, so 12 ads give 24
+// pairs (14 give 28). Pair ids run S01, S02, ... in that order. Pure.
+export function alternatingPairs(adIds: string[], owner: string, invented: [string, string]): Set2Manifest["pairs"] {
+  const pairs: Set2Manifest["pairs"] = [];
+  const id = () => `S${String(pairs.length + 1).padStart(2, "0")}`;
+  adIds.forEach((ad, i) => {
+    pairs.push({ id: id(), cv: owner, ad });
+    pairs.push({ id: id(), cv: invented[i % 2], ad });
+  });
+  return pairs;
+}
