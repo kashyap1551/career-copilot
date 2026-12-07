@@ -1,6 +1,6 @@
 // CR-52 part B: the logistics rule, written by the reviewer before any new run (docs/rounds/CR-52.md part B). For every requirement the ad reading marks as logistics, plain code decides the
 // status from facts the two readings give; the model gives no status for these rows. Pure: no AI, no network, no table of cities (the country of a city comes from the reading, as an ISO code,
-// because the product is global). It runs AFTER the readings, in the one place the matching answer is checked (lib/v2/cantTellRule.ts, option `logistics`).
+// because the product is global). The one list is CITY_ALIASES (CR-58): eight cities that have another official name. It runs AFTER the readings, in the one place the matching answer is checked (lib/v2/cantTellRule.ts, option `logistics`).
 //
 //  Kinds: place, hours, duration, start date, contract, work permit, other (travel, driving licence and the like).
 //  1. Place.  Remote with no region: met. Remote within a region or country: met if the CV's country is in it, missing if the CV clearly gives a place outside it, can't tell if the CV gives no
@@ -83,6 +83,23 @@ const fold = (s: string | null): string | null => {
   return t === "" ? null : t;
 };
 const same = (a: string | null, b: string | null): boolean => fold(a) !== null && fold(a) === fold(b);
+// CR-58: a city that has another official name is compared under one of the two, so either name finds either. This short list and nothing else, for cities only (never regions): no table of
+// cities, no guessing of a country. Written after the SET-2 keys and before any SET-2 answer was seen (docs/rounds/CR-58.md part B). Both sides are written folded: lower case, no accents.
+const CITY_ALIASES = new Map<string, string>([
+  ["bangalore", "bengaluru"],
+  ["bombay", "mumbai"],
+  ["madras", "chennai"],
+  ["calcutta", "kolkata"],
+  ["gurgaon", "gurugram"],
+  ["kiev", "kyiv"],
+  ["peking", "beijing"],
+  ["saigon", "ho chi minh city"],
+]);
+const cityKey = (s: string | null): string | null => {
+  const t = fold(s);
+  return t === null ? null : (CITY_ALIASES.get(t) ?? t);
+};
+const sameCity = (a: string | null, b: string | null): boolean => cityKey(a) !== null && cityKey(a) === cityKey(b);
 const iso = (c: string | null): string | null => (c === null || c.trim() === "" ? null : c.trim().toUpperCase());
 
 // ---- place -----------------------------------------------------------------------------------------------------------------------------------------
@@ -91,7 +108,7 @@ function onSite(p: AdPlace, cv: CvPlace, cvCountry: string): Part {
   const country = iso(p.country);
   if (country !== null && country !== cvCountry) return { status: "missing", lines: cv.lines };
   const area = (fold(p.city) === null || p.nearby) && same(p.region, cv.region);
-  if (same(p.city, cv.city) || area) return { status: "met", lines: cv.lines };
+  if (sameCity(p.city, cv.city) || area) return { status: "met", lines: cv.lines };
   if (fold(p.city) === null && fold(p.region) === null && country === cvCountry) return { status: "met", lines: cv.lines }; // a country alone is the area
   if (country === null) return NOTHING; // no country on the ad's side and not the same city: nothing to compare
   return { status: "partly", lines: cv.lines };
