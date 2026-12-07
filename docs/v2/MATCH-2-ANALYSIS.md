@@ -64,6 +64,26 @@ Of the 41, 10 are a plain "can't tell" with no cited line kept (key → model: m
 | P12 | 0 | 2 | 0 | 0 | 1 | 3 |
 | all | 7 | 9 | 2 | 13 | 10 | 41 |
 
+### The 13 rows marked key?
+
+The model says met or partly where the key says missing or can't tell (the key names no line, so every line the model cites is one the key did not name). The reviewer reads them in the local files and decides which, if any, are the key's mistake; no key is changed here.
+
+| Pair | Requirement | Group | Type | Key | Model | Lines the model cited |
+|---|---|---|---|---|---|---|
+| P01 | r13 | task | experience | missing | partly | L34, L12 |
+| P02 | r19 | task | experience | missing | partly | L14, L15 |
+| P03 | r6 | must | quality | can't tell | partly | L9, L5 |
+| P03 | r9 | nice | tool | missing | partly | L36, L15 |
+| P04 | r6 | must | quality | can't tell | partly | L5, L11 |
+| P04 | r12 | nice | tool | missing | partly | L37 |
+| P05 | r3 | must | quality | can't tell | partly | L9 |
+| P05 | r10 | task | experience | missing | partly | L34 |
+| P06 | r3 | must | quality | can't tell | partly | L5 |
+| P06 | r5 | task | experience | missing | partly | L21 |
+| P07 | r1 | must | education | missing | partly | L31 |
+| P08 | r5 | must | quality | can't tell | partly | L9, L5 |
+| P08 | r6 | must | quality | can't tell | partly | L23, L34 |
+
 ## Model D: gpt-oss-120b
 
 - Key requirements: 177. Lined up with a requirement of the model's reading and compared: 153. Not lined up: 24.
@@ -121,6 +141,17 @@ Of the 61, 8 are a plain "can't tell" with no cited line kept (key → model: pa
 | P11 | 0 | 0 | 0 | 0 | 1 | 1 |
 | P12 | 1 | 3 | 1 | 0 | 0 | 5 |
 | all | 3 | 34 | 3 | 4 | 17 | 61 |
+
+### The 4 rows marked key?
+
+The model says met or partly where the key says missing or can't tell (the key names no line, so every line the model cites is one the key did not name). The reviewer reads them in the local files and decides which, if any, are the key's mistake; no key is changed here.
+
+| Pair | Requirement | Group | Type | Key | Model | Lines the model cited |
+|---|---|---|---|---|---|---|
+| P02 | r7 | must | quality | can't tell | partly | L5 |
+| P02 | r10 | must | quality | can't tell | partly | L34 |
+| P02 | r11 | must | quality | can't tell | met | L5 |
+| P02 | r12 | must | quality | can't tell | met | L5, L12 |
 
 ## 2. Model B's 4 wrong verdicts: P02, P07, P10, P11
 

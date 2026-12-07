@@ -123,6 +123,11 @@ for (const m of [B, D]) {
   const bare = dis.filter((r) => r.ai === "cant_tell" && r.rule !== "cited-kept");
   out.push(`Of the ${dis.length}, ${bare.length} are a plain "can't tell" with no cited line kept (key → model: ${keyToModel(bare)}).`, "");
   out.push("### Counts by cause, pair by pair", "", ...causePairTable(m.rows), "");
+  const keyq = dis.filter((r) => causeOf49(r) === "key?").sort((a, b) => num(a.pair) - num(b.pair) || num(a.requirement) - num(b.requirement));
+  out.push(`### The ${keyq.length} rows marked key?`, "", "The model says met or partly where the key says missing or can't tell (the key names no line, so every line the model cites is one the key did not name). The reviewer reads them in the local files and decides which, if any, are the key's mistake; no key is changed here.", "");
+  out.push("| Pair | Requirement | Group | Type | Key | Model | Lines the model cited |", "|---|---|---|---|---|---|---|");
+  for (const r of keyq) out.push(`| ${r.pair} | ${r.requirement} | ${r.group} | ${r.type} | ${ROW[r.key]} | ${ROW[r.ai]} | ${r.modelLines.join(", ") || "-"} |`);
+  out.push("");
 }
 // ---- 2. B's wrong verdicts
 const rowOf = (m: Model, pair: string, id: string) => m.rows.find((r) => r.pair === pair && r.requirement === id);
