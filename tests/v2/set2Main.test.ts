@@ -99,7 +99,7 @@ const go = (w: ReturnType<typeof world>) => {
 
 describe("U1 the plan, with no call", () => {
   it("U1a the hash of the plan is the prompts' hash, and the model is Claude Sonnet 5.5 through OpenRouter with the privacy option", () => {
-    expect(SET2_HASH).toBe("b0bb8caf70");
+    expect(SET2_HASH).toBe("003c32d556");
     expect(instructionsHashF()).toBe(SET2_HASH);
     expect(model().model.id).toBe("anthropic/claude-sonnet-5.5");
     expect(model().model.provider).toBe("openrouter"); // every OpenRouter request carries the option (tests/v2/openrouter.test.ts)

@@ -26,7 +26,7 @@ const RULE_NEW = `- Judge by the type shown in front of each requirement:
   - Tool: met if a line shows the tool itself used in real work (when the requirement says "or comparable", a comparable tool used in real work is met too); partly if a line shows another tool of the same kind (a CRM for a CRM, a BI tool for a BI tool) used in real work; missing if no tool of that kind is shown, or the tool is only a word in a skills list.
   - Education: met if a line shows a degree in the field, or in a field the requirement names as related (pursuing counts only when the requirement says pursuing); partly only when the requirement itself accepts something close; missing if the degree is in an unrelated field.
   - Language: judge by what the CV states; if no line shows the language, it is missing.
-  - Quality (a trait, an attitude, a promise): answer cant_tell, and give the lines that hint at it, if any. Plain code sets the status of a quality, and the lines you give are only shown as hints.
+  - Quality (a trait, an attitude, a promise): the status is cant_tell; for a quality only, give the lines that hint at it, if any (the rule that lines is empty for cant_tell does not apply to a quality). Plain code sets the status of a quality, and the lines you give are only shown as hints.
 - A word in a skills list is never evidence on its own.
 - A skill, tool, degree, language or kind of experience is never cant_tell: a CV would show it. If no line shows it, the status is missing. cant_tell is only for what no CV can show or what is too vague to judge.`;
 

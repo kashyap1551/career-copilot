@@ -22,7 +22,7 @@ describe("CR-53 B: the matching prompt of SET-2", () => {
   });
   it("PF3: the new hash is pinned, is ten hex digits, and is the one SET-2 expects", () => {
     expect(instructionsHashF()).toMatch(/^[0-9a-f]{10}$/);
-    expect(instructionsHashF()).toBe("b0bb8caf70");
+    expect(instructionsHashF()).toBe("003c32d556");
     expect(SET2_HASH).toBe(instructionsHashF());
     expect([instructionsHash(), instructionsHashB(), instructionsHashE()]).not.toContain(instructionsHashF());
   });
@@ -54,6 +54,7 @@ describe("CR-53 B: the matching prompt of SET-2", () => {
   it("PF8: a quality is answered cant_tell (code sets it anyway) with the lines that hint at it; logistics stay decided by code; the can't-tell line of the earlier text is gone", () => {
     const t = MATCH_INSTRUCTIONS_F;
     expect(t).toMatch(/Quality[^\n]*cant_tell[^\n]*lines that hint at it/);
+    expect(t).toMatch(/for a quality only, give the lines[^\n]*the rule that lines is empty for cant_tell does not apply to a quality/); // the status list says lines is empty for cant_tell: a quality is the one exception
     expect(t).toMatch(/decided by plain code/);
     expect(t).toMatch(/A skill, tool, degree, language or kind of experience is never cant_tell/);
   });
