@@ -7,9 +7,10 @@ import { checkAdRead, checkMatch, type CheckedRequirement, type CheckedResult } 
 import { V2_MODELS, type V2Model } from "../../lib/v2/models";
 import { AD_INSTRUCTIONS, adPrompt, CV_INSTRUCTIONS, cvPrompt, instructionsHash, MATCH_INSTRUCTIONS, matchPrompt } from "../../lib/v2/prompts";
 import { AD_INSTRUCTIONS_B, instructionsHashB, MATCH_INSTRUCTIONS_B } from "../../lib/v2/promptsB";
-import { adReadSchema, cvReadSchema, matchSchema, type AdRead, type MatchAnswer } from "../../lib/v2/schemas";
+import { adReadSchema, cvReadSchema, matchSchema, type AdRead, type CvRead, type MatchAnswer } from "../../lib/v2/schemas";
 import { bars, mapKeyToRead, scoreAd, scorePair, type AdScore, type PairScore } from "../../lib/v2/score";
 import { checkMatchWithRule, type RuleOptions } from "../../lib/v2/cantTellRule";
+import type { Label } from "../../lib/v2/day0c";
 import { prepare, type Prepared } from "./day0Prepare";
 import { buildResults, tidy, type CallCost, type ModelResult, type WorstError } from "./day0Report";
 
@@ -345,7 +346,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
 // CR-49 part D: every saved answer of a run, in the order cv, ad, match (the order loadRun reads them), for the pacer's first limit (lastLimitSeen)
 export const savedOf = (run: ModelRun): Saved[] => [...Object.values(run.cvs), ...Object.values(run.ads), ...Object.values(run.matches)].filter((s): s is Saved => s !== null);
 
-export function loadRun(label: "A" | "B", p: Prepared, dir: string, read: (path: string) => string | null): ModelRun {
+export function loadRun(label: Label, p: Prepared, dir: string, read: (path: string) => string | null): ModelRun {
   const run = emptyRun();
   const get = (kind: "cv" | "ad" | "match", id: string): Saved | null => {
     const text = read(`${dir}/${label}/${kind}-${id}.json`);
@@ -362,7 +363,9 @@ export function loadRun(label: "A" | "B", p: Prepared, dir: string, read: (path:
 
 // CR-47: `rule` (absent in every run so far) puts the two code steps of lib/v2/cantTellRule.ts after the model's matching, so that the scoring sees what a person would see. Without it
 // the scoring is exactly the one of Day 0 and Day 0B.
-export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: number, rule?: RuleOptions): ModelResult {
+// CR-50: `languageRule` (absent in every run before CR-50) adds the language-level rule (lib/v2/languageRule.ts) after the other two steps, comparing with the languages of the model's own CV reading.
+export type ScoreRule = RuleOptions & { languageRule?: boolean };
+export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, rule?: ScoreRule): ModelResult {
   const adScores: AdScore[] = [];
   const pairScores: PairScore[] = [];
   const cost: { adId: string; tokens: number; seconds: number }[] = [];
@@ -382,7 +385,9 @@ export function score(label: "A" | "B", p: Prepared, run: ModelRun, tokens: numb
     const ids = checked.filter((c) => c.inAd).map((c) => c.id);
     const answer = run.matches[pair.id]?.data as MatchAnswer | undefined;
     const typeOf = new Map(checked.map((c) => [c.id, c.type]));
-    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)! })), cv.lines.lines, rule) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
+    const quoteOf = new Map(checked.map((c) => [c.id, c.quote]));
+    const cvLanguages = rule?.languageRule ? (run.cvs[cv.id]?.data as CvRead | undefined)?.languages : undefined;
+    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)!, quote: quoteOf.get(id) })), cv.lines.lines, { cantTell: rule.cantTell, readIds: rule.readIds, ...(cvLanguages ? { languages: cvLanguages } : {}) }) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
     pairScores.push(scorePair(key, ad.key, checked, results));
     const a = run.ads[ad.id];
     const m = run.matches[pair.id];

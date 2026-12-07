@@ -37,3 +37,36 @@ Model B is `openai/gpt-oss-120b`, model A is `qwen/qwen3.8-27b` (most of its cal
 | Every bar met | no | no | no | no |
 
 **What this says:** the amendment moves exactly one number, by one case (model B's "has evidence or none agrees", 92 to 91 of 135): on P06 r9 the key now says "partly", with evidence. No key level of any of the 12 pairs changed (the key verdicts are the same before and after), no bar changed from met to not met or the reverse. So the disagreements between the models and the keys are the models', not the keys': the keys already followed the rule except in one row.
+
+---
+
+# CR-50 (2026-12-07): the reviewer's decisions on the 14 "key?" rows
+
+**Made after Qwen's answers were seen** (the 14 rows are the ones docs/v2/MATCH-ERRORS.md marks "key?": the model found evidence on a line the key did not name). They apply to every model alike. gpt-oss-120b, Claude Haiku 5.5 and Claude Sonnet 5.5 have not run on them. The key files are local (git ignores them); this is the committed record, by pair and requirement id only, with no word of any CV or ad.
+
+**The rule used (the reviewer's):**
+- **partly** means the CV shows the same kind of work at a smaller scale or in another domain.
+- **missing** means the CV shows no work of that kind.
+- A word in a skills list alone is not evidence of work.
+- Qualities stay "can't tell".
+- Languages are judged by level (lib/v2/languageRule.ts, CR-50 part B).
+
+| Row | Key before | Key now | Decision |
+|---|---|---|---|
+| P01 r4 | missing | **partly L8,L15** | user-facing tools that make a complex task simple, in another domain |
+| P01 r15 | missing | **partly L23** | writing that explains product trade-offs, to another audience |
+| P03 r14 | missing | **partly L18** | a tool that turns review counts and price history into insight |
+| P01 r5, P01 r14 | missing | missing | no work with designers, engineers or operations teams |
+| P01 r13 | missing | missing | a skills-list word only |
+| P04 r10, P06 r4, P08 r7, P09 r1 | missing | missing | the language is below the level asked |
+| P05 r3, P05 r4 | can't tell | can't tell | qualities |
+| P06 r5 | missing | missing | building a support bot is not running a support inbox |
+| P07 r1 | missing | missing | a different field of study |
+
+The CV lines of the three new "partly" rows (L8 and L15, L23, L18) are the lines Qwen cited, read against the rule by Claude Code and checked to fit it; the reviewer decided the rows, not the line numbers, so the line numbers are for the reviewer to confirm.
+
+**Only the three rows in `fixtures/answer-keys/v2/pairs/` changed** (P01.key.txt and P03.key.txt). The keys as they were are kept on the owner's computer in `fixtures/answer-keys/v2-before-cr50/`, so the two versions can be scored again.
+
+**The keys' verdict levels, recomputed with the existing rule (lib/v2/verdict.ts): no pair changes level.** P01 Long shot, P02 Long shot, P03 Stretch, P04 Long shot, P05 Long shot, P06 Long shot, P07 Stretch, P08 Long shot, P09 Long shot, P10 Long shot, P11 Long shot, P12 Strong, before and after.
+
+**What the amended keys and the language rule do to Qwen's saved MATCH-1 answers** is in docs/v2/MATCH-1-RESULTS.md, last section ("Rescored with the CR-50 rule and keys (no new call, post hoc)").

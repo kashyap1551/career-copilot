@@ -1,3 +1,4 @@
+import type { Rule } from "./cantTellRule";
 import { confusion, type MatchRow } from "./matchErrors";
 import { table } from "./matchErrorsReport";
 import { REQ_TYPES } from "./schemas";
@@ -7,7 +8,7 @@ import type { ReqType } from "./verdict";
 // names a pair and a requirement id, its type and group, the two statuses and the line ids. No requirement text and no CV text is ever passed in, so what is written can be committed.
 
 export type Detail = MatchRow & {
-  rule: "not-found" | "cited-kept" | null; // what the CR-47 can't-tell rule did to the model's answer (lib/v2/cantTellRule.ts)
+  rule: Rule; // what the CR-47 can't-tell rule did to the model's answer (lib/v2/cantTellRule.ts)
   keyLines: string[]; // the CV line ids the key names for this requirement
   modelLines: string[]; // the CV line ids the model cited (after the check)
   modelType?: ReqType | null; // the type the model's own reading gave the requirement (the rule looks at that one, not the key's); null when none lined up

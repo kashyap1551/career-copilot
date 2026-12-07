@@ -41,3 +41,4 @@ New or changed sentences of v2 rounds. Each stays DRAFT until approved.
 | CR-45b | /v2 (`lib/v2/wording.ts` V2_PICK_WRONG) | That line does not hold these words. | DRAFT |
 | CR-47 | matching step, the reason of a requirement the CV does not show (`lib/v2/cantTellRule.ts` NOT_FOUND_ON_CV) | Not found on your CV. | DRAFT (shown to no person yet: only the scripts use it) |
 | CR-47 | the AI's instruction of the evidence step (`lib/v2/promptsD.ts` MATCH_INSTRUCTIONS_D, hash in docs/rounds/CR-47-report.md) | An instruction to the AI, not a sentence a person reads. New text, so DRAFT until the owner approves it; used only by `npm run v2:match1` with `V2_MATCH_STEP=candidates` | DRAFT |
+| CR-50 | matching step, the reason when a language is below the level the ad asks (`lib/v2/languageRule.ts` LANGUAGE_BELOW_REASON) | Your CV gives a lower level than the ad asks. | DRAFT (shown to no person yet: only the scripts use it) |

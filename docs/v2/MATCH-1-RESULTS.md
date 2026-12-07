@@ -222,3 +222,41 @@ The key's own type of each requirement; the model's status against the key's, af
 | language | 13 | 13 | 69.2% (9 of 13) | 69.2% (9 of 13) |
 | logistics | 13 | 12 | 50.0% (6 of 12) | 66.7% (8 of 12) |
 | all | 177 | 161 | 73.3% (118 of 161) | 77.6% (125 of 161) |
+
+## Rescored with the CR-50 rule and keys (no new call, post hoc)
+
+Scored again from the saved answers of Qwen's fresh MATCH-1 run: **no new AI call**. The same answers and the same bars as the table above, which is not changed. **Both changes were decided after Qwen's answers were seen** (the reviewer's decisions on the 14 "key?" rows, which changed three key rows, and the language-level rule, lib/v2/languageRule.ts): the numbers are a measure on old answers, not a claim. They apply to every model alike; gpt-oss-120b and the two new models have not run on them. The rule compares the languages of Qwen's own saved CV reading with the level the ad asks.
+
+| Bar | Original table (keys before CR-50, no language rule) | Amended keys only | Language rule only (keys before CR-50) | Amended keys and the language rule |
+|---|---|---|---|---|
+| Matching: status agrees with the key | 73.3% (118 of 161) (not met) | 75.2% (121 of 161) | 75.8% (122 of 161) | 77.6% (125 of 161) |
+| Matching: has evidence or none agrees | 77.6% (125 of 161) (not met) | 79.5% (128 of 161) (not met) | 80.1% (129 of 161) (not met) | 82.0% (132 of 161) (not met) |
+| Verdict: same level as the key | 58.3% (7 of 12) (not met) | 58.3% (7 of 12) (not met) | 83.3% (10 of 12) | 83.3% (10 of 12) |
+| Verdict: beats always answering the most common key level | 58.3% against 75.0% (always Long shot) (not met) | 58.3% against 75.0% (always Long shot) (not met) | 83.3% against 75.0% (always Long shot) | 83.3% against 75.0% (always Long shot) |
+| Verdict: within one level in every pair | 9 of 12 pairs (not met) | 9 of 12 pairs (not met) | 11 of 12 pairs (not met) | 11 of 12 pairs (not met) |
+| Verdict: never one with fewer than 3 judged | 0 pairs | 0 pairs | 0 pairs | 0 pairs |
+| Every bar met | no | no | no | no |
+
+| Pair | Key level (before, after) | Original table (keys before CR-50, no language rule) | Amended keys only | Language rule only (keys before CR-50) | Amended keys and the language rule |
+|---|---|---|---|---|---|
+| P01 | Long shot, Long shot | Long shot | Long shot | Long shot | Long shot |
+| P02 | Long shot, Long shot | Long shot | Long shot | Long shot | Long shot |
+| P03 | Stretch, Stretch | Stretch | Stretch | Stretch | Stretch |
+| P04 | Long shot, Long shot | Long shot | Long shot | Long shot | Long shot |
+| P05 | Long shot, Long shot | Long shot | Long shot | Long shot | Long shot |
+| P06 | Long shot, Long shot | Stretch | Stretch | Long shot | Long shot |
+| P07 | Stretch, Stretch | Good | Good | Good | Good |
+| P08 | Long shot, Long shot | Good | Good | Long shot | Long shot |
+| P09 | Long shot, Long shot | Good | Good | Long shot | Long shot |
+| P10 | Long shot, Long shot | Long shot | Long shot | Long shot | Long shot |
+| P11 | Long shot, Long shot | Good | Good | Good | Good |
+| P12 | Strong, Strong | Strong | Strong | Strong | Strong |
+
+The language rule applied to 4 of the 14 language requirements the model found (a language requirement with no level in the ad, or no level for the language in the CV, keeps the model's status):
+
+| Pair | Model's requirement | Key's requirement | Model's status before | After | The key says |
+|---|---|---|---|---|---|
+| P04 | R17 | r10 | partly | missing | missing |
+| P06 | R3 | r4 | partly | missing | missing |
+| P08 | R6 | r7 | partly | missing | missing |
+| P09 | R1 | r1 | partly | missing | missing |

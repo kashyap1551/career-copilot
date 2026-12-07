@@ -1,3 +1,4 @@
+import type { Label } from "../../lib/v2/day0c";
 import { baseline, levelTable, type Bar, type PairScore, type AdScore } from "../../lib/v2/score";
 import { LEVELS } from "../../lib/v2/verdict";
 
@@ -9,7 +10,7 @@ export type CallCost = { kind: "cv" | "ad" | "match"; id: string; tokens: number
 // CR-46 part A: a run in which any call failed (or was never asked) is not scored. A pair whose CV reading, ad reading or matching did not answer is "not run": never a verdict.
 export type Incomplete = { failed: number; asked: number; notAsked: number; calls: { call: string; why: string; message?: string }[]; notRun: { pair: string; why: string }[] };
 export type ModelResult = {
-  label: "A" | "B";
+  label: Label; // "A" and "B" in Day 0 and Day 0B; "A" to "D" in Day 0C (CR-50)
   bars: Bar[];
   ads: AdScore[];
   pairs: PairScore[];
