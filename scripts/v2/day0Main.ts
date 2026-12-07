@@ -368,7 +368,8 @@ export function loadRun(label: Label, p: Prepared, dir: string, read: (path: str
 // CR-50: `languageRule` (absent in every run before CR-50) adds the language-level rule (lib/v2/languageRule.ts) after the other two steps, comparing with the languages of the model's own CV reading.
 // CR-52: `logisticsRule` (absent in every run before CR-52) puts lib/v2/logisticsRule.ts after the model too: each requirement of type logistics gets its status from the facts of the model's own ad
 // reading (field `logistics`) and CV reading (place, availability, permits) of lib/v2/schemasE.ts; the model gave no result for them.
-export type ScoreRule = RuleOptions & { languageRule?: boolean; logisticsRule?: boolean };
+// CR-53: `qualityRule` (absent in every run before CR-53) sets every requirement of type quality to "can't tell" by code (lib/v2/qualityRule.ts); what the model cited stays as hints, never scored.
+export type ScoreRule = RuleOptions & { languageRule?: boolean; logisticsRule?: boolean; qualityRule?: boolean };
 export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, rule?: ScoreRule): ModelResult {
   const adScores: AdScore[] = [];
   const pairScores: PairScore[] = [];
@@ -393,7 +394,7 @@ export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, 
     const logisticsOf = new Map(checked.map((c) => [c.id, c.logistics ?? null]));
     const cvLanguages = rule?.languageRule ? (run.cvs[cv.id]?.data as CvRead | undefined)?.languages : undefined;
     const cvFacts = rule?.logisticsRule && run.cvs[cv.id]?.data ? cvLogisticsOf(run.cvs[cv.id]!.data as CvReadE) : undefined;
-    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)!, quote: quoteOf.get(id), logistics: logisticsOf.get(id) })), cv.lines.lines, { cantTell: rule.cantTell, readIds: rule.readIds, ...(cvLanguages ? { languages: cvLanguages } : {}), ...(cvFacts ? { logistics: cvFacts } : {}) }) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
+    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)!, quote: quoteOf.get(id), logistics: logisticsOf.get(id) })), cv.lines.lines, { cantTell: rule.cantTell, readIds: rule.readIds, ...(cvLanguages ? { languages: cvLanguages } : {}), ...(cvFacts ? { logistics: cvFacts } : {}), ...(rule.qualityRule ? { qualities: true } : {}) }) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
     pairScores.push(scorePair(key, ad.key, checked, results));
     const a = run.ads[ad.id];
     const m = run.matches[pair.id];

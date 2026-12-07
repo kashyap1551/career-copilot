@@ -2,6 +2,7 @@ import { checkMatch, type CheckedResult } from "./check";
 import { LANGUAGE_BELOW_REASON, languageBelow, type CvLanguage } from "./languageRule";
 import { decideLogistics, type AdLogistics, type CvLogistics } from "./logisticsRule";
 import type { LogicalLine } from "./logicalLines";
+import { QUALITY_REASON, qualityHints } from "./qualityRule";
 import type { MatchAnswer } from "./schemas";
 import type { ReqType } from "./verdict";
 
@@ -20,8 +21,9 @@ import type { ReqType } from "./verdict";
 export const NOT_FOUND_ON_CV = "Not found on your CV."; // DRAFT wording (docs/v2/DRAFT-SENTENCES.md): never shown to a person before the owner approves it
 export const RULE_TYPES: readonly ReqType[] = ["tool", "experience", "education", "language"];
 
-export type Rule = "not-found" | "cited-kept" | "language-level" | "logistics" | null;
-export type RuledResult = CheckedResult & { rule: Rule; reason: string | null };
+export type Rule = "not-found" | "cited-kept" | "language-level" | "logistics" | "quality" | null;
+// hints: only on a quality row decided by code (CR-53): the lines the model cited that exist, shown apart and never scored
+export type RuledResult = CheckedResult & { rule: Rule; reason: string | null; hints?: string[] };
 
 const ID_AT_START = /^\s*(R\d+)(?=$|[\s:.,;)\]\-[])/;
 export function readRequirementId(field: string): string {
@@ -35,7 +37,9 @@ export function readRequirementId(field: string): string {
 // CR-52 part B: `logistics` (absent in every run before CR-52: that step is OFF unless it is given) is the facts of the CV reading (place, availability, permits). With it, every requirement of type
 // logistics gets its status from lib/v2/logisticsRule.ts, from the facts the ad reading gave for it (`logistics` on the requirement; none given: can't tell). The model gives no status for these
 // rows, and one it gives anyway is not used. A met or partly cites the CV lines that state the fact; a missing or can't-tell row has none.
-export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[]; logistics?: CvLogistics }; // the first two on by default
+// CR-53 part C: `qualities` (absent in every run before CR-53: that step is OFF unless it is true) sets every requirement of type quality to "can't tell", whatever the model said (lib/v2/qualityRule.ts),
+// and keeps the lines the model cited, the ones that exist, as `hints`. It comes first among the steps that set a status and no other step touches a quality row.
+export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[]; logistics?: CvLogistics; qualities?: boolean }; // the first two on by default
 
 const NO_FACTS: AdLogistics = { kinds: [], mode: null, places: [], hoursMin: null, hoursMax: null, durationWeeks: null, start: null, contract: null, permitCountry: null, otherKind: null };
 
@@ -47,6 +51,10 @@ export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: stri
   const base = checkMatch(seen, ids, lines);
   const known = new Set(lines.map((l) => l.id));
   const ruled = base.map((r, i): RuledResult => {
+    if (options.qualities === true && requirements[i].type === "quality") {
+      const given = seen.results.find((x) => x.requirement === r.requirement); // the first result for this id, as checkMatch took it
+      return { ...r, status: "cant_tell", lines: [], refused: null, rule: "quality", reason: QUALITY_REASON, hints: qualityHints(given?.lines ?? [], known) };
+    }
     if (!useRule || r.asked !== "cant_tell") return { ...r, rule: null, reason: null };
     const raw = seen.results.find((x) => x.requirement === r.requirement)!; // the first result for this id: the one checkMatch used
     const cited = [...new Set(raw.lines)].filter((l) => known.has(l));

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { decideLogistics, type AdLogistics, type AdPlace, type CvAvailability, type CvLogistics, type CvPlace } from "@/lib/v2/logisticsRule";
+import { decideLogistics, HOURS_PARTLY_REASON, LOGISTICS_REASONS, type AdLogistics, type AdPlace, type CvAvailability, type CvLogistics, type CvPlace } from "@/lib/v2/logisticsRule";
 import { verdict } from "@/lib/v2/verdict";
 
 // CR-52 part B: the logistics rule. For every requirement the ad reading marks as logistics, plain code decides the status from the facts the two readings give; the model gives no status.
@@ -130,8 +130,14 @@ describe("L3 hours", () => {
     expect(status(hours(20, 20), cvWith(avail({ hoursMin: 40, hoursMax: 40 })))).toBe("missing");
     expect(status(hours(30, 40), cvWith(avail({ hoursMin: 5, hoursMax: 10 })))).toBe("missing");
   });
-  it("L3d the hours overlap without one covering the other: can't tell", () => {
-    expect(status(hours(30, 40), cvWith(avail({ hoursMin: 20, hoursMax: 35 })))).toBe("cant_tell");
+  it("L3d the hours overlap without one covering the other: partly (CR-53, the reviewer's answer to CR-52's question 2; it was can't tell in CR-52)", () => {
+    expect(status(hours(30, 40), cvWith(avail({ hoursMin: 20, hoursMax: 35 })))).toBe("partly");
+    expect(status(hours(20, 20), cvWith(avail({ hoursMin: 25, hoursMax: 40 })))).toBe("missing"); // no hour in common stays missing
+  });
+  it("L3h the best stated availability counts: one that covers beats one that overlaps; the lines are the used fact's", () => {
+    const r = decideLogistics(hours(30, 40), cvWith(avail({ hoursMin: 20, hoursMax: 35, lines: ["L7"] }), avail({ hoursMin: 30, hoursMax: 40, lines: ["L8"] })));
+    expect(r.status).toBe("met");
+    expect(r.lines).toEqual(["L8"]);
   });
   it("L3e the CV is silent on hours: can't tell, and other stated facts do not stand in for it", () => {
     expect(status(hours(20, 20), noPlace)).toBe("cant_tell");
@@ -273,6 +279,20 @@ describe("L9 one requirement with several kinds", () => {
     expect(status(two, cvWith(avail({ hoursMin: 20, hoursMax: 20 })))).toBe("cant_tell");
     expect(status(two, cvWith(avail({ hoursMin: 20, hoursMax: 20 }), avail({ start: "2028-01", lines: ["L8"] })))).toBe("missing");
   });
+  it("L9g with no place among the kinds (CR-53, question 1 and 2): missing if any part is missing; partly when every part is met or partly and one is partly; can't tell when one part is silent", () => {
+    const two = ad({ kinds: ["hours", "start"], hoursMin: 30, hoursMax: 40, start: "2027-08" });
+    const overlap = avail({ hoursMin: 20, hoursMax: 35 });
+    expect(status(two, cvWith(overlap, avail({ start: "asap", lines: ["L8"] })))).toBe("partly");
+    expect(status(two, cvWith(overlap))).toBe("cant_tell");
+    expect(status(two, cvWith(overlap, avail({ start: "2028-01", lines: ["L8"] })))).toBe("missing");
+    expect(status(ad({ kinds: ["hours"], hoursMin: 30, hoursMax: 40 }), cvWith(overlap))).toBe("partly");
+  });
+  it("L9h a place that is known still decides: met with partly hours is met, missing with partly hours is missing", () => {
+    const withPlace = (cv: CvLogistics) => status(ad({ kinds: ["place", "hours"], mode: "on_site", places: [place("Berlin", "DE")], hoursMin: 30, hoursMax: 40 }), cv);
+    const overlap = avail({ hoursMin: 20, hoursMax: 35 });
+    expect(withPlace({ ...cvAt("Berlin", "DE"), availability: [overlap] })).toBe("met");
+    expect(withPlace({ ...cvAt("Paris", "FR"), availability: [overlap] })).toBe("missing");
+  });
   it("L9f a requirement with no kind, or an empty reading, can't be told", () => {
     expect(status(ad({}), cvAt("Berlin", "DE"))).toBe("cant_tell");
   });
@@ -287,6 +307,16 @@ describe("L10 the result carries a reason and the parts", () => {
     ]);
     expect(r.status).toBe("partly");
     expect(r.reason).toMatch(/^Your CV /);
+  });
+  it("L10b the reason of a partly says what is partly: the place (same country) or the hours (CR-53: DRAFT)", () => {
+    const place = decideLogistics(adPlace("on_site", [{ city: "Berlin", region: null, country: "DE", nearby: false }]), cvAt("Worms", "DE"));
+    expect(place.status).toBe("partly");
+    expect(place.reason).toBe(LOGISTICS_REASONS.partly);
+    const hoursOnly = decideLogistics(ad({ kinds: ["hours"], hoursMin: 30, hoursMax: 40 }), cvWith(avail({ hoursMin: 20, hoursMax: 35 })));
+    expect(hoursOnly.status).toBe("partly");
+    expect(hoursOnly.reason).toBe(HOURS_PARTLY_REASON);
+    expect(HOURS_PARTLY_REASON).toBe("Your CV states hours that fit only in part.");
+    expect(HOURS_PARTLY_REASON).not.toBe(LOGISTICS_REASONS.partly);
   });
 });
 

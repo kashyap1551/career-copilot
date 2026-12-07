@@ -5,7 +5,7 @@ import { checkAdRead } from "../../lib/v2/check";
 import { CostCap, DAY0C_MODELS, dollars, microDollars, OPENROUTER_FALLBACK_TOKENS_A_MINUTE, type Day0cModel } from "../../lib/v2/day0c";
 import { DailyLimitStop, fitOutput, lastLimitSeen, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { adPrompt, cvPrompt } from "../../lib/v2/prompts";
-import { AD_INSTRUCTIONS_E, CV_INSTRUCTIONS_E, instructionsHashE, MATCH_INSTRUCTIONS_E, matchPromptE } from "../../lib/v2/promptsE";
+import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, instructionsHashF, MATCH_INSTRUCTIONS_F, matchPromptF } from "../../lib/v2/promptsF";
 import { matchSchema } from "../../lib/v2/schemas";
 import { adReadSchemaE, cvReadSchemaE, type AdReadE } from "../../lib/v2/schemasE";
 import { SET2_CAP_USD, SET2_DIR, SET2_GO_ENV, SET2_HASH, SET2_MODEL_NAME, SET2_RESULTS } from "../../lib/v2/set2";
@@ -19,7 +19,7 @@ import { prepareSet2 } from "./set2Prepare";
 //
 //   npm run v2:set2 -- --dry     checks the set and the keys, prints the plan, the cost estimate in dollars, the prompts' hash and the command. No AI call, no settings file read, no network.
 //   the real run                 typed by the OWNER: V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=<the hash above>. One model (B, Claude Sonnet 5.5 through OpenRouter, zero data retention), the prompts of
-//                                lib/v2/promptsE.ts, one call for each CV, each ad and each pair; one run.
+//                                lib/v2/promptsF.ts, one call for each CV, each ad and each pair; one run.
 //   npm run v2:set2 -- --score   scores the SAVED answers again and writes the results file. No call, no network.
 //
 // Money: a hard cap of $3, asked at each call's worst case (twice its input and output at the model's prices, for the repair) before the call. A 402 from OpenRouter stops the run cleanly.
@@ -32,7 +32,7 @@ export const OUT = { cv: 2500, ad: 5000, match: 3500 } as const; // Day 0C's out
 export const LIKELY_OUT = { cv: 1300, ad: 1900, match: 1700 } as const; // what B wrote in Day 0C (1,089; 1,632; 1,807) with a little added for the new fields: only an estimate
 const MIN_GAP_MS = 1500;
 export const STOPPED_CREDITS = "Stopped: OpenRouter credits";
-const RULE = { cantTell: true, readIds: true, languageRule: true, logisticsRule: true } as const;
+const RULE = { cantTell: true, readIds: true, languageRule: true, logisticsRule: true, qualityRule: true } as const; // CR-53: qualities are decided by code too
 const LABEL = "B" as const;
 
 export type Set2Deps = {
@@ -59,11 +59,11 @@ type Calls = { kind: "cv" | "ad" | "match"; inputTokens: number }[];
 // every call of the run, with the input size estimated from the instructions and the prompt. The matching prompts use the KEY's requirements (no reading exists before the run); logistics are not shown to the model.
 export function plannedCalls(p: Prepared): Calls {
   const calls: Calls = [];
-  for (const cv of p.cvs) calls.push({ kind: "cv", inputTokens: estimateInput(CV_INSTRUCTIONS_E.length + cvPrompt(cv.lines.lines).length) });
-  for (const ad of p.ads) calls.push({ kind: "ad", inputTokens: estimateInput(AD_INSTRUCTIONS_E.length + adPrompt(ad.text).length) });
+  for (const cv of p.cvs) calls.push({ kind: "cv", inputTokens: estimateInput(CV_INSTRUCTIONS_F.length + cvPrompt(cv.lines.lines).length) });
+  for (const ad of p.ads) calls.push({ kind: "ad", inputTokens: estimateInput(AD_INSTRUCTIONS_F.length + adPrompt(ad.text).length) });
   for (const { ad, cv } of p.pairs) {
     const reqs = ad.key.requirements.map((r) => ({ id: r.id.replace("r", "R"), group: r.group, type: r.type, quote: r.quote }));
-    calls.push({ kind: "match", inputTokens: estimateInput(MATCH_INSTRUCTIONS_E.length + matchPromptE(reqs, cv.lines.lines).length) });
+    calls.push({ kind: "match", inputTokens: estimateInput(MATCH_INSTRUCTIONS_F.length + matchPromptF(reqs, cv.lines.lines).length) });
   }
   return calls;
 }
@@ -98,11 +98,11 @@ function describePlan(p: Prepared, countries: Record<string, string>, roles: Rec
 export async function set2Main(d: Set2Deps): Promise<number> {
   const { prepared, problems, manifest } = prepareSet2(d.read);
   if (!prepared || !manifest) {
-    if (d.args.includes("--dry")) d.out(`Instructions hash (the three prompt texts): ${instructionsHashE()}. Model: ${SET2_MODEL_NAME} through OpenRouter. Hard cap for the whole run: $${d.capUsd ?? SET2_CAP_USD}. The plan, the estimate and the command need the set first.\n`);
+    if (d.args.includes("--dry")) d.out(`Instructions hash (the three prompt texts): ${instructionsHashF()}. Model: ${SET2_MODEL_NAME} through OpenRouter. Hard cap for the whole run: $${d.capUsd ?? SET2_CAP_USD}. The plan, the estimate and the command need the set first.\n`);
     d.err(`The set or its keys are not ready:\n- ${problems.join("\n- ")}\n`);
     return 1;
   }
-  const hash = instructionsHashE();
+  const hash = instructionsHashF();
   if (hash !== SET2_HASH) {
     d.err(`The prompt texts are not the plan's any more (hash ${hash}, the plan says ${SET2_HASH}). Nothing was sent.\n`);
     return 1;
@@ -114,7 +114,7 @@ export async function set2Main(d: Set2Deps): Promise<number> {
 
   const est = estimateCost(prepared);
   const capUsd = d.capUsd ?? SET2_CAP_USD;
-  d.out(`${describePlan(prepared, countries, roles)}\n\nSET-2 (docs/v2/SET-2-PLAN.md): one model, ${m.name} through OpenRouter (zero data retention, no data collection), the prompts of lib/v2/promptsE.ts, the bars of Day 0C unchanged.\nInstructions hash (the three prompt texts): ${hash}\n\n`);
+  d.out(`${describePlan(prepared, countries, roles)}\n\nSET-2 (docs/v2/SET-2-PLAN.md): one model, ${m.name} through OpenRouter (zero data retention, no data collection), the prompts of lib/v2/promptsF.ts, the bars of Day 0C unchanged.\nInstructions hash (the three prompt texts): ${hash}\n\n`);
   d.out(`Calls: ${est.calls} (${prepared.cvs.length} CV readings, ${prepared.ads.length} ad readings, ${prepared.pairs.length} matchings).\nCost estimate in dollars, before any call: **likely ${usd(est.likelyMicro)}, at most ${usd(est.atMostMicro)}** (at most: every call writes its whole limit, no repair); prices ${m.inPerM} / ${m.outPerM} dollars per million tokens, in / out, as read by the reviewer on 2026-12-07 (prices may change). Hard cap for the whole run: $${capUsd}, asked at each call's worst case before the call. A 402 from OpenRouter stops the run cleanly.\n`);
   if (d.args.includes("--dry")) {
     d.out(`\nDry run: no AI call, no settings file read, no network. The command for the owner:\n  ${COMMAND.replace("<the hash above>", hash)}\n`);
@@ -157,7 +157,7 @@ function writeResults(p: Prepared, run: ModelRun, d: Set2Deps, stoppedBy: string
   // no word of a real ad or CV goes into a committed file: the worst errors are named by kind and pair only (the saved answers are local)
   const result: ModelResult = { ...scored, worst: scored.worst.map((w) => ({ kind: w.kind, pair: w.pair, text: "(not copied here: the text is in the local answers)" })) };
   const spent = cap ? ` Money spent: ${usd(cap.spentMicro())} of the $${d.capUsd ?? SET2_CAP_USD} cap.` : "";
-  const intro = `Written by \`scripts/v2/set2.ts\` (CR-52, plan: docs/v2/SET-2-PLAN.md): the set and keys of docs/v2/SET-2-PLAN.md, written by the reviewer before any model answer was seen, Day 0C's bars unchanged, the prompts of hash ${instructionsHashE()}, one model (shown as B). After the model: the id read, the can't-tell rule, the language rule and the logistics rule (lib/v2/logisticsRule.ts, from the facts of the model's own readings).${spent} A run with a failed or never-asked call is Incomplete and is not scored. Rows are named by pair and requirement id; no word of an ad or a CV is copied here.`;
+  const intro = `Written by \`scripts/v2/set2.ts\` (CR-52, plan: docs/v2/SET-2-PLAN.md): the set and keys of docs/v2/SET-2-PLAN.md, written by the reviewer before any model answer was seen, Day 0C's bars unchanged, the prompts of hash ${instructionsHashF()}, one model (shown as B). After the model: the id read, the can't-tell rule, the language rule and the logistics rule (lib/v2/logisticsRule.ts, from the facts of the model's own readings).${spent} A run with a failed or never-asked call is Incomplete and is not scored. Rows are named by pair and requirement id; no word of an ad or a CV is copied here.`;
   const text = `${stoppedBy === STOPPED_CREDITS ? `${STOPPED_CREDITS}.\n\n` : ""}${buildResults([result], { stoppedBy, title: "SET-2 results (CR-52)", intro })}`;
   d.write(SET2_RESULTS, `${text.replace(/\n*$/, "")}\n`);
   d.out(`\nResults written to ${SET2_RESULTS}.${spent} ${result.incomplete ? `Incomplete (${result.failedCalls} failed, ${result.incomplete.notAsked} never asked), not scored.` : `Every bar met: ${result.bars.every((b) => b.met)}.`}\n`);
@@ -216,8 +216,8 @@ async function runModel(m: Day0cModel, p: Prepared, d: Set2Deps, cap: CostCap, r
     return saved;
   }
 
-  for (const cv of p.cvs) run.cvs[cv.id] = await step("cv", cv.id, CV_INSTRUCTIONS_E, cvPrompt(cv.lines.lines), cvReadSchemaE);
-  for (const ad of p.ads) run.ads[ad.id] = await step("ad", ad.id, AD_INSTRUCTIONS_E, adPrompt(ad.text), adReadSchemaE);
+  for (const cv of p.cvs) run.cvs[cv.id] = await step("cv", cv.id, CV_INSTRUCTIONS_F, cvPrompt(cv.lines.lines), cvReadSchemaE);
+  for (const ad of p.ads) run.ads[ad.id] = await step("ad", ad.id, AD_INSTRUCTIONS_F, adPrompt(ad.text), adReadSchemaE);
   for (const { pair, ad, cv } of p.pairs) {
     const read = run.ads[ad.id];
     if (!read?.data) {
@@ -225,6 +225,6 @@ async function runModel(m: Day0cModel, p: Prepared, d: Set2Deps, cap: CostCap, r
       continue;
     }
     const reqs = checkAdRead(read.data as AdReadE, ad.text).filter((r) => r.inAd);
-    run.matches[pair.id] = await step("match", pair.id, MATCH_INSTRUCTIONS_E, matchPromptE(reqs, cv.lines.lines), matchSchema);
+    run.matches[pair.id] = await step("match", pair.id, MATCH_INSTRUCTIONS_F, matchPromptF(reqs, cv.lines.lines), matchSchema);
   }
 }

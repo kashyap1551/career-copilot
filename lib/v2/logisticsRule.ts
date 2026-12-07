@@ -9,15 +9,16 @@
 //     "Inside the area" needs a fact in the readings: the ad place says nearby (or names only a region) and the CV's region is the same region. Nothing else is guessed.
 //  2. Hours, duration, start date, contract: met when the CV states availability that covers the requirement, missing when it states availability that conflicts, can't tell when the CV is silent.
 //     Never inferred from being a student, from the degree, or from the CV's dates.
-//       hours: both are ranges; met when one covers the other, missing when they share no hour, can't tell when they only overlap.
+//       hours: both are ranges; met when one covers the other, partly when they overlap without one covering the other (CR-53; it was can't tell in CR-52), missing when they share no hour.
 //       duration (weeks): met when the CV can stay at least as long as the ad asks, missing when it states less.
 //       start: "asap" or a month (a year is needed on both sides to compare two months); the rule has no clock, so an ad that starts at once and a dated CV give can't tell.
 //       contract: the same kind is met, another kind missing.
 //  3. Work permit: met only when the CV states it for the country (or any, when the ad names none), missing only when the CV states the opposite, otherwise can't tell. It is never worked out from
 //     anything else about the person: this module has no field for it, and a test reads this file to keep it so.
 //  4. Other kinds: as hours: stated means compare, silent means can't tell.
-//  5. One requirement with several kinds: missing if any part is missing; otherwise the place's status when the place is among the kinds and known; otherwise can't tell. (My reading for a
-//     requirement with no place among its kinds: all parts met is met, anything else can't tell. Put to the reviewer in docs/rounds/CR-52-report.md.)
+//  5. One requirement with several kinds: missing if any part is missing; otherwise the place's status when the place is among the kinds and known; otherwise (no place among the kinds), met when
+//     every part is met, partly when every part is met or partly and one is partly, can't tell when one part is silent. (CR-53: the reviewer's answer to CR-52's questions 1 and 2; the
+//     partly case with no place is Claude Code's reading of "overlaps without covering is partly", put to the reviewer in docs/rounds/CR-53-report.md.)
 //  6. The verdict (lib/v2/verdict.ts, not changed): a can't-tell logistics row is no blocker; a missing logistics must-have stays one.
 
 export const LOGISTICS_KINDS = ["place", "hours", "duration", "start", "contract", "permit", "other"] as const;
@@ -64,6 +65,9 @@ export const LOGISTICS_REASONS: Record<LogisticsStatus, string> = {
   missing: "Your CV states something that does not fit this.",
   cant_tell: "Your CV does not say.",
 };
+
+// CR-53: DRAFT too, for a partly that comes from the hours (the CV states hours that overlap the ad's without covering them).
+export const HOURS_PARTLY_REASON = "Your CV states hours that fit only in part.";
 
 type Part = { status: LogisticsStatus; lines: string[] };
 export type LogisticsResult = { status: LogisticsStatus; parts: { kind: LogisticsKind; status: LogisticsStatus }[]; lines: string[]; reason: string };
@@ -128,7 +132,7 @@ function hoursPart(ad: AdLogistics, cv: CvLogistics): Part {
       const hi = a.hoursMax ?? Infinity;
       if (Math.max(lo, aLo) > Math.min(hi, aHi)) return { status: "missing", lines: a.lines };
       const covers = (lo <= aLo && hi >= aHi) || (aLo <= lo && aHi >= hi);
-      return { status: covers ? "met" : "cant_tell", lines: a.lines };
+      return { status: covers ? "met" : "partly", lines: a.lines }; // CR-53: overlapping without covering is partly (it was can't tell in CR-52)
     });
   return best(parts);
 }
@@ -205,8 +209,9 @@ export function decideLogistics(ad: AdLogistics, cv: CvLogistics): LogisticsResu
   if (parts.length === 0) status = "cant_tell";
   else if (statuses.includes("missing")) status = "missing";
   else if (placeStatus !== null && placeStatus !== "cant_tell") status = placeStatus;
-  else if (placeStatus === null && statuses.every((s) => s === "met")) status = "met";
+  else if (placeStatus === null && !statuses.includes("cant_tell")) status = statuses.includes("partly") ? "partly" : "met";
   else status = "cant_tell";
   const lines = [...new Set(parts.filter((p) => p.status !== "cant_tell").flatMap((p) => p.lines))];
-  return { status, parts: parts.map((p) => ({ kind: p.kind, status: p.status })), lines, reason: LOGISTICS_REASONS[status] };
+  const reason = status === "partly" && placeStatus !== "partly" ? HOURS_PARTLY_REASON : LOGISTICS_REASONS[status]; // a partly that does not come from the place comes from the hours
+  return { status, parts: parts.map((p) => ({ kind: p.kind, status: p.status })), lines, reason };
 }

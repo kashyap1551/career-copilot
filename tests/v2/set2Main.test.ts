@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import type { Answered } from "@/lib/v2/callModel";
-import { AD_INSTRUCTIONS_E, CV_INSTRUCTIONS_E, instructionsHashE, MATCH_INSTRUCTIONS_E } from "@/lib/v2/promptsE";
+import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, instructionsHashF, MATCH_INSTRUCTIONS_F } from "@/lib/v2/promptsF";
 import { SET2_CAP_USD, SET2_DIR, SET2_GO_ENV, SET2_HASH, SET2_KEYS_DIR, SET2_MANIFEST, SET2_RESULTS } from "@/lib/v2/set2";
 import { prepareSet2 } from "@/scripts/v2/set2Prepare";
 import { estimateCost, model, set2Main, STOPPED_CREDITS, type Set2Deps } from "@/scripts/v2/set2Main";
@@ -94,13 +94,13 @@ function world(reply?: Reply, files: Record<string, string> = baseFiles()) {
 }
 const go = (w: ReturnType<typeof world>) => {
   w.env[SET2_GO_ENV] = "yes";
-  w.env.EXPECT_INSTRUCTIONS_HASH = instructionsHashE();
+  w.env.EXPECT_INSTRUCTIONS_HASH = instructionsHashF();
 };
 
 describe("U1 the plan, with no call", () => {
   it("U1a the hash of the plan is the prompts' hash, and the model is Claude Sonnet 5.5 through OpenRouter with the privacy option", () => {
-    expect(SET2_HASH).toBe("6d8412d24b");
-    expect(instructionsHashE()).toBe(SET2_HASH);
+    expect(SET2_HASH).toBe("b0bb8caf70");
+    expect(instructionsHashF()).toBe(SET2_HASH);
     expect(model().model.id).toBe("anthropic/claude-sonnet-5.5");
     expect(model().model.provider).toBe("openrouter"); // every OpenRouter request carries the option (tests/v2/openrouter.test.ts)
     expect(SET2_CAP_USD).toBe(3);
@@ -202,7 +202,7 @@ describe("U3 the real run", () => {
     expect(w.calls.filter((c) => c.kind === "ad")).toHaveLength(12);
     expect(w.calls.filter((c) => c.kind === "match")).toHaveLength(12);
     expect(new Set(w.calls.map((c) => c.model))).toEqual(new Set(["anthropic/claude-sonnet-5.5"]));
-    expect(new Set(w.calls.map((c) => c.system))).toEqual(new Set([CV_INSTRUCTIONS_E, AD_INSTRUCTIONS_E, MATCH_INSTRUCTIONS_E]));
+    expect(new Set(w.calls.map((c) => c.system))).toEqual(new Set([CV_INSTRUCTIONS_F, AD_INSTRUCTIONS_F, MATCH_INSTRUCTIONS_F]));
     for (const c of w.calls.filter((x) => x.kind === "match")) {
       expect(c.prompt).toContain("R1: [must, tool] beta");
       expect(c.prompt).toContain("R3: [must, tool] delta");

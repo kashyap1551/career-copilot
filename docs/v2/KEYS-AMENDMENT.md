@@ -70,3 +70,17 @@ The CV lines of the three new "partly" rows (L8 and L15, L23, L18) are the lines
 **The keys' verdict levels, recomputed with the existing rule (lib/v2/verdict.ts): no pair changes level.** P01 Long shot, P02 Long shot, P03 Stretch, P04 Long shot, P05 Long shot, P06 Long shot, P07 Stretch, P08 Long shot, P09 Long shot, P10 Long shot, P11 Long shot, P12 Strong, before and after.
 
 **What the amended keys and the language rule do to Qwen's saved MATCH-1 answers** is in docs/v2/MATCH-1-RESULTS.md, last section ("Rescored with the CR-50 rule and keys (no new call, post hoc)").
+
+## CR-53: the one rule for partly against missing (the reviewer's; the keys of SET-2 follow it)
+
+Decided on 2026-12-07 after the reviewer read the 13 "key?" rows (docs/DECISIONS.md, CR-53). **No old key changes**: Day 0C's keys stay as they are, and the numbers of docs/v2/DAY0C-POSTHOC-CR53.md are scored against them.
+
+| Type | met | partly | missing |
+|---|---|---|---|
+| Experience | the same work, at about the level asked | the same kind of work at a smaller scale or in another domain, shown by a project or job line | no work of that kind (building a tool for a job is not doing that job; an integration is not a partnership) |
+| Tool | the tool itself, used in real work (a comparable tool when the ad says "or comparable") | another tool of the same kind, used in real work (a CRM for a CRM, a BI tool for a BI tool) | no tool of that kind, or a word in a skills list only |
+| Education | a degree in the field, or in a field the ad names as related (pursuing when the ad says pursuing) | only when the ad itself accepts something close | a degree in an unrelated field |
+| Quality | never: always can't tell, set by code | never | never |
+| Language, logistics | the code rules (CR-50, CR-52) | | |
+
+A word in a skills list is never evidence on its own.
