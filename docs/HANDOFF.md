@@ -1,4 +1,16 @@
-# Handoff (state on 2026-12-07, CR-56)
+# Handoff (state on 2026-12-07, CR-57)
+
+## Start here
+
+- **Live:** main db47475 (v1). Nothing on the branch is live.
+- **On the branch `cr-44-v2-day0`, not merged:** v2 behind `V2_ENABLED` (off), and the job-link reader (CR-56).
+- **Next, in order:**
+  1. The reviewer writes the SET-2 keys (12 ad keys and 24 pair keys) before any model answer is seen, when the owner says go.
+  2. The owner runs SET-2 (docs/v2/SET-2-PLAN.md, section 5; $3 cap).
+  3. The go-live round.
+- **Merge blockers (the go-live round clears them):** SET-2's result; `/privacy`, `lib/privacy/messages.ts` and `lib/privacy/facts.ts` for v2 and for the link reader, with the owner's approval; the owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
+- **Go-live checks for the reviewer:** a real Greenhouse link, a real Lever link (its title field), a refused site, and a page that is not a job ad.
+- **Nothing for the owner to install.**
 
 ## What is live
 
