@@ -310,6 +310,41 @@ Each logistics row of the model is set to the key's status; every other row stay
 ## 5. In three sentences
 
 1. **The biggest cause.** For B's four wrong verdicts it is one: a logistics requirement answered "can't tell" where the key says missing, partly or met (B did so in 10 of the 11 logistics rows the key judges), and that one row alone moves each of the four pairs back to the key's level (section 2); in the 41 status disagreements the largest count is "key?", 13 (31.7%), then these 10 (24.4%) and partly against missing, 9 (22.0%), while D's is partly against missing, 34 of 61 (55.7%).
-2. **The model's reading or our rules after it.** The logistics cause is our rules, not B's reading: the prompt and the can't-tell rule say "can't tell" for what the CV does not state, B followed that, and the key judges the same rows from the facts of the CV; the "key?" and the partly-against-missing rows are the model's own judgement (B too generous on 13 rows that the key calls missing or can't tell, D too strict on 34 that the key calls partly), and only the reviewer reading the 13 rows in the local files can say how many of them are the key's mistake.
+2. **The model's reading or our rules after it.** The logistics cause is our rules, not B's reading: the prompt and the can't-tell rule say "can't tell" for what the CV does not state, B followed that, while the key judges the same rows (it names a CV line as evidence in 5 of the 10 and says missing in the other 5); the "key?" and the partly-against-missing rows are the model's own judgement (B too generous on 13 rows that the key calls missing or can't tell, D too strict on 34 that the key calls partly), and only the reviewer reading the 13 rows in the local files can say how many of them are the key's mistake.
 3. **What it means for the redesign.** Logistics should not be left to the model's "can't tell": plain code should compare it with the facts of the CV (as the language rule already does), which on these answers would take B from 8 to 12 of 12 verdicts at the key's level and from 76.8% to 82.5% status agreement (section 4, post hoc); the remaining gap is the partly-against-missing and the generous "partly", which is where a smaller task for the model and a rule after it must be tried, and B's evidence bar stays under 90% (86.4%) until the 13 "key?" rows are settled.
+
+## 6. Numbers that docs/v2/MATCH-2-OPTIONS.md uses
+
+### 6a. Do the lines the model cited hit the lines the key names?
+
+For each key row with evidence (met or partly), does at least one line the model cited (after the check) appear among the lines the key names? This is what a model that only finds lines would have to do. Saved answers only.
+
+| Model | Key rows with evidence | The model cited a line | ...and one of them is a line the key names | Key rows with evidence where the model cited no line | Lines cited per row that cites (average) | Of those lines, named by the key |
+|---|---|---|---|---|---|---|
+| B | 98 | 84 (85.7%) | 71 (72.4%) | 14 | 1.61 | 76 of 156 (48.7%) |
+| D | 83 | 38 (45.8%) | 34 (41.0%) | 45 | 1.26 | 34 of 53 (64.2%) |
+
+### 6b. A plain rule for met against partly, tried on the saved answers
+
+The rows where the key says met or partly and the model cited at least one line. Against the model's own met or partly, a rule of code that looks only at the cited lines: "met when at least N valid lines are cited, partly otherwise" (the lines the model cited, after the check). Saved answers only; no rule is chosen here.
+
+| Model | Rows | The model's own met or partly agrees with the key | Rule N=1 (all met) | Rule N=2 | Rule N=3 |
+|---|---|---|---|---|---|
+| B | 84 | 75 (89.3%) | 33 (39.3%) | 34 (40.5%) | 50 (59.5%) |
+| D | 38 | 32 (84.2%) | 24 (63.2%) | 19 (50.0%) | 15 (39.5%) |
+
+### 6c. Tokens and dollars of one call, as Day 0C measured them
+
+Prices in DAY0C-PLAN (dollars per million tokens, input / output): B 2 / 10, D 0.33 / 0.71. Average of the saved calls of the run. One pair in the product = one ad reading + one matching (the CV is read once per CV).
+
+| Model | Call | Calls | Input tokens (avg) | Output tokens (avg) | Dollars (avg) |
+|---|---|---|---|---|---|
+| B | CV reading | 3 | 2447 | 1089 | USD 0.0158 |
+| B | ad reading | 12 | 3026 | 1632 | USD 0.0224 |
+| B | matching | 12 | 3023 | 1807 | USD 0.0241 |
+| B | **one pair (ad reading + matching)** | | 6049 | 3440 | **USD 0.0465** |
+| D | CV reading | 3 | 1136 | 481 | USD 0.0007 |
+| D | ad reading | 12 | 1726 | 1038 | USD 0.0013 |
+| D | matching | 12 | 1752 | 1136 | USD 0.0014 |
+| D | **one pair (ad reading + matching)** | | 3478 | 2173 | **USD 0.0027** |
 

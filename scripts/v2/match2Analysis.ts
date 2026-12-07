@@ -26,7 +26,8 @@ const RULE = { cantTell: true, readIds: true, languageRule: true } as const;
 const num = (id: string) => Number(id.replace(/\D/g, ""));
 const ROW: Record<string, string> = { met: "met", partly: "partly", missing: "missing", cant_tell: "can't tell", unconfirmed: "refused by the check", none: "no fitting requirement" };
 
-type Model = { label: "B" | "D"; name: string; rows: Detail[]; whys: PairWhy[]; aiRowsOf: Record<string, WhyRow[]>; keyLevelOf: Record<string, string>; checkedBy: Record<string, number>; headline: { status: [number, number]; evidence: [number, number] } };
+type Usage = { in: number; out: number };
+type Model = { usage: { cv: Usage[]; ad: Usage[]; match: Usage[] }; label: "B" | "D"; name: string; rows: Detail[]; whys: PairWhy[]; aiRowsOf: Record<string, WhyRow[]>; keyLevelOf: Record<string, string>; checkedBy: Record<string, number>; headline: { status: [number, number]; evidence: [number, number] } };
 
 function analyse(label: "B" | "D", name: string): Model {
   const run = loadRun(label, p!, "local-data/v2-day0c", read);
@@ -34,6 +35,8 @@ function analyse(label: "B" | "D", name: string): Model {
   if (scored.incomplete) throw new Error(`model ${label} is incomplete`);
   const rows: Detail[] = [];
   const whys: PairWhy[] = [];
+  const use = (x: { usage: { inputTokens: number; outputTokens: number } } | null | undefined): Usage[] => (x ? [{ in: x.usage.inputTokens, out: x.usage.outputTokens }] : []);
+  const usage = { cv: p!.cvs.flatMap((c) => use(run.cvs[c.id])), ad: p!.ads.flatMap((a) => use(run.ads[a.id])), match: p!.pairs.flatMap(({ pair }) => use(run.matches[pair.id])) };
   const aiRowsOf: Record<string, WhyRow[]> = {};
   const keyLevelOf: Record<string, string> = {};
   for (const { pair, ad, cv, key } of p!.pairs) {
@@ -71,7 +74,7 @@ function analyse(label: "B" | "D", name: string): Model {
     const m = /\((\d+) of (\d+)\)/.exec(shown)!;
     return [Number(m[1]), Number(m[2])];
   };
-  return { label, name, rows, whys, aiRowsOf, keyLevelOf, checkedBy: {}, headline: { status: parse(bar("Matching: status agrees with the key").shown), evidence: parse(bar("Matching: has evidence or none agrees").shown) } };
+  return { label, name, usage, rows, whys, aiRowsOf, keyLevelOf, checkedBy: {}, headline: { status: parse(bar("Matching: status agrees with the key").shown), evidence: parse(bar("Matching: has evidence or none agrees").shown) } };
 }
 
 const B = analyse("B", "Claude Sonnet 5.5");
@@ -201,8 +204,54 @@ for (const m of [B, D]) {
 
 out.push("## 5. In three sentences", "");
 out.push("1. **The biggest cause.** For B's four wrong verdicts it is one: a logistics requirement answered \"can't tell\" where the key says missing, partly or met (B did so in 10 of the 11 logistics rows the key judges), and that one row alone moves each of the four pairs back to the key's level (section 2); in the 41 status disagreements the largest count is \"key?\", 13 (31.7%), then these 10 (24.4%) and partly against missing, 9 (22.0%), while D's is partly against missing, 34 of 61 (55.7%).");
-out.push("2. **The model's reading or our rules after it.** The logistics cause is our rules, not B's reading: the prompt and the can't-tell rule say \"can't tell\" for what the CV does not state, B followed that, and the key judges the same rows from the facts of the CV; the \"key?\" and the partly-against-missing rows are the model's own judgement (B too generous on 13 rows that the key calls missing or can't tell, D too strict on 34 that the key calls partly), and only the reviewer reading the 13 rows in the local files can say how many of them are the key's mistake.");
+out.push("2. **The model's reading or our rules after it.** The logistics cause is our rules, not B's reading: the prompt and the can't-tell rule say \"can't tell\" for what the CV does not state, B followed that, while the key judges the same rows (it names a CV line as evidence in 5 of the 10 and says missing in the other 5); the \"key?\" and the partly-against-missing rows are the model's own judgement (B too generous on 13 rows that the key calls missing or can't tell, D too strict on 34 that the key calls partly), and only the reviewer reading the 13 rows in the local files can say how many of them are the key's mistake.");
 out.push("3. **What it means for the redesign.** Logistics should not be left to the model's \"can't tell\": plain code should compare it with the facts of the CV (as the language rule already does), which on these answers would take B from 8 to 12 of 12 verdicts at the key's level and from 76.8% to 82.5% status agreement (section 4, post hoc); the remaining gap is the partly-against-missing and the generous \"partly\", which is where a smaller task for the model and a rule after it must be tried, and B's evidence bar stays under 90% (86.4%) until the 13 \"key?\" rows are settled.");
+out.push("");
+
+// ---- 6. numbers the options (docs/v2/MATCH-2-OPTIONS.md) use
+out.push("## 6. Numbers that docs/v2/MATCH-2-OPTIONS.md uses", "");
+out.push("### 6a. Do the lines the model cited hit the lines the key names?", "");
+out.push("For each key row with evidence (met or partly), does at least one line the model cited (after the check) appear among the lines the key names? This is what a model that only finds lines would have to do. Saved answers only.", "");
+out.push("| Model | Key rows with evidence | The model cited a line | ...and one of them is a line the key names | Key rows with evidence where the model cited no line | Lines cited per row that cites (average) | Of those lines, named by the key |", "|---|---|---|---|---|---|---|");
+for (const m of [B, D]) {
+  const ev = compared(m).filter((r) => r.key === "met" || r.key === "partly");
+  const cited = ev.filter((r) => r.modelLines.length > 0);
+  const hit = cited.filter((r) => r.modelLines.some((l) => r.keyLines.includes(l)));
+  const all = m.rows.filter((r) => r.modelLines.length > 0);
+  const lines = all.reduce((n, r) => n + r.modelLines.length, 0);
+  const named = all.reduce((n, r) => n + r.modelLines.filter((l) => r.keyLines.includes(l)).length, 0);
+  out.push(`| ${m.label} | ${ev.length} | ${cited.length} (${pct(cited.length, ev.length)}) | ${hit.length} (${pct(hit.length, ev.length)}) | ${ev.length - cited.length} | ${(lines / Math.max(1, all.length)).toFixed(2)} | ${named} of ${lines} (${pct(named, lines)}) |`);
+}
+out.push("");
+out.push("### 6b. A plain rule for met against partly, tried on the saved answers", "");
+out.push("The rows where the key says met or partly and the model cited at least one line. Against the model's own met or partly, a rule of code that looks only at the cited lines: \"met when at least N valid lines are cited, partly otherwise\" (the lines the model cited, after the check). Saved answers only; no rule is chosen here.", "");
+out.push("| Model | Rows | The model's own met or partly agrees with the key | Rule N=1 (all met) | Rule N=2 | Rule N=3 |", "|---|---|---|---|---|---|");
+for (const m of [B, D]) {
+  const rs = m.rows.filter((r) => (r.key === "met" || r.key === "partly") && r.modelLines.length > 0);
+  const own = rs.filter((r) => r.ai === r.key).length;
+  const rule = (n: number) => rs.filter((r) => (r.modelLines.length >= n ? "met" : "partly") === r.key).length;
+  out.push(`| ${m.label} | ${rs.length} | ${own} (${pct(own, rs.length)}) | ${rule(1)} (${pct(rule(1), rs.length)}) | ${rule(2)} (${pct(rule(2), rs.length)}) | ${rule(3)} (${pct(rule(3), rs.length)}) |`);
+}
+out.push("");
+out.push("### 6c. Tokens and dollars of one call, as Day 0C measured them", "");
+const PRICE: Record<string, [number, number]> = { B: [2, 10], D: [0.33, 0.71] }; // dollars per million tokens, input / output (docs/v2/DAY0C-PLAN.md, read by the reviewer on 2026-12-07)
+out.push("Prices in DAY0C-PLAN (dollars per million tokens, input / output): B 2 / 10, D 0.33 / 0.71. Average of the saved calls of the run. One pair in the product = one ad reading + one matching (the CV is read once per CV).", "");
+out.push("| Model | Call | Calls | Input tokens (avg) | Output tokens (avg) | Dollars (avg) |", "|---|---|---|---|---|---|");
+const avg = (u: Usage[]) => ({ n: u.length, i: u.reduce((a, b) => a + b.in, 0) / Math.max(1, u.length), o: u.reduce((a, b) => a + b.out, 0) / Math.max(1, u.length) });
+const usd = (label: string, i: number, o: number) => (i * PRICE[label][0] + o * PRICE[label][1]) / 1e6;
+for (const m of [B, D]) {
+  let pi = 0;
+  let po = 0;
+  for (const k of ["cv", "ad", "match"] as const) {
+    const a = avg(m.usage[k]);
+    out.push(`| ${m.label} | ${k === "cv" ? "CV reading" : k === "ad" ? "ad reading" : "matching"} | ${a.n} | ${Math.round(a.i)} | ${Math.round(a.o)} | USD ${usd(m.label, a.i, a.o).toFixed(4)} |`);
+    if (k !== "cv") {
+      pi += a.i;
+      po += a.o;
+    }
+  }
+  out.push(`| ${m.label} | **one pair (ad reading + matching)** | | ${Math.round(pi)} | ${Math.round(po)} | **USD ${usd(m.label, pi, po).toFixed(4)}** |`);
+}
 out.push("");
 
 fs.writeFileSync(process.argv[2] ?? path.join(root, "docs/v2/MATCH-2-ANALYSIS.md"), `${out.join("\n")}\n`);
