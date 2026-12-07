@@ -32,7 +32,18 @@ const RULE_NEW = `- Judge by the type shown in front of each requirement:
 
 export const CV_INSTRUCTIONS_F = CV_INSTRUCTIONS_E;
 export const AD_INSTRUCTIONS_F = AD_INSTRUCTIONS_E;
-export const MATCH_INSTRUCTIONS_F = swap(swap(swap(MATCH_INSTRUCTIONS_E, PARTLY_OLD, PARTLY_NEW), MISSING_OLD, MISSING_NEW), B_OLD, RULE_NEW);
+// CR-54 part B, two fixes before SET-2 ran on this text: (1) the rule "A skill listed in a skills line is shown by that line" is removed (it contradicts the rule that a word in a skills list is never
+// evidence on its own, and the Tool rule); (2) the built-in example no longer makes fluent French at B1 "partly" (languages are decided by code): it shows experience at a smaller scale as partly.
+const SKILLS_LINE_RULE_OLD = "- Use only what the CV lines say. A skill listed in a skills line is shown by that line.";
+const SKILLS_LINE_RULE_NEW = "- Use only what the CV lines say.";
+const EXAMPLE_OLD = `Requirements: "R1: [must, tool] strong Excel", "R2: [must, language] fluent French", "R3: [nice, tool] SAP"
+CV lines: "L1: Tom Sample, data clerk", "L2: Kept stock sheets in Excel and checked totals", "L3: Languages: English (native), French (B1)"
+Result: [{R1, met, [L2], "Excel and checked totals", "Excel is used for stock sheets."}, {R2, partly, [L3], "French (B1)", "French is at B1, not fluent."}, {R3, missing, [], null, "No line names SAP."}]`;
+const EXAMPLE_NEW = `Requirements: "R1: [must, tool] strong Excel", "R2: [must, experience] led a team of ten", "R3: [nice, tool] SAP"
+CV lines: "L1: Tom Sample, data clerk", "L2: Kept stock sheets in Excel and checked totals", "L3: Led a team of three interns at Sample Foods"
+Result: [{R1, met, [L2], "Excel and checked totals", "Excel is used for stock sheets."}, {R2, partly, [L3], "Led a team of three interns", "The same work at a smaller scale: three people, not ten."}, {R3, missing, [], null, "No line names SAP."}]`;
+
+export const MATCH_INSTRUCTIONS_F = swap(swap(swap(swap(swap(MATCH_INSTRUCTIONS_E, PARTLY_OLD, PARTLY_NEW), MISSING_OLD, MISSING_NEW), B_OLD, RULE_NEW), SKILLS_LINE_RULE_OLD, SKILLS_LINE_RULE_NEW), EXAMPLE_OLD, EXAMPLE_NEW);
 
 export const instructionsHashF = (): string => createHash("sha256").update(CV_INSTRUCTIONS_F + "\n---\n" + AD_INSTRUCTIONS_F + "\n---\n" + MATCH_INSTRUCTIONS_F).digest("hex").slice(0, 10);
 

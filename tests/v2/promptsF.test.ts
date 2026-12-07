@@ -22,7 +22,7 @@ describe("CR-53 B: the matching prompt of SET-2", () => {
   });
   it("PF3: the new hash is pinned, is ten hex digits, and is the one SET-2 expects", () => {
     expect(instructionsHashF()).toMatch(/^[0-9a-f]{10}$/);
-    expect(instructionsHashF()).toBe("003c32d556");
+    expect(instructionsHashF()).toBe("8e039e2f62");
     expect(SET2_HASH).toBe(instructionsHashF());
     expect([instructionsHash(), instructionsHashB(), instructionsHashE()]).not.toContain(instructionsHashF());
   });
@@ -92,6 +92,23 @@ describe("CR-53 B: the matching prompt of SET-2", () => {
     expect(p).toContain("R1: [must, quality] a team player");
     expect(p).toContain("R3: [nice, tool] SAP");
     expect(p).not.toContain("R2");
+  });
+  it("PF13 (CR-54 B1): the rule 'A skill listed in a skills line is shown by that line' is gone from the matching text; the one before it stays", () => {
+    expect(MATCH_INSTRUCTIONS_F).not.toContain("A skill listed in a skills line is shown by that line");
+    expect(MATCH_INSTRUCTIONS_F).toContain("- Use only what the CV lines say.\n");
+    expect(MATCH_INSTRUCTIONS_F).toMatch(/A word in a skills list is never evidence on its own/);
+    expect(MATCH_INSTRUCTIONS_E).toContain("A skill listed in a skills line is shown by that line"); // the earlier text is untouched
+  });
+  it("PF14 (CR-54 B2): the built-in example no longer makes a language level 'partly'; it shows the same kind of work at a smaller scale as partly", () => {
+    const t = MATCH_INSTRUCTIONS_F;
+    const example = t.slice(t.indexOf("Example, made up"));
+    expect(example).not.toMatch(/French|B1|language/);
+    expect(example).toMatch(/\[must, experience\]/);
+    expect(example).toMatch(/\{R2, partly, \[L3\], "Led a team of three interns"/);
+    expect(example).toMatch(/\{R1, met, \[L2\]/);
+    expect(example).toMatch(/\{R3, missing, \[\], null/);
+    expect(example).toContain('"L3: Led a team of three interns at Sample Foods"');
+    expect(MATCH_INSTRUCTIONS_E).toContain("French (B1)"); // the earlier text keeps its example
   });
   it("PF12: no example in the new text copies an ad or a CV of the set: it names only invented things", () => {
     const source = fs.readFileSync(path.join(process.cwd(), "lib/v2/promptsF.ts"), "utf8");
