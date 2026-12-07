@@ -29,9 +29,9 @@ export const LIVE_BLOCKER = "A must-have language or logistics requirement is mi
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
 export const LIVE_GROUPS = { must: "Must-have", nice: "Nice to have", task: "Task" } as const;
 export const LIVE_STATUS = { met: "Met", partly: "Partly", missing: "Missing", cant_tell: "Can't tell", unconfirmed: "Couldn't confirm" } as const;
-// CR-55 C: the small label on a reason. DRAFT until the owner approves it.
+// CR-55 C: the small label on a reason. DRAFT until the owner approves it. CR-56 A: the code label is "Checked by code" (was "Rule"), the reviewer's answer.
 export const LIVE_BY_AI = "Written by AI";
-export const LIVE_BY_RULE = "Rule";
+export const LIVE_BY_RULE = "Checked by code";
 export const LIVE_CITED = "Your CV lines";
 export const LIVE_QUALITIES_TITLE = "What a CV can't show";
 export const LIVE_QUALITIES_NOTE = "Your CV can't show these. Show them in your letter or interview.";

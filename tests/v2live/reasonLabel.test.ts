@@ -7,7 +7,7 @@ import { runLiveCheck } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { AD_TEXT, CV_LINES, MATCH_ANSWER, standIn } from "./standIns";
 
-// CR-55 part C: a reason the model wrote is labelled "Written by AI"; a reason written by code is labelled "Rule". Expectations worked BY HAND from tests/v2live/standIns.ts:
+// CR-55 part C: a reason the model wrote is labelled "Written by AI"; a reason written by code is labelled "Checked by code" (CR-56 A: was "Rule"). Expectations worked BY HAND from tests/v2live/standIns.ts:
 //   R1 tool, model says met, its reason is shown            -> "ai"
 //   R2 language, code sets missing (language level)         -> "code"
 //   R3 experience, model says partly, its reason is shown   -> "ai"
@@ -51,23 +51,23 @@ const count = (s: string, part: string) => s.split(part).length - 1;
 describe("CR-55 C: the label on the page", () => {
   it("RL5: the words are exactly these (DRAFT)", () => {
     expect(L.LIVE_BY_AI).toBe("Written by AI");
-    expect(L.LIVE_BY_RULE).toBe("Rule");
+    expect(L.LIVE_BY_RULE).toBe("Checked by code");
   });
-  it("RL6: an AI reason shows its reason and the label 'Written by AI', not 'Rule'", () => {
+  it("RL6: an AI reason shows its reason and the label 'Written by AI', not 'Checked by code'", () => {
     const out = html(ROW);
     expect(out).toContain("A reason.");
     expect(count(out, ">Written by AI<")).toBe(1);
-    expect(out).not.toContain(">Rule<");
+    expect(out).not.toContain(">Checked by code<");
   });
-  it("RL7: a code reason shows 'Rule', not 'Written by AI'", () => {
+  it("RL7: a code reason shows 'Checked by code', not 'Written by AI'", () => {
     const out = html({ ...ROW, reason: "Your CV gives a lower level than the ad asks.", reasonBy: "code", rule: "language-level", status: "missing" });
     expect(out).toContain("Your CV gives a lower level than the ad asks.");
-    expect(count(out, ">Rule<")).toBe(1);
+    expect(count(out, ">Checked by code<")).toBe(1);
     expect(out).not.toContain("Written by AI");
   });
   it("RL8: no reason, no label", () => {
     const out = html({ ...ROW, reason: "", reasonBy: null });
     expect(out).not.toContain("Written by AI");
-    expect(out).not.toContain(">Rule<");
+    expect(out).not.toContain(">Checked by code<");
   });
 });

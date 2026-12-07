@@ -1,7 +1,7 @@
 import type { LiveRow } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 
-// CR-54 part C: one requirement of the v2 report. CR-55 part C: the reason carries a small label, so a reader can tell the words the AI wrote ("Written by AI") from the words code wrote ("Rule").
+// CR-54 part C: one requirement of the v2 report. CR-55 part C: the reason carries a small label, so a reader can tell the words the AI wrote ("Written by AI") from the words code wrote ("Checked by code").
 // Kept apart from V2Live.tsx so a test can draw it without the whole page. DRAFT words in lib/v2/live/wording.ts.
 
 const TONE: Record<LiveRow["status"], string> = { met: "tone-good", partly: "tone-warn", missing: "tone-bad", cant_tell: "muted", unconfirmed: "muted" };
