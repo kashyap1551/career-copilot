@@ -1,4 +1,5 @@
 import * as L from "../lib/v2/live/wording";
+import { LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
 import { expect, scan, snap, test } from "./support";
@@ -94,4 +95,32 @@ test("V2L-3: the credits stop and the daily cap are shown in the owner's words, 
   await page.getByRole("button", { name: L.LIVE_CHECK }).click();
   await expect(page.getByRole("alert").filter({ hasText: L.DAILY_CAP_REACHED })).toBeVisible();
   await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toBeEnabled();
+});
+
+// CR-56 B10: the same ad box takes a job link. Worked out by hand: a link alone shows the privacy sentence and "Read this link", and "Check my fit" is off; "Read this link" makes ONE request (/api/link) and puts the text in the box;
+// no tick is asked for it; nothing goes to /api/v2/check until the visitor, having seen the text, ticks and presses "Check my fit", and then the body holds the TEXT, not the link.
+test("V2L-4: a link in the ad box is read into text first; 'Check my fit' sends the text the visitor saw", async ({ page, api }) => {
+  const report = await liveReport();
+  const link = "https://careers.example.org/jobs/line-cook";
+  api.answer("/api/link", () => ({ json: { text: LIVE_AD, via: "page" } }));
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(link);
+  await expect(page.getByText(LINK_READ_PRIVACY)).toBeVisible();
+  await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toBeDisabled();
+  expect(api.calls).toEqual([]);
+
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue(LIVE_AD);
+  await expect(page.getByText(LINK_TEXT_READ)).toBeVisible();
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/link"]);
+  expect(api.of("/api/link")[0].body).toEqual({ url: link });
+
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")).toHaveLength(1);
+  expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
 });

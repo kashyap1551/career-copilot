@@ -5,6 +5,9 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
 import LiveRowView from "./LiveRowView";
 import { postJson } from "../accessFetch";
+import { readLinkText } from "../linkRead";
+import { isJobLink } from "@/lib/joblink/linkUrl";
+import { LINK_AD_PLACEHOLDER, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
 import { fileToText, MAX_CV_CHARS } from "@/lib/cv/fileToText";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
@@ -91,6 +94,9 @@ export default function V2Live() {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<LiveReport | null>(null);
   const [tickNeeded, setTickNeeded] = useState(false);
+  // CR-56: a job link in the ad box is read by our server into TEXT for the box; the visitor checks and edits it, and only then does "Check my fit" send anything to the AI.
+  const [linkLoading, setLinkLoading] = useState(false);
+  const [linkNote, setLinkNote] = useState<string | null>(null);
   const acknowledged = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
 
   const lines = useMemo(() => cvLogicalLines(cvText).lines.map((l) => l.text), [cvText]);
@@ -130,7 +136,28 @@ export default function V2Live() {
     else forgetConsent();
   }
 
+  const adIsLink = isJobLink(adText);
+
+  // CR-56: the one click that reads a link. No tick is needed and no AI is called: nothing but the link goes to our server, and the text read comes back into the box.
+  async function readTheLink() {
+    setLinkLoading(true);
+    setError(null);
+    setLinkNote(null);
+    const out = await readLinkText(adText, "check");
+    setLinkLoading(false);
+    if (out.kind === "text") {
+      setAdText(out.text);
+      setLinkNote(LINK_TEXT_READ);
+    } else if (out.kind === "problem") {
+      setError(out.message);
+    }
+  }
+
   async function check() {
+    if (isJobLink(adText)) {
+      setError(LINK_NEEDS_READING); // a link is never sent to the AI: it is read into text first, and the visitor sees that text
+      return;
+    }
     const gated = await sendIfAcknowledged(async () => {
       setChecking(true);
       setError(null);
@@ -230,7 +257,32 @@ export default function V2Live() {
             <label htmlFor="ad-text" className="font-medium">
               {L.LIVE_AD_LABEL}
             </label>
-            <textarea id="ad-text" value={adText} onChange={(e) => setAdText(e.target.value)} placeholder="Paste the job ad here…" rows={12} className="w-full" />
+            <textarea
+              id="ad-text"
+              value={adText}
+              onChange={(e) => {
+                setAdText(e.target.value);
+                setLinkNote(null);
+              }}
+              placeholder={LINK_AD_PLACEHOLDER}
+              rows={12}
+              className="w-full"
+            />
+            {adIsLink && (
+              <>
+                <p className="muted small">{LINK_READ_PRIVACY}</p>
+                <div>
+                  <button onClick={readTheLink} disabled={linkLoading} className="btn btn-primary">
+                    {linkLoading ? LINK_READING : LINK_READ_BUTTON}
+                  </button>
+                </div>
+              </>
+            )}
+            {linkNote && (
+              <p role="status" className="muted small">
+                {linkNote}
+              </p>
+            )}
             {notice}
             <label className="tick-row flex items-center gap-3">
               <input type="checkbox" checked={acknowledged} onChange={onTick} />
@@ -240,7 +292,7 @@ export default function V2Live() {
               <button className="btn btn-secondary" onClick={() => setStep(0)}>
                 {V2_BACK}
               </button>
-              <button onClick={check} disabled={checking || adProblem !== null} className="btn btn-primary">
+              <button onClick={check} disabled={checking || adIsLink || adProblem !== null} className="btn btn-primary">
                 {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
               </button>
               {adProblem && adText.length > 0 && <span className="small error-text">{adProblem}</span>}

@@ -29,6 +29,9 @@ import CheckBox from "./CheckBox";
 import ConfirmBox from "./ConfirmBox";
 import AccessBox from "./AccessBox";
 import { postJson } from "./accessFetch";
+import { readLinkText } from "./linkRead";
+import { isJobLink } from "@/lib/joblink/linkUrl";
+import { LINK_AD_PLACEHOLDER, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
 import CvBox from "./CvBox";
 import { roadmapAds } from "./roadmap";
 import RoadmapReportView from "./RoadmapReportView";
@@ -81,6 +84,10 @@ export default function Home() {
   const [rereadOffered, setRereadOffered] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // CR-56: a job link in the ad box is read by our server into TEXT for the box; the visitor checks and edits it before the AI sees anything. `linkNote` says so under the box until the text is changed.
+  const [linkLoading, setLinkLoading] = useState(false);
+  const [linkNote, setLinkNote] = useState<string | null>(null);
+  const adIsLink = isJobLink(text);
   // The last successful reading of the CV, and what the person has confirmed.
   const [cvRead, setCvRead] = useState<{ lines: string[]; result: CvBuildResult; unreadFrom?: number } | null>(null);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
@@ -113,7 +120,26 @@ export default function Home() {
     setUsingSaved(record);
   }
 
+  // CR-56: the one click that reads a link. No AI call: the text goes into the box and nothing else happens.
+  async function readTheLink() {
+    setLinkLoading(true);
+    setError(null);
+    setLinkNote(null);
+    const out = await readLinkText(text, "ad");
+    setLinkLoading(false);
+    if (out.kind === "text") {
+      setText(out.text);
+      setLinkNote(LINK_TEXT_READ);
+    } else if (out.kind === "problem") {
+      setError(out.message);
+    }
+  }
+
   async function readAd() {
+    if (isJobLink(text)) {
+      setError(LINK_NEEDS_READING); // a link is never sent to the AI: it is read into text first, and the visitor sees that text
+      return;
+    }
     dropCheck();
     setLoading(true);
     setError(null);
@@ -318,11 +344,30 @@ export default function Home() {
         <h2 className="section-title">The job ad</h2>
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Paste the job ad here…"
+          onChange={(e) => {
+            setText(e.target.value);
+            setLinkNote(null);
+          }}
+          placeholder={LINK_AD_PLACEHOLDER}
           rows={12}
           className="w-full"
         />
+
+        {adIsLink && (
+          <>
+            <p className="muted small">{LINK_READ_PRIVACY}</p>
+            <div>
+              <button onClick={readTheLink} disabled={linkLoading} className="btn btn-primary">
+                {linkLoading ? LINK_READING : LINK_READ_BUTTON}
+              </button>
+            </div>
+          </>
+        )}
+        {linkNote && (
+          <p role="status" className="muted small">
+            {linkNote}
+          </p>
+        )}
 
         <div className="flex flex-col gap-3">
           <div className="notice muted small">
@@ -334,7 +379,7 @@ export default function Home() {
           <div>
             <button
               onClick={readAd}
-              disabled={loading || text.trim() === ""}
+              disabled={loading || adIsLink || text.trim() === ""}
               className="btn btn-primary"
             >
               {loading ? "Reading…" : "Read this ad"}

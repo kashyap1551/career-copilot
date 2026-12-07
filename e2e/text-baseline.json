@@ -6,7 +6,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -23,7 +23,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -49,7 +49,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -77,7 +77,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -96,7 +96,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -122,7 +122,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -150,7 +150,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -179,7 +179,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -204,7 +204,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -230,7 +230,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -255,7 +255,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -281,7 +281,7 @@
     "aria-label: What to learn",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "Show the eight lines of the invented CVAlex Example, Reporting Analyst, Exampleville2022-2025 Reporting Analyst, Imaginary Logistics LtdWrote SQL queries to reconcile order dataBuilt monthly dashboards in TableauKept the weekly sales sheet in Excel2020-2022 Junior Assistant, Pretend Bakery LtdAnswered customer questions and kept the stock list up to dateLanguages: English (native), German (B2)",
@@ -309,7 +309,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -343,7 +343,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -377,7 +377,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…",
+    "placeholder: Paste the job ad's text, or its link, here…",
     "aria-label: CV bullets for this ad"
    ],
    "folded": [
@@ -411,7 +411,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -445,7 +445,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -479,7 +479,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…",
+    "placeholder: Paste the job ad's text, or its link, here…",
     "aria-label: CV bullets for this ad"
    ],
    "folded": [
@@ -513,7 +513,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -543,7 +543,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -564,7 +564,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -590,7 +590,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -620,7 +620,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -674,7 +674,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -817,11 +817,11 @@
    "description": "The CV step of version 2."
   },
   "61-v2live-ad": {
-   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Send feedback",
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text, or its link) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Send feedback",
    "attributes": [
     "aria-label: Colour theme",
     "aria-label: Steps",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [],
    "drawn": [],
@@ -838,6 +838,62 @@
    "drawn": [],
    "title": "Career Co-pilot, version 2: your CV",
    "description": "The CV step of version 2."
+  },
+  "jl-1-link-pasted": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, confirm your profile, paste a job ad, and see where you stand. Try a demo with invented data No upload and no access code. About one minute. Your CV Your profile Job ad Report Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (5 lines, 146 characters) 1: Alex Example, boat shed helper 2: Email: [email removed] 3: Phone: [phone removed] 4: Wrote SQL queries for the weekly report 5: Dressed wounds on a surgical ward 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading 2 skills found. Confirm them below. Confirm your profile Skills found in your CV SQL (CV line 4) “Wrote SQL queries” From your wording, keep only if true Wound care (CV line 5; not in our skill list yet; it is checked against an ad by the AI, with your CV line as proof) “Dressed wounds on a surgical ward” Add a skill by hand A skill added by hand has no CV line, so it does not count. Details Add Skills you are learning Add What the job should be judged against Set only what you want judged. Anything you leave empty stays “not judged” in the report. Languages English German French Spanish Italian Portuguese Dutch Polish Hindi Kannada A1 A2 B1 B2 C1 C2 Add Cities you can work in (separate with commas) Work modes you accept On-site Hybrid Remote Years of experience (total) Available from Save on this device Saving keeps it in this browser only, where anyone who uses this browser can see it. Details Delete everything saved on this device Or type a list of skills instead The job ad If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address. Read this link 'Read this ad' sends the whole ad text, as it is, to our server and an AI service (Groq). Details Open the privacy page in a new tab Read this ad Privacy Plans Applications Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "placeholder: SQL\nExcel\nPython",
+    "placeholder: Paste the job ad's text, or its link, here…"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "DetailsA skill added by hand has no CV line, so it does not count. To make it count, add a line about it to your CV text above and press “Send for reading” again.",
+    "DetailsSaved on this device, in this browser only. Saving does not send it anywhere, and anyone who can use this browser can see it. You can delete it at any time. In a private window it is deleted when you close the window.",
+    "Or type a list of skills insteadYour skills, one per line (from your list, not a CV)You have a confirmed CV profile, so this list is ignored. Reload the page to use only a list.",
+    "DetailsWhen you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept."
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "jl-2-text-read": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, confirm your profile, paste a job ad, and see where you stand. Try a demo with invented data No upload and no access code. About one minute. Your CV Your profile Job ad Report Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (5 lines, 146 characters) 1: Alex Example, boat shed helper 2: Email: [email removed] 3: Phone: [phone removed] 4: Wrote SQL queries for the weekly report 5: Dressed wounds on a surgical ward 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading 2 skills found. Confirm them below. Confirm your profile Skills found in your CV SQL (CV line 4) “Wrote SQL queries” From your wording, keep only if true Wound care (CV line 5; not in our skill list yet; it is checked against an ad by the AI, with your CV line as proof) “Dressed wounds on a surgical ward” Add a skill by hand A skill added by hand has no CV line, so it does not count. Details Add Skills you are learning Add What the job should be judged against Set only what you want judged. Anything you leave empty stays “not judged” in the report. Languages English German French Spanish Italian Portuguese Dutch Polish Hindi Kannada A1 A2 B1 B2 C1 C2 Add Cities you can work in (separate with commas) Work modes you accept On-site Hybrid Remote Years of experience (total) Available from Save on this device Saving keeps it in this browser only, where anyone who uses this browser can see it. Details Delete everything saved on this device Or type a list of skills instead The job ad This is the text we read from the link. Check it and change what you like. Nothing has gone to the AI yet. 'Read this ad' sends the whole ad text, as it is, to our server and an AI service (Groq). Details Open the privacy page in a new tab Read this ad Privacy Plans Applications Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "placeholder: SQL\nExcel\nPython",
+    "placeholder: Paste the job ad's text, or its link, here…"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "DetailsA skill added by hand has no CV line, so it does not count. To make it count, add a line about it to your CV text above and press “Send for reading” again.",
+    "DetailsSaved on this device, in this browser only. Saving does not send it anywhere, and anyone who can use this browser can see it. You can delete it at any time. In a private window it is deleted when you close the window.",
+    "Or type a list of skills insteadYour skills, one per line (from your list, not a CV)You have a confirmed CV profile, so this list is ignored. Reload the page to use only a list.",
+    "DetailsWhen you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept."
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   }
  },
  "phone": {
@@ -847,7 +903,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -864,7 +920,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -890,7 +946,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -918,7 +974,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -937,7 +993,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -963,7 +1019,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -991,7 +1047,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1020,7 +1076,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1045,7 +1101,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1071,7 +1127,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1096,7 +1152,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1122,7 +1178,7 @@
     "aria-label: What to learn",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "Show the eight lines of the invented CVAlex Example, Reporting Analyst, Exampleville2022-2025 Reporting Analyst, Imaginary Logistics LtdWrote SQL queries to reconcile order dataBuilt monthly dashboards in TableauKept the weekly sales sheet in Excel2020-2022 Junior Assistant, Pretend Bakery LtdAnswered customer questions and kept the stock list up to dateLanguages: English (native), German (B2)",
@@ -1150,7 +1206,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1184,7 +1240,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1218,7 +1274,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…",
+    "placeholder: Paste the job ad's text, or its link, here…",
     "aria-label: CV bullets for this ad"
    ],
    "folded": [
@@ -1252,7 +1308,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1286,7 +1342,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1320,7 +1376,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…",
+    "placeholder: Paste the job ad's text, or its link, here…",
     "aria-label: CV bullets for this ad"
    ],
    "folded": [
@@ -1354,7 +1410,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1384,7 +1440,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1405,7 +1461,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1431,7 +1487,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1461,7 +1517,7 @@
     "placeholder: Berlin, Manchester",
     "placeholder: e.g. 3",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1525,7 +1581,7 @@
     "aria-label: Colour theme",
     "placeholder: Your CV text appears here…",
     "placeholder: SQL\nExcel\nPython",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [
     "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
@@ -1658,11 +1714,11 @@
    "description": "The CV step of version 2."
   },
   "61-v2live-ad": {
-   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Send feedback",
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text, or its link) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Send feedback",
    "attributes": [
     "aria-label: Colour theme",
     "aria-label: Steps",
-    "placeholder: Paste the job ad here…"
+    "placeholder: Paste the job ad's text, or its link, here…"
    ],
    "folded": [],
    "drawn": [],
@@ -1679,6 +1735,62 @@
    "drawn": [],
    "title": "Career Co-pilot, version 2: your CV",
    "description": "The CV step of version 2."
+  },
+  "jl-1-link-pasted": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, confirm your profile, paste a job ad, and see where you stand. Try a demo with invented data No upload and no access code. About one minute. Your CV Your profile Job ad Report Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (5 lines, 146 characters) 1: Alex Example, boat shed helper 2: Email: [email removed] 3: Phone: [phone removed] 4: Wrote SQL queries for the weekly report 5: Dressed wounds on a surgical ward 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading 2 skills found. Confirm them below. Confirm your profile Skills found in your CV SQL (CV line 4) “Wrote SQL queries” From your wording, keep only if true Wound care (CV line 5; not in our skill list yet; it is checked against an ad by the AI, with your CV line as proof) “Dressed wounds on a surgical ward” Add a skill by hand A skill added by hand has no CV line, so it does not count. Details Add Skills you are learning Add What the job should be judged against Set only what you want judged. Anything you leave empty stays “not judged” in the report. Languages English German French Spanish Italian Portuguese Dutch Polish Hindi Kannada A1 A2 B1 B2 C1 C2 Add Cities you can work in (separate with commas) Work modes you accept On-site Hybrid Remote Years of experience (total) Available from Save on this device Saving keeps it in this browser only, where anyone who uses this browser can see it. Details Delete everything saved on this device Or type a list of skills instead The job ad If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address. Read this link 'Read this ad' sends the whole ad text, as it is, to our server and an AI service (Groq). Details Open the privacy page in a new tab Read this ad Privacy Plans Applications Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "placeholder: SQL\nExcel\nPython",
+    "placeholder: Paste the job ad's text, or its link, here…"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "DetailsA skill added by hand has no CV line, so it does not count. To make it count, add a line about it to your CV text above and press “Send for reading” again.",
+    "DetailsSaved on this device, in this browser only. Saving does not send it anywhere, and anyone who can use this browser can see it. You can delete it at any time. In a private window it is deleted when you close the window.",
+    "Or type a list of skills insteadYour skills, one per line (from your list, not a CV)You have a confirmed CV profile, so this list is ignored. Reload the page to use only a list.",
+    "DetailsWhen you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept."
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "jl-2-text-read": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, confirm your profile, paste a job ad, and see where you stand. Try a demo with invented data No upload and no access code. About one minute. Your CV Your profile Job ad Report Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Send for reading”. Your CV text (what was read from the file, or paste it here) What will be sent (5 lines, 146 characters) 1: Alex Example, boat shed helper 2: Email: [email removed] 3: Phone: [phone removed] 4: Wrote SQL queries for the weekly report 5: Dressed wounds on a surgical ward 'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed. Details Open the privacy page in a new tab I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack. Send for reading 2 skills found. Confirm them below. Confirm your profile Skills found in your CV SQL (CV line 4) “Wrote SQL queries” From your wording, keep only if true Wound care (CV line 5; not in our skill list yet; it is checked against an ad by the AI, with your CV line as proof) “Dressed wounds on a surgical ward” Add a skill by hand A skill added by hand has no CV line, so it does not count. Details Add Skills you are learning Add What the job should be judged against Set only what you want judged. Anything you leave empty stays “not judged” in the report. Languages English German French Spanish Italian Portuguese Dutch Polish Hindi Kannada A1 A2 B1 B2 C1 C2 Add Cities you can work in (separate with commas) Work modes you accept On-site Hybrid Remote Years of experience (total) Available from Save on this device Saving keeps it in this browser only, where anyone who uses this browser can see it. Details Delete everything saved on this device Or type a list of skills instead The job ad This is the text we read from the link. Check it and change what you like. Nothing has gone to the AI yet. 'Read this ad' sends the whole ad text, as it is, to our server and an AI service (Groq). Details Open the privacy page in a new tab Read this ad Privacy Plans Applications Send feedback",
+   "attributes": [
+    "aria-label: Colour theme",
+    "placeholder: Your CV text appears here…",
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "placeholder: SQL\nExcel\nPython",
+    "placeholder: Paste the job ad's text, or its link, here…"
+   ],
+   "folded": [
+    "DetailsWhen you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.",
+    "DetailsA skill added by hand has no CV line, so it does not count. To make it count, add a line about it to your CV text above and press “Send for reading” again.",
+    "DetailsSaved on this device, in this browser only. Saving does not send it anywhere, and anyone who can use this browser can see it. You can delete it at any time. In a private window it is deleted when you close the window.",
+    "Or type a list of skills insteadYour skills, one per line (from your list, not a CV)You have a confirmed CV profile, so this list is ignored. Reload the page to use only a list.",
+    "DetailsWhen you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept."
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   }
  }
 }

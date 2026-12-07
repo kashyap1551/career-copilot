@@ -167,6 +167,14 @@
     "62-v2live-report": {
       "serious": 0,
       "critical": 0
+    },
+    "jl-1-link-pasted": {
+      "serious": 0,
+      "critical": 0
+    },
+    "jl-2-text-read": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -335,6 +343,14 @@
       "critical": 0
     },
     "62-v2live-report": {
+      "serious": 0,
+      "critical": 0
+    },
+    "jl-1-link-pasted": {
+      "serious": 0,
+      "critical": 0
+    },
+    "jl-2-text-read": {
       "serious": 0,
       "critical": 0
     }

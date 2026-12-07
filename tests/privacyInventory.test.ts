@@ -105,7 +105,12 @@ import { MemoryStore } from "@/lib/saved/store";
 //       (no effect there). I3 one more `href="/privacy"`, in app/v2/V2Live.tsx. I4 a tenth console line, in app/api/v2/check/route.ts (one line a check, no text of the CV or the ad). I6 a ninth dependency, the
 //       official @openrouter/ai-sdk-provider (installed by the owner), imported by EXACTLY ONE file of app/ and lib/, lib/v2/live/openrouterModel.ts (I12); no hand-written network call, no address.
 //
-// COUNTS: this file has 15 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11, I12).
+//  CR-56 (job links, hand-worked from the plan BEFORE the final files were run): I1 an eighth route, app/api/link/route.ts (POST { url } -> the text of one job page or one sentence; behind the access code; no AI). I2 one more `postJson(` line, in
+//       app/linkRead.ts (one request, made only when the visitor presses "Read this link"; no effect there). I3 two more code lines with an address: lib/joblink/adapters.ts, the two documented job-API addresses (Greenhouse, Lever), and the bare word
+//       `fetch` on 2 code lines of app/linkRead.ts (the option type and the line that hands it to postJson). I13 NEW: exactly ONE file of app/ and lib/ opens a connection to a site outside this server, lib/joblink/guardedGet.ts (3 import
+//       lines: node:dns/promises, node:http, node:https), and its only caller is lib/joblink/readLink.ts. The guard (address, link and refused-site checks) is read by guardedGet.ts in that order before any request.
+//
+// COUNTS: this file has 16 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11, I12, I13).
 
 const root = process.cwd();
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
@@ -146,9 +151,9 @@ const perFile = (lines: Line[]): Record<string, number> => {
 const where = (lines: Line[]) => lines.map((l) => `${l.file}:${l.no}: ${l.text}`);
 
 describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () => {
-  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/pack, /api/read, /api/v2/check and /api/v2/cv", () => {
+  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/link, /api/pack, /api/read, /api/v2/check and /api/v2/cv", () => {
     const routes = walk("app/api").filter((f) => f.endsWith("/route.ts") || f.endsWith("/route.tsx"));
-    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts"]); // CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
+    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/link/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts"]); // CR-56: the job link reader (behind the access code, no AI); CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
   });
 
   it("I1b: nothing under lib/saved can send a request", () => {
@@ -159,8 +164,8 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
 
   it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts and pack.ts, and no caller has an effect", () => {
     const lines = matching(codeLines(walk("app").filter(isSource)), /postJson\(/);
-    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1, "app/v2/V2Live.tsx": 1 }); // CR-45: /v2, the CV step of version 2; CR-54: the same page with the switch V2_ENABLED on (one request, POST /api/v2/check)
-    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx"]) {
+    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/linkRead.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1, "app/v2/V2Live.tsx": 1 }); // CR-45: /v2, the CV step of version 2; CR-54: the same page with the switch V2_ENABLED on (one request, POST /api/v2/check)
+    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx", "app/linkRead.ts"]) {
       expect(where(matching(codeLines([f]), /useEffect/)), `${f} must not contain useEffect`).toEqual([]);
     }
   });
@@ -174,13 +179,14 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     ];
     for (const re of zero) expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
     const outside = matching(code, /https?:\/\//); // CR-36: LinkedIn's people search, and nothing else
-    expect(perFile(outside), where(outside).join("\n")).toEqual({ "lib/shell/linkedin.ts": 1 });
-    expect(outside[0].text).toContain('"https://www.linkedin.com/search/results/people/?keywords="');
+    expect(perFile(outside), where(outside).join("\n")).toEqual({ "lib/joblink/adapters.ts": 2, "lib/shell/linkedin.ts": 1 }); // CR-56: the two documented job-API addresses, and nothing else
+    expect(outside.find((l) => l.file === "lib/shell/linkedin.ts")?.text).toContain('"https://www.linkedin.com/search/results/people/?keywords="');
+    expect(outside.filter((l) => l.file === "lib/joblink/adapters.ts").map((l) => l.text.match(/https:\/\/[^/`]+/)?.[0])).toEqual(["https://boards-api.greenhouse.io", "https://${api}"]); // Lever's host is built from two fixed names in the same file
     const scripts = matching(code, /<script/); // ST-8b: the theme script of the page head, and nothing else
     expect(perFile(scripts), where(scripts).join("\n")).toEqual({ "app/layout.tsx": 1 });
 
     const bare = matching(code, /\bfetch\b/);
-    expect(perFile(bare), where(bare).join("\n")).toEqual({ "app/accessFetch.ts": 2, "app/bullets.ts": 2, "app/pack.ts": 2, "app/timedFetch.ts": 2 });
+    expect(perFile(bare), where(bare).join("\n")).toEqual({ "app/accessFetch.ts": 2, "app/bullets.ts": 2, "app/linkRead.ts": 2, "app/pack.ts": 2, "app/timedFetch.ts": 2 });
     const doFetch = matching(code, /doFetch\(/);
     expect(perFile(doFetch), where(doFetch).join("\n")).toEqual({ "app/accessFetch.ts": 1 });
 
@@ -258,6 +264,31 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     const file = read("lib/v2/live/openrouterModel.ts");
     for (const re of [/\bfetch\b/, /XMLHttpRequest/, /WebSocket/, /https?:\/\//]) expect(re.test(file.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n")), `${re} in openrouterModel.ts`).toBe(false);
     expect(file).toContain("PROVIDER_OPTIONS"); // every request carries the three provider options
+  });
+
+  it("I13 (CR-56): exactly ONE file of app/ and lib/ opens a connection to a site outside this server: lib/joblink/guardedGet.ts, which holds the guard and has one caller", () => {
+    const code = codeLines(allSource());
+    const net = matching(code, /from\s+["'](node:)?(http|https|http2|net|tls|dns|dns\/promises|dgram|undici)["']|require\(\s*["'](node:)?(http|https|http2|net|tls|dns|dgram)/);
+    expect(perFile(net), where(net).join("\n")).toEqual({ "lib/joblink/guardedGet.ts": 3 });
+    for (const re of [/\bfetch\(/, /new Request\(/, /XMLHttpRequest/, /WebSocket/, /EventSource/, /sendBeacon/, /\.connect\(/, /\bundici\b/]) {
+      expect(where(matching(code, re)), `pattern ${re} (all of app/ and lib/, lib/ai included)`).toEqual([]);
+    }
+    // its only caller; the real transport is named in two files only
+    const users = matching(code, /from\s+["'][^"']*guardedGet["']/);
+    expect(perFile(users), where(users).join("\n")).toEqual({ "lib/joblink/readLink.ts": 1 });
+    expect(perFile(matching(code, /\bnodeTransport\b/))).toEqual({ "lib/joblink/guardedGet.ts": 2, "lib/joblink/readLink.ts": 2 });
+    // the guard runs, in this order, before the request: the link check, the refused-site check, the address check, then the connection
+    const file = read("lib/joblink/guardedGet.ts");
+    const at = (needle: string) => {
+      const i = file.indexOf(needle);
+      expect(i, needle).toBeGreaterThan(0);
+      return i;
+    };
+    expect(at("checkLinkUrl(next)")).toBeLessThan(at("isBlockedSite(url.hostname)"));
+    expect(at("isBlockedSite(url.hostname)")).toBeLessThan(at("transport.lookup(url.hostname)"));
+    expect(at("transport.lookup(url.hostname)")).toBeLessThan(at("isPublicAddress(r.address)"));
+    expect(at("isPublicAddress(r.address)")).toBeLessThan(at("transport.request({"));
+    expect(at("address: found[0].address")).toBeGreaterThan(at("transport.request({"));
   });
 
   it("I6: the 9 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {

@@ -1,6 +1,8 @@
 // CR-54 part C: the words of the v2 check in the app. EVERY sentence here is DRAFT until the owner approves it (docs/v2/DRAFT-SENTENCES.md). Shown only when V2_ENABLED is on.
 // The privacy sentences (LIVE_INFO, LIVE_TICK) say where the text goes when v2 is on; they are not on the /privacy page yet (that page is static and is changed in the round that switches v2 on).
 
+import { LINK_AD_LABEL } from "../../joblink/messages";
+
 // what the server answers
 export const DAILY_CAP_REACHED = "The daily limit of checks for this site is reached. Try again tomorrow.";
 export const NOT_AVAILABLE = "Not available.";
@@ -12,7 +14,8 @@ export const NO_ANSWER_REASON = "The AI gave no answer for this.";
 // the page
 export const LIVE_TITLE = "Career Co-pilot";
 export const LIVE_LEDE = "Add your CV, paste a job ad, and see where you stand, requirement by requirement.";
-export const LIVE_AD_LABEL = "The job ad (paste the text)";
+// CR-56: the ad box takes the text or a job link; the words are the shared ones of lib/joblink/messages.ts (DRAFT).
+export const LIVE_AD_LABEL = LINK_AD_LABEL;
 export const LIVE_CHECK = "Check my fit";
 export const LIVE_CHECKING = "Checking…";
 export const LIVE_NEXT_AD = "Next: the job ad";
