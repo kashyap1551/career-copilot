@@ -10,6 +10,8 @@ import { AD_INSTRUCTIONS_B, instructionsHashB, MATCH_INSTRUCTIONS_B } from "../.
 import { adReadSchema, cvReadSchema, matchSchema, type AdRead, type CvRead, type MatchAnswer } from "../../lib/v2/schemas";
 import { bars, mapKeyToRead, scoreAd, scorePair, type AdScore, type PairScore } from "../../lib/v2/score";
 import { checkMatchWithRule, type RuleOptions } from "../../lib/v2/cantTellRule";
+import type { AdLogistics } from "../../lib/v2/logisticsRule";
+import { cvLogisticsOf, type CvReadE } from "../../lib/v2/schemasE";
 import type { Label } from "../../lib/v2/day0c";
 import { prepare, type Prepared } from "./day0Prepare";
 import { buildResults, tidy, type CallCost, type ModelResult, type WorstError } from "./day0Report";
@@ -364,15 +366,17 @@ export function loadRun(label: Label, p: Prepared, dir: string, read: (path: str
 // CR-47: `rule` (absent in every run so far) puts the two code steps of lib/v2/cantTellRule.ts after the model's matching, so that the scoring sees what a person would see. Without it
 // the scoring is exactly the one of Day 0 and Day 0B.
 // CR-50: `languageRule` (absent in every run before CR-50) adds the language-level rule (lib/v2/languageRule.ts) after the other two steps, comparing with the languages of the model's own CV reading.
-export type ScoreRule = RuleOptions & { languageRule?: boolean };
+// CR-52: `logisticsRule` (absent in every run before CR-52) puts lib/v2/logisticsRule.ts after the model too: each requirement of type logistics gets its status from the facts of the model's own ad
+// reading (field `logistics`) and CV reading (place, availability, permits) of lib/v2/schemasE.ts; the model gave no result for them.
+export type ScoreRule = RuleOptions & { languageRule?: boolean; logisticsRule?: boolean };
 export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, rule?: ScoreRule): ModelResult {
   const adScores: AdScore[] = [];
   const pairScores: PairScore[] = [];
   const cost: { adId: string; tokens: number; seconds: number }[] = [];
   const worst: (WorstError & { rank: number })[] = [];
-  const checkedOf = (adId: string, text: string): CheckedRequirement[] => {
+  const checkedOf = (adId: string, text: string): (CheckedRequirement & { logistics?: AdLogistics | null })[] => {
     const s = run.ads[adId];
-    return s?.data ? checkAdRead(s.data as AdRead, text) : [];
+    return s?.data ? checkAdRead(s.data as AdRead & { requirements: { logistics?: AdLogistics | null }[] }, text) : [];
   };
   for (const ad of p.ads) {
     const checked = checkedOf(ad.id, ad.text);
@@ -386,8 +390,10 @@ export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, 
     const answer = run.matches[pair.id]?.data as MatchAnswer | undefined;
     const typeOf = new Map(checked.map((c) => [c.id, c.type]));
     const quoteOf = new Map(checked.map((c) => [c.id, c.quote]));
+    const logisticsOf = new Map(checked.map((c) => [c.id, c.logistics ?? null]));
     const cvLanguages = rule?.languageRule ? (run.cvs[cv.id]?.data as CvRead | undefined)?.languages : undefined;
-    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)!, quote: quoteOf.get(id) })), cv.lines.lines, { cantTell: rule.cantTell, readIds: rule.readIds, ...(cvLanguages ? { languages: cvLanguages } : {}) }) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
+    const cvFacts = rule?.logisticsRule && run.cvs[cv.id]?.data ? cvLogisticsOf(run.cvs[cv.id]!.data as CvReadE) : undefined;
+    const results: CheckedResult[] = answer ? (rule ? checkMatchWithRule(answer, ids.map((id) => ({ id, type: typeOf.get(id)!, quote: quoteOf.get(id), logistics: logisticsOf.get(id) })), cv.lines.lines, { cantTell: rule.cantTell, readIds: rule.readIds, ...(cvLanguages ? { languages: cvLanguages } : {}), ...(cvFacts ? { logistics: cvFacts } : {}) }) : checkMatch(answer, ids, cv.lines.lines)) : ids.map((id) => ({ requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] }));
     pairScores.push(scorePair(key, ad.key, checked, results));
     const a = run.ads[ad.id];
     const m = run.matches[pair.id];
