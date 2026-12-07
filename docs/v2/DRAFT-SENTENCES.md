@@ -69,3 +69,40 @@ New or changed sentences of v2 rounds. Each stays DRAFT until approved.
 | CR-56 | the ad box: the label of the v2 box (LINK_AD_LABEL, used as LIVE_AD_LABEL), the placeholder of both boxes (LINK_AD_PLACEHOLDER; v1 had "Paste the job ad here…", v2 had "The job ad (paste the text)") | The job ad (paste the text, or its link) / Paste the job ad's text, or its link, here… | DRAFT |
 | CR-56 | the ad box, buttons and notes (LINK_READ_BUTTON, LINK_READING, LINK_TEXT_READ, LINK_NEEDS_READING) | Read this link / Reading the link… / This is the text we read from the link. Check it and change what you like. Nothing has gone to the AI yet. / That is a link. Press “Read this link” first, to see the text we read from it. | DRAFT |
 | CR-56 | PRIVACY, shown under the ad box while a link is in it (LINK_READ_PRIVACY). NOT on the /privacy page yet (the report's question) | If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address. | DRAFT |
+
+## For /privacy at go-live (CR-58)
+
+All DRAFT. None of these is on any page yet: `/privacy`, `lib/privacy/messages.ts` and `lib/privacy/facts.ts` are unchanged. Written from the code of this branch, for the state the go-live round turns on (`V2_ENABLED` on, so "/" shows version 2).
+
+### The check (version 2)
+
+| No | Sentence | From the code |
+|---|---|---|
+| P1 | A CV file you choose is read on your device. When you press “Check my fit”, your numbered CV lines and the whole job ad go to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5). | `app/v2/V2Live.tsx`, `lib/v2/live/openrouterModel.ts`, `config.ts` (V2_MODEL) |
+| P2 | Before that, an automatic check takes email addresses, most phone numbers and some web links out of your CV lines. It can miss some formats, and it does not remove your name or address. Our server checks the lines again and refuses them if it still finds one. The job ad is not cleaned: an email address or phone number in it is sent as it is. | `lib/v2/cvLines.ts`, `lib/schemas/cv.ts`, `lib/v2/live/handler.ts` |
+| P3 | One check asks the AI three times: to read your CV lines, to read the ad, and to compare the ad's requirements with your CV lines. | `lib/v2/live/pipeline.ts` |
+| P4 | Every one of these requests asks OpenRouter for no data collection and for Zero Data Retention. | `config.ts` PROVIDER_OPTIONS |
+| P5 | If an answer comes back in the wrong form, our server asks that step once more, with the same text and the first answer. After an error or a busy answer it does not ask again by itself. | `lib/v2/callModel.ts`, `maxRetries: 0` |
+| P6 | Our server code keeps nothing from a check: no database, no file, no cache. The result is shown on the screen and is not saved. | `lib/v2/live/handler.ts`, `app/v2/V2Live.tsx` |
+| P7 | For each check our server logs one short line: the amount of text sent and received, counted in tokens, and an estimated cost, or what went wrong. It never logs your CV or the ad. | `lib/v2/live/handler.ts` |
+| P8 | Each running copy of our server answers at most 20 checks a day (the day starts at midnight UTC), so the site as a whole can answer more. A check that fails still counts. | `lib/v2/live/dailyCap.ts` (V2_DAILY_CHECK_CAP, default 20) |
+| P9 | Two services receive your text from us: Vercel hosts our server, which receives it first, and OpenRouter passes it to the company that runs the AI model. | `app/api/v2/check/route.ts` |
+
+### The job link
+
+| No | Sentence | From the code |
+|---|---|---|
+| J1 | If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address. (CR-56's sentence, already shown under the ad box) | `lib/joblink/readLink.ts` |
+| J2 | Nothing is opened until you press “Read this link”. The text we read comes back into the box for you to check and change. It goes to the AI only if you then press “Check my fit”. | `app/linkRead.ts`, `app/v2/V2Live.tsx` |
+| J3 | Our request says it comes from “CareerCopilot-LinkReader” and carries no cookie and no login. | `lib/joblink/guardedGet.ts` |
+| J4 | Before opening a web page, our server reads the site's rules for automatic readers (robots.txt) and does not open a page they close. For Greenhouse and Lever links it asks their public job service instead. | `lib/joblink/readLink.ts`, `adapters.ts` |
+| J5 | We do not open links to LinkedIn, Indeed, Glassdoor, StepStone, XING or Monster. | `lib/joblink/blockedSites.ts` |
+| J6 | Our server keeps a site's robots.txt, under the site's name, in its memory for a while (up to 500 sites). It logs nothing about a link. | `lib/joblink/robots.ts`, `handler.ts` |
+| J7 | Each running copy of our server reads at most 100 links a day, so the site as a whole can read more. | `lib/joblink/config.ts` (LINK_READS_DAILY_CAP, default 100) |
+
+### For the go-live round (not sentences for the page)
+
+- **Words on `/privacy` that are no longer true once "/" is version 2:** CLAIM_C1, C2, C3A, C3B, C13, C15, C17, C19 (version 1's buttons and its repeat rule); C6 (the log line); C10 (the first screen no longer opens the saved-data database); C16; PROCESSORS_INTRO. The Groq facts (U1 to U3b) are about version 1.
+- **A missing control, not only words:** "Delete everything saved on this device" is only on version 1's page. With the switch on, a person with a saved profile or saved ads cannot reach it (the applications board deletes one ad at a time and never the profile). CLAIM_C9 and the endings of C5 and C18 about "Yes, delete everything" would be untrue.
+- **Facts not confirmed, so no sentence is written for them:** what OpenRouter keeps and its account logging setting; which companies serve the requests (on 2026-12-07 the endpoints listed with Zero Data Retention were Google and Amazon Bedrock, `lib/v2/live/config.ts`), where, and what they keep; the spending limit on the key. They need a source and a date in `lib/privacy/facts.ts`.
+- **The numbers** in P1, P8 and J7 are the defaults; a changed setting in Vercel changes the sentence.
