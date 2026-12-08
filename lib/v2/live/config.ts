@@ -24,8 +24,9 @@ export function dailyCheckCap(env: Env = process.env): number {
 // Every request carries these three (OpenRouter's per-request provider preferences): no provider that collects data, only endpoints with Zero Data Retention, and only providers that support every parameter sent.
 export const PROVIDER_OPTIONS = { data_collection: "deny", zdr: true, require_parameters: true } as const;
 
-// The output limits of the four calls: SET-2's (scripts/v2/set2Main.ts OUT). CR-60: the CV is read in two calls, "cv" and "cvfacts".
-export const LIVE_OUT = { cv: 2500, cvfacts: 2500, ad: 5000, match: 3500 } as const;
+// The output limits of the four calls. CR-60: the CV is read in two calls, "cv" and "cvfacts". "cvfacts", "ad" and "match" have SET-2's (scripts/v2/set2Main.ts OUT).
+// CR-61: "cv" has room for a CV of 8,000 characters with 25% to spare: the owner's CV in SET-2 (3,554 characters) wrote 2,258 tokens (tests/v2live/config.test.ts, LC9).
+export const LIVE_OUT = { cv: 6500, cvfacts: 2500, ad: 5000, match: 3500 } as const;
 
 // CR-60 part C: the most tokens one check may use. Asked before every request (a repair too): the total so far plus the request's worst case, which is the input estimate (lib/v2/budget.ts) plus
 // LIVE_INPUT_ALLOWANCE plus the output limit. The allowance is for what the estimate does not see, the answer shape and its framing: SET-2's real calls took up to 1,317 more input tokens than the

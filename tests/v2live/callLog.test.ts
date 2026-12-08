@@ -72,7 +72,7 @@ describe("CR-60 D: exactly one line per call", () => {
   });
   it("CL6: an answer that reports no tokens: the line says 0 in and out, and checkTokens counts the worst case", async () => {
     const out = await lines(throwingOn({ 1: bad() }));
-    const worst = Math.ceil((CV_INSTRUCTIONS_F.length + cvPrompt(toLogical(CV_LINES)).length) / 3) + 300 + 1500 + 2500;
+    const worst = Math.ceil((CV_INSTRUCTIONS_F.length + cvPrompt(toLogical(CV_LINES)).length) / 3) + 300 + 1500 + 6500;
     expect(out[0]).toEqual(line("cv", 900, 400, worst + 1300, { repaired: true }));
   });
 });

@@ -34,7 +34,7 @@ describe("CR-54 C: the pipeline, end to end, with stand-ins", () => {
     expect(calls[2].prompt).toContain(AD_TEXT);
     expect(calls[0].schema).toBe(cvReadSchema);
     expect(calls[1].schema).toBe(cvFactsSchemaE);
-    expect(calls.map((c) => c.maxOutputTokens)).toEqual([2500, 2500, 5000, 3500]);
+    expect(calls.map((c) => c.maxOutputTokens)).toEqual([6500, 2500, 5000, 3500]);
   });
   it("LP2: the matching prompt shows the quality row and never the logistics row, and never the row that is not in the ad", async () => {
     const { generate, calls } = standIn();

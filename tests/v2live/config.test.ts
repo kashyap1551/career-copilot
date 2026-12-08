@@ -7,6 +7,7 @@ import {
   LIVE_DEFAULT_MODEL,
   liveEnabled,
   liveModelId,
+  LIVE_OUT,
   PINNED_ENDPOINTS,
   PROVIDER_OPTIONS,
   SAFE_PARAMETERS,
@@ -67,5 +68,16 @@ describe("CR-54 C: the pinned endpoints list of the default model", () => {
   });
   it("LC8: no endpoint lists temperature, seed or top_p, so a request must not carry them", () => {
     for (const e of PINNED_ENDPOINTS) for (const p of ["temperature", "seed", "top_p"]) expect(e.parameters, `${e.provider} ${p}`).not.toContain(p);
+  });
+});
+
+// CR-61 B.2: the room of the two CV calls fits a CV of 8,000 characters with 25% to spare, rounded up to 500. Characters are counted as the page counts them: the sum of the CV's lines.
+// By hand, from SET-2's saved answers (numbers only):
+//   "cv": the owner's CV, 3,554 characters, wrote 2,258 tokens. 2,258 x 8,000 / 3,554 = 5,083; x 1.25 = 6,354; up to 500: 6,500.
+//   "cvfacts": the most per character is cv-x's, 860 characters, 202 tokens. 202 x 8,000 / 860 = 1,880; x 1.25 = 2,350; up to 500: 2,500.
+// The ad's and the matching's room are SET-2's, unchanged.
+describe("CR-61 B: the room for the answers", () => {
+  it("LC9: cv 6,500 and cvfacts 2,500; ad 5,000 and match 3,500 as before", () => {
+    expect(LIVE_OUT).toEqual({ cv: 6500, cvfacts: 2500, ad: 5000, match: 3500 });
   });
 });
