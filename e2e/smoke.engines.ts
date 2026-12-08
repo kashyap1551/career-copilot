@@ -19,6 +19,8 @@ test("EN-2: CV, ad, the tick, 'Check my fit', the result", async ({ page, api })
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
   await page.goto("/");
+  // wait until the page's script has taken over: text typed before that is cleared when it does (CR-69 report), and WebKit on GitHub's machine once lost the race
+  await expect(page.getByRole("button", { name: "Delete everything saved on this device" })).toBeVisible();
   await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
   await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
   await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
