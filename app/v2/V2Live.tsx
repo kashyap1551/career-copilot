@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
+import Hero from "./Hero";
 import ResultNav from "./ResultNav";
 import ResultView from "./ResultView";
 import { postJson } from "../accessFetch";
@@ -26,6 +27,7 @@ import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
 // until "Check my fit", and only after the tick. The check is ONE request (POST /api/v2/check): the server reads the CV, reads the ad, matches; plain code decides what it may and counts the verdict.
 // Nothing is saved here. All words are in lib/v2/live/wording.ts (DRAFT until the owner approves them).
 // CR-65: the look of the approved mockups (docs/design/). Steps 1 and 2 are the site (the hero above the three steps); the result is the app's own frame, with a sidebar (ResultNav) and the figures (ResultView).
+// CR-66: the new direction (docs/design/new-direction/): the top of step 1 is the dark website band (Hero); the steps and the result have the app's depth and glass.
 // CR-60: "Delete everything saved on this device" is version 1's own control (the same words and confirmation), because with the switch on "/" is this page and version 1's saved profile and ads are
 // still in the browser. It also drops the report held here.
 
@@ -173,19 +175,16 @@ export default function V2Live() {
     <div className={result ? "app-shell" : "v2-site"}>
       {result && <ResultNav onNew={() => leaveResult(0)} />}
       {!result && (
-        <header className={step === 0 ? "v2-hero" : "v2-head"}>
+        <header className={step === 0 ? "v2-opening" : "v2-head"}>
           {step === 0 ? (
             <>
-              <h1 className="v2-hero-title">{L.LIVE_HERO_TITLE}</h1>
-              <p className="v2-hero-line">{L.LIVE_HERO_LINE}</p>
-              <button type="button" className="btn btn-primary btn-hero" onClick={toCv}>
-                {L.LIVE_CHECK}
-              </button>
+              <Hero onCheck={toCv} />
+              <div className="v2-fade" aria-hidden={true} />
             </>
           ) : (
             <h1 className="title">{L.LIVE_TITLE}</h1>
           )}
-          <ol className="steps steps-3" aria-label="Steps">
+          <ol className={step === 0 ? "steps steps-3 v2-rise v2-rise-4" : "steps steps-3"} aria-label="Steps">
             {V2_STEPS.map((name, i) => (
               <li key={name} aria-current={i === step ? "step" : undefined}>
                 <span>

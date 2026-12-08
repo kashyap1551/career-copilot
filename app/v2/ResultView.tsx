@@ -35,6 +35,12 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
   const job = [report.title, report.company].filter(Boolean).join(", ");
   return (
     <>
+      <div className="app-top">
+        {job && <p className="app-top-job">{job}</p>}
+        <button className="btn btn-secondary" onClick={onAgain}>
+          {L.LIVE_AGAIN}
+        </button>
+      </div>
       <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
         <div className="result-head">
           <div className="flex min-w-0 flex-col gap-1">
@@ -46,9 +52,6 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
             {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
-          <button className="btn btn-secondary" onClick={onAgain}>
-            {L.LIVE_AGAIN}
-          </button>
         </div>
         <div className="figure-cards">
           <div className="figure-card figure-fit" data-card="fit">

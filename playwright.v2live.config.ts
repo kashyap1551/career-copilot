@@ -13,7 +13,8 @@ export default defineConfig({
   projects: base.projects?.map((project) => ({ ...project, testIgnore: [] })), // the dark projects of the main run ignore look.e2e.ts and this file: here they run this file
   reporter: [["list"], ["html", { outputFolder: "playwright-report/v2live", open: "never" }]],
   outputDir: "test-results/v2live",
-  use: { ...base.use, baseURL: `http://127.0.0.1:${PORT}` },
+  // CR-66: the pictures, the stored words and the scans are taken with motion stopped (nothing half faded in); V2L-19 turns motion on again to see it run
+  use: { ...base.use, baseURL: `http://127.0.0.1:${PORT}`, contextOptions: { reducedMotion: "reduce" } },
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
