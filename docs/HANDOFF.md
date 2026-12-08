@@ -1,18 +1,22 @@
-# Handoff (state on 2026-12-08, CR-61b)
+# Handoff (state on 2026-12-08, CR-62)
 
 ## Start here
 
-- **Live:** main db47475 (v1). Nothing on the branch is live.
-- **On the branch `cr-44-v2-day0`, not merged:** v2 behind `V2_ENABLED` (off), and the job-link reader (CR-56).
-- **Done:** SET-2 is scored (docs/v2/SET-2-RESULTS.md): every quality bar met, the budget bar failed (DECISIONS, CR-60 A). CR-60 built the go-live code. CR-61 and CR-61b finished the limits: version 2 takes a CV and an ad of at most 8,000 characters, the cap is 40,000 tokens a check, the route may run 240 seconds (docs/rounds/CR-61b-report.md).
-- **The three risks of CR-60 are closed:** the "cv" room, the route's time, a long CV hitting the cap. `npx tsx scripts/v2/standIn.ts` shows it with made-up texts.
-- **For the reviewer to read:** the matching's room went from 3,500 to 4,500 (Claude Code's choice); with an 8,000-character CV there is no room under the cap for a repair of a badly formed answer.
-- **Next, in order:**
-  1. The owner approves the privacy words (docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live").
-  2. The go-live round: `/privacy`, `lib/privacy/messages.ts`, `lib/privacy/facts.ts`, `V2_ENABLED`, merge.
-- **Merge blockers left:** the owner's approval of the privacy words, then the go-live round. The owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
-- **Go-live checks for the reviewer:** a real Greenhouse link, a real Lever link (its title field), a refused site, a page that is not a job ad, and the `repaired` field of the log lines.
-- **Nothing for the owner to install.**
+- **Live:** main db47475 (v1). Nothing on the branch is live. Not merged: the reviewer merges.
+- **Done:** CR-62. `/privacy` follows `V2_ENABLED`: off, it is today's page; on, it carries the owner's approved sentences (P1 to P10, J1 to J7). The file message names 8,000 with the switch on. Report: docs/rounds/CR-62-report.md.
+- **Decide before step 1:** the job-link reader (CR-56) is not behind the switch. Merged with the switch off, version 1's ad box takes a link, our server opens that page, and `/privacy` does not mention it. Two ways: put the link reader behind `V2_ENABLED` (Claude Code's advice: no new words), or add job-link sentences to the switch-off page (the owner's approval; J2 names a version 2 button, so it cannot be used as it is).
+- **Do at step 2:** in OpenRouter's privacy settings choose "ZDR only". Without it, the zero-data-retention option our requests send also allows endpoints that may keep text to prevent abuse (lib/privacy/facts.ts, V2_SOURCES).
+- **Still DRAFT and visible at go-live:** the words of the version 2 page (CR-45, CR-54, CR-55) and of the job link (CR-56, visible from step 1), CR-62's two headings and one file sentence. The tab title of version 2 still says "version 2: your CV".
+- **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
+
+### Go-live steps, in order
+
+1. The reviewer merges the pull request with `V2_ENABLED` unset in Vercel. The live site is version 1 as before; the reviewer checks `/` and `/privacy` live.
+2. The owner makes a new OpenRouter key for Career Co-pilot only, with a credit limit, and adds `OPENROUTER_API_KEY` in Vercel (Production, hidden).
+3. The owner adds `V2_ENABLED` = `true` in Vercel and deploys again.
+4. The reviewer checks live: `/` shows version 2; `/privacy` shows the version 2 text; a real Greenhouse link, a real Lever link, a refused site and a page that is not a job ad. No AI call yet.
+5. With the owner's go, one real check with the owner's CV and a public job ad; the reviewer reads the log lines in Vercel within the hour, including `repaired` and the cost.
+6. To go back at any time: remove `V2_ENABLED` in Vercel and deploy again.
 
 ## What is live
 
