@@ -27,3 +27,6 @@ export class LinkCap {
 }
 
 export const linkReadsCap = new LinkCap();
+
+// CR-68: an ad read from a link that is longer than this is shortened (lib/joblink/trimAd.ts). The same number as the ad box's limit; this file may not import version 2's live code, so a test holds the two equal.
+export const LINK_TEXT_LIMIT = 8_000;

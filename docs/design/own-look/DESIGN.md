@@ -5,7 +5,7 @@ Chosen by the owner on 2026-12-08. Each product now has its own design. Career C
 - `docs/design/new-direction/career-copilot-site-v2.html`: the website
 - `docs/design/new-direction/career-copilot-app-v2-light.html` and `-dark.html`: the app
 
-Each has a `.png` beside it. The recipe is `docs/design/new-direction/DEPTH.md`. Read its table as Career's alone: the other products now each have their own look, in `docs/design/own-look/`.
+Each has a `.png` beside it. The recipe is `docs/design/new-direction/DEPTH.md`. It is Career's recipe: the other products now each have their own look, in `docs/design/own-look/`.
 
 ## The idea
 

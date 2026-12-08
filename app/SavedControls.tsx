@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { BuiltProfile } from "@/lib/cv/profile";
 import { KINDS, KIND_WORDS } from "@/lib/cv/profile";
 import { skills } from "@/fixtures/skills";
@@ -215,6 +215,14 @@ export function SaveProfileButton({ saved, built }: { saved: Saved; built: Built
 export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onForget: () => void; onWipe: () => void }) {
   const { state, setStatus, clearOffer } = saved;
   const [confirming, setConfirming] = useState(false);
+  // CR-69: the button pressed goes away, so the focus goes to "Cancel" (the safe one), and back to this button afterwards
+  const trigger = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
+  useEffect(() => {
+    if (confirming !== wasConfirming.current) (confirming ? cancel : trigger).current?.focus();
+    wasConfirming.current = confirming;
+  }, [confirming]);
   if (!deleteAllShows(state) || state.phase !== "ready") return null;
   const ctx = state.ctx;
   const tabOnly = deleteAllMode(state) === "tab-only";
@@ -251,12 +259,12 @@ export function SavedDeleteAll({ saved, onForget, onWipe }: { saved: Saved; onFo
           <button className={danger} onClick={onDeleteAll}>
             Yes, delete everything
           </button>
-          <button className="btn-text" onClick={() => setConfirming(false)}>
+          <button ref={cancel} className="btn-text" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </>
       ) : (
-        <button className={danger} onClick={() => setConfirming(true)}>
+        <button ref={trigger} className={danger} onClick={() => setConfirming(true)}>
           Delete everything saved on this device
         </button>
       )}

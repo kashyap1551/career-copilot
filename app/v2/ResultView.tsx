@@ -25,13 +25,22 @@ function Ring({ met, total }: CardCounts) {
   );
 }
 
-export default function ResultView({ report, onAgain }: { report: LiveReport; onAgain: () => void }) {
+// the headline, also read out by the live region of the page (app/v2/V2Live.tsx)
+export const headlineOf = (report: LiveReport): string => {
+  const counts = cardCounts(report.verdict);
+  return counts.total > 0 ? L.LIVE_HEADLINE(counts.met, counts.total) : L.LIVE_VERDICT_TITLE;
+};
+
+export default function ResultView({ report, onAgain, headlineRef }: { report: LiveReport; onAgain: () => void; headlineRef?: (heading: HTMLElement | null) => void }) {
   const v = report.verdict;
   const counts = cardCounts(v);
   const qualities = report.rows.filter((r) => r.type === "quality");
   const conditions = report.rows.filter((r) => r.rule === "condition");
   const others = report.rows.filter((r) => r.type !== "quality" && r.rule !== "condition");
   const aside = qualities.length > 0 || conditions.length > 0;
+  // CR-68: with no must-have there is nothing to count: the page says so in words, and draws no empty list
+  const counted = counts.total > 0;
+  const listed = others.length > 0;
   const job = [report.title, report.company].filter(Boolean).join(", ");
   return (
     <>
@@ -44,11 +53,11 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
       <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
         <div className="result-head">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 id="verdict-headline" className="result-title">
-              {counts.total > 0 ? L.LIVE_HEADLINE(counts.met, counts.total) : L.LIVE_VERDICT_TITLE}
+            <h1 id="verdict-headline" ref={headlineRef} tabIndex={-1} className="result-title">
+              {headlineOf(report)}
             </h1>
             <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
-            <p className="muted small">{L.LIVE_VERDICT_LINE(v)}</p>
+            {counted ? <p className="muted small">{L.LIVE_VERDICT_LINE(v)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
             {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
@@ -74,15 +83,17 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
           ))}
         </div>
       </section>
-      <div className={aside ? "result-columns result-columns-side" : "result-columns"}>
-        <section id="requirements" className="card flex flex-col gap-2">
-          <h2 className="result-heading">{L.LIVE_REQUIREMENTS_TITLE}</h2>
-          <ul>
-            {others.map((r) => (
-              <LiveRowView key={r.id} row={r} />
-            ))}
-          </ul>
-        </section>
+      <div className={aside && listed ? "result-columns result-columns-side" : "result-columns"}>
+        {listed && (
+          <section id="requirements" className="card flex flex-col gap-2">
+            <h2 className="result-heading">{L.LIVE_REQUIREMENTS_TITLE}</h2>
+            <ul>
+              {others.map((r) => (
+                <LiveRowView key={r.id} row={r} />
+              ))}
+            </ul>
+          </section>
+        )}
         {aside && (
           <div className="result-aside">
             {conditions.length > 0 && (

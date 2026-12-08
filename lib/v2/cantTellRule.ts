@@ -1,4 +1,5 @@
 import { checkMatch, type CheckedResult } from "./check";
+import { namesSomethingConcrete, VAGUE_REASON } from "./concreteRule";
 import { LANGUAGE_BELOW_REASON, languageBelow, type CvLanguage } from "./languageRule";
 import { decideLogistics, type AdLogistics, type CvLogistics } from "./logisticsRule";
 import type { LogicalLine } from "./logicalLines";
@@ -22,7 +23,7 @@ export const NOT_FOUND_ON_CV = "Not found on your CV."; // DRAFT wording (docs/v
 export const RULE_TYPES: readonly ReqType[] = ["tool", "experience", "education", "language"];
 
 // "condition" (CR-66): a condition of the job that asks nothing of the person: listed apart, never counted.
-export type Rule = "not-found" | "cited-kept" | "language-level" | "logistics" | "quality" | "condition" | null;
+export type Rule = "not-found" | "vague" | "cited-kept" | "language-level" | "logistics" | "quality" | "condition" | null;
 // hints: only on a quality row decided by code (CR-53): the lines the model cited that exist, shown apart and never scored
 export type RuledResult = CheckedResult & { rule: Rule; reason: string | null; hints?: string[] };
 
@@ -40,7 +41,9 @@ export function readRequirementId(field: string): string {
 // rows, and one it gives anyway is not used. A met or partly cites the CV lines that state the fact; a missing or can't-tell row has none.
 // CR-53 part C: `qualities` (absent in every run before CR-53: that step is OFF unless it is true) sets every requirement of type quality to "can't tell", whatever the model said (lib/v2/qualityRule.ts),
 // and keeps the lines the model cited, the ones that exist, as `hints`. It comes first among the steps that set a status and no other step touches a quality row.
-export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[]; logistics?: CvLogistics; qualities?: boolean }; // the first two on by default
+// CR-68 B5: `vague` (absent in every run before CR-68: that step is OFF unless it is true) leaves a "can't tell" as it is when the requirement names nothing to look for (lib/v2/concreteRule.ts; its
+// `quote` is needed), with the reason of that file, in place of "missing".
+export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[]; logistics?: CvLogistics; qualities?: boolean; vague?: boolean }; // the first two on by default
 
 const NO_FACTS: AdLogistics = { kinds: [], mode: null, places: [], hoursMin: null, hoursMax: null, durationWeeks: null, start: null, contract: null, permitCountry: null, otherKind: null };
 
@@ -70,7 +73,11 @@ export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: stri
     const raw = seen.results.find((x) => x.requirement === r.requirement)!; // the first result for this id: the one checkMatch used
     const cited = [...new Set(raw.lines)].filter((l) => known.has(l));
     if (cited.length > 0) return { ...r, lines: cited, rule: "cited-kept", reason: null };
-    if (RULE_TYPES.includes(requirements[i].type)) return { ...r, status: "missing", rule: "not-found", reason: NOT_FOUND_ON_CV };
+    if (RULE_TYPES.includes(requirements[i].type)) {
+      const quote = requirements[i].quote;
+      if (options.vague === true && quote !== undefined && !namesSomethingConcrete(quote)) return { ...r, rule: "vague", reason: VAGUE_REASON };
+      return { ...r, status: "missing", rule: "not-found", reason: NOT_FOUND_ON_CV };
+    }
     return { ...r, rule: null, reason: null };
   });
   const languages = options.languages;

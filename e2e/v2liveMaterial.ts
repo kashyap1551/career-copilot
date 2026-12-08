@@ -33,3 +33,6 @@ export const conditionReport = () =>
     },
     `${AD_TEXT} Remote, from anywhere.`,
   );
+
+// CR-68: an ad the reading found no requirement in
+export const noMustReport = () => liveReport({ ad: { ...AD_READ, requirements: [] }, match: { results: [] } });

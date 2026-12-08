@@ -4,11 +4,14 @@ import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy
 import { ACCESS_HEADER, ACCESS_LABEL, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
 import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
-import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
+import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
-import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, otherReport } from "./v2liveMaterial";
+import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, goodLayout, halfEmptyText, scan, snap, test } from "./support";
+
+const noSeriousFindings = async (page: import("@playwright/test").Page) =>
+  expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 
 // CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
 // request to /api/v2/check, and the page shows the verdict, each requirement with its status, its reason and its cited CV lines, and the qualities apart with their hints. The AI service is a stand-in
@@ -688,3 +691,263 @@ test("V2L-25: with wider fonts, at every width, no box on the way to a result ho
   found.push(...(await halfEmptyWithWiderFonts(page, "the result")));
   expect(found).toEqual([]);
 });
+
+// CR-68: what the reviewer's live check found. Invented texts. A page that is not a job ad is read, warned about and still allowed; a link's ad that was shortened says what was left out; an ad still too long
+// says by how much; and a result with no must-have says so in words. goodLayout holds the layout rules and `scan` the contrast, with the new sentences on the page.
+const NOT_AN_AD =
+  "How to reset your password. For the best experience, use the newest version of the app. You will receive an email with a link. If you have not received it after a few minutes, check your spam folder and ask again.";
+
+test("V2L-26: a text that is not a job ad is warned about above 'Check my fit', which stays usable; a real ad is not", async ({ page, api }) => {
+  await page.goto("/v2");
+  await fill(page);
+  const box = page.getByLabel(L.LIVE_AD_LABEL);
+  const button = page.getByRole("button", { name: L.LIVE_CHECK });
+  await expect(page.getByText(L.LIVE_AD_WARNING)).toHaveCount(0); // the ad the other tests use
+  await box.fill(NOT_AN_AD);
+  const warning = page.getByText(L.LIVE_AD_WARNING);
+  await expect(warning).toBeVisible();
+  await expect(button).toBeEnabled();
+  expect((await warning.boundingBox())!.y).toBeLessThan((await button.boundingBox())!.y);
+  await goodLayout(page, "v2live-not-an-ad");
+  await noSeriousFindings(page);
+  await box.fill("");
+  await expect(warning).toHaveCount(0);
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-27: a link's long ad says what was left out; an ad still too long says by how many characters", async ({ page, api }) => {
+  api.answer("/api/link", () => ({ json: { text: `${LIVE_AD} ${"more ".repeat(1_700)}`.trim(), via: "page", leftOut: ["company", "benefits"] } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByLabel(L.LIVE_AD_LABEL).fill("https://careers.example.org/jobs/line-cook");
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(LINK_LEFT_OUT(["company", "benefits"]))).toBeVisible();
+  const over = (await page.getByLabel(L.LIVE_AD_LABEL).inputValue()).length - 8_000;
+  expect(over).toBeGreaterThan(0);
+  await expect(page.getByText(`${L.LIVE_AD_TOO_LONG} ${L.LIVE_AD_OVER(over)}`)).toBeVisible();
+  await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toBeDisabled();
+  await goodLayout(page, "v2live-left-out");
+});
+
+test("V2L-28: a result with no must-have says so, with no empty list", async ({ page, api }) => {
+  const report = await noMustReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByText(L.LIVE_NO_MUSTS)).toBeVisible();
+  await expect(page.getByText("Of 0 must-have")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: L.LIVE_REQUIREMENTS_TITLE })).toHaveCount(0);
+  await goodLayout(page, "v2live-no-musts");
+  await noSeriousFindings(page);
+});
+
+// CR-69 D1: the whole check with the keyboard alone: no click, no fill. At every stop the focus has a ring that shows (3 to 1 against what is behind it); after each step the focus is somewhere sensible,
+// not lost to the top of the page; the phone's menu keeps the focus in and gives it back. By hand, from the round: CV, ad, the link reader, the tick, "Check my fit", the result.
+type Page = import("@playwright/test").Page;
+type Locator = import("@playwright/test").Locator;
+
+// What is wrong with the ring on the focused element, or null. The ring may be drawn on the element, on the label after a hidden file input, or around the compact theme control.
+const ringFault = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (!el || el === document.body) return null; // Tab went past the end of the page, into the browser's own bar; focus dropped by an action is caught by the toBeFocused lines
+    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const colour = (css: string) => {
+      canvas.clearRect(0, 0, 1, 1);
+      canvas.fillStyle = css;
+      canvas.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+      return { rgb: [r, g, b], a: a / 255 };
+    };
+    const over = (top: { rgb: number[]; a: number }, under: number[]) => under.map((u, i) => top.rgb[i] * top.a + u * (1 - top.a));
+    const light = (rgb: number[]) => rgb.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0);
+    const said = `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}"`;
+    const shown = [el, el.nextElementSibling, el.closest(".theme-compact")].find((x): x is Element => x !== null && getComputedStyle(x).outlineStyle !== "none" && parseFloat(getComputedStyle(x).outlineWidth) >= 2);
+    if (!shown) return `${said}: no ring`;
+    const chain: Element[] = [];
+    for (let x = shown.parentElement; x; x = x.parentElement) chain.unshift(x);
+    let ground = [255, 255, 255];
+    for (const x of chain) {
+      // the top bar of "/" lies on the dark band, which is not one of its parents
+      const band = x.classList.contains("topbar") ? document.querySelector(".v2-hero") : null;
+      if (band) ground = over(colour(getComputedStyle(band).backgroundColor), ground);
+      ground = over(colour(getComputedStyle(x).backgroundColor), ground);
+    }
+    const ring = over(colour(getComputedStyle(shown).outlineColor), ground);
+    const [a, b] = [light(ring), light(ground)].sort((m, n) => n - m);
+    const ratio = (a + 0.05) / (b + 0.05);
+    return ratio >= 3 ? null : `${said}: ring ${ratio.toFixed(2)} to 1`;
+  });
+
+// Tab until `target` has the focus; every stop on the way must show its ring.
+async function tabTo(page: Page, target: Locator, faults: string[]) {
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press("Tab");
+    const fault = await ringFault(page);
+    if (fault) faults.push(fault);
+    if (await target.evaluate((el) => el === document.activeElement)) return;
+  }
+  throw new Error(`Tab never reached ${target}`);
+}
+
+test("V2L-29: the whole check with the keyboard alone, the focus always visible and never lost", async ({ page, api }, info) => {
+  const report = await liveReport();
+  api.answer("/api/link", () => ({ json: { text: LIVE_AD, via: "page" } }));
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  const faults: string[] = [];
+
+  await tabTo(page, page.locator(".v2-hero").getByRole("button", { name: L.LIVE_CHECK }), faults);
+  await page.keyboard.press("Enter");
+  const cv = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
+  await expect(cv).toBeFocused();
+  await page.keyboard.insertText(LIVE_CV);
+  await tabTo(page, page.getByRole("button", { name: L.LIVE_NEXT_AD }), faults);
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("heading", { name: "The job ad", level: 2 })).toBeFocused();
+  const box = page.getByLabel(L.LIVE_AD_LABEL);
+  await tabTo(page, box, faults);
+  await page.keyboard.insertText("https://careers.example.org/jobs/line-cook");
+  await tabTo(page, page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }), faults);
+  await page.keyboard.press("Enter");
+  await expect(box).toHaveValue(LIVE_AD);
+  await expect(box).toBeFocused();
+
+  await tabTo(page, page.getByRole("checkbox", { name: L.LIVE_TICK }), faults);
+  await page.keyboard.press("Space");
+  await tabTo(page, page.getByRole("button", { name: L.LIVE_CHECK }), faults);
+  await page.keyboard.press("Enter");
+
+  const headline = page.getByRole("heading", { level: 1 });
+  await expect(headline).toHaveText("You meet 2 of 4 must-have requirements");
+  await expect(headline).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: "must-have" })).toHaveText("You meet 2 of 4 must-have requirements. Long shot.");
+
+  if (info.project.name.startsWith("phone")) {
+    const menu = page.getByRole("button", { name: L.LIVE_MENU, exact: true });
+    await page.keyboard.press("Shift+Tab"); // back from the headline, to reach the menu above it
+    for (let i = 0; i < 20 && !(await menu.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Shift+Tab");
+    await expect(menu).toBeFocused();
+    await page.keyboard.press("Enter");
+    const outside: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      // the browser's own bar may take the focus for a moment (then the page's body has it); no control of the page behind may
+      outside.push(...(await page.evaluate(() => (document.activeElement === document.body || document.activeElement!.closest("dialog") ? [] : [document.activeElement!.outerHTML.slice(0, 80)]))));
+    }
+    expect(outside).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  }
+
+  await tabTo(page, page.getByRole("button", { name: L.LIVE_AGAIN }), faults);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "The job ad", level: 2 })).toBeFocused();
+
+  await tabTo(page, page.getByRole("button", { name: DELETE }), faults);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: DELETE })).toBeFocused();
+  expect(faults).toEqual([]);
+});
+
+// A check that is refused leaves the focus on the button, not at the top of the page.
+test("V2L-30: after a check that fails, the focus is back on 'Check my fit'", async ({ page, api, guard }) => {
+  guard.expectStatus(500, 1);
+  api.answer("/api/v2/check", () => ({ status: 500, json: { error: "The check could not be done." } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  const button = page.getByRole("button", { name: L.LIVE_CHECK });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert").filter({ hasText: "The check could not be done." })).toBeVisible();
+  await expect(button).toBeFocused();
+});
+
+// CR-69 D2: for screen readers: on every page the switch-on site shows, one h1, one main and one footer, headings in order, every control named, everything inside a landmark.
+const structureFaults = async (page: Page, where: string) => {
+  const found = (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "best-practice"]).analyze()).violations.map((v) => `${where}: ${v.id} (${v.nodes[0].html.slice(0, 90)})`);
+  for (const [name, count] of [["h1", await page.getByRole("heading", { level: 1 }).count()], ["main", await page.getByRole("main").count()], ["footer", await page.getByRole("contentinfo").count()]] as const) {
+    if (count !== 1) found.push(`${where}: ${count} of ${name}`);
+  }
+  return found;
+};
+
+test("V2L-31: every page has one h1, landmarks, headings in order and named controls", async ({ page, api }) => {
+  const report = await conditionReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  const found: string[] = [];
+  for (const path of ["/privacy", "/plans", "/applications", "/demo", "/demo/applications", "/"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    found.push(...(await structureFaults(page, path)));
+  }
+  await fill(page);
+  found.push(...(await structureFaults(page, "step 2")));
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByTestId("verdict-level")).toBeVisible();
+  found.push(...(await structureFaults(page, "the result")));
+  expect(found).toEqual([]);
+});
+
+// What a screen reader is given, written by hand from the round and the pages' own approved words. A snapshot of this kind allows more between the lines; it fails when a line is gone, renamed or out of order.
+test("V2L-32: the shape of '/', a result and /privacy, as a screen reader meets them", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
+    - main:
+      - heading "See how well you fit a job before you apply" [level=1]
+      - button "Check my fit"
+      - link "Try the demo"
+      - list "Steps"
+      - heading "Your CV" [level=2]
+      - textbox "Your CV text (what was read from the file, or paste it here)"
+      - 'button "Next: the job ad" [disabled]'
+      - region "Proof, not a score":
+        - heading "Proof, not a score" [level=2]
+      - region "Your CV stays yours":
+        - heading "Your CV stays yours" [level=2]
+        - link "Open the privacy page in a new tab"
+      - region "Check your fit before you apply":
+        - heading "Check your fit before you apply" [level=2]
+        - button "Check my fit"
+  `);
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
+    - main:
+      - status: You meet 2 of 4 must-have requirements. Long shot.
+      - button "Check another ad"
+      - region "You meet 2 of 4 must-have requirements":
+        - heading "You meet 2 of 4 must-have requirements" [level=1]
+      - heading "Requirement by requirement" [level=2]
+      - list
+  `);
+  await page.goto("/privacy");
+  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
+    - main:
+      - heading "Privacy" [level=1]
+      - heading "${HEADING_LEAVES}" [level=2]
+      - heading "${HEADING_PROCESSORS}" [level=2]
+      - heading "${HEADING_STORED}" [level=2]
+      - heading "${V2_HEADING_LIMITS}" [level=2]
+      - heading "${HEADING_LOGGED}" [level=2]
+      - heading "${V2_HEADING_LINK}" [level=2]
+      - heading "${HEADING_COOKIES}" [level=2]
+      - heading "${HEADING_CONTROLS}" [level=2]
+      - heading "${HEADING_DEMO}" [level=2]
+      - link "Back to the app"
+      - link "Try the demo with invented data"
+  `);
+});
+

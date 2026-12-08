@@ -87,7 +87,15 @@ describe("CR-67 B2: 'Your CV stays yours', approved sentences only", () => {
     expect(section("privacy").slice(1)).toEqual([
       "The file is read on your device. Your CV is not sent until you press “Check my fit”.",
       "When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server.",
+      // CR-69 B1: the approved P2 sentence, and the way to the privacy page
+      "Before that, an automatic check takes email addresses, most phone numbers and some web links out of your CV lines. It can miss some formats, and it does not remove your name or address. Our server checks the lines again and refuses them if it still finds one. The job ad is not cleaned: an email address or phone number in it is sent as it is.",
+      "Open the privacy page in a new tab",
     ]);
+  });
+  it("S9b: CR-69: the link leads to /privacy, in a new tab, so a CV already pasted is not lost; P2 and the link's words are both on the approved list", () => {
+    expect(html()).toMatch(/<a[^>]*target="_blank"[^>]*href="\/privacy"[^>]*>Open the privacy page in a new tab<\/a>|<a[^>]*href="\/privacy"[^>]*target="_blank"[^>]*>Open the privacy page in a new tab<\/a>/);
+    expect(APPROVED.has("Before that, an automatic check takes email addresses, most phone numbers and some web links out of your CV lines. It can miss some formats, and it does not remove your name or address. Our server checks the lines again and refuses them if it still finds one. The job ad is not cleaned: an email address or phone number in it is sent as it is.")).toBe(true);
+    expect(APPROVED.has("Open the privacy page in a new tab")).toBe(true);
   });
 });
 

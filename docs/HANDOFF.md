@@ -1,11 +1,12 @@
-# Handoff (state on 2026-12-08, CR-67)
+# Handoff (state on 2026-12-08, CR-69)
 
 ## Start here
 
-- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). Branch cr-66-depth is pushed and the reviewer merges it. Branch cr-67-sections is cut from it, pushed, not merged.
-- **Done:** CR-67. Below the tool on `/`: "Proof, not a score" (an example row built by code), "Your CV stays yours" (approved sentences only) and a last "Check my fit". Report: docs/rounds/CR-67-report.md (CR-67b is its last section). The reviewer's queue of rounds is docs/rounds/NEXT.md.
+- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). Branch cr-66-depth is pushed and the reviewer merges it. Cut from it in a chain, pushed, not merged: cr-67-sections, cr-68-live-findings, cr-69-browsers.
+- **Done:** CR-69 (P2 and a privacy link in "Your CV stays yours"; Safari and Firefox engines on GitHub, `npm run e2e:engines`; keyboard and screen-reader fixes). Before it, CR-68 (the reviewer's live check: not-a-job-ad warning, long and slow links, general requirements) and CR-67 (the sections below the tool). Reports in docs/rounds/. The reviewer's queue of rounds is docs/rounds/NEXT.md.
 - **CR-66 alone is red on GitHub** (a layout fault that only a wider font shows); cr-67-sections fixes it and holds all of CR-66, so merge them together.
-- **Next:** the reviewer reads the report's "Decide before merging" and merges (CR-66 first); the owner looks at the live site on a phone and a computer, and approves or changes the DRAFT words (docs/v2/DRAFT-SENTENCES.md, L17 to L20). Go-live steps 4 and 5 do not wait for this.
+- **Next:** the reviewer reads the reports' "Decide before merging" and merges in order (CR-66 with CR-67, CR-68, CR-69); the owner approves or changes the DRAFT words (docs/v2/DRAFT-SENTENCES.md, L17 to L25). Go-live steps 4 and 5 do not wait for this.
+- **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
 ### Go-live steps left (steps 1 to 3 are done)
@@ -70,6 +71,8 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-69-browsers (2026-12-08, CR-69): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 339 files, 4,471 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 128 passed. `npm run e2e:engines` green on GitHub (WebKit and Firefox, 12 tests); on this Mac WebKit only.
+- On cr-68-live-findings (2026-12-08, CR-68): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 339 files, 4,470 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 112 passed.
 - On cr-67-sections (2026-12-08, CR-67): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 336 files, 4,441 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 100 passed (CR-67b). GitHub's own run is the one that counts for layout: its font is wider than the Mac's.
 - On cr-66-depth (2026-12-08, CR-66): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 335 files, 4,428 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 80 passed.
 - On cr-65-look (2026-12-08, CR-65): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 332 files, 4,403 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 72 passed.
