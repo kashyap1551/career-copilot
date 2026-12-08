@@ -1,14 +1,14 @@
 # Go-live wording: every sentence a visitor can see with the switch on
 
-Made by Claude Code in CR-62b (2026-12-08), for the owner to approve before `V2_ENABLED` is set. No visitor wording was changed.
+Made by Claude Code in CR-62b (2026-12-08), for the owner to approve before `V2_ENABLED` is set.
 
-**Waiting for approval: 57 DRAFT rows.** Also: the proposals in the first section.
+**The owner approved all 57 rows that were DRAFT, and every proposal of the first section, on 2026-12-08.** Nothing is waiting. CR-63 built the replacements: they show only with the switch on, and the tables below give the new sentences.
 
 How it was made: the pages were built with the switch on and read in a browser (AI answers faked); messages a browser run cannot reach were taken from the code. "APPROVED" with a date is the approval on record; version 1 sentences with no record of their own carry 2026-12-06, the day HANDOFF records every version 1 sentence as approved. `{…}` stands for a number, a name or the visitor's own text.
 
 ## To remove or replace
 
-Nothing here is changed yet. Each proposal is DRAFT.
+APPROVED by the owner 2026-12-08 and built in CR-63, with the switch on only. With the switch off each page keeps the words in the first column.
 
 ### Written for building, not for visitors
 
@@ -57,25 +57,25 @@ The bar at the top is not on the demo pages. The line at the foot is on every pa
 
 | Sentence | Where it shows | State |
 |---|---|---|
-| Career Co-pilot | page heading | DRAFT |
-| Add your CV, paste a job ad, and see where you stand, requirement by requirement. | under the heading | DRAFT |
+| Career Co-pilot | page heading | APPROVED 2026-12-08 |
+| Add your CV, paste a job ad, and see where you stand, requirement by requirement. | under the heading | APPROVED 2026-12-08 |
 | Steps | read aloud, the list of steps | APPROVED 2026-12-06 |
-| Your CV / The job ad / The result | the three steps (3 names) | DRAFT |
+| Your CV / The job ad / The result | the three steps (3 names) | APPROVED 2026-12-08 |
 | Your CV | box heading | APPROVED 2026-12-06 |
 | Choose a PDF, Word (.docx) or .txt file, or paste the text below | CV box | APPROVED 2026-12-06 |
 | Choose file | button | APPROVED 2026-12-06 |
 | No file chosen | beside the button | APPROVED 2026-12-06 |
-| The file is read on your device. Nothing is sent until you press “Check my fit”. | CV box (version 1 says "Send for reading"; this one was on no DRAFT list) | DRAFT |
+| The file is read on your device. Your CV is not sent until you press “Check my fit”. | CV box | APPROVED 2026-12-08 |
 | Reading the file… | while a file is read | APPROVED 2026-12-06 |
 | Your CV text (what was read from the file, or paste it here) | label of the text box | APPROVED 2026-12-06 |
 | Your CV text appears here… | empty text box | APPROVED 2026-12-06 |
 | What will be sent ({n} lines, {n} characters) | over the numbered lines | APPROVED 2026-12-06 |
-| Next: the job ad | button | DRAFT |
-| Too long: {n} of 8,000 characters. | beside the button, for a file, and from the server (version 1's sentence, new number) | DRAFT |
+| Next: the job ad | button | APPROVED 2026-12-08 |
+| Too long: {n} of 8,000 characters. | beside the button, for a file, and from the server (version 1's sentence, new number) | APPROVED 2026-12-08 |
 | Add your CV text first. | beside the button | APPROVED 2026-12-06 |
 | Too many lines: {n} of 400. | beside the button | APPROVED 2026-12-06 |
 | A line is longer than 1,000 characters; split it. | beside the button | APPROVED 2026-12-06 |
-| This CV is too long. The limit is 20 pages or 8,000 characters. | a file that is too long to count (version 1's sentence, new number) | DRAFT |
+| This CV is too long. The limit is 20 pages or 8,000 characters. | a file that is too long to count (version 1's sentence, new number) | APPROVED 2026-12-08 |
 | No text was found in this file. It may be a scan (a picture of a page). Paste your CV text into the box instead. | file message | APPROVED 2026-12-04 |
 | This file type is not supported. Use a PDF, a Word file (.docx) or a .txt file, or paste your CV text into the box. | file message | APPROVED 2026-12-04 |
 | This file is too big. The limit is 5 MB. | file message | APPROVED 2026-12-04 |
@@ -86,36 +86,36 @@ The bar at the top is not on the demo pages. The line at the foot is on every pa
 | Sentence | Where it shows | State |
 |---|---|---|
 | The job ad | box heading | APPROVED 2026-12-06 |
-| The job ad (paste the text, or its link) | label of the ad box | DRAFT |
-| Paste the job ad's text, or its link, here… | empty ad box | DRAFT |
-| When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. | notice over the tick | DRAFT |
+| The job ad (paste the text, or its link) | label of the ad box | APPROVED 2026-12-08 |
+| Paste the job ad's text, or its link, here… | empty ad box | APPROVED 2026-12-08 |
+| When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. | notice over the tick | APPROVED 2026-12-08 |
 | Open the privacy page in a new tab | link in the notice | APPROVED 2026-12-06 |
-| I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. | the tick | DRAFT |
-| Tick the box first, so we know you agree to the text being sent. | button pressed without the tick | DRAFT |
-| Back | button | DRAFT |
-| Check my fit | button | DRAFT |
-| Checking… | button while it runs | DRAFT |
-| Paste the job ad first. | beside the button | DRAFT |
-| This ad is too long. The limit is 8,000 characters. | beside the button and from the server (version 1's sentence, new number) | DRAFT |
+| I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. | the tick | APPROVED 2026-12-08 |
+| Tick the box first, so we know you agree to the text being sent. | button pressed without the tick | APPROVED 2026-12-08 |
+| Back | button | APPROVED 2026-12-08 |
+| Check my fit | button | APPROVED 2026-12-08 |
+| Checking… | button while it runs | APPROVED 2026-12-08 |
+| Paste the job ad first. | beside the button | APPROVED 2026-12-08 |
+| This ad is too long. The limit is 8,000 characters. | beside the button and from the server (version 1's sentence, new number) | APPROVED 2026-12-08 |
 
 ### `/`: the job link (step 2)
 
 | Sentence | Where it shows | State |
 |---|---|---|
 | If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address. | under the box while it holds a link | APPROVED 2026-12-08 |
-| Read this link | button | DRAFT |
-| Reading the link… | button while it reads | DRAFT |
-| This is the text we read from the link. Check it and change what you like. Nothing has gone to the AI yet. | under the box after a read | DRAFT |
-| That is a link. Press “Read this link” first, to see the text we read from it. | if a link is about to be checked | DRAFT |
-| This site doesn't let us read its job pages. Copy the ad's text and paste it here instead. | a refused site, or its rules for automatic readers say no | DRAFT |
-| This page doesn't look like a job ad. Paste the ad's text instead. | the page is not a job ad | DRAFT |
-| That link can't be opened here. Paste the ad's text instead. | a link that cannot be used | DRAFT |
-| We couldn't open that page. Paste the ad's text instead. | the page did not open | DRAFT |
-| The site says that page isn't there. Paste the ad's text instead. | the page is not there | DRAFT |
-| That page took too long to answer. Paste the ad's text instead. | too slow | DRAFT |
-| That page is too big to read here. Paste the ad's text instead. | too big | DRAFT |
-| That link isn't a web page we can read. Paste the ad's text instead. | not a web page | DRAFT |
-| Reading links is used up for today. Paste the ad's text instead. | the day's link reads are used up | DRAFT |
+| Read this link | button | APPROVED 2026-12-08 |
+| Reading the link… | button while it reads | APPROVED 2026-12-08 |
+| This is the text we read from the link. Check it and change what you like. Nothing has gone to the AI yet. | under the box after a read | APPROVED 2026-12-08 |
+| That is a link. Press “Read this link” first, to see the text we read from it. | if a link is about to be checked | APPROVED 2026-12-08 |
+| This site doesn't let us read its job pages. Copy the ad's text and paste it here instead. | a refused site, or its rules for automatic readers say no | APPROVED 2026-12-08 |
+| This page doesn't look like a job ad. Paste the ad's text instead. | the page is not a job ad | APPROVED 2026-12-08 |
+| That link can't be opened here. Paste the ad's text instead. | a link that cannot be used | APPROVED 2026-12-08 |
+| We couldn't open that page. Paste the ad's text instead. | the page did not open | APPROVED 2026-12-08 |
+| The site says that page isn't there. Paste the ad's text instead. | the page is not there | APPROVED 2026-12-08 |
+| That page took too long to answer. Paste the ad's text instead. | too slow | APPROVED 2026-12-08 |
+| That page is too big to read here. Paste the ad's text instead. | too big | APPROVED 2026-12-08 |
+| That link isn't a web page we can read. Paste the ad's text instead. | not a web page | APPROVED 2026-12-08 |
+| Reading links is used up for today. Paste the ad's text instead. | the day's link reads are used up | APPROVED 2026-12-08 |
 
 ### `/`: step 3, the report
 
@@ -123,28 +123,28 @@ The bar at the top is not on the demo pages. The line at the foot is on every pa
 
 | Sentence | Where it shows | State |
 |---|---|---|
-| Where you stand | heading | DRAFT |
+| Where you stand | heading | APPROVED 2026-12-08 |
 | {job title}, {company} | under the heading (read from the ad by the AI) | not ours: from the ad |
 | Strong | verdict (version 1's word) | APPROVED 2026-12-06 |
 | Good | verdict (version 1's word) | APPROVED 2026-12-06 |
 | Stretch | verdict (version 1's word) | APPROVED 2026-12-06 |
 | Long shot | verdict (version 1's word) | APPROVED 2026-12-06 |
-| Not enough to judge | verdict | DRAFT |
-| Of {n} must-have requirement(s): {n} met, {n} partly, {n} missing; {n} could not be judged. | counts line | DRAFT |
-| A must-have language or logistics requirement is missing. | under the counts | DRAFT |
-| {n} requirement(s) the AI listed could not be found in the ad and was/were left out. | under the counts | DRAFT |
-| Requirement by requirement | heading | DRAFT |
-| Met | status of a requirement | DRAFT |
-| Partly | status of a requirement | DRAFT |
-| Missing | status of a requirement | DRAFT |
-| Can't tell | status of a requirement | DRAFT |
-| Couldn't confirm | status of a requirement | DRAFT |
-| Must-have | group of a requirement | DRAFT |
-| Nice to have | group of a requirement | DRAFT |
-| Task | group of a requirement | DRAFT |
-| Written by AI | label of a reason the AI wrote | DRAFT |
-| Checked by code | label of a reason code wrote | DRAFT |
-| Your CV lines | over the cited lines | DRAFT |
+| Not enough to judge | verdict | APPROVED 2026-12-08 |
+| Of {n} must-have requirement(s): {n} met, {n} partly, {n} missing; {n} could not be judged. | counts line | APPROVED 2026-12-08 |
+| A must-have language or logistics requirement is missing. | under the counts | APPROVED 2026-12-08 |
+| {n} requirement(s) the AI listed could not be found in the ad and was/were left out. | under the counts | APPROVED 2026-12-08 |
+| Requirement by requirement | heading | APPROVED 2026-12-08 |
+| Met | status of a requirement | APPROVED 2026-12-08 |
+| Partly | status of a requirement | APPROVED 2026-12-08 |
+| Missing | status of a requirement | APPROVED 2026-12-08 |
+| Can't tell | status of a requirement | APPROVED 2026-12-08 |
+| Couldn't confirm | status of a requirement | APPROVED 2026-12-08 |
+| Must-have | group of a requirement | APPROVED 2026-12-08 |
+| Nice to have | group of a requirement | APPROVED 2026-12-08 |
+| Task | group of a requirement | APPROVED 2026-12-08 |
+| Written by AI | label of a reason the AI wrote | APPROVED 2026-12-08 |
+| Checked by code | label of a reason code wrote | APPROVED 2026-12-08 |
+| Your CV lines | over the cited lines | APPROVED 2026-12-08 |
 | Not found on your CV. | reason, by code | APPROVED 2026-12-07 |
 | Your CV gives a lower level than the ad asks. | reason, by code | APPROVED 2026-12-07 |
 | Your CV states this and it fits. | reason, by code | APPROVED 2026-12-07 |
@@ -152,12 +152,12 @@ The bar at the top is not on the demo pages. The line at the foot is on every pa
 | Your CV states something that does not fit this. | reason, by code | APPROVED 2026-12-07 |
 | Your CV does not say. | reason, by code | APPROVED 2026-12-07 |
 | Your CV states hours that fit only in part. | reason, by code | APPROVED 2026-12-07 |
-| The AI named a CV line that does not show this, so it is not counted. | reason, by code | DRAFT |
-| The AI gave no answer for this. | reason, by code | DRAFT |
-| What a CV can't show | heading | DRAFT |
-| Your CV can't show these. Show them in your letter or interview. | under that heading | DRAFT |
-| Lines that may hint at it | over a quality's lines | DRAFT |
-| Check another ad | button | DRAFT |
+| The AI named a CV line that does not show this, so it is not counted. | reason, by code | APPROVED 2026-12-08 |
+| The AI gave no answer for this. | reason, by code | APPROVED 2026-12-08 |
+| What a CV can't show | heading | APPROVED 2026-12-08 |
+| Your CV can't show these. Show them in your letter or interview. | under that heading | APPROVED 2026-12-08 |
+| Lines that may hint at it | over a quality's lines | APPROVED 2026-12-08 |
+| Check another ad | button | APPROVED 2026-12-08 |
 
 ### `/`: the access code
 
@@ -177,10 +177,10 @@ The bar at the top is not on the demo pages. The line at the foot is on every pa
 
 | Sentence | Where it shows | State |
 |---|---|---|
-| The daily limit of checks for this site is reached. Try again tomorrow. | the day's checks are used up | DRAFT |
+| The daily limit of checks for this site is reached. Try again tomorrow. | the day's checks are used up | APPROVED 2026-12-08 |
 | The AI credits for this site are used up for now. Try again later. | no AI credits | APPROVED 2026-12-07 |
 | This check stopped before it finished, to keep its cost down. Trying again may work. | the token cap stopped the check | APPROVED 2026-12-08 |
-| The server is missing its AI settings. Check OPENROUTER_API_KEY. | the AI key is not set | DRAFT |
+| This site is not set up to read yet. Please try again later. | the AI key is not set | APPROVED 2026-12-08 |
 | The AI reading is paused right now. Please try again later. | the AI is switched off | APPROVED 2026-12-04 |
 | The AI service is busy right now. Please try again in a minute. | error | APPROVED 2026-12-06 |
 | The AI service had a problem (status {n}). Please try again. | error | APPROVED 2026-12-06 |
@@ -238,7 +238,7 @@ In the order of the page.
 | The access code is kept for this tab only. It is forgotten when you close the tab, when the server refuses it, when you press 'Forget the code', and when you press 'Yes, delete everything'. It is sent to our server with each send. | same section | APPROVED 2026-12-05 |
 | If you choose Light or Dark, that choice is kept in this browser (localStorage). It is never sent anywhere. Choosing System, or 'Yes, delete everything', removes it. | same section | APPROVED 2026-12-05 |
 | When the first screen loads it opens the saved-data database in your browser (it is created empty in a new browser). Nothing is written into it until you press a save button. | same section | APPROVED 2026-12-05 |
-| The limits of a check | heading | DRAFT |
+| The limits of a check | heading | APPROVED 2026-12-08 |
 | Each running copy of our server answers at most 20 checks a day (the day starts at midnight UTC), so the site as a whole can answer more. A check that fails still counts. | P8 | APPROVED 2026-12-08 |
 | Before each step our server estimates the most that step could use. If that could take one check past 40,000 tokens (a token is a small piece of text), the check stops there, says so and shows no result. What was already sent stays sent. | P10 | APPROVED 2026-12-08 |
 | What is logged | heading | APPROVED 2026-12-05 |
@@ -246,7 +246,7 @@ In the order of the page.
 | For each check it also logs one short line: the number of steps, the tokens and an estimated cost, or what went wrong. | P7B | APPROVED 2026-12-08 |
 | These lines never hold your CV, the job ad, a name, a quote, your access code or your IP address. | P7C | APPROVED 2026-12-08 |
 | Our host, Vercel, keeps these logs for 1 hour on the plan we use. | P7D | APPROVED 2026-12-08 |
-| Reading a job link | heading | DRAFT |
+| Reading a job link | heading | APPROVED 2026-12-08 |
 | If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address. | J1 | APPROVED 2026-12-08 |
 | Nothing is opened until you press “Read this link”. The text we read comes back into the box for you to check and change. It goes to the AI only if you then press “Check my fit”. | J2 | APPROVED 2026-12-08 |
 | Our request says it comes from “CareerCopilot-LinkReader” and carries no cookie and no login. | J3 | APPROVED 2026-12-08 |
@@ -273,8 +273,8 @@ Rows appear only for ads saved with version 1; version 2 saves none.
 | Applications | heading and tab | APPROVED 2026-12-05 |
 | Your saved ads with their status, next-step date and note, kept in this browser. | page description | APPROVED 2026-12-05 |
 | One row for each ad you saved. The status, date and note are kept in this browser only. | under the heading | APPROVED 2026-12-05 |
-| No saved ads yet. Save an ad on the main page and it appears here. | no saved ad | APPROVED 2026-12-05 |
-| No profile is saved on this device, so no fit level is shown. Save your profile on the main page to see it here. | no saved profile | APPROVED 2026-12-05 |
+| No saved ads on this device. | no saved ad | APPROVED 2026-12-08 |
+| No profile is saved on this device, so no fit level is shown. | no saved profile | APPROVED 2026-12-08 |
 | The fit levels use your saved profile. | profile in use | APPROVED 2026-12-05 |
 | Use this profile | button | APPROVED 2026-12-05 |
 | A profile is saved on this device ({date}) | over that button | APPROVED 2026-12-06 |
@@ -324,9 +324,6 @@ Reached from the demo's bundle note, or by its address.
 | Planned prices. Nothing is for sale; this page shows how the product could earn money. | notice | APPROVED 2026-12-05 |
 | Free | plan | APPROVED 2026-12-05 |
 | Fit report with your CV line as proof | in the free plan | APPROVED 2026-12-05 |
-| What to learn across your saved ads | in the free plan | APPROVED 2026-12-05 |
-| CV bullets for an ad | in the free plan | APPROVED 2026-12-05 |
-| Interview pack | in the free plan | APPROVED 2026-12-05 |
 | Complete bundle | plan | APPROVED 2026-12-05 |
 | €9 per ad (planned) | price | APPROVED 2026-12-05 |
 | A CV tailored to the ad | in the bundle | APPROVED 2026-12-05 |
@@ -345,7 +342,7 @@ The lines the demo shows as it opens, and after every ad and button is pressed. 
 | Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere. | top of the demo | APPROVED 2026-12-06 |
 | Leave the demo | top of the demo | APPROVED 2026-12-06 |
 | Career Co-pilot demo | top of the demo | APPROVED 2026-12-06 |
-| The AI readings, CV bullets and interview packs in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. The live version reads your own CV and ads with AI, and can write CV bullets and an interview pack from your CV. | top of the demo | APPROVED 2026-12-05 |
+| The AI readings, CV bullets and interview packs in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. This demo shows an earlier version of the app. The live version checks your CV against one job ad at a time. | top of the demo | APPROVED 2026-12-08 |
 | Untick a skill below and watch the fit levels change. | top of the demo | APPROVED 2026-12-06 |
 | Preparing the demo ... | while it loads, or if it fails | APPROVED 2026-12-06 |
 | The demo could not start in this browser. Leave the demo and try again. | while it loads, or if it fails | APPROVED 2026-12-06 |
@@ -377,8 +374,6 @@ The lines the demo shows as it opens, and after every ad and button is pressed. 
 | English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Hindi, Kannada | the invented CV and profile | APPROVED 2026-12-06 |
 | A1, A2, B1, B2, C1, C2 | the invented CV and profile | APPROVED 2026-12-06 |
 | A skill added by hand has no CV line, so it does not count. | the invented CV and profile | APPROVED 2026-12-05 |
-| Details | the invented CV and profile | APPROVED 2026-12-05 |
-| A skill added by hand has no CV line, so it does not count. To make it count, add a line about it to your CV text above and press “Send for reading” again. | the invented CV and profile | APPROVED 2026-12-05 |
 | Saved ads | saved ads | APPROVED 2026-12-06 |
 | Open | saved ads | APPROVED 2026-12-06 |
 | {title}, {company} ({date}) | saved ads | APPROVED 2026-12-06 |
@@ -422,7 +417,7 @@ The lines the demo shows as it opens, and after every ad and button is pressed. 
 | CV line {n} | short report of an ad | APPROVED 2026-12-05 |
 | See full report | short report of an ad | APPROVED 2026-12-05 |
 | Hide full report | short report of an ad | APPROVED 2026-12-05 |
-| In the live app this opens LinkedIn's people search for the company. It is off in the demo, which sends nothing. | short report of an ad | APPROVED 2026-12-05 |
+| It is off in the demo, which sends nothing. | short report of an ad, and the demo's board | APPROVED 2026-12-08 |
 | Show the prepared interview pack | short report of an ad | APPROVED 2026-12-06 |
 | Hide the interview pack | short report of an ad | APPROVED 2026-12-06 |
 | No prepared pack for this ad. | short report of an ad | APPROVED 2026-12-06 |

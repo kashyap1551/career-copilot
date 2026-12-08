@@ -1,18 +1,17 @@
-# Handoff (state on 2026-12-08, CR-62b)
+# Handoff (state on 2026-12-08, CR-63)
 
 ## Start here
 
-- **Live:** main fe6a3e3 (v1). Nothing on the branch is live. Not merged: the reviewer merges.
-- **Done:** CR-62b. With `V2_ENABLED` off the site is main's again: version 1's page file equals main's, and /api/link, /v2 and /api/v2/cv answer 404. Report: docs/rounds/CR-62b-report.md.
-- **First, the owner:** approve docs/v2/GO-LIVE-WORDING.md (57 DRAFT rows, and its "To remove or replace" proposals). Version 1's board, demo and plans pages stay reachable with the switch on and describe things version 2 does not do. The go-live steps start after that approval; a change of words needs its own round before step 3.
+- **Live:** main 2703e4d (CR-62b merged, `V2_ENABLED` unset: the site is version 1). Branch cr-63-ready is not merged: the reviewer merges.
+- **Done:** CR-63. With the switch on, the pages say what version 2 does, in the owner's approved words (docs/v2/GO-LIVE-WORDING.md, all approved 2026-12-08); with it off, the words are the same as before. The shaky browser test V2L-8 is fixed. Report: docs/rounds/CR-63-report.md.
+- **Next:** the reviewer merges CR-63. Go-live step 1 is done; **the owner's steps start at step 2.**
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
-### Go-live steps, in order (only after the owner approves GO-LIVE-WORDING.md)
+### Go-live steps, in order (step 1 is done: CR-62b merged with the switch unset)
 
-1. The reviewer merges the pull request with `V2_ENABLED` unset in Vercel. The live site is version 1 as before; the reviewer checks `/` and `/privacy` live.
-2. The owner sets the OpenRouter account to "ZDR only" in its privacy settings, before the key is used (the reviewer checks the setting's name on OpenRouter's own pages first; without it, the zero-data-retention option our requests send also allows endpoints that may keep text to prevent abuse: lib/privacy/facts.ts, V2_SOURCES). Then the owner makes a new OpenRouter key for Career Co-pilot only, with a credit limit, and adds `OPENROUTER_API_KEY` in Vercel (Production, hidden).
-3. The owner adds `V2_ENABLED` = `true` in Vercel and deploys again.
-4. The reviewer checks live: `/` shows version 2; `/privacy` shows the version 2 text; a real Greenhouse link, a real Lever link, a refused site and a page that is not a job ad. No AI call yet.
+2. The owner sets the OpenRouter account to "ZDR only" in its privacy settings, before the key is used (the reviewer checks the setting's name on OpenRouter's own pages first; without it, the zero-data-retention option our requests send also allows endpoints that may keep text to prevent abuse: lib/privacy/facts.ts, V2_SOURCES). Then the owner makes a new OpenRouter key for Career Co-pilot only, with a credit limit.
+3. The owner adds `OPENROUTER_API_KEY` (Production, hidden) and `V2_ENABLED` = `true` in Vercel and deploys again.
+4. The reviewer checks live: `/` shows version 2; `/privacy` shows the version 2 text; `/plans`, `/applications` and `/demo` say the new sentences; a real Greenhouse link, a real Lever link, a refused site and a page that is not a job ad. No AI call yet.
 5. With the owner's go, one real check with the owner's CV and a public job ad; the reviewer reads the log lines in Vercel within the hour, including `repaired` and the cost.
 6. To go back at any time: remove `V2_ENABLED` in Vercel and deploy again.
 
@@ -22,7 +21,7 @@
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
 
-## CR-44 to CR-45b: version 2 (branch cr-44-v2-day0, NOT merged; the live v1 pages are unchanged)
+## CR-44 to CR-62b: version 2 (merged into main on 2026-12-08, behind the switch; the live pages are version 1's)
 
 - Plan: docs/V2-PRD.md. Day 0 (two models, blind, 12 real ads, 3 CVs, 12 pairs): docs/v2/DAY0-PLAN.md and DAY0-RESULTS.md. No model met every bar; qwen was refused by the service (429), gpt-oss-120b answered but matches weakly. The second run, Day 0B (prompts only), is planned in docs/v2/DAY0B-PLAN.md: the owner types `npm run v2:day0b` (hash 005a88c15d). CV-1 (the live check of the v2 CV reading) did not meet its bar: docs/v2/CV-1-RESULTS.md; its second run waits for the CV naming rule.
 - **CR-45c (2026-12-06, no AI call by Claude Code):** Day 0B was stopped by the owner at 13:35 (the daily allowance of gpt-oss-120b was used up); the partial run is not scored (docs/v2/DAY0-RESULTS.md, last section). Built: the same command goes on where it stopped (only what is missing or failed), new pacing and waits for both live scripts, `--model qwen/qwen3.8-27b` for qwen's own run, the answer keys amended to one rule (docs/v2/KEYS-AMENDMENT.md: one row changed), one skill per item (CV prompt of lib/v2/promptsC.ts and the code split lib/v2/skillSplit.ts), CV-2 (docs/v2/CV-2-PLAN.md, `npm run v2:cv2`, hash e514ead2ab). The owner's commands, each with `--dry` first, are in docs/rounds/CR-45c-report.md. Day 0B hash still 005a88c15d.
@@ -72,6 +71,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-63-ready (2026-12-08, CR-63): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 329 files, 4,389 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 60 passed.
 - On cr-42-ready (2026-12-06, CR-42): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 250 files, 3,395 passed, 2 skipped; build OK. `npm run e2e` green: 246 passed (12 of them new, the feedback link), and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
 
