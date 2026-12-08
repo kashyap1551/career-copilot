@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
+import Hero from "./Hero";
 import ResultNav from "./ResultNav";
 import ResultView from "./ResultView";
+import SiteSections from "./SiteSections";
 import { postJson } from "../accessFetch";
 import { readLinkText } from "../linkRead";
 import { SavedDeleteAll, SavedStatus } from "../SavedControls";
@@ -26,6 +28,7 @@ import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
 // until "Check my fit", and only after the tick. The check is ONE request (POST /api/v2/check): the server reads the CV, reads the ad, matches; plain code decides what it may and counts the verdict.
 // Nothing is saved here. All words are in lib/v2/live/wording.ts (DRAFT until the owner approves them).
 // CR-65: the look of the approved mockups (docs/design/). Steps 1 and 2 are the site (the hero above the three steps); the result is the app's own frame, with a sidebar (ResultNav) and the figures (ResultView).
+// CR-66: the new direction (docs/design/new-direction/): the top of step 1 is the dark website band (Hero); the steps and the result have the app's depth and glass.
 // CR-60: "Delete everything saved on this device" is version 1's own control (the same words and confirmation), because with the switch on "/" is this page and version 1's saved profile and ads are
 // still in the browser. It also drops the report held here.
 
@@ -102,7 +105,7 @@ export default function V2Live() {
   const adIsLink = isJobLink(adText);
   const result = step === 2 ? report : null;
 
-  // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor.
+  // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor. CR-67: so does the last button, below the sections.
   function toCv() {
     document.getElementById("cv")?.scrollIntoView({ block: "start" });
     document.getElementById("cv-text")?.focus({ preventScroll: true });
@@ -173,19 +176,16 @@ export default function V2Live() {
     <div className={result ? "app-shell" : "v2-site"}>
       {result && <ResultNav onNew={() => leaveResult(0)} />}
       {!result && (
-        <header className={step === 0 ? "v2-hero" : "v2-head"}>
+        <header className={step === 0 ? "v2-opening" : "v2-head"}>
           {step === 0 ? (
             <>
-              <h1 className="v2-hero-title">{L.LIVE_HERO_TITLE}</h1>
-              <p className="v2-hero-line">{L.LIVE_HERO_LINE}</p>
-              <button type="button" className="btn btn-primary btn-hero" onClick={toCv}>
-                {L.LIVE_CHECK}
-              </button>
+              <Hero onCheck={toCv} />
+              <div className="v2-fade" aria-hidden={true} />
             </>
           ) : (
             <h1 className="title">{L.LIVE_TITLE}</h1>
           )}
-          <ol className="steps steps-3" aria-label="Steps">
+          <ol className={step === 0 ? "steps steps-3 v2-rise v2-rise-4" : "steps steps-3"} aria-label="Steps">
             {V2_STEPS.map((name, i) => (
               <li key={name} aria-current={i === step ? "step" : undefined}>
                 <span>
@@ -212,7 +212,7 @@ export default function V2Live() {
               </label>
               <span className="muted small min-w-0 break-all">{fileName ?? "No file chosen"}</span>
             </div>
-            <p className="muted small">The file is read on your device. Your CV is not sent until you press &ldquo;{L.LIVE_CHECK}&rdquo;.</p>
+            <p className="muted small">{L.LIVE_FILE_NOTE}</p>
             {reading && <p className="muted small">Reading the file…</p>}
             {message && (
               <p role="alert" className="callout callout-error">
@@ -307,6 +307,8 @@ export default function V2Live() {
         <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
         <SavedStatus saved={saved} currentKey={null} />
       </div>
+      {/* CR-67: below the tool, on the first screen only: step 2 keeps one "Check my fit", the one that sends */}
+      {step === 0 && <SiteSections onCheck={toCv} />}
     </div>
   );
 }

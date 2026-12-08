@@ -7,9 +7,9 @@ export const LIVE_CV = CV_LINES.join("\n");
 export const LIVE_AD = AD_TEXT;
 export const LIVE_LINES = CV_LINES;
 
-export async function liveReport(script: Script = {}) {
+export async function liveReport(script: Script = {}, adText = AD_TEXT) {
   const { generate } = standIn({ script });
-  return (await runLiveCheck({ lines: CV_LINES, adText: AD_TEXT }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
+  return (await runLiveCheck({ lines: CV_LINES, adText }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
 }
 
 // CR-65: the same CV and ad with other answers, so that every figure on the result differs: R1 and R3 missing, and R3 only "nice to have".
@@ -18,3 +18,18 @@ export const otherReport = () =>
     ad: { ...AD_READ, requirements: AD_READ.requirements.map((r) => (r.quote === "Experience leading a team of ten" ? { ...r, group: "nice" } : r)) },
     match: { results: MATCH_ANSWER.results.map((r) => (r.requirement === "R1" || r.requirement === "R3" ? { ...r, status: "missing", lines: [], quote: "" } : r)) },
   });
+
+// CR-66: the same check with one more sentence in the ad, a condition that asks nothing of the person: met, partly and missing as before, and the condition listed apart, in no count.
+export const conditionReport = () =>
+  liveReport(
+    {
+      ad: {
+        ...AD_READ,
+        requirements: [
+          ...AD_READ.requirements,
+          { group: "must", type: "logistics", quote: "Remote, from anywhere", summary: "Remote", logistics: { kinds: ["place"], mode: "remote", places: [], hoursMin: null, hoursMax: null, durationWeeks: null, start: null, contract: null, permitCountry: null, otherKind: null } },
+        ],
+      },
+    },
+    `${AD_TEXT} Remote, from anywhere.`,
+  );

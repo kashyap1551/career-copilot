@@ -6,6 +6,9 @@ import { defineConfig } from "@playwright/test";
 
 const PORT = 3100;
 
+// CR-67: on GitHub the failing test and its error are also put on the check itself, where they can be read without opening the log.
+export const onGitHub: [["github"]] | [] = process.env.CI ? [["github"]] : [];
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.ts",
@@ -13,7 +16,7 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   forbidOnly: Boolean(process.env.CI),
-  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
+  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }], ...onGitHub],
   outputDir: "test-results",
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
   projects: [

@@ -173,8 +173,9 @@ const COUNT_LINES = `(rects) => {
   return lines;
 }`;
 
-export function halfEmptyText(page: Page) {
-  return page.evaluate((source) => {
+// CR-67b: `more` names boxes beside ".card" to hold to the same rule (it only ever adds boxes).
+export function halfEmptyText(page: Page, more = "") {
+  return page.evaluate(([source, boxes]) => {
     const countLines = new Function(`return ${source}`)() as (rects: DOMRect[]) => { count: number }[];
     const px = (el: Element, name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
     const isInline = (el: Element) => getComputedStyle(el).display === "inline";
@@ -200,7 +201,7 @@ export function halfEmptyText(page: Page) {
     }
     const out: string[] = [];
     for (const [block, rects] of lines) {
-      const box = block.parentElement?.closest(".card") ?? block.closest(".card") ?? block.closest(".callout");
+      const box = block.parentElement?.closest(boxes) ?? block.closest(boxes) ?? block.closest(".callout");
       if (!box || countLines(rects).length < 2) continue;
       const b = box.getBoundingClientRect();
       const left = b.left + px(box, "border-left-width") + px(box, "padding-left");
@@ -218,7 +219,7 @@ export function halfEmptyText(page: Page) {
       if (reach < 0.9) out.push(`${Math.round(reach * 100)}%: ${(block.textContent ?? "").trim().slice(0, 40)}`);
     }
     return out;
-  }, COUNT_LINES);
+  }, [COUNT_LINES, [".card", more].filter(Boolean).join(", ")]);
 }
 
 // The longest drawn line of running text on the page, in characters.

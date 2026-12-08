@@ -119,23 +119,43 @@ APPROVED by the owner on 2026-12-08, word for word (CR-62 A2). Since CR-62 they 
 - **Facts not confirmed, so no sentence says them:** what OpenRouter keeps and its account logging setting; which companies serve the requests, where, and what they keep; the spending limit on the key.
 - **The numbers** in P1 (the model), P8 and J7 are the defaults; a changed setting in Vercel changes the sentence. P10's 40,000 is fixed in the code. P10 says "could" because it is an estimate: it assumes about 3 characters a token, which is low for some scripts (Chinese or Japanese text, for example).
 
-## CR-65: the new look of version 2 (DRAFT until the owner approves)
+## CR-65: the new look of version 2 (approved by the owner 2026-12-08, CR-66)
 
 From `lib/v2/live/wording.ts`. N is a number code counted.
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L1 | See how well you fit a job before you apply | the headline at the top of `/` | DRAFT |
-| L2 | Add your CV and paste a job ad. You see where you stand, requirement by requirement, with lines from your own CV as proof. | under the headline | DRAFT |
-| L3 | You meet N of N must-have requirements (one: "requirement") | the result's headline | DRAFT |
-| L4 | Checked against your CV, line by line. | after the job's title and company | DRAFT |
-| L5 | Must-haves met | the fit card | DRAFT |
-| L6 | N met / N partly / N missing | the three number cards | DRAFT |
-| L7 | Must-haves you meet | under "N met" | DRAFT |
-| L8 | Must-haves you meet in part | under "N partly" | DRAFT |
-| L9 | Must-haves you do not meet | under "N missing" | DRAFT |
-| L10 | New check | the sidebar | DRAFT |
-| L11 | Your fit | the sidebar | DRAFT |
-| L12 | Proof, not a score | the sidebar's card | DRAFT |
-| L13 | The CV lines shown with a match are your own, word for word. | the sidebar's card | DRAFT |
-| L14 | Menu / Close menu / Main | read aloud only: the phone's menu buttons and the sidebar's name | DRAFT |
+| L1 | See how well you fit a job before you apply | the headline at the top of `/` | APPROVED 2026-12-08 |
+| L2 | Add your CV and paste a job ad. You see where you stand, requirement by requirement, with lines from your own CV as proof. | under the headline | APPROVED 2026-12-08 |
+| L3 | You meet N of N must-have requirements (one: "requirement") | the result's headline | APPROVED 2026-12-08 |
+| L4 | Checked against your CV, line by line. | after the job's title and company | APPROVED 2026-12-08 |
+| L5 | Must-haves met | the fit card | APPROVED 2026-12-08 |
+| L6 | N met / N partly / N missing | the three number cards | APPROVED 2026-12-08 |
+| L7 | Must-haves you meet | under "N met" | APPROVED 2026-12-08 |
+| L8 | Must-haves you meet in part | under "N partly" | APPROVED 2026-12-08 |
+| L9 | Must-haves you do not meet | under "N missing" | APPROVED 2026-12-08 |
+| L10 | New check | the sidebar | APPROVED 2026-12-08 |
+| L11 | Your fit | the sidebar | APPROVED 2026-12-08 |
+| L12 | Proof, not a score | the sidebar's card | APPROVED 2026-12-08 |
+| L13 | The CV lines shown with a match are your own, word for word. | the sidebar's card | APPROVED 2026-12-08 |
+| L14 | Menu / Close menu / Main | read aloud only: the phone's menu buttons and the sidebar's name | APPROVED 2026-12-08 |
+
+## CR-66: conditions of the job (approved by the owner 2026-12-08, CR-67)
+
+From `lib/v2/live/wording.ts`.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L15 | Conditions of the job | the heading beside the requirements, shown only when the ad has such a condition | APPROVED 2026-12-08 |
+| L16 | These ask nothing of you, so they are not counted. | under that heading | APPROVED 2026-12-08 |
+
+## CR-67: the sections below the tool (DRAFT until the owner approves)
+
+From `lib/v2/live/wording.ts` and, for L20, `fixtures/example-row.ts`. The sections' other words are already approved.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L17 | Example: the job line and the CV line are made up. | over the example row, under "Proof, not a score" | DRAFT |
+| L18 | Your CV stays yours | the privacy section's heading | DRAFT |
+| L19 | Check your fit before you apply | the heading over the last "Check my fit" | DRAFT |
+| L20 | Weekly reporting in SQL / Wrote the weekly sales report for three shops in SQL | the two made-up lines of the example row | DRAFT |

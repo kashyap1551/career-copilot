@@ -124,8 +124,9 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
   const rows: LiveRow[] = ruled.map((r, i) => {
     const req = inAd[i];
     const unconfirmed = r.status === "unconfirmed";
+    const condition = r.rule === "condition"; // CR-66: it has no reason: the heading it is listed under says it
     const byCode = r.rule !== null && r.reason !== null;
-    const reason = byCode ? r.reason! : unconfirmed ? UNCONFIRMED_REASON : r.asked === "none" ? NO_ANSWER_REASON : (said.get(r.requirement) ?? "");
+    const reason = condition ? "" : byCode ? r.reason! : unconfirmed ? UNCONFIRMED_REASON : r.asked === "none" ? NO_ANSWER_REASON : (said.get(r.requirement) ?? "");
     const reasonBy = reason === "" ? null : byCode || unconfirmed || r.asked === "none" ? "code" : "ai";
     return {
       id: req.id,
@@ -152,7 +153,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     report: {
       title: ad.data.title,
       company: ad.data.company,
-      verdict: verdict(rows.map((r) => ({ group: r.group, type: r.type, status: r.status }))),
+      verdict: verdict(rows.filter((r) => r.rule !== "condition").map((r) => ({ group: r.group, type: r.type, status: r.status }))), // CR-66: a condition is never counted
       rows,
       dropped: checked.length - inAd.length,
     },

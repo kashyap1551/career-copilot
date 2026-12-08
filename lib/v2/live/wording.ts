@@ -68,3 +68,14 @@ export const LIVE_PROOF_TITLE = "Proof, not a score";
 export const LIVE_PROOF_LINE = "The CV lines shown with a match are your own, word for word.";
 export const LIVE_MENU = "Menu";
 export const LIVE_MENU_CLOSE = "Close menu";
+
+// CR-66: a condition of the job that asks nothing of the person (remote work with no place named), listed apart and not counted. APPROVED by the owner 2026-12-08 (CR-67 A2).
+export const LIVE_CONDITIONS_TITLE = "Conditions of the job";
+export const LIVE_CONDITIONS_NOTE = "These ask nothing of you, so they are not counted.";
+
+// CR-67: the sections below the tool on "/". The file sentence is the approved one that stood in the page itself (docs/v2/GO-LIVE-WORDING.md), now also in "Your CV stays yours". The three sentences after
+// it are DRAFT until the owner approves them (docs/v2/DRAFT-SENTENCES.md, L17 to L19); so are the two made-up lines of the example (fixtures/example-row.ts, L20).
+export const LIVE_FILE_NOTE = `The file is read on your device. Your CV is not sent until you press “${LIVE_CHECK}”.`;
+export const LIVE_EXAMPLE_MARK = "Example: the job line and the CV line are made up.";
+export const LIVE_STAYS_TITLE = "Your CV stays yours";
+export const LIVE_LAST_TITLE = "Check your fit before you apply";

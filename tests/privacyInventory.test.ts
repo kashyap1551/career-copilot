@@ -213,6 +213,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/demo/applications/page.tsx": ["/demo"],
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
       "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox
+      "app/v2/Hero.tsx": ["/demo"], // CR-66: "Try the demo" on the top of "/" (our own page, no prefetch)
       "app/v2/ResultNav.tsx": ["/privacy"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
       "app/v2/V2Live.tsx": ["/privacy"], // CR-54: the notice link at "Check my fit" (the switch on)
     });

@@ -10,7 +10,8 @@ import { verdict } from "@/lib/v2/verdict";
 // HAND-WORKED, by the reviewer's rule (docs/rounds/CR-52.md part B). Each test names the branch it covers; the expected value was worked out from the rule's words, not from the code.
 //  Place, on-site or hybrid: same city or inside the area the ad names -> met; same country, another city -> partly; another country -> missing; several places -> the best counts;
 //   the CV gives no place, or one with no country -> can't tell.
-//  Place, remote: no region -> met; a region or country -> met if the CV's country is in it, missing if the CV clearly gives a place outside it, can't tell if the CV gives none.
+//  Place, remote: no place named -> a condition of the job that asks nothing, never met (CR-66, docs/rounds/CR-66.md part B; it was "met" until then); a region or country -> met if the CV's country is in
+//   it, missing if the CV clearly gives a place outside it, can't tell if the CV gives none.
 //  Hours, duration, start date, contract, other: the CV states availability that fits -> met; states one that conflicts -> missing; silent -> can't tell. Never inferred.
 //  Work permit: met only when the CV states it, missing only when it states the opposite, otherwise can't tell; never from nationality, name, birthplace, languages, or where the person studied or lived.
 //  Several kinds in one requirement: missing if any part is missing; otherwise the place's status when the place is known; otherwise can't tell (here also: all other parts met -> met).
@@ -25,9 +26,9 @@ const cvWith = (...a: CvAvailability[]): CvLogistics => ({ place: null, availabi
 const status = (ad: AdLogistics, cv: CvLogistics) => decideLogistics(ad, cv).status;
 
 describe("L1 place: remote", () => {
-  it("L1a remote with no region is met, even when the CV gives no place", () => {
-    expect(status(adPlace("remote", []), noPlace)).toBe("met");
-    expect(status(adPlace("remote", [place(null, null)]), noPlace)).toBe("met"); // a place with nothing in it names no region
+  it("L1a remote with no place named is a condition that asks nothing, never met (CR-66)", () => {
+    expect(decideLogistics(adPlace("remote", []), noPlace)).toMatchObject({ status: "cant_tell", condition: true, lines: [] });
+    expect(decideLogistics(adPlace("remote", [place(null, null)]), noPlace)).toMatchObject({ status: "cant_tell", condition: true }); // a place with nothing in it names no place
   });
   it("L1b remote within a country: met if the CV's country is in it, missing if the CV is clearly outside", () => {
     expect(status(adPlace("remote", [place(null, "DE")]), cvAt("Exampletown", "DE"))).toBe("met");

@@ -3,7 +3,7 @@
 // because the product is global). The one list is CITY_ALIASES (CR-58): eight cities that have another official name. It runs AFTER the readings, in the one place the matching answer is checked (lib/v2/cantTellRule.ts, option `logistics`).
 //
 //  Kinds: place, hours, duration, start date, contract, work permit, other (travel, driving licence and the like).
-//  1. Place.  Remote with no region: met. Remote within a region or country: met if the CV's country is in it, missing if the CV clearly gives a place outside it, can't tell if the CV gives no
+//  1. Place.  Remote with no place named: it asks nothing of the person, so it is a CONDITION of the job, never met (CR-66; it was met until then). Remote within a region or country: met if the CV's country is in it, missing if the CV clearly gives a place outside it, can't tell if the CV gives no
 //     place. On-site or hybrid: the same city, or inside the area the ad names ("Berlin or nearby", or a region): met; the same country, another city: partly; another country: missing.
 //     Several places: the best one counts. The CV gives no place, or one that cannot be placed in a country: can't tell. An ad that gives no mode but a place is read as on-site.
 //     "Inside the area" needs a fact in the readings: the ad place says nearby (or names only a region) and the CV's region is the same region. Nothing else is guessed.
@@ -20,6 +20,8 @@
 //     every part is met, partly when every part is met or partly and one is partly, can't tell when one part is silent. (CR-53: the reviewer's answer to CR-52's questions 1 and 2; the
 //     partly case with no place is Claude Code's reading of "overlaps without covering is partly", put to the reviewer in docs/rounds/CR-53-report.md.)
 //  6. The verdict (lib/v2/verdict.ts, not changed): a can't-tell logistics row is no blocker; a missing logistics must-have stays one.
+//  7. CR-66, proof: a met or partly shows the CV lines it rests on. A remote place that names no place is left out of the kinds; when nothing else is asked, the row is a condition. When any part that is
+//     met or partly has no CV line, the result has NO lines, and the one gate after the rules (lib/v2/cantTellRule.ts) refuses it.
 
 export const LOGISTICS_KINDS = ["place", "hours", "duration", "start", "contract", "permit", "other"] as const;
 export const MODES = ["on_site", "hybrid", "remote"] as const;
@@ -70,11 +72,13 @@ export const LOGISTICS_REASONS: Record<LogisticsStatus, string> = {
 export const HOURS_PARTLY_REASON = "Your CV states hours that fit only in part.";
 
 type Part = { status: LogisticsStatus; lines: string[] };
-export type LogisticsResult = { status: LogisticsStatus; parts: { kind: LogisticsKind; status: LogisticsStatus }[]; lines: string[]; reason: string };
+export type LogisticsResult = { status: LogisticsStatus; parts: { kind: LogisticsKind; status: LogisticsStatus }[]; lines: string[]; reason: string; condition: boolean };
 
 const RANK: Record<LogisticsStatus, number> = { met: 3, partly: 2, cant_tell: 1, missing: 0 };
 const NOTHING: Part = { status: "cant_tell", lines: [] };
-const best = (parts: Part[]): Part => parts.reduce((a, b) => (RANK[b.status] > RANK[a.status] ? b : a), parts[0] ?? NOTHING);
+// the highest status; of two that are equal, the one that has a CV line (CR-66)
+const better = (a: Part, b: Part): boolean => RANK[b.status] > RANK[a.status] || (RANK[b.status] === RANK[a.status] && a.lines.length === 0 && b.lines.length > 0);
+const best = (parts: Part[]): Part => parts.reduce((a, b) => (better(a, b) ? b : a), parts[0] ?? NOTHING);
 
 // a text compared with case, accents and spacing left out ("München" and " MUNCHEN " are the same city)
 const fold = (s: string | null): string | null => {
@@ -122,10 +126,14 @@ function remote(p: AdPlace, cv: CvPlace, cvCountry: string): Part {
   return { status: same(p.region, cv.region) ? "met" : "missing", lines: cv.lines };
 }
 
+const placesGiven = (ad: AdLogistics): AdPlace[] => ad.places.filter((p) => fold(p.city) !== null || fold(p.region) !== null || iso(p.country) !== null);
+
+// CR-66: remote work that names no place asks nothing of the person
+const asksNothing = (ad: AdLogistics, kind: LogisticsKind): boolean => kind === "place" && ad.mode === "remote" && placesGiven(ad).length === 0;
+
 function placePart(ad: AdLogistics, cv: CvLogistics): Part {
-  const places = ad.places.filter((p) => fold(p.city) !== null || fold(p.region) !== null || iso(p.country) !== null);
+  const places = placesGiven(ad);
   const mode = ad.mode ?? "on_site";
-  if (mode === "remote" && places.length === 0) return { status: "met", lines: [] };
   if (places.length === 0) return NOTHING;
   const cvCountry = cv.place === null ? null : iso(cv.place.country);
   if (cv.place === null || cvCountry === null) return NOTHING;
@@ -218,7 +226,9 @@ const PARTS: Record<LogisticsKind, (ad: AdLogistics, cv: CvLogistics) => Part> =
 
 // The status of one requirement of type logistics, from what the ad reading says it is about and what the CV reading states.
 export function decideLogistics(ad: AdLogistics, cv: CvLogistics): LogisticsResult {
-  const kinds = [...new Set(ad.kinds)];
+  const listed = [...new Set(ad.kinds)];
+  const kinds = listed.filter((kind) => !asksNothing(ad, kind));
+  if (listed.length > 0 && kinds.length === 0) return { status: "cant_tell", parts: [], lines: [], reason: "", condition: true };
   const parts = kinds.map((kind) => ({ kind, ...PARTS[kind](ad, cv) }));
   const statuses = parts.map((p) => p.status);
   const placeStatus = parts.find((p) => p.kind === "place")?.status ?? null;
@@ -228,7 +238,8 @@ export function decideLogistics(ad: AdLogistics, cv: CvLogistics): LogisticsResu
   else if (placeStatus !== null && placeStatus !== "cant_tell") status = placeStatus;
   else if (placeStatus === null && !statuses.includes("cant_tell")) status = statuses.includes("partly") ? "partly" : "met";
   else status = "cant_tell";
-  const lines = [...new Set(parts.filter((p) => p.status !== "cant_tell").flatMap((p) => p.lines))];
+  const unproven = parts.some((p) => (p.status === "met" || p.status === "partly") && p.lines.length === 0);
+  const lines = unproven ? [] : [...new Set(parts.filter((p) => p.status !== "cant_tell").flatMap((p) => p.lines))];
   const reason = status === "partly" && placeStatus !== "partly" ? HOURS_PARTLY_REASON : LOGISTICS_REASONS[status]; // a partly that does not come from the place comes from the hours
-  return { status, parts: parts.map((p) => ({ kind: p.kind, status: p.status })), lines, reason };
+  return { status, parts: parts.map((p) => ({ kind: p.kind, status: p.status })), lines, reason, condition: false };
 }

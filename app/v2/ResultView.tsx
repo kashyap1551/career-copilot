@@ -6,6 +6,7 @@ import LiveRowView from "./LiveRowView";
 
 // CR-65 B3: the result as in the app mockups: the answer first (a headline and the number cards), then each requirement with its CV line as proof. Every figure comes from the verdict the code counted
 // (lib/v2/live/cards.ts); none is written here. What the mockups show with nothing behind it in version 2 is not drawn. The qualities, never counted, stand beside the list.
+// CR-66: so do the conditions of the job that ask nothing of the person (rule "condition"): no status, because there is nothing to meet.
 
 const CARDS = ["met", "partly", "missing"] as const;
 const RADIUS = 38;
@@ -28,10 +29,18 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
   const v = report.verdict;
   const counts = cardCounts(v);
   const qualities = report.rows.filter((r) => r.type === "quality");
-  const others = report.rows.filter((r) => r.type !== "quality");
+  const conditions = report.rows.filter((r) => r.rule === "condition");
+  const others = report.rows.filter((r) => r.type !== "quality" && r.rule !== "condition");
+  const aside = qualities.length > 0 || conditions.length > 0;
   const job = [report.title, report.company].filter(Boolean).join(", ");
   return (
     <>
+      <div className="app-top">
+        {job && <p className="app-top-job">{job}</p>}
+        <button className="btn btn-secondary" onClick={onAgain}>
+          {L.LIVE_AGAIN}
+        </button>
+      </div>
       <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
         <div className="result-head">
           <div className="flex min-w-0 flex-col gap-1">
@@ -43,9 +52,6 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
             {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
-          <button className="btn btn-secondary" onClick={onAgain}>
-            {L.LIVE_AGAIN}
-          </button>
         </div>
         <div className="figure-cards">
           <div className="figure-card figure-fit" data-card="fit">
@@ -68,7 +74,7 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
           ))}
         </div>
       </section>
-      <div className={qualities.length > 0 ? "result-columns result-columns-side" : "result-columns"}>
+      <div className={aside ? "result-columns result-columns-side" : "result-columns"}>
         <section id="requirements" className="card flex flex-col gap-2">
           <h2 className="result-heading">{L.LIVE_REQUIREMENTS_TITLE}</h2>
           <ul>
@@ -77,30 +83,47 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
             ))}
           </ul>
         </section>
-        {qualities.length > 0 && (
-          <section id="qualities" className="card flex flex-col gap-3">
-            <h2 className="result-heading">{L.LIVE_QUALITIES_TITLE}</h2>
-            <p className="muted small">{L.LIVE_QUALITIES_NOTE}</p>
-            <ul className="flex flex-col gap-3">
-              {qualities.map((q) => (
-                <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
-                  <p className="font-medium">{q.quote}</p>
-                  {q.hints.length > 0 && (
-                    <>
-                      <p className="muted small">{L.LIVE_HINTS}</p>
-                      <ul className="flex flex-col gap-1">
-                        {q.hints.map((h) => (
-                          <li key={h.id} className="small">
-                            <span className="muted">{h.id}:</span> {h.text}
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
+        {aside && (
+          <div className="result-aside">
+            {conditions.length > 0 && (
+              <section id="conditions" className="card flex flex-col gap-3">
+                <h2 className="result-heading">{L.LIVE_CONDITIONS_TITLE}</h2>
+                <p className="muted small">{L.LIVE_CONDITIONS_NOTE}</p>
+                <ul className="flex flex-col gap-3">
+                  {conditions.map((c) => (
+                    <li key={c.id} className="font-medium">
+                      {c.quote}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {qualities.length > 0 && (
+              <section id="qualities" className="card flex flex-col gap-3">
+                <h2 className="result-heading">{L.LIVE_QUALITIES_TITLE}</h2>
+                <p className="muted small">{L.LIVE_QUALITIES_NOTE}</p>
+                <ul className="flex flex-col gap-3">
+                  {qualities.map((q) => (
+                    <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
+                      <p className="font-medium">{q.quote}</p>
+                      {q.hints.length > 0 && (
+                        <>
+                          <p className="muted small">{L.LIVE_HINTS}</p>
+                          <ul className="flex flex-col gap-1">
+                            {q.hints.map((h) => (
+                              <li key={h.id} className="small">
+                                <span className="muted">{h.id}:</span> {h.text}
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
         )}
       </div>
     </>
