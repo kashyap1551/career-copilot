@@ -73,6 +73,9 @@ New or changed sentences of v2 rounds. Each stays DRAFT until approved.
 | CR-60 | the v2 page: "Delete everything saved on this device", its question, its buttons and its "done" lines (`app/SavedControls.tsx`, `app/deleteAll.ts`) | Version 1's words, unchanged, now also on version 2 | existing, approved |
 | CR-62 | /privacy with the switch on, two headings (`lib/privacy/messagesV2.ts` V2_HEADING_LIMITS, V2_HEADING_LINK) | The limits of a check / Reading a job link | DRAFT (shown only when V2_ENABLED is on) |
 | CR-62 | version 2's CV step: a PDF of more than 20 pages, or a file far over the limit (`lib/v2/live/wording.ts` LIVE_CV_FILE_TOO_LONG): version 1's file sentence with version 2's number | This CV is too long. The limit is 20 pages or 8,000 characters. | DRAFT (shown only when V2_ENABLED is on) |
+| CR-62b (found while listing; on the page since CR-54) | version 2's CV step, under the file button (`app/v2/V2Live.tsx`) | The file is read on your device. Nothing is sent until you press “Check my fit”. | DRAFT (shown only when V2_ENABLED is on) |
+| CR-62b (found while listing; on the page since CR-61b) | a CV or an ad over version 2's limit (`LIVE_CV_TOO_LONG`, `LIVE_AD_TOO_LONG`): version 1's sentences with version 2's number | Too long: {n} of 8,000 characters. / This ad is too long. The limit is 8,000 characters. | DRAFT (shown only when V2_ENABLED is on) |
+| CR-62b (found while listing; on the page since CR-54) | the report, the verdict when too little can be judged (`lib/v2/verdict.ts`) | Not enough to judge | DRAFT (shown only when V2_ENABLED is on) |
 
 ## For /privacy at go-live (CR-58, brought up to date in CR-60)
 
