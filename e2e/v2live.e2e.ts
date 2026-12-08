@@ -7,6 +7,7 @@ import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, otherReport } from "./v2liveMaterial";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, goodLayout, scan, snap, test } from "./support";
 
 // CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
@@ -456,7 +457,7 @@ test("V2L-18: computer and a 375px phone, light and dark: nothing sideways, and 
   await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
   await shot("1-top", false);
   // the hero's button leads to step 1
-  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.locator(".v2-hero").getByRole("button", { name: L.LIVE_CHECK }).click(); // CR-67: "/" has a second one, at its end (V2L-21)
   await expect(page.locator("#cv-text")).toBeFocused();
   await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
   await shot("2-step-1");
@@ -548,7 +549,7 @@ test("V2L-20: never more than two blurred layers on screen", async ({ page, api 
   await page.goto("/");
   await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
   await layers("the top of /", 1);
-  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.locator(".v2-hero").getByRole("button", { name: L.LIVE_CHECK }).click(); // CR-67: as in V2L-18
   await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
   await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
   await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
@@ -557,4 +558,73 @@ test("V2L-20: never more than two blurred layers on screen", async ({ page, api 
   await check(page);
   await expect(page.getByTestId("verdict-level")).toBeVisible();
   await layers("the result", 2);
+});
+
+// CR-67 B: the three sections below the tool, on the first screen of "/" only. Their words are held word for word by tests/v2live/sections.test.ts and the stored words 60.
+test("V2L-21: three sections under the tool; the last 'Check my fit' leads back to the tool and sends nothing", async ({ page, api }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  await expect(page.locator(".v2-below section h2")).toHaveText([L.LIVE_PROOF_TITLE, L.LIVE_STAYS_TITLE, L.LIVE_LAST_TITLE]);
+  // in the page's order: the tool, the delete button that belongs to it, the sections, the footer
+  const tops = await Promise.all(["#cv", ".v2-below", "footer"].map(async (s) => (await page.locator(s).boundingBox())!.y));
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await expect(page.locator('[data-section="proof"] li.live-row')).toHaveAttribute("data-status", "met");
+
+  const last = page.locator('[data-section="last"]').getByRole("button", { name: L.LIVE_CHECK });
+  await last.scrollIntoViewIfNeeded();
+  await expect(page.locator("#cv")).not.toBeInViewport();
+  await last.click();
+  await expect(page.locator("#cv-text")).toBeFocused();
+  await expect(page.locator("#cv")).toBeInViewport();
+
+  // step 2 and the result have none of them: step 2 keeps one "Check my fit", the one that sends
+  await fill(page);
+  await expect(page.locator(".v2-below")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toHaveCount(1);
+  expect(api.calls).toEqual([]);
+});
+
+// CR-67 C: motion in the new sections. By hand: three glows drift (left, right, middle) for a visitor who has not asked for less; for one who has, nothing there moves, hovered or not.
+const movingBelow = (page: import("@playwright/test").Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest(".v2-below"))
+      .map((a) => ({ name: (a as CSSAnimation).animationName ?? "a transition", state: a.playState })),
+  );
+
+test("V2L-22: the new sections' glows drift; with reduced motion nothing in them runs", async ({ page, api }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  await expect.poll(async () => (await movingBelow(page)).filter((a) => a.name === "v2-drift" && a.state === "running").length).toBe(3);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  expect(await movingBelow(page)).toEqual([]);
+  for (const card of await page.locator(".v2-glass-card").all()) {
+    await card.hover();
+    expect(await movingBelow(page)).toEqual([]);
+  }
+  await page.locator('[data-section="last"] button').hover();
+  expect(await movingBelow(page)).toEqual([]);
+  expect(api.calls).toEqual([]);
+});
+
+// CR-67 C: the whole of "/", computer and phone, light and dark: nothing sideways, and no contrast finding in the new sections. CR67_SHOTS=1 writes the pictures to screenshots/cr-67/ (git ignores that folder).
+test("V2L-23: the whole of / on a computer and a 375px phone, light and dark", async ({ page, api }, info) => {
+  const phone = info.project.name.startsWith("phone");
+  const dark = info.project.name.endsWith("-dark");
+  await page.setViewportSize(phone ? { width: 375, height: 812 } : { width: 1440, height: 1000 });
+  await page.emulateMedia({ colorScheme: dark ? "dark" : "light" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  await goodLayout(page, "the whole of /");
+  const found = await new AxeBuilder({ page }).include(".v2-below").include("footer").withRules(["color-contrast"]).analyze();
+  expect(found.violations).toEqual([]);
+  if (process.env.CR67_SHOTS === "1") {
+    await page.screenshot({ path: `screenshots/cr-67/home-${phone ? "phone-375" : "computer-1440"}-${dark ? "dark" : "light"}.png`, fullPage: true });
+  }
+  expect(api.calls).toEqual([]);
 });

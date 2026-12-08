@@ -6,6 +6,7 @@ import AccessBox from "../AccessBox";
 import Hero from "./Hero";
 import ResultNav from "./ResultNav";
 import ResultView from "./ResultView";
+import SiteSections from "./SiteSections";
 import { postJson } from "../accessFetch";
 import { readLinkText } from "../linkRead";
 import { SavedDeleteAll, SavedStatus } from "../SavedControls";
@@ -104,7 +105,7 @@ export default function V2Live() {
   const adIsLink = isJobLink(adText);
   const result = step === 2 ? report : null;
 
-  // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor.
+  // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor. CR-67: so does the last button, below the sections.
   function toCv() {
     document.getElementById("cv")?.scrollIntoView({ block: "start" });
     document.getElementById("cv-text")?.focus({ preventScroll: true });
@@ -211,7 +212,7 @@ export default function V2Live() {
               </label>
               <span className="muted small min-w-0 break-all">{fileName ?? "No file chosen"}</span>
             </div>
-            <p className="muted small">The file is read on your device. Your CV is not sent until you press &ldquo;{L.LIVE_CHECK}&rdquo;.</p>
+            <p className="muted small">{L.LIVE_FILE_NOTE}</p>
             {reading && <p className="muted small">Reading the file…</p>}
             {message && (
               <p role="alert" className="callout callout-error">
@@ -306,6 +307,8 @@ export default function V2Live() {
         <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
         <SavedStatus saved={saved} currentKey={null} />
       </div>
+      {/* CR-67: below the tool, on the first screen only: step 2 keeps one "Check my fit", the one that sends */}
+      {step === 0 && <SiteSections onCheck={toCv} />}
     </div>
   );
 }

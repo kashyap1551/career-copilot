@@ -14,3 +14,17 @@ The file is read on your device. Your CV is not sent until you press “Check my
 Your CV text (what was read from the file, or paste it here)
 [placeholder] Your CV text appears here…
 Next: the job ad
+Proof, not a score
+The CV lines shown with a match are your own, word for word.
+Example: the job line and the CV line are made up.
+Must-have
+Met
+Weekly reporting in SQL
+Your CV lines
+L2:
+Wrote the weekly sales report for three shops in SQL
+Your CV stays yours
+The file is read on your device. Your CV is not sent until you press “Check my fit”.
+When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server.
+Check your fit before you apply
+Check my fit

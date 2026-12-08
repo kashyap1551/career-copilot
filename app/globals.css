@@ -114,6 +114,10 @@
   --site-button-from: #8ff0e4;
   --site-button-to: #5ccbbd;
   --site-button-ink: #03201c;
+  /* CR-67: the requirement row of the example, and its "Met", on that ground */
+  --site-row: rgb(12 26 24 / 0.7);
+  --site-met: #4ade80;
+  --site-met-soft: #0f2a19;
 }
 
 /* ST-8: dark mode. The same colour names with dark values: used when the system is dark (unless "Light" was chosen), and when "Dark" was chosen.
@@ -1571,6 +1575,181 @@
   @media (max-width: 40rem) {
     .v2-fade {
       height: 6rem;
+    }
+  }
+
+  /* CR-67: the sections below the tool: the page turns to night again, through the same fade, and stays dark to the end of the footer. Dark in light and dark. */
+  .v2-fade-in {
+    margin-top: 1.5rem;
+    transform: scaleY(-1);
+  }
+
+  .v2-night,
+  body:has(.v2-night) footer {
+    color-scheme: dark;
+    color: var(--site-ink);
+    --ink: var(--site-ink);
+    --muted: var(--site-muted);
+    --accent: var(--site-accent);
+    --line-soft: var(--site-glass-line);
+  }
+
+  body:has(.v2-night) footer {
+    background: var(--site-ground);
+  }
+
+  /* what the requirement row reads, in the night's colours */
+  .v2-night {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 1rem 1rem 5rem;
+    background: var(--site-ground);
+    --surface: var(--site-row);
+    --surface-sunken: var(--site-ghost);
+    --border-subtle: var(--site-glass-line);
+    --border: var(--site-glass-line);
+    --ink: var(--site-ink);
+    --muted: var(--site-muted);
+    --ink-secondary: var(--site-muted);
+    --success: var(--site-met);
+    --success-soft: var(--site-met-soft);
+    --accent: var(--site-accent);
+    --on-accent: var(--site-button-ink);
+  }
+
+  .v2-section {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-top: 4rem;
+  }
+
+  /* each section's light, left, then right, then the middle, spills into the next one, so one fades into the other. The light is as wide as the page and its oval never reaches past its own box: a cut oval
+     shows as a straight edge. */
+  .v2-side-glow {
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw) -4rem;
+    background-image: radial-gradient(ellipse var(--glow-wide, 40%) 50% at var(--glow-at, 50%) 50%, var(--site-glow), transparent 100%);
+    pointer-events: none;
+    animation: v2-drift 14s ease-in-out infinite;
+  }
+
+  .v2-side-glow[data-side="left"] {
+    --glow-at: 32%;
+    --glow-wide: 32%;
+  }
+
+  .v2-side-glow[data-side="right"] {
+    --glow-at: 68%;
+    --glow-wide: 32%;
+  }
+
+  .v2-section-title {
+    background: linear-gradient(180deg, #fff 30%, var(--site-title-end));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.08em;
+    color: var(--site-ink);
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .v2-section-line {
+    max-width: 34rem;
+    color: var(--site-muted);
+    line-height: 1.6;
+  }
+
+  .v2-section-words {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* glass over a flat night: a fill, an edge, a highlight and a thin gradient border. No blur: there is nothing behind it to blur. */
+  .v2-glass-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--site-glass-line);
+    border-radius: 24px;
+    background: var(--site-glass);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 24px 60px -24px rgb(0 0 0 / 0.9);
+    transition:
+      transform 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .v2-glass-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(160deg, rgb(143 240 228 / 0.45), transparent 45%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .v2-glass-card:hover {
+      border-color: rgb(143 240 228 / 0.3);
+      transform: translateY(-4px);
+    }
+  }
+
+  .v2-example-mark {
+    color: var(--site-title-end);
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-weight: 600;
+  }
+
+  .v2-last {
+    justify-items: center;
+    padding-top: 6rem;
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .v2-night {
+      padding-inline: 1.5rem;
+    }
+
+    .v2-section {
+      padding-top: 6rem;
+    }
+
+    .v2-proof {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      column-gap: 3.5rem;
+    }
+
+    .v2-stays {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+      align-items: start;
+      gap: 2rem;
+      padding: 2.5rem;
     }
   }
 
