@@ -268,13 +268,13 @@ export default function V2Live() {
         )}
 
         {step === 1 && (
-          <section id="ad" className="card flex flex-col gap-3">
+          <section id="job" className="card flex flex-col gap-3">
             <h2 className="section-title">The job ad</h2>
-            <label htmlFor="ad-text" className="font-medium">
+            <label htmlFor="job-text" className="font-medium">
               {L.LIVE_AD_LABEL}
             </label>
             <textarea
-              id="ad-text"
+              id="job-text"
               value={adText}
               onChange={(e) => {
                 setAdText(e.target.value);

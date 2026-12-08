@@ -384,3 +384,23 @@ test("V2L-15: the pages' own links keep the words of version 2, and a version 2 
   }
   expect(api.calls).toEqual([]);
 });
+
+// CR-64 B3: an ad blocker hides elements by their names, whatever the page is. The same rules are added to the page here (found in the reviewer's live check: the job ad box was not shown). By hand: a made-up
+// element with such a name is hidden, so the rules are on; step 2's job box is visible all the same, and takes typed text.
+const BLOCKER_RULES = '#ad-text, #ad-box, #ad, .ad, [id^="ad-"], [class^="ad-"] { display: none !important; }';
+
+test("V2L-16: with an ad blocker's rules on the page, the job box is visible and takes typed text", async ({ page, api }) => {
+  await page.goto("/v2");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible(); // the page is listening (CR-63 C)
+  await page.addStyleTag({ content: BLOCKER_RULES });
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<p id="ad-probe">made-up</p>'));
+  await expect(page.locator("#ad-probe")).toBeHidden();
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  const box = page.getByLabel(L.LIVE_AD_LABEL);
+  await expect(box).toBeVisible();
+  await box.click();
+  await page.keyboard.type("A made-up job");
+  await expect(box).toHaveValue("A made-up job");
+  expect(api.calls).toEqual([]);
+});
