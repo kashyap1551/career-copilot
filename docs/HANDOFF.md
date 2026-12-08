@@ -1,10 +1,11 @@
-# Handoff (state on 2026-12-08, CR-65)
+# Handoff (state on 2026-12-08, CR-66)
 
 ## Start here
 
-- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel); CR-64 is merged (main 32e98a3). Branch cr-65-look is pushed, not merged: the reviewer merges.
-- **Done:** CR-65. Version 2 has the look of the approved mockups (docs/design/): the family's colours on every page, a hero above the three steps, the result with number cards and a sidebar. Report: docs/rounds/CR-65-report.md.
-- **Next:** the reviewer reads the report's "Decide before merging" and merges; the owner looks at the live site on a phone and a computer. The new words are DRAFT (docs/v2/DRAFT-SENTENCES.md, L1 to L14). Go-live steps 4 and 5 do not wait for this.
+- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel); CR-65 is merged (main 2e1353e). Branch cr-66-depth is pushed, not merged: the reviewer merges.
+- **Done:** CR-66. A "met" or "partly" shows its proof or is not counted; a job condition that asks nothing is listed apart. The new direction (docs/design/new-direction/) is built: a dark band at the top of `/`, depth and glass in the app. Report: docs/rounds/CR-66-report.md.
+- **Next:** the reviewer reads the report's "Decide before merging" and merges; the owner looks at the live site on a phone and a computer, and approves or changes the two DRAFT words (docs/v2/DRAFT-SENTENCES.md, L15 and L16). Go-live steps 4 and 5 do not wait for this.
+- **Not committed, changed by someone else during CR-66:** docs/design/new-direction/DEPTH.md and docs/design/own-look/.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
 ### Go-live steps left (steps 1 to 3 are done)
@@ -69,6 +70,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-66-depth (2026-12-08, CR-66): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 335 files, 4,428 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 80 passed.
 - On cr-65-look (2026-12-08, CR-65): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 332 files, 4,403 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 72 passed.
 - On cr-63-ready (2026-12-08, CR-63): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 329 files, 4,389 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 60 passed.
 - On cr-42-ready (2026-12-06, CR-42): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 250 files, 3,395 passed, 2 skipped; build OK. `npm run e2e` green: 246 passed (12 of them new, the feedback link), and 12 on the demo fixture build.
