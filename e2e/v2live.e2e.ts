@@ -8,7 +8,7 @@ import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } fro
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, otherReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, goodLayout, scan, snap, test } from "./support";
+import { expect, goodLayout, halfEmptyText, scan, snap, test } from "./support";
 
 // CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
 // request to /api/v2/check, and the page shows the verdict, each requirement with its status, its reason and its cited CV lines, and the qualities apart with their hints. The AI service is a stand-in
@@ -648,4 +648,43 @@ test("V2L-24: a requirement's words run to the row's edge, under the status word
     }),
   );
   expect(short).toEqual([0, 0, 0, 0]);
+});
+
+// CR-67b: the same rule that failed on GitHub (no text column half empty in its box), held with fonts wider than this computer's, so it does not take a Linux machine to see it. The letters are spaced out
+// by 0, 3, 6 and 10 hundredths of an em (a wider font in effect), at a 375px phone, a 700px window, the 1280px desktop and 1920px, past which the result grows no wider. The boxes: every card, and the new
+// boxes of CR-66 and CR-67 that are not called cards (the number cards, the glass cards below the tool).
+const WIDTHS = [375, 700, 1280, 1920];
+const SPACINGS = [0, 0.03, 0.06, 0.1];
+const NEW_BOXES = ".figure-card, .v2-glass-card";
+
+async function halfEmptyWithWiderFonts(page: import("@playwright/test").Page, where: string) {
+  const found: string[] = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const em of SPACINGS) {
+      await page.evaluate((value) => {
+        const tag = document.getElementById("wider") ?? document.head.appendChild(Object.assign(document.createElement("style"), { id: "wider" }));
+        tag.textContent = `body * { letter-spacing: ${value}em !important; }`;
+      }, em);
+      found.push(...(await halfEmptyText(page, NEW_BOXES)).map((text) => `${where}, ${width}px, +${em}em: ${text}`));
+    }
+  }
+  await page.evaluate(() => document.getElementById("wider")?.remove());
+  return found;
+}
+
+test("V2L-25: with wider fonts, at every width, no box on the way to a result holds a half-empty text column", async ({ page, api }) => {
+  const report = await conditionReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  const found = await halfEmptyWithWiderFonts(page, "the first screen");
+  await fill(page);
+  found.push(...(await halfEmptyWithWiderFonts(page, "step 2")));
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByTestId("verdict-level")).toBeVisible();
+  await expect(page.locator("#conditions")).toBeVisible();
+  found.push(...(await halfEmptyWithWiderFonts(page, "the result")));
+  expect(found).toEqual([]);
 });

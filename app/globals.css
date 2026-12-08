@@ -1669,6 +1669,11 @@
     line-height: 1.6;
   }
 
+  /* CR-67b: in the card the card's own width is the limit: held to 34rem, the sentences stopped short of it in a middle-sized window (V2L-25) */
+  .v2-stays .v2-section-line {
+    max-width: none;
+  }
+
   .v2-section-words {
     display: flex;
     min-width: 0;
