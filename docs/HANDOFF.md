@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-08, CR-58)
+# Handoff (state on 2026-12-08, CR-59)
 
 ## Start here
 
@@ -6,9 +6,9 @@
 - **On the branch `cr-44-v2-day0`, not merged:** v2 behind `V2_ENABLED` (off), and the job-link reader (CR-56).
 - **Next, in order:**
   1. DONE (CR-58): the reviewer wrote the SET-2 keys (12 ad keys and 24 pair keys) before any model answer was seen; the dry run passes (hash 8e039e2f62).
-  2. After the reviewer has read docs/rounds/CR-58-report.md, the owner runs SET-2: `V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=8e039e2f62 npm run v2:set2` (about $1, $3 cap).
+  2. SET-2 run 1 (owner, 2026-12-08) was incomplete: the CV answer shape was refused (status 400); the 36 other answers are kept. CR-59 made the fix: each CV is read in two smaller calls. After the reviewer has read docs/rounds/CR-59-report.md, the owner runs the same command again: `V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=8e039e2f62 npm run v2:set2` (only the 6 CV calls, about $0.08; $3 cap).
   3. The go-live round.
-- **Merge blockers (the go-live round clears them):** SET-2's result; `/privacy`, `lib/privacy/messages.ts` and `lib/privacy/facts.ts` for v2 and for the link reader, with the owner's approval (drafts: docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live"); a way to reach "Delete everything saved on this device" when "/" is version 2 (found in CR-58: the button is only on version 1's page); the owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
+- **Merge blockers (the go-live round clears them):** SET-2's result; the app's v2 check still sends the refused CV shape (`cvReadSchemaE`) to Claude in `lib/v2/live/pipeline.ts` (found in CR-59); `/privacy`, `lib/privacy/messages.ts` and `lib/privacy/facts.ts` for v2 and for the link reader, with the owner's approval (drafts: docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live"); a way to reach "Delete everything saved on this device" when "/" is version 2 (found in CR-58: the button is only on version 1's page); the owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
 - **Go-live checks for the reviewer:** a real Greenhouse link, a real Lever link (its title field), a refused site, and a page that is not a job ad.
 - **Nothing for the owner to install.**
 
