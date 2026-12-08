@@ -203,6 +203,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/BulletsView.tsx": ["/privacy"], // CR-12: the notice link at the bullets button
       "app/page.tsx": ["/applications", "/plans", "/privacy", "/privacy"], // CR-31: the footer link to the plans; CR-36: to the board
       "app/privacy/page.tsx": ["/", "/demo"],
+      "app/privacy/v2/page.tsx": ["/", "/demo"], // CR-62: the page /privacy shows with the switch on; the same two links
       "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
       "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
       "app/PackView.tsx": ["/privacy"], // CR-32: the notice link at the interview pack button

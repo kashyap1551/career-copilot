@@ -32,16 +32,19 @@ describe("CR-54 C: the switch V2_ENABLED", () => {
     const res = proxy(request());
     expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/v2");
   });
-  it("SW3: the proxy matches the front page and nothing else", () => {
-    expect(config.matcher).toEqual(["/"]);
+  // CR-62: the privacy page follows the same switch (tests/v2live/privacyPage.test.ts), so the proxy matches it and version 2's own address too
+  it("SW3: the proxy matches the front page and the privacy page, and nothing else", () => {
+    expect(config.matcher).toEqual(["/", "/privacy", "/privacy/v2"]);
   });
-  it("SW4: version 1 does not know the live code: no file of v1 imports lib/v2/live or the OpenRouter package, and the privacy words are untouched", () => {
+  // CR-62: lib/privacy/facts.ts names version 2's code files as the sources of the privacy sentences (a record, never an import), so it is read for its imports only
+  it("SW4: version 1 does not know the live code: no file of v1 imports lib/v2/live or the OpenRouter package, and the privacy facts import nothing", () => {
     const v1 = [...walk("app"), ...walk("lib")].filter(
-      (f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("app/v2/") && !f.startsWith("app/api/v2/") && !f.startsWith("lib/v2/") && f !== "proxy.ts",
+      (f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("app/v2/") && !f.startsWith("app/api/v2/") && !f.startsWith("lib/v2/") && f !== "proxy.ts" && f !== "lib/privacy/facts.ts",
     );
     expect(v1.length).toBeGreaterThan(100);
     const bad = v1.filter((f) => /v2\/live|@openrouter|V2_ENABLED|OPENROUTER/.test(readFileSync(join(root, f), "utf8")));
     expect(bad).toEqual([]);
+    expect(readFileSync(join(root, "lib/privacy/facts.ts"), "utf8")).not.toMatch(/^\s*import\b|\brequire\(|\bimport\(/m);
   });
   it("SW5: the page switch reads the switch at request time and shows the old CV step when it is off", () => {
     const page = readFileSync(join(root, "app/v2/page.tsx"), "utf8");

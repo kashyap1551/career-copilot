@@ -1,11 +1,13 @@
 import { DELETE_ALL_DONE } from "../app/deleteAll";
+import { CLAIM_C1, HEADING_CONTROLS, HEADING_COOKIES, HEADING_DEMO, HEADING_LEAVES, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LINK_PRIVACY } from "../lib/privacy/messages";
+import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy/messagesV2";
 import { ACCESS_HEADER, ACCESS_LABEL, USE_CODE_LABEL } from "../lib/ai/accessMessages";
 import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
 import { LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
-import { expect, scan, snap, test } from "./support";
+import { expect, goodLayout, scan, snap, test } from "./support";
 
 // CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
 // request to /api/v2/check, and the page shows the verdict, each requirement with its status, its reason and its cited CV lines, and the qualities apart with their hints. The AI service is a stand-in
@@ -244,5 +246,46 @@ test("V2L-6: a CV or an ad over 8,000 characters is turned away on the page, bef
   await adBox.fill(ad8000);
   await expect(page.getByText(L.LIVE_AD_TOO_LONG)).toHaveCount(0);
   await expect(check).toBeEnabled();
+  expect(api.calls).toEqual([]);
+});
+
+// CR-62 B: with the switch on, /privacy is version 2's page, reached by the page's own link or by its address; version 2's own address leads back to /privacy; "Back to the app" is version 2.
+test("V2L-7: the privacy page follows the switch", async ({ page, api }) => {
+  const headings = [HEADING_LEAVES, HEADING_PROCESSORS, HEADING_STORED, V2_HEADING_LIMITS, HEADING_LOGGED, V2_HEADING_LINK, HEADING_COOKIES, HEADING_CONTROLS, HEADING_DEMO];
+  const shown = async () => {
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.locator("main:visible").getByRole("heading", { level: 2 })).toHaveText(headings);
+    await expect(page.getByText(V2_P1)).toBeVisible();
+    await expect(page.getByText(V2_J2)).toBeVisible();
+    await expect(page.getByText(CLAIM_C1)).toHaveCount(0);
+  };
+  await page.goto("/");
+  await page.locator(".topbar").getByRole("link", { name: LINK_PRIVACY }).click();
+  await shown();
+  await goodLayout(page, "v2 privacy");
+  await page.getByRole("link", { name: LABEL_BACK_TO_APP }).click();
+  await expect(page.getByRole("button", { name: L.LIVE_NEXT_AD })).toBeVisible();
+  await page.goto("/privacy");
+  await shown();
+  await page.goto("/privacy/v2");
+  await shown();
+  expect(api.calls).toEqual([]);
+});
+
+// CR-62 C: a file over version 2's limit gets version 2's words, whether or not it is also over version 1's 12,000. By hand: 80 lines of 100 and "x" are 8,001; 125 lines are 12,500.
+test("V2L-8: a CV file over 8,000 characters is turned away with version 2's words", async ({ page, api }) => {
+  const line = "kept made-up records ".repeat(6).slice(0, 99) + ".";
+  const lines = (n: number) => Array.from({ length: n }, () => line).join("\n");
+  const choose = (body: string) => page.locator("#cv-file").setInputFiles({ name: "made-up.txt", mimeType: "text/plain", buffer: Buffer.from(body) });
+  const box = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
+  await page.goto("/v2");
+  await choose(`${lines(80)}\nx`);
+  await expect(page.getByRole("alert").filter({ hasText: L.LIVE_CV_TOO_LONG(8001) })).toBeVisible();
+  await expect(box).toHaveValue("");
+  await choose(lines(125));
+  await expect(page.getByRole("alert").filter({ hasText: L.LIVE_CV_TOO_LONG(12500) })).toBeVisible();
+  await choose(lines(80));
+  await expect(box).toHaveValue(lines(80));
+  await expect(page.getByRole("alert").filter({ hasText: "Too long" })).toHaveCount(0);
   expect(api.calls).toEqual([]);
 });

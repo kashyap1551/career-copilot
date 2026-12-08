@@ -16,6 +16,7 @@ import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { cvLogicalLines } from "@/lib/v2/cvLines";
 import { V2_MAX_AD_CHARS, V2_MAX_CV_CHARS } from "@/lib/v2/live/config";
+import { lineChars, V2_CV_FILE_LIMIT } from "@/lib/v2/live/cvFile";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
@@ -113,7 +114,7 @@ export default function V2Live() {
   }
 
   const lines = useMemo(() => cvLogicalLines(cvText).lines.map((l) => l.text), [cvText]);
-  const sentChars = lines.reduce((n, l) => n + l.length, 0);
+  const sentChars = lineChars(lines);
   const cvProblem =
     lines.length === 0
       ? "Add your CV text first."
@@ -132,7 +133,7 @@ export default function V2Live() {
     if (!file) return;
     setReading(true);
     setMessage(null);
-    const r = await fileToText(file);
+    const r = await fileToText(file, V2_CV_FILE_LIMIT); // CR-62 C: version 2's limit and words, not version 1's 12,000
     setReading(false);
     if (r.ok) {
       setCvText(r.text);
