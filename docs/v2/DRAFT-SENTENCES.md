@@ -159,3 +159,15 @@ From `lib/v2/live/wording.ts` and, for L20, `fixtures/example-row.ts`. The secti
 | L18 | Your CV stays yours | the privacy section's heading | DRAFT |
 | L19 | Check your fit before you apply | the heading over the last "Check my fit" | DRAFT |
 | L20 | Weekly reporting in SQL / Wrote the weekly sales report for three shops in SQL | the two made-up lines of the example row | DRAFT |
+
+## CR-68: what the live check found (DRAFT until the owner approves)
+
+From `lib/v2/live/wording.ts`, `lib/joblink/messages.ts` (L24) and `lib/v2/concreteRule.ts` (L25).
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L21 | This doesn't look like a job ad. Check the text in the box before you run the check. | above "Check my fit", when the text does not look like an ad | DRAFT |
+| L22 | No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements. | the result with no must-have, in place of the count sentence | DRAFT |
+| L23 | It is {n} characters over. | after "This ad is too long. The limit is 8,000 characters." | DRAFT |
+| L24 | To fit the limit, we left out: {about the company, benefits, equal-opportunity and legal text, scam warnings}. The requirements and tasks are kept. | after the "text we read from the link" note, only when something was left out | DRAFT |
+| L25 | Too general to check against your CV: it names no skill, tool, language or document. | the reason on a "Can't tell" row, labelled "Checked by code" | DRAFT |
