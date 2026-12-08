@@ -118,3 +118,24 @@ APPROVED by the owner on 2026-12-08, word for word (CR-62 A2). Since CR-62 they 
 - **Left off the page with the switch on, because they stopped being true:** CLAIM_C1, C2, C3A, C3B, C13, C15, C17, C19, C6, C16, PROCESSORS_INTRO and the Groq facts U1 to U3b. Version 1's check cannot be reached then.
 - **Facts not confirmed, so no sentence says them:** what OpenRouter keeps and its account logging setting; which companies serve the requests, where, and what they keep; the spending limit on the key.
 - **The numbers** in P1 (the model), P8 and J7 are the defaults; a changed setting in Vercel changes the sentence. P10's 40,000 is fixed in the code. P10 says "could" because it is an estimate: it assumes about 3 characters a token, which is low for some scripts (Chinese or Japanese text, for example).
+
+## CR-65: the new look of version 2 (DRAFT until the owner approves)
+
+From `lib/v2/live/wording.ts`. N is a number code counted.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L1 | See how well you fit a job before you apply | the headline at the top of `/` | DRAFT |
+| L2 | Add your CV and paste a job ad. You see where you stand, requirement by requirement, with lines from your own CV as proof. | under the headline | DRAFT |
+| L3 | You meet N of N must-have requirements (one: "requirement") | the result's headline | DRAFT |
+| L4 | Checked against your CV, line by line. | after the job's title and company | DRAFT |
+| L5 | Must-haves met | the fit card | DRAFT |
+| L6 | N met / N partly / N missing | the three number cards | DRAFT |
+| L7 | Must-haves you meet | under "N met" | DRAFT |
+| L8 | Must-haves you meet in part | under "N partly" | DRAFT |
+| L9 | Must-haves you do not meet | under "N missing" | DRAFT |
+| L10 | New check | the sidebar | DRAFT |
+| L11 | Your fit | the sidebar | DRAFT |
+| L12 | Proof, not a score | the sidebar's card | DRAFT |
+| L13 | The CV lines shown with a match are your own, word for word. | the sidebar's card | DRAFT |
+| L14 | Menu / Close menu / Main | read aloud only: the phone's menu buttons and the sidebar's name | DRAFT |

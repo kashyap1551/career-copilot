@@ -1,15 +1,15 @@
-# Handoff (state on 2026-12-08, CR-64)
+# Handoff (state on 2026-12-08, CR-65)
 
 ## Start here
 
-- **Version 2 is live** since 2026-12-08: main 5a34a12 (CR-63 merged), `V2_ENABLED=true` in Vercel. Branch cr-64-job-box is not merged: the reviewer merges.
-- **Done:** CR-64. An ad blocker hid the job ad box (its id was `ad-text`); it is `job-text` now, and tests/adBlockerNames.test.ts keeps such names out of app/. Report: docs/rounds/CR-64-report.md.
-- **Next:** the reviewer merges CR-64. Then go-live step 4's link reads and step 5's real check.
+- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel); CR-64 is merged (main 32e98a3). Branch cr-65-look is pushed, not merged: the reviewer merges.
+- **Done:** CR-65. Version 2 has the look of the approved mockups (docs/design/): the family's colours on every page, a hero above the three steps, the result with number cards and a sidebar. Report: docs/rounds/CR-65-report.md.
+- **Next:** the reviewer reads the report's "Decide before merging" and merges; the owner looks at the live site on a phone and a computer. The new words are DRAFT (docs/v2/DRAFT-SENTENCES.md, L1 to L14). Go-live steps 4 and 5 do not wait for this.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
 ### Go-live steps left (steps 1 to 3 are done)
 
-4. The reviewer checks live. Done: `/` shows version 2; `/privacy` shows the version 2 text; `/plans`, `/applications` and `/demo` say the new sentences; `/api/link` and `/api/v2/check` answer 401 without the access code. Left, after CR-64 is merged, with the owner's access code: a real Greenhouse link, a real Lever link, a refused site and a page that is not a job ad. No AI call yet.
+4. The reviewer checks live. Done: `/` shows version 2; `/privacy` shows the version 2 text; `/plans`, `/applications` and `/demo` say the new sentences; `/api/link` and `/api/v2/check` answer 401 without the access code. Left, with the owner's access code: a real Greenhouse link, a real Lever link, a refused site and a page that is not a job ad. No AI call yet.
 5. With the owner's go, one real check with the owner's CV and a public job ad; the reviewer reads the log lines in Vercel within the hour, including `repaired` and the cost.
 6. To go back at any time: remove `V2_ENABLED` in Vercel and deploy again.
 
@@ -69,6 +69,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-65-look (2026-12-08, CR-65): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 332 files, 4,403 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 72 passed.
 - On cr-63-ready (2026-12-08, CR-63): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 329 files, 4,389 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 60 passed.
 - On cr-42-ready (2026-12-06, CR-42): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 250 files, 3,395 passed, 2 skipped; build OK. `npm run e2e` green: 246 passed (12 of them new, the feedback link), and 12 on the demo fixture build.
 - The lint gate passes only with 0 errors and 0 warnings (scripts/verifySummary.ts, CR-30).
