@@ -24,7 +24,6 @@ export const NO_ANSWER_REASON = "The AI gave no answer for this.";
 
 // the page
 export const LIVE_TITLE = "Career Co-pilot";
-export const LIVE_LEDE = "Add your CV, paste a job ad, and see where you stand, requirement by requirement.";
 // CR-56: the ad box takes the text or a job link; the words are the shared ones of lib/joblink/messages.ts (DRAFT).
 export const LIVE_AD_LABEL = LINK_AD_LABEL;
 export const LIVE_CHECK = "Check my fit";
@@ -52,3 +51,20 @@ export const LIVE_QUALITIES_NOTE = "Your CV can't show these. Show them in your 
 export const LIVE_HINTS = "Lines that may hint at it";
 export const LIVE_DROPPED = (n: number) => `${n} ${n === 1 ? "requirement" : "requirements"} the AI listed could not be found in the ad and ${n === 1 ? "was" : "were"} left out.`;
 export const LIVE_AGAIN = "Check another ad";
+
+// CR-65: the new look (the hero of "/", the number cards, the sidebar). EVERY sentence in this block is DRAFT until the owner approves it (docs/v2/DRAFT-SENTENCES.md). No number is written here: the figures
+// are handed in from the code's own counts (lib/v2/live/cards.ts).
+export const LIVE_HERO_TITLE = "See how well you fit a job before you apply";
+export const LIVE_HERO_LINE = "Add your CV and paste a job ad. You see where you stand, requirement by requirement, with lines from your own CV as proof.";
+export const LIVE_HEADLINE = (met: number, total: number) => `You meet ${met} of ${total} must-have ${total === 1 ? "requirement" : "requirements"}`;
+export const LIVE_CHECKED_LINE = "Checked against your CV, line by line.";
+export const LIVE_FIT_LABEL = "Must-haves met";
+export const LIVE_CARD_WORD = { met: "met", partly: "partly", missing: "missing" } as const;
+export const LIVE_CARD_NOTE = { met: "Must-haves you meet", partly: "Must-haves you meet in part", missing: "Must-haves you do not meet" } as const;
+export const LIVE_NAV_NAME = "Main";
+export const LIVE_NAV_NEW = "New check";
+export const LIVE_NAV_FIT = "Your fit";
+export const LIVE_PROOF_TITLE = "Proof, not a score";
+export const LIVE_PROOF_LINE = "The CV lines shown with a match are your own, word for word.";
+export const LIVE_MENU = "Menu";
+export const LIVE_MENU_CLOSE = "Close menu";

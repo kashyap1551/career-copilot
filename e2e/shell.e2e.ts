@@ -5,11 +5,11 @@ import { adAnswer, cvAnswer, MANY_AD, MANY_LINES, manyAdAnswer } from "./materia
 import { adBox, openFullReport, pasteAndReadAd, pasteAndSendCv } from "./steps";
 import { expect, goodLayout, test } from "./support";
 
-// ST-8: the page shell, measured. The colours are those of app/globals.css: the light page #f5f4f1 = rgb(245, 244, 241), the dark page
-// #151412 = rgb(21, 20, 18). Every test sets the system's colour scheme itself where it matters, so it holds in the light and the dark projects.
+// ST-8: the page shell, measured. The colours are those of app/globals.css (CR-65: the family's canvas): the light page #f3f4f6 = rgb(243, 244, 246), the dark page
+// #0a0b0d = rgb(10, 11, 13). Every test sets the system's colour scheme itself where it matters, so it holds in the light and the dark projects.
 
-const LIGHT = "rgb(245, 244, 241)";
-const DARK = "rgb(21, 20, 18)";
+const LIGHT = "rgb(243, 244, 246)";
+const DARK = "rgb(10, 11, 13)";
 const KEY = "career-copilot.theme";
 const phone = (page: Page) => page.viewportSize()!.width < 500;
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
