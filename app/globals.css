@@ -2341,8 +2341,9 @@
       grid-area: 1 / 1 / span 2;
     }
 
+    /* CR-67: to the row's edge, under the status word: stopping before it, a reason that wrapped left the right of the card empty (found by GitHub's wider Linux font; V2L-24) */
     .live-row-text {
-      grid-area: 2 / 2;
+      grid-area: 2 / 2 / auto / -1;
     }
 
     .live-row > .live-row-group {

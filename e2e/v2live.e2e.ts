@@ -628,3 +628,24 @@ test("V2L-23: the whole of / on a computer and a 375px phone, light and dark", a
   }
   expect(api.calls).toEqual([]);
 });
+
+// CR-67: found by GitHub's checks, on the result CR-66 built: a row's words stopped before the status word, so with a wider font than this computer's a reason wrapped and left the right of the card empty
+// (V2L-2's layout rule). By hand: V2L-2's result has four rows; in each, the words' column ends where the row's own padding begins, whatever the font.
+test("V2L-24: a requirement's words run to the row's edge, under the status word", async ({ page, api }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.locator("li.live-row")).toHaveCount(4);
+  const short = await page.locator("li.live-row").evaluateAll((rows) =>
+    rows.map((row) => {
+      const s = getComputedStyle(row);
+      const edge = row.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth);
+      return Math.round(edge - row.querySelector(".live-row-text")!.getBoundingClientRect().right);
+    }),
+  );
+  expect(short).toEqual([0, 0, 0, 0]);
+});
