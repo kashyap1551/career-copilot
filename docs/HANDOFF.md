@@ -1,11 +1,11 @@
-# Handoff (state on 2026-12-08, CR-66)
+# Handoff (state on 2026-12-08, CR-67)
 
 ## Start here
 
-- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel); CR-65 is merged (main 2e1353e). Branch cr-66-depth is pushed, not merged: the reviewer merges.
-- **Done:** CR-66. A "met" or "partly" shows its proof or is not counted; a job condition that asks nothing is listed apart. The new direction (docs/design/new-direction/) is built: a dark band at the top of `/`, depth and glass in the app. Report: docs/rounds/CR-66-report.md.
-- **Next:** the reviewer reads the report's "Decide before merging" and merges; the owner looks at the live site on a phone and a computer, and approves or changes the two DRAFT words (docs/v2/DRAFT-SENTENCES.md, L15 and L16). Go-live steps 4 and 5 do not wait for this.
-- **Not committed, changed by someone else during CR-66:** docs/design/new-direction/DEPTH.md and docs/design/own-look/.
+- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). Branch cr-66-depth is pushed and the reviewer merges it. Branch cr-67-sections is cut from it, pushed, not merged.
+- **Done:** CR-67. Below the tool on `/`: "Proof, not a score" (an example row built by code), "Your CV stays yours" (approved sentences only) and a last "Check my fit". Report: docs/rounds/CR-67-report.md.
+- **CR-66 alone is red on GitHub** (a layout fault that only a wider font shows); cr-67-sections fixes it and holds all of CR-66, so merge them together.
+- **Next:** the reviewer reads the report's "Decide before merging" and merges (CR-66 first); the owner looks at the live site on a phone and a computer, and approves or changes the DRAFT words (docs/v2/DRAFT-SENTENCES.md, L17 to L20). Go-live steps 4 and 5 do not wait for this.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
 ### Go-live steps left (steps 1 to 3 are done)
@@ -70,6 +70,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-67-sections (2026-12-08, CR-67): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 336 files, 4,441 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 96 passed. GitHub's own run is the one that counts for layout: its font is wider than the Mac's.
 - On cr-66-depth (2026-12-08, CR-66): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 335 files, 4,428 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 80 passed.
 - On cr-65-look (2026-12-08, CR-65): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 332 files, 4,403 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 72 passed.
 - On cr-63-ready (2026-12-08, CR-63): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 329 files, 4,389 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 60 passed.
