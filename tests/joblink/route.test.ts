@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACCESS_HEADER } from "@/lib/ai/accessMessages";
 import { POST } from "@/app/api/link/route";
 
 // CR-56 B6: the REAL route file with the REAL access check. Only links that are refused before any network (a refused site, a bad link) are used here, so nothing is requested. The code is a made-up one.
 const CODE = "test-code-0123456789abcdef";
+beforeEach(() => vi.stubEnv("V2_ENABLED", "true")); // CR-62b: the route is behind the switch (off: tests/v2live/switchOff.test.ts)
 afterEach(() => vi.unstubAllEnvs());
 const send = (body: unknown, code?: string) =>
   POST(new Request("http://localhost/api/link", { method: "POST", headers: { "content-type": "application/json", ...(code === undefined ? {} : { [ACCESS_HEADER]: code }) }, body: JSON.stringify(body) }));

@@ -1,10 +1,10 @@
 import { DELETE_ALL_DONE } from "../app/deleteAll";
 import { CLAIM_C1, HEADING_CONTROLS, HEADING_COOKIES, HEADING_DEMO, HEADING_LEAVES, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LINK_PRIVACY } from "../lib/privacy/messages";
 import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy/messagesV2";
-import { ACCESS_HEADER, ACCESS_LABEL, USE_CODE_LABEL } from "../lib/ai/accessMessages";
+import { ACCESS_HEADER, ACCESS_LABEL, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
 import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
-import { LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
+import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
 import { expect, goodLayout, scan, snap, test } from "./support";
@@ -288,4 +288,50 @@ test("V2L-8: a CV file over 8,000 characters is turned away with version 2's wor
   await expect(box).toHaveValue(lines(80));
   await expect(page.getByRole("alert").filter({ hasText: "Too long" })).toHaveCount(0);
   expect(api.calls).toEqual([]);
+});
+
+// CR-62b: the link reader's other cases, moved here from version 1's page (which no longer reads links). By hand: a refused link keeps the link in the box, says why and sends nothing to the AI; text that only
+// holds a link is not a link; a change to the text read takes the note away; a 401 shows the Access code box.
+const openAd = async (page: import("@playwright/test").Page) => {
+  await page.goto("/v2");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  return page.getByLabel(L.LIVE_AD_LABEL);
+};
+const JOB_LINK = "https://careers.example.org/jobs/line-cook";
+
+test("V2L-9: a link that cannot be read keeps the link in the box and says why", async ({ page, api, guard }) => {
+  guard.expectStatus(422);
+  api.answer("/api/link", () => ({ status: 422, json: { error: LINK_BLOCKED, code: "blocked-site" } }));
+  const box = await openAd(page);
+  await box.fill(JOB_LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: LINK_BLOCKED })).toBeVisible();
+  await expect(box).toHaveValue(JOB_LINK);
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/link"]);
+});
+
+test("V2L-10: text with a link in it is only text, and a change to the text read takes the note away", async ({ page, api }) => {
+  api.answer("/api/link", () => ({ json: { text: LIVE_AD, via: "page" } }));
+  const box = await openAd(page);
+  await box.fill(`${LIVE_AD}\nMore: https://careers.example.org/more`);
+  await expect(page.getByRole("button", { name: LINK_READ_BUTTON, exact: true })).toHaveCount(0);
+  await expect(page.getByText(LINK_READ_PRIVACY)).toHaveCount(0);
+  expect(api.calls).toEqual([]);
+  await box.fill(JOB_LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(LINK_TEXT_READ)).toBeVisible();
+  await box.fill(`${LIVE_AD}\nStart: as soon as possible.`);
+  await expect(page.getByText(LINK_TEXT_READ)).toHaveCount(0);
+});
+
+test("V2L-11: with no access code the link read shows the Access code box", async ({ page, api, guard }) => {
+  guard.expectStatus(401);
+  api.answer("/api/link", () => ({ status: 401, json: { error: "x" } }));
+  const box = await openAd(page);
+  await box.fill(JOB_LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(NEED_CODE_MESSAGE).first()).toBeVisible();
+  await expect(box).toHaveValue(JOB_LINK);
+  expect(api.of("/api/link")).toHaveLength(1);
 });

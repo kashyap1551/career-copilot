@@ -1,7 +1,7 @@
 import { postJson, type AccessSource } from "./accessFetch";
 
 // CR-56 B: the page side of a job link. ONE request, POST /api/link, made only when the visitor presses "Read this link". The answer is TEXT for the box (the visitor checks and edits it); nothing here
-// goes to the AI, and the link is not kept anywhere. Used by app/page.tsx (version 1) and app/v2/V2Live.tsx (version 2): the same box, the same words. The send goes through postJson, so the access code
+// goes to the AI, and the link is not kept anywhere. Used by app/v2/V2Live.tsx only (CR-62b: the link reader is behind version 2's switch). The send goes through postJson, so the access code
 // is added and a 401 shows the Access code box, as for every other request.
 
 export type LinkOutcome = { kind: "text"; text: string } | { kind: "problem"; message: string } | { kind: "access" };

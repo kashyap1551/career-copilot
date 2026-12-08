@@ -17,6 +17,7 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
 const reading = { cv: { skills: [], elsewhere: [], languages: [], education: [], experience: [], projects: [], location: null, unconfirmed: [], profile: { languages: [], place: null, years: null, education: { completed: null, inProgress: null } } }, lines: [{ id: "L1", text: "x", from: [1] }], tokens: 12345, seconds: 3, repaired: false };
 
 beforeEach(() => {
+  vi.stubEnv("V2_ENABLED", "true"); // CR-62b: the route is behind the switch (off: tests/v2live/switchOff.test.ts)
   readCvV2.mockReset();
   readCvV2.mockResolvedValue(reading);
 });

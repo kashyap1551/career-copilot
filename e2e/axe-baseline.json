@@ -136,26 +136,6 @@
       "serious": 0,
       "critical": 0
     },
-    "50-v2-start": {
-      "serious": 0,
-      "critical": 0
-    },
-    "51-v2-read": {
-      "serious": 0,
-      "critical": 0
-    },
-    "52-v2-kept": {
-      "serious": 0,
-      "critical": 0
-    },
-    "53-v2-next": {
-      "serious": 0,
-      "critical": 0
-    },
-    "54-v2-picked": {
-      "serious": 0,
-      "critical": 0
-    },
     "60-v2live-start": {
       "serious": 0,
       "critical": 0
@@ -165,14 +145,6 @@
       "critical": 0
     },
     "62-v2live-report": {
-      "serious": 0,
-      "critical": 0
-    },
-    "jl-1-link-pasted": {
-      "serious": 0,
-      "critical": 0
-    },
-    "jl-2-text-read": {
       "serious": 0,
       "critical": 0
     }
@@ -314,26 +286,6 @@
       "serious": 0,
       "critical": 0
     },
-    "50-v2-start": {
-      "serious": 0,
-      "critical": 0
-    },
-    "51-v2-read": {
-      "serious": 0,
-      "critical": 0
-    },
-    "52-v2-kept": {
-      "serious": 0,
-      "critical": 0
-    },
-    "53-v2-next": {
-      "serious": 0,
-      "critical": 0
-    },
-    "54-v2-picked": {
-      "serious": 0,
-      "critical": 0
-    },
     "60-v2live-start": {
       "serious": 0,
       "critical": 0
@@ -343,14 +295,6 @@
       "critical": 0
     },
     "62-v2live-report": {
-      "serious": 0,
-      "critical": 0
-    },
-    "jl-1-link-pasted": {
-      "serious": 0,
-      "critical": 0
-    },
-    "jl-2-text-read": {
       "serious": 0,
       "critical": 0
     }
