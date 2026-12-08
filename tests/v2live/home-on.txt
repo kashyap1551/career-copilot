@@ -1,5 +1,6 @@
-Career Co-pilot
-Add your CV, paste a job ad, and see where you stand, requirement by requirement.
+See how well you fit a job before you apply
+Add your CV and paste a job ad. You see where you stand, requirement by requirement, with lines from your own CV as proof.
+Check my fit
 [aria-label] Steps
 1 Your CV
 2 The job ad

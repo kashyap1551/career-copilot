@@ -6,39 +6,40 @@
 :root {
   color-scheme: light;
 
-  --bg: #f5f4f1;
-  --card: #ffffff;
-  --ink: #1a1a19;
-  --muted: #55524c;
-  --line-soft: #e4e1da;
-  --line-strong: #7f7a72;
-
+  /* CR-65: the Product Family's tokens (docs/design/product-family-tokens.css), with Career Co-pilot's accent */
+  --canvas: #f3f4f6;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f8f9fa;
+  --surface-hover: #f1f2f4;
+  --surface-selected: #eaecf0;
+  --border-subtle: #ebedf0;
+  --border: #dfe2e7;
+  --border-control: #848b98;
+  --ink: #111318;
+  --ink-secondary: #4b5160;
+  --ink-tertiary: #646b78;
+  --ink-disabled: #a2a8b3;
+  --ink-inverse: #ffffff;
   --accent: #0f766e;
-  --accent-hover: #0b5d57;
-  --accent-tint: #e6f3f1;
+  --accent-soft: #e5f4f1;
   --on-accent: #ffffff;
+  --success: #13743a;
+  --success-soft: #e8f6ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e2;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
 
-  /* four calm status colours: text on a soft background */
-  --good-ink: #145c38;
-  --good-bg: #e6f3ea;
-  --part-ink: #754700;
-  --part-bg: #fbf0d9;
-  --gap-ink: #922b20;
-  --gap-bg: #fbeae7;
-  --unsure-ink: #45466b;
-  --unsure-bg: #ececf5;
-
-  --danger: #922b20;
-  --warn-line: #93650c;
-  --warn-bg: #fcf5e3;
-  --error-line: #a64438;
-  --error-bg: #fbeeec;
-  --error-ink: #7d261d;
+  /* not in the family's file: the primary button under the pointer */
+  --accent-hover: #0b5d57;
 
   --radius-card: 16px;
   --radius-control: 12px;
-  --shadow: 0 1px 2px rgb(26 26 25 / 0.04), 0 4px 8px -4px rgb(26 26 25 / 0.06), 0 16px 32px -18px rgb(26 26 25 / 0.18);
-  --shadow-lift: 0 1px 2px rgb(26 26 25 / 0.1), 0 8px 18px -10px rgb(26 26 25 / 0.35);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08), 0 2px 4px rgb(16 24 40 / 0.05);
+  --shadow: var(--shadow-sm);
+  --shadow-lift: var(--shadow-md);
 
   /* the type scale. Nothing on the page is smaller than 13px. */
   --text-body: 1rem; /* 16px: body, labels, fields */
@@ -51,8 +52,31 @@
   --text-title-phone: 1.625rem;
   --text-hero: 2.75rem; /* 44px: the product name on the first screen; 32px on a phone */
   --text-hero-phone: 2rem;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; /* CR-65: the family's stack; Inter is used only where the device has it: no font is fetched */
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* CR-65: the names the pages already use stand for the family's tokens, so every page takes them. The same in light and dark: only the family's values change. */
+:root {
+  --bg: var(--canvas);
+  --card: var(--surface-raised);
+  --muted: var(--ink-secondary);
+  --line-soft: var(--border-subtle);
+  --line-strong: var(--border-control);
+  --accent-tint: var(--accent-soft);
+  --good-ink: var(--success);
+  --good-bg: var(--success-soft);
+  --part-ink: var(--warning);
+  --part-bg: var(--warning-soft);
+  --gap-ink: var(--danger);
+  --gap-bg: var(--danger-soft);
+  --unsure-ink: var(--ink-secondary);
+  --unsure-bg: var(--surface-sunken);
+  --warn-line: var(--warning);
+  --warn-bg: var(--warning-soft);
+  --error-line: var(--danger);
+  --error-bg: var(--danger-soft);
+  --error-ink: var(--danger);
 }
 
 /* ST-8: dark mode. The same colour names with dark values: used when the system is dark (unless "Light" was chosen), and when "Dark" was chosen.
@@ -61,72 +85,76 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: #151412;
-    --card: #1f1e1b;
-    --ink: #f2f0eb;
-    --muted: #bab5ab;
-    --line-soft: #37342f;
-    --line-strong: #8b867c;
+    /* CR-65: the Product Family's tokens (docs/design/product-family-tokens.css), with Career Co-pilot's accent */
+    --canvas: #0a0b0d;
+    --surface: #111216;
+    --surface-raised: #17181d;
+    --surface-sunken: #0d0e11;
+    --surface-hover: #1d1f24;
+    --surface-selected: #25272e;
+    --border-subtle: #202228;
+    --border: #2b2e35;
+    --border-control: #6b7280;
+    --ink: #eceef2;
+    --ink-secondary: #adb2bf;
+    --ink-tertiary: #8d93a1;
+    --ink-disabled: #555b66;
+    --ink-inverse: #0b0c0e;
+    --accent: #5ccbbd;
+    --accent-soft: #0f2a26;
+    --on-accent: #04201c;
+    --success: #4ade80;
+    --success-soft: #0f2a19;
+    --warning: #fbbf24;
+    --warning-soft: #2b1f06;
+    --danger: #f87171;
+    --danger-soft: #2e1214;
 
-    --accent: #4fc2b4;
-    --accent-hover: #74d3c7;
-    --accent-tint: #17312e;
-    --on-accent: #04221f;
+    /* not in the family's file: the primary button under the pointer */
+    --accent-hover: #80d9ce;
 
-    --good-ink: #a3ddb9;
-    --good-bg: #17301f;
-    --part-ink: #f1ce85;
-    --part-bg: #372a0c;
-    --gap-ink: #f6b2a8;
-    --gap-bg: #3d1c18;
-    --unsure-ink: #c8c9ec;
-    --unsure-bg: #28293f;
-
-    --danger: #f29d91;
-    --warn-line: #c89a3e;
-    --warn-bg: #31270a;
-    --error-line: #da7a6c;
-    --error-bg: #391a16;
-    --error-ink: #f7bbb1;
-
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
-    --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px -10px rgb(0 0 0 / 0.8);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.04);
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --shadow: var(--shadow-sm);
+    --shadow-lift: var(--shadow-md);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #151412;
-  --card: #1f1e1b;
-  --ink: #f2f0eb;
-  --muted: #bab5ab;
-  --line-soft: #37342f;
-  --line-strong: #8b867c;
+  /* CR-65: the Product Family's tokens (docs/design/product-family-tokens.css), with Career Co-pilot's accent */
+  --canvas: #0a0b0d;
+  --surface: #111216;
+  --surface-raised: #17181d;
+  --surface-sunken: #0d0e11;
+  --surface-hover: #1d1f24;
+  --surface-selected: #25272e;
+  --border-subtle: #202228;
+  --border: #2b2e35;
+  --border-control: #6b7280;
+  --ink: #eceef2;
+  --ink-secondary: #adb2bf;
+  --ink-tertiary: #8d93a1;
+  --ink-disabled: #555b66;
+  --ink-inverse: #0b0c0e;
+  --accent: #5ccbbd;
+  --accent-soft: #0f2a26;
+  --on-accent: #04201c;
+  --success: #4ade80;
+  --success-soft: #0f2a19;
+  --warning: #fbbf24;
+  --warning-soft: #2b1f06;
+  --danger: #f87171;
+  --danger-soft: #2e1214;
 
-  --accent: #4fc2b4;
-  --accent-hover: #74d3c7;
-  --accent-tint: #17312e;
-  --on-accent: #04221f;
+  /* not in the family's file: the primary button under the pointer */
+  --accent-hover: #80d9ce;
 
-  --good-ink: #a3ddb9;
-  --good-bg: #17301f;
-  --part-ink: #f1ce85;
-  --part-bg: #372a0c;
-  --gap-ink: #f6b2a8;
-  --gap-bg: #3d1c18;
-  --unsure-ink: #c8c9ec;
-  --unsure-bg: #28293f;
-
-  --danger: #f29d91;
-  --warn-line: #c89a3e;
-  --warn-bg: #31270a;
-  --error-line: #da7a6c;
-  --error-bg: #391a16;
-  --error-ink: #f7bbb1;
-
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
-  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px -10px rgb(0 0 0 / 0.8);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --shadow: var(--shadow-sm);
+  --shadow-lift: var(--shadow-md);
 }
 
 @theme inline {
@@ -1218,5 +1246,524 @@
   .tone-unsure {
     background: var(--unsure-bg);
     color: var(--unsure-ink);
+  }
+
+  /* CR-65: version 2's look (docs/design/): the site (the hero above the three steps) and the app's frame around a result. Version 1's pages use none of these. */
+  .v2-site {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  body:has(.v2-site) .topbar {
+    border-bottom-color: transparent;
+    background: var(--canvas);
+  }
+
+  .v2-hero,
+  .v2-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 2.5rem 1rem 0;
+    text-align: center;
+  }
+
+  /* the soft accent light behind the headline and the faint squared ground of the site mockup, in light and dark; both fade out before an edge */
+  .v2-hero {
+    padding-top: 3.75rem;
+    background-image:
+      radial-gradient(ellipse 50% 42% at 50% 30%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 100%),
+      linear-gradient(var(--canvas), transparent 22%, transparent 55%, var(--canvas)),
+      linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      4rem 4rem,
+      4rem 4rem;
+  }
+
+  .v2-hero-title {
+    max-width: 58rem;
+    font-size: clamp(2.125rem, 6vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* on a wide screen the line breaks where the mockup's does */
+  @media (min-width: 48rem) {
+    .v2-hero-title {
+      text-wrap: wrap;
+    }
+  }
+
+  .v2-hero-line {
+    max-width: 41rem;
+    color: var(--muted);
+    font-size: var(--text-lede);
+    line-height: 1.55;
+  }
+
+  /* the steps are as wide as the card under them */
+  .v2-hero .steps,
+  .v2-head .steps {
+    width: 100%;
+    max-width: 42rem;
+    margin-top: 1.5rem;
+    text-align: left;
+  }
+
+  .v2-site .page {
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .v2-site .card,
+  .app-main .card {
+    border-radius: 20px;
+  }
+
+  .app-shell {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  body:has(.app-shell) .topbar {
+    display: none;
+  }
+
+  .app-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1.375rem;
+    width: 100%;
+    max-width: 78rem;
+    padding: 1rem 1rem 2rem;
+    container-type: inline-size;
+  }
+
+  .app-main .card {
+    padding: 1.25rem;
+  }
+
+  /* the sidebar: on a wide screen beside the page; on a phone a drawer behind the menu button */
+  .side-wide {
+    display: none;
+  }
+
+  .side-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem 0;
+  }
+
+  .side {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.375rem 0.875rem;
+  }
+
+  .side-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.625rem 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .side-item {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.6875rem;
+    padding-inline: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: var(--ink-secondary);
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  a.side-item:hover,
+  button.side-item:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+
+  .side-item[aria-current="page"] {
+    border-color: var(--border-subtle);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+  }
+
+  .side-item[aria-current="page"] svg {
+    color: var(--accent);
+  }
+
+  .side-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  /* three words fit the sidebar and the drawer, on a narrow phone too */
+  .side-theme .segmented {
+    display: inline-flex;
+    align-self: flex-start;
+    margin: 0;
+  }
+
+  .side-theme .theme-compact {
+    display: none;
+  }
+
+  .side-theme .segmented button {
+    padding-inline: 0.5rem;
+  }
+
+  .side-proof {
+    padding: 1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .side-proof-title {
+    margin-bottom: 0.25rem;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    font-weight: 600;
+  }
+
+  .icon-button {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+
+  .side-drawer {
+    width: min(17rem, 85vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: var(--canvas);
+    color: var(--ink);
+    box-shadow: var(--shadow-md);
+  }
+
+  .side-drawer::backdrop {
+    background: rgb(10 11 13 / 0.45);
+  }
+
+  .side-close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+  }
+
+  .side-drawer .side-brand {
+    min-height: 2.75rem;
+    padding-right: 3rem;
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+  }
+
+  @media (min-width: 48rem) {
+    .app-shell {
+      flex-direction: row;
+    }
+
+    .side-wide {
+      display: block;
+      position: sticky;
+      top: 0;
+      width: 13.75rem;
+      height: 100dvh;
+      flex: none;
+      overflow-y: auto;
+    }
+
+    .side-bar,
+    .side-drawer {
+      display: none;
+    }
+
+    .app-main {
+      padding: 1.75rem 1.75rem 2rem 0.75rem;
+    }
+
+    /* the footer's line starts where the page beside the sidebar starts */
+    body:has(.app-shell) footer .shell {
+      max-width: none;
+      padding-left: 14.5rem;
+    }
+  }
+
+  /* the answer first: the headline, then the four number cards, one of them filled with the accent */
+  .result-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .result-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .result-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .figure-cards,
+  .result-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .result-columns {
+    align-items: start;
+  }
+
+  .figure-card {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .figure-fit {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border-color: transparent;
+    background: var(--accent);
+    box-shadow: var(--shadow-md);
+    color: var(--on-accent);
+  }
+
+  .figure {
+    font-size: 1.875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  /* narrow: the tile stands beside the figure, so the three cards stay short; wider: above it, as in the mockup */
+  .figure-card:not(.figure-fit) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .figure-card:not(.figure-fit) > .tile {
+    grid-row: 1 / span 2;
+  }
+
+  .figure-note {
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .figure-fit .figure-note {
+    color: var(--on-accent);
+  }
+
+  .fit-ring {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+
+  .fit-ring > * {
+    grid-area: 1 / 1;
+  }
+
+  .fit-ring span {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  @container (min-width: 34rem) {
+    .figure-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .figure-card:not(.figure-fit) {
+      display: block;
+    }
+
+    .figure-card:not(.figure-fit) > .figure {
+      margin-top: 1rem;
+    }
+  }
+
+  @container (min-width: 60rem) {
+    .figure-cards {
+      grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+    }
+
+    .result-columns-side {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  /* a status: an icon tile and a word, never the colour alone */
+  .tile {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--surface-sunken);
+    color: var(--ink-secondary);
+  }
+
+  .tile-small {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+  }
+
+  .pill {
+    display: inline-flex;
+    min-height: 1.5rem;
+    align-items: center;
+    padding-inline: 0.625rem;
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tile[data-tone="met"],
+  .pill[data-tone="met"] {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .tile[data-tone="partly"],
+  .pill[data-tone="partly"] {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+
+  .tile[data-tone="missing"],
+  .pill[data-tone="missing"] {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  /* one requirement: tile, group and status on the first line, the words under them. Narrow, the words take the whole width. */
+  .live-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .live-row:last-child {
+    padding-bottom: 0;
+  }
+
+  .live-row > .tile {
+    grid-area: 1 / 1;
+  }
+
+  .live-row > .live-row-group {
+    grid-area: 1 / 2;
+    align-self: center;
+  }
+
+  .live-row > .pill {
+    grid-area: 1 / 3;
+    align-self: center;
+    justify-self: end;
+  }
+
+  .live-row-text {
+    display: flex;
+    min-width: 0;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .live-row-group {
+    font-size: 0.8125rem;
+  }
+
+  .by-label {
+    display: inline-block;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  @container (min-width: 34rem) {
+    .live-row > .tile {
+      grid-area: 1 / 1 / span 2;
+    }
+
+    .live-row-text {
+      grid-area: 2 / 2;
+    }
+
+    .live-row > .live-row-group {
+      align-self: end;
+    }
   }
 }

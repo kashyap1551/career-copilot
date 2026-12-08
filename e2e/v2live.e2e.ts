@@ -6,7 +6,7 @@ import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording"
 import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
-import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
+import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, otherReport } from "./v2liveMaterial";
 import { expect, goodLayout, scan, snap, test } from "./support";
 
 // CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
@@ -22,7 +22,7 @@ async function fill(page: import("@playwright/test").Page) {
 test("V2L-1: with the switch on, the front page is the v2 flow and nothing is sent by looking", async ({ page, api }, info) => {
   await page.goto("/");
   expect(new URL(page.url()).pathname).toBe("/");
-  await expect(page.getByRole("heading", { name: L.LIVE_TITLE, level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: L.LIVE_HERO_TITLE, level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: L.LIVE_NEXT_AD })).toBeDisabled();
   await snap(page, info, "60-v2live-start");
   await scan(page, info, "60-v2live-start");
@@ -403,4 +403,91 @@ test("V2L-16: with an ad blocker's rules on the page, the job box is visible and
   await page.keyboard.type("A made-up job");
   await expect(box).toHaveValue("A made-up job");
   expect(api.calls).toEqual([]);
+});
+
+// CR-65 C: each number card equals what the code counts for that result. Two invented results whose four figures all differ, so a typed number fails one of them (worked by hand in tests/v2live/resultView.test.ts:
+// A is met 2, partly 1, missing 1, of 4; B is met 1, partly 0, missing 2, of 3).
+const check = async (page: import("@playwright/test").Page) => {
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+};
+
+test("V2L-17: the number cards are the code's own counts", async ({ page, api }) => {
+  const reports = [await liveReport(), await otherReport()];
+  const byHand = [
+    { met: 2, partly: 1, missing: 1, total: 4 },
+    { met: 1, partly: 0, missing: 2, total: 3 },
+  ];
+  api.answer("/api/v2/check", (_call, n) => ({ json: { report: reports[n - 1] } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  for (const [i, report] of reports.entries()) {
+    if (i > 0) {
+      await page.getByRole("button", { name: L.LIVE_AGAIN }).click();
+      await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+    }
+    await check(page);
+    const v = report.verdict;
+    const counted = { met: v.mustMet, partly: v.mustPartly, missing: v.mustJudged - v.mustMet - v.mustPartly, total: v.mustTotal };
+    expect(counted).toEqual(byHand[i]);
+    for (const k of ["met", "partly", "missing"] as const) await expect(page.locator(`[data-card="${k}"] [data-figure]`)).toHaveText(`${counted[k]} ${L.LIVE_CARD_WORD[k]}`);
+    await expect(page.locator('[data-card="fit"] [data-ring]')).toHaveText(`${counted.met}/${counted.total}`);
+    await expect(page.getByTestId("verdict-level")).toHaveText(v.level);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(L.LIVE_HEADLINE(counted.met, counted.total));
+  }
+});
+
+// CR-65 B6 and C: the pictures' sizes, light and dark: the top of "/", steps 1 and 2 and a result with every state. Nothing scrolls sideways; on the phone the sidebar is behind a menu button, as in
+// Pipefinch. CR65_SHOTS=1 also writes the pictures to screenshots/cr-65/ (git ignores that folder). The data is invented.
+test("V2L-18: computer and a 375px phone, light and dark: nothing sideways, and the sidebar folds", async ({ page, api }, info) => {
+  const phone = info.project.name.startsWith("phone");
+  const dark = info.project.name.endsWith("-dark");
+  await page.setViewportSize(phone ? { width: 375, height: 812 } : { width: 1440, height: 1000 });
+  await page.emulateMedia({ colorScheme: dark ? "dark" : "light" });
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  const shot = async (name: string, fullPage = true) => {
+    await goodLayout(page, name);
+    if (process.env.CR65_SHOTS !== "1") return;
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `screenshots/cr-65/${name}-${phone ? "phone-375" : "computer-1440"}-${dark ? "dark" : "light"}.png`, fullPage });
+  };
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  await shot("1-top", false);
+  // the hero's button leads to step 1
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#cv-text")).toBeFocused();
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await shot("2-step-1");
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await shot("3-step-2");
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByTestId("verdict-level")).toBeVisible();
+  for (const status of ["met", "partly", "missing"]) expect(await page.locator(`li.live-row[data-status="${status}"]`).count()).toBeGreaterThan(0);
+  await expect(page.locator(".topbar")).toBeHidden(); // the result is the app's own frame: the sidebar
+  await shot("4-result");
+  await scan(page, info, "62-v2live-report");
+
+  const menu = page.getByRole("button", { name: L.LIVE_MENU, exact: true });
+  const places = page.getByRole("navigation", { name: L.LIVE_NAV_NAME });
+  if (phone) {
+    await expect(places).toHaveCount(0);
+    await menu.click();
+    await expect(places.getByRole("button", { name: L.LIVE_NAV_NEW })).toBeVisible();
+    await shot("5-result-menu", false);
+    await page.getByRole("button", { name: L.LIVE_MENU_CLOSE }).click();
+    await expect(places).toHaveCount(0);
+    await menu.click();
+  } else {
+    await expect(menu).toHaveCount(0);
+    await expect(places.getByRole("link", { name: LINK_PRIVACY })).toBeVisible();
+  }
+  // "New check" goes back to step 1 with the CV still in its box
+  await places.getByRole("button", { name: L.LIVE_NAV_NEW }).click();
+  await expect(page.getByLabel("Your CV text (what was read from the file, or paste it here)")).toHaveValue(LIVE_CV);
+  await expect(page.locator(".topbar")).toBeVisible();
+  expect(api.of("/api/v2/check")).toHaveLength(1);
 });

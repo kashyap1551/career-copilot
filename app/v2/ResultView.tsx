@@ -1,0 +1,108 @@
+import { cardCounts, type CardCounts } from "@/lib/v2/live/cards";
+import type { LiveReport } from "@/lib/v2/live/pipeline";
+import * as L from "@/lib/v2/live/wording";
+import Icon from "./Icons";
+import LiveRowView from "./LiveRowView";
+
+// CR-65 B3: the result as in the app mockups: the answer first (a headline and the number cards), then each requirement with its CV line as proof. Every figure comes from the verdict the code counted
+// (lib/v2/live/cards.ts); none is written here. What the mockups show with nothing behind it in version 2 is not drawn. The qualities, never counted, stand beside the list.
+
+const CARDS = ["met", "partly", "missing"] as const;
+const RADIUS = 38;
+const AROUND = 2 * Math.PI * RADIUS;
+
+// The ring is a drawing of the two numbers written in it; with no must-have it stays empty.
+function Ring({ met, total }: CardCounts) {
+  return (
+    <div className="fit-ring">
+      <svg aria-hidden={true} focusable="false" viewBox="0 0 88 88" width="88" height="88">
+        <circle cx="44" cy="44" r={RADIUS} fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="8" />
+        {met > 0 && <circle cx="44" cy="44" r={RADIUS} fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(AROUND * met) / total} ${AROUND}`} transform="rotate(-90 44 44)" />}
+      </svg>
+      <span data-ring>{`${met}/${total}`}</span>
+    </div>
+  );
+}
+
+export default function ResultView({ report, onAgain }: { report: LiveReport; onAgain: () => void }) {
+  const v = report.verdict;
+  const counts = cardCounts(v);
+  const qualities = report.rows.filter((r) => r.type === "quality");
+  const others = report.rows.filter((r) => r.type !== "quality");
+  const job = [report.title, report.company].filter(Boolean).join(", ");
+  return (
+    <>
+      <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
+        <div className="result-head">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 id="verdict-headline" className="result-title">
+              {counts.total > 0 ? L.LIVE_HEADLINE(counts.met, counts.total) : L.LIVE_VERDICT_TITLE}
+            </h1>
+            <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
+            <p className="muted small">{L.LIVE_VERDICT_LINE(v)}</p>
+            {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}
+            {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
+          </div>
+          <button className="btn btn-secondary" onClick={onAgain}>
+            {L.LIVE_AGAIN}
+          </button>
+        </div>
+        <div className="figure-cards">
+          <div className="figure-card figure-fit" data-card="fit">
+            <Ring {...counts} />
+            <div className="min-w-0">
+              <p className="figure" data-testid="verdict-level">
+                {v.level}
+              </p>
+              <p className="figure-note">{L.LIVE_FIT_LABEL}</p>
+            </div>
+          </div>
+          {CARDS.map((k) => (
+            <div key={k} className="figure-card" data-card={k}>
+              <span className="tile" data-tone={k}>
+                <Icon name={k} />
+              </span>
+              <p className="figure" data-figure>{`${counts[k]} ${L.LIVE_CARD_WORD[k]}`}</p>
+              <p className="figure-note">{L.LIVE_CARD_NOTE[k]}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <div className={qualities.length > 0 ? "result-columns result-columns-side" : "result-columns"}>
+        <section id="requirements" className="card flex flex-col gap-2">
+          <h2 className="result-heading">{L.LIVE_REQUIREMENTS_TITLE}</h2>
+          <ul>
+            {others.map((r) => (
+              <LiveRowView key={r.id} row={r} />
+            ))}
+          </ul>
+        </section>
+        {qualities.length > 0 && (
+          <section id="qualities" className="card flex flex-col gap-3">
+            <h2 className="result-heading">{L.LIVE_QUALITIES_TITLE}</h2>
+            <p className="muted small">{L.LIVE_QUALITIES_NOTE}</p>
+            <ul className="flex flex-col gap-3">
+              {qualities.map((q) => (
+                <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
+                  <p className="font-medium">{q.quote}</p>
+                  {q.hints.length > 0 && (
+                    <>
+                      <p className="muted small">{L.LIVE_HINTS}</p>
+                      <ul className="flex flex-col gap-1">
+                        {q.hints.map((h) => (
+                          <li key={h.id} className="small">
+                            <span className="muted">{h.id}:</span> {h.text}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </>
+  );
+}

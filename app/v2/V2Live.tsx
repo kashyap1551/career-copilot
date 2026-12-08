@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
-import LiveRowView from "./LiveRowView";
+import ResultNav from "./ResultNav";
+import ResultView from "./ResultView";
 import { postJson } from "../accessFetch";
 import { readLinkText } from "../linkRead";
 import { SavedDeleteAll, SavedStatus } from "../SavedControls";
@@ -24,6 +25,7 @@ import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
 // CR-54 part C: version 2 in the app, shown only when the switch V2_ENABLED is on (app/v2/page.tsx, app/page.tsx through proxy.ts). Three steps: your CV, the job ad, the result. Nothing is sent
 // until "Check my fit", and only after the tick. The check is ONE request (POST /api/v2/check): the server reads the CV, reads the ad, matches; plain code decides what it may and counts the verdict.
 // Nothing is saved here. All words are in lib/v2/live/wording.ts (DRAFT until the owner approves them).
+// CR-65: the look of the approved mockups (docs/design/). Steps 1 and 2 are the site (the hero above the three steps); the result is the app's own frame, with a sidebar (ResultNav) and the figures (ResultView).
 // CR-60: "Delete everything saved on this device" is version 1's own control (the same words and confirmation), because with the switch on "/" is this page and version 1's saved profile and ads are
 // still in the browser. It also drops the report held here.
 
@@ -33,59 +35,6 @@ class Refused extends Error {
     super("not checked");
     this.shown = shown;
   }
-}
-
-function Report({ report }: { report: LiveReport }) {
-  const v = report.verdict;
-  const qualities = report.rows.filter((r) => r.type === "quality");
-  const others = report.rows.filter((r) => r.type !== "quality");
-  return (
-    <>
-      <section id="verdict" className="card flex flex-col gap-2">
-        <h2 className="section-title">{L.LIVE_VERDICT_TITLE}</h2>
-        {(report.title || report.company) && <p className="muted small">{[report.title, report.company].filter(Boolean).join(", ")}</p>}
-        <p className="text-xl font-semibold" data-testid="verdict-level">
-          {v.level}
-        </p>
-        <p>{L.LIVE_VERDICT_LINE(v)}</p>
-        {v.blocker && <p className="small">{L.LIVE_BLOCKER}</p>}
-        {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
-      </section>
-      <section id="requirements" className="flex flex-col gap-3">
-        <h2 className="section-title">{L.LIVE_REQUIREMENTS_TITLE}</h2>
-        <ul className="flex flex-col gap-3">
-          {others.map((r) => (
-            <LiveRowView key={r.id} row={r} />
-          ))}
-        </ul>
-      </section>
-      {qualities.length > 0 && (
-        <section id="qualities" className="card flex flex-col gap-3">
-          <h2 className="section-title">{L.LIVE_QUALITIES_TITLE}</h2>
-          <p className="muted small">{L.LIVE_QUALITIES_NOTE}</p>
-          <ul className="flex flex-col gap-3">
-            {qualities.map((q) => (
-              <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
-                <p className="font-medium">{q.quote}</p>
-                {q.hints.length > 0 && (
-                  <>
-                    <p className="muted small">{L.LIVE_HINTS}</p>
-                    <ul className="flex flex-col gap-1">
-                      {q.hints.map((h) => (
-                        <li key={h.id} className="small">
-                          <span className="muted">{h.id}:</span> {h.text}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </>
-  );
 }
 
 export default function V2Live() {
@@ -151,6 +100,21 @@ export default function V2Live() {
   }
 
   const adIsLink = isJobLink(adText);
+  const result = step === 2 ? report : null;
+
+  // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor.
+  function toCv() {
+    document.getElementById("cv")?.scrollIntoView({ block: "start" });
+    document.getElementById("cv-text")?.focus({ preventScroll: true });
+  }
+
+  // CR-65: from the result back to the start of a check ("New check": the CV stays in its box) or to the ad ("Check another ad").
+  function leaveResult(to: 0 | 1) {
+    setReport(null);
+    setAdText("");
+    setStep(to);
+    window.scrollTo(0, 0);
+  }
 
   // CR-56: the one click that reads a link. No tick is needed and no AI is called: nothing but the link goes to our server, and the text read comes back into the box.
   async function readTheLink() {
@@ -186,6 +150,7 @@ export default function V2Live() {
         if (!data?.report) throw new Error("no answer");
         setReport(data.report as LiveReport);
         setStep(2);
+        window.scrollTo(0, 0); // CR-65: the answer first
       } catch (e) {
         setError(e instanceof Refused ? e.shown : "Could not reach the server. Check your connection and try again.");
       } finally {
@@ -205,11 +170,21 @@ export default function V2Live() {
   );
 
   return (
-    <>
-      <header className="hero">
-        <div className="shell flex flex-col gap-5">
-          <h1 className="title">{L.LIVE_TITLE}</h1>
-          <p className="lede">{L.LIVE_LEDE}</p>
+    <div className={result ? "app-shell" : "v2-site"}>
+      {result && <ResultNav onNew={() => leaveResult(0)} />}
+      {!result && (
+        <header className={step === 0 ? "v2-hero" : "v2-head"}>
+          {step === 0 ? (
+            <>
+              <h1 className="v2-hero-title">{L.LIVE_HERO_TITLE}</h1>
+              <p className="v2-hero-line">{L.LIVE_HERO_LINE}</p>
+              <button type="button" className="btn btn-primary btn-hero" onClick={toCv}>
+                {L.LIVE_CHECK}
+              </button>
+            </>
+          ) : (
+            <h1 className="title">{L.LIVE_TITLE}</h1>
+          )}
           <ol className="steps steps-3" aria-label="Steps">
             {V2_STEPS.map((name, i) => (
               <li key={name} aria-current={i === step ? "step" : undefined}>
@@ -219,10 +194,10 @@ export default function V2Live() {
               </li>
             ))}
           </ol>
-        </div>
-      </header>
+        </header>
+      )}
 
-      <div className="page">
+      <div className={result ? "app-main" : "page"}>
         {step === 0 && (
           <section id="cv" className="card flex flex-col gap-3">
             <h2 className="section-title">Your CV</h2>
@@ -327,27 +302,11 @@ export default function V2Live() {
           </section>
         )}
 
-        {step === 2 && report && (
-          <>
-            <Report report={report} />
-            <div>
-              <button
-                className="btn btn-secondary"
-                onClick={() => {
-                  setReport(null);
-                  setAdText("");
-                  setStep(1);
-                }}
-              >
-                {L.LIVE_AGAIN}
-              </button>
-            </div>
-          </>
-        )}
+        {result && <ResultView report={result} onAgain={() => leaveResult(1)} />}
 
         <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
         <SavedStatus saved={saved} currentKey={null} />
       </div>
-    </>
+    </div>
   );
 }

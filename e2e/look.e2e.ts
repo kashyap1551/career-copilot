@@ -11,7 +11,7 @@ import { expect, halfEmptyText, longestLine, test } from "./support";
 const style = (l: Locator, ...names: string[]) => l.evaluate((el, n) => n.map((x) => getComputedStyle(el).getPropertyValue(x)), names);
 const phone = (page: Page) => page.viewportSize()!.width < 500;
 const card = (page: Page, heading: string) => page.locator("section", { has: page.getByRole("heading", { name: heading, exact: true }) }).last();
-const MUTED = "rgb(85, 82, 76)";
+const MUTED = "rgb(75, 81, 96)"; // CR-65: --ink-secondary #4b5160
 
 async function toReport(page: Page, api: { answer: (p: string, f: () => ReturnType<typeof cvAnswer>) => void }) {
   api.answer("/api/cv", () => cvAnswer());
@@ -98,7 +98,7 @@ test("L5: delete everything is a quiet red text action, in its place, 44px high,
   await page.goto("/");
   const del = page.getByRole("button", { name: "Delete everything saved on this device" });
   await expect(del).toBeVisible();
-  expect(await style(del, "border-top-width", "background-color", "color", "text-decoration-line")).toEqual(["0px", "rgba(0, 0, 0, 0)", "rgb(146, 43, 32)", "none"]);
+  expect(await style(del, "border-top-width", "background-color", "color", "text-decoration-line")).toEqual(["0px", "rgba(0, 0, 0, 0)", "rgb(185, 28, 28)", "none"]);
   expect((await del.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await del.focus();
   await page.keyboard.press("Shift+Tab");

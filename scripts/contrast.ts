@@ -45,15 +45,23 @@ export const PAIRS: Pair[] = [
 // The colour tokens of the first :root block: --name: #rrggbb.
 const hexes = (body: string): Record<string, string> => Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2].toLowerCase()]));
 
+// CR-65: the older names stand for the family's tokens (--bg: var(--canvas)), written once in a plain :root block. Each is looked up in the colours of the mode asked for, as the browser does.
+function withAliases(css: string, colours: Record<string, string>): Record<string, string> {
+  const aliases = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].flatMap((block) => [...block[1].matchAll(/--([a-z0-9-]+):\s*var\(--([a-z0-9-]+)\)\s*;/g)]);
+  const found = { ...colours };
+  for (const [, name, target] of aliases) if (found[target]) found[name] = found[target];
+  return found;
+}
+
 export function tokensOf(css: string): Record<string, string> {
-  return hexes(/:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "");
+  return withAliases(css, hexes(/:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? ""));
 }
 
 // ST-8: the dark colours, as written for a dark system and for "Dark" chosen by hand.
 export function darkBlocks(css: string): { system: Record<string, string>; chosen: Record<string, string> } {
   return {
-    system: hexes(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? ""),
-    chosen: hexes(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? ""),
+    system: withAliases(css, hexes(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? "")),
+    chosen: withAliases(css, hexes(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "")),
   };
 }
 

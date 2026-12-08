@@ -23,8 +23,8 @@ const written = { json: { bullets: [{ pair: 1, text: BULLET }], asked: 1, droppe
 const SENT = { pairs: [{ id: 1, requirement: "You write SQL queries.", line: LINE }] };
 
 const schemeOf = (info: TestInfo) => (info.project.name.endsWith("-dark") ? "dark" : "light");
-const CARD = { light: "rgb(255, 255, 255)", dark: "rgb(31, 30, 27)" };
-const ACCENT = { light: "rgb(15, 118, 110)", dark: "rgb(79, 194, 180)" };
+const CARD = { light: "rgb(255, 255, 255)", dark: "rgb(23, 24, 29)" }; // CR-65: --surface-raised, dark #17181d
+const ACCENT = { light: "rgb(15, 118, 110)", dark: "rgb(92, 203, 189)" }; // CR-65: the family's Career accent, dark #5ccbbd
 const background = (l: Locator) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
 
 const block = (page: Page) => page.locator(".bullets-block");
