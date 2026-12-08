@@ -1,14 +1,15 @@
-# Handoff (state on 2026-12-08, CR-59)
+# Handoff (state on 2026-12-08, CR-60)
 
 ## Start here
 
 - **Live:** main db47475 (v1). Nothing on the branch is live.
 - **On the branch `cr-44-v2-day0`, not merged:** v2 behind `V2_ENABLED` (off), and the job-link reader (CR-56).
+- **Done:** SET-2 is scored (docs/v2/SET-2-RESULTS.md): every quality bar met, the budget bar failed (DECISIONS, CR-60 A). CR-60 built the go-live code: the CV read in two calls, a 35,000-token cap per check, one log line per AI call, "Delete everything" on the v2 page.
 - **Next, in order:**
-  1. DONE (CR-58): the reviewer wrote the SET-2 keys (12 ad keys and 24 pair keys) before any model answer was seen; the dry run passes (hash 8e039e2f62).
-  2. SET-2 run 1 (owner, 2026-12-08) was incomplete: the CV answer shape was refused (status 400); the 36 other answers are kept. CR-59 made the fix: each CV is read in two smaller calls. After the reviewer has read docs/rounds/CR-59-report.md, the owner runs the same command again: `V2_SET2_GO=yes EXPECT_INSTRUCTIONS_HASH=8e039e2f62 npm run v2:set2` (only the 6 CV calls, about $0.08; $3 cap).
-  3. The go-live round.
-- **Merge blockers (the go-live round clears them):** SET-2's result; the app's v2 check still sends the refused CV shape (`cvReadSchemaE`) to Claude in `lib/v2/live/pipeline.ts` (found in CR-59); `/privacy`, `lib/privacy/messages.ts` and `lib/privacy/facts.ts` for v2 and for the link reader, with the owner's approval (drafts: docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live"); a way to reach "Delete everything saved on this device" when "/" is version 2 (found in CR-58: the button is only on version 1's page); the owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
+  1. The owner approves the privacy words (docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live").
+  2. The next round: `/privacy`, `lib/privacy/messages.ts`, `lib/privacy/facts.ts`, `V2_ENABLED`, merge.
+- **Merge blockers left:** the owner's approval of the privacy words, then the next round. The owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
+- **For the reviewer to decide before the switch is on (found in CR-60, not changed; docs/rounds/CR-60-report.md):** a long CV may not fit the "cv" call's 2,500 output tokens; the route's 60-second limit is shorter than S07's 67.6 seconds; a CV near the page's 12,000 characters can hit the token cap.
 - **Go-live checks for the reviewer:** a real Greenhouse link, a real Lever link (its title field), a refused site, and a page that is not a job ad.
 - **Nothing for the owner to install.**
 
