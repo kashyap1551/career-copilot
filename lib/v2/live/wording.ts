@@ -7,6 +7,8 @@ import { LINK_AD_LABEL } from "../../joblink/messages";
 export const DAILY_CAP_REACHED = "The daily limit of checks for this site is reached. Try again tomorrow.";
 export const NOT_AVAILABLE = "Not available.";
 export const MISSING_SETTINGS = "The server is missing its AI settings. Check OPENROUTER_API_KEY.";
+// CR-60 part C: the check stopped before it could pass its token cap. DRAFT until the owner approves it.
+export const TOKEN_CAP_REACHED = "This check stopped before it finished, to keep its cost down. A shorter job ad may help.";
 // the reasons the code gives when the AI's own reason cannot be used
 export const UNCONFIRMED_REASON = "The AI named a CV line that does not show this, so it is not counted.";
 export const NO_ANSWER_REASON = "The AI gave no answer for this.";

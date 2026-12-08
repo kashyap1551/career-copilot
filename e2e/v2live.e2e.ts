@@ -1,3 +1,6 @@
+import { DELETE_ALL_DONE } from "../app/deleteAll";
+import { ACCESS_HEADER, ACCESS_LABEL, USE_CODE_LABEL } from "../lib/ai/accessMessages";
+import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
 import { LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
@@ -123,4 +126,94 @@ test("V2L-4: a link in the ad box is read into text first; 'Check my fit' sends 
   await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
   expect(api.of("/api/v2/check")).toHaveLength(1);
   expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
+});
+
+// CR-60 E: "Delete everything saved on this device" on version 2. What version 2 keeps in the browser: the Light or Dark choice (localStorage), the access code and the tick (this tab), and nothing else; the
+// saved profile and ads version 1 kept in this browser (the database "career-copilot") are still there. All of it goes; after a reload nothing is kept. By hand: one profile and one ad are put in the database
+// (invented), Dark is chosen, the tick given and a code typed after a 401; then 1 + 1 records, 1 localStorage key; after the delete and a reload: 0 + 0 records, no key, the tick off, and the next check carries no code.
+// The tab's own storage is never opened: the tick and the code are checked by what the page does.
+const records = (page: import("@playwright/test").Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number[]>((resolve, reject) => {
+        const open = indexedDB.open("career-copilot");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const t = db.transaction(["profile", "jobs"]);
+          const counts = [t.objectStore("profile").count(), t.objectStore("jobs").count()];
+          t.oncomplete = () => {
+            db.close();
+            resolve(counts.map((c) => c.result));
+          };
+        };
+      }),
+  );
+const seed = (page: import("@playwright/test").Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("career-copilot");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const t = db.transaction(["profile", "jobs"], "readwrite");
+          t.objectStore("profile").put({ note: "an invented saved profile" }, "current");
+          t.objectStore("jobs").put({ note: "an invented saved ad" }, "invented-ad");
+          t.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+  );
+const localKeys = (page: import("@playwright/test").Page) => page.evaluate(() => Object.keys(window.localStorage));
+const DELETE = "Delete everything saved on this device";
+
+test("V2L-5: keep something on version 2, delete everything, reload: nothing is kept", async ({ page, api, guard }) => {
+  const report = await liveReport();
+  guard.expectStatus(401, 1);
+  api.answer("/api/v2/check", (_call, n) => (n === 1 ? { status: 401, json: { error: "no code" } } : { json: { report } }));
+  await page.goto("/v2");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  await seed(page);
+  if (page.viewportSize()!.width < 500) await page.getByRole("combobox", { name: THEME_NAME }).selectOption({ label: THEME_DARK });
+  else await page.getByRole("button", { name: THEME_DARK, exact: true }).click();
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.getByLabel(ACCESS_LABEL).fill("test-only-code");
+  await page.getByRole("button", { name: USE_CODE_LABEL }).click();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")[1].headers[ACCESS_HEADER]).toBe("test-only-code");
+  expect(await records(page)).toEqual([1, 1]);
+  expect(await localKeys(page)).toEqual(["career-copilot.theme"]);
+
+  // Cancel keeps everything
+  await page.getByRole("button", { name: DELETE }).click();
+  await expect(page.getByText("Delete the saved profile, the saved ads, the applications board and everything else saved on this device?")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  expect(await records(page)).toEqual([1, 1]);
+
+  await page.getByRole("button", { name: DELETE }).click();
+  await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await expect(page.getByText(`${DELETE_ALL_DONE} ${THEME_REMOVED_TOO}`)).toBeVisible();
+  await expect(page.getByTestId("verdict-level")).toHaveCount(0); // the report held in the page is gone
+  expect(await records(page)).toEqual([0, 0]);
+  expect(await localKeys(page)).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  expect(await records(page)).toEqual([0, 0]);
+  expect(await localKeys(page)).toEqual([]);
+  expect(await page.context().cookies()).toEqual([]);
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+  await expect(page.getByLabel("Your CV text (what was read from the file, or paste it here)")).toHaveValue("");
+  await fill(page);
+  await expect(page.getByRole("checkbox", { name: L.LIVE_TICK })).not.toBeChecked();
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")[2].headers[ACCESS_HEADER]).toBeUndefined();
 });

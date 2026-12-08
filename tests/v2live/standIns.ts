@@ -1,7 +1,7 @@
 import { APICallError } from "ai";
 import type { Generate, Generated } from "@/lib/v2/callModel";
 import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, MATCH_INSTRUCTIONS_F } from "@/lib/v2/promptsF";
-import type { AdReadE, CvReadE } from "@/lib/v2/schemasE";
+import { cvFactsSchemaE, type AdReadE, type CvReadE } from "@/lib/v2/schemasE";
 import type { MatchAnswer } from "@/lib/v2/schemas";
 
 // CR-54 part C: stand-ins for the AI service, for the tests only. Nothing here touches the network. The CV and the ad are invented (reserved fakes only); they are the same in every test of part C.
@@ -64,21 +64,28 @@ export const MATCH_ANSWER: MatchAnswer = {
   ],
 };
 
-export type Script = { cv?: unknown; ad?: unknown; match?: unknown };
-export type Call = { kind: "cv" | "ad" | "match"; system: string; prompt: string; maxOutputTokens: number };
+// CR-60: the app reads the CV in two calls with the same instructions and text: "cv" (everything but the three facts) and "cvfacts" (place, availability, permits). The two are the halves of CV_READ.
+const { place, availability, permits, ...FIRST } = CV_READ;
+export const CV_FIRST = FIRST;
+export const CV_FACTS = { place, availability, permits };
 
-export const USAGE = { cv: { inputTokens: 900, outputTokens: 400 }, ad: { inputTokens: 1100, outputTokens: 700 }, match: { inputTokens: 1500, outputTokens: 600 } } as const;
+export type Kind = "cv" | "cvfacts" | "ad" | "match";
+export type Script = Partial<Record<Kind, unknown>>;
+export type Call = { kind: Kind; system: string; prompt: string; schema: unknown; maxOutputTokens: number };
+
+export const USAGE = { cv: { inputTokens: 900, outputTokens: 400 }, cvfacts: { inputTokens: 800, outputTokens: 100 }, ad: { inputTokens: 1100, outputTokens: 700 }, match: { inputTokens: 1500, outputTokens: 600 } } as const;
 
 // a stand-in `generate` that answers by the instructions it is given, records every call, and can be told to fail a call
-export function standIn(opts: { script?: Script; fail?: Partial<Record<"cv" | "ad" | "match", unknown>> } = {}): { generate: Generate; calls: Call[] } {
+export function standIn(opts: { script?: Script; fail?: Partial<Record<Kind, unknown>> } = {}): { generate: Generate; calls: Call[] } {
   const calls: Call[] = [];
-  const generate: Generate = async ({ system, prompt, maxOutputTokens }): Promise<Generated> => {
-    const kind = system === CV_INSTRUCTIONS_F ? "cv" : system === AD_INSTRUCTIONS_F ? "ad" : system === MATCH_INSTRUCTIONS_F ? "match" : null;
+  const generate: Generate = async ({ system, prompt, schema, maxOutputTokens }): Promise<Generated> => {
+    const cvKind = schema === cvFactsSchemaE ? "cvfacts" : "cv";
+    const kind = system === CV_INSTRUCTIONS_F ? cvKind : system === AD_INSTRUCTIONS_F ? "ad" : system === MATCH_INSTRUCTIONS_F ? "match" : null;
     if (kind === null) throw new Error("a call with instructions that are not the prompts of promptsF");
-    calls.push({ kind, system, prompt, maxOutputTokens });
+    calls.push({ kind, system, prompt, schema, maxOutputTokens });
     const failure = opts.fail?.[kind];
     if (failure !== undefined) throw failure;
-    const output = opts.script?.[kind] ?? { cv: CV_READ, ad: AD_READ, match: MATCH_ANSWER }[kind];
+    const output = opts.script?.[kind] ?? { cv: CV_FIRST, cvfacts: CV_FACTS, ad: AD_READ, match: MATCH_ANSWER }[kind];
     return { output, usage: USAGE[kind], finishReason: "stop" };
   };
   return { generate, calls };

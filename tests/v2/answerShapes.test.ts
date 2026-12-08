@@ -9,12 +9,18 @@ import { ANTHROPIC_LIMITS, CEILING, countJsonSchema, countShape, shapeProblems }
 import { DAY0C_SHAPES } from "@/scripts/v2/day0cMain";
 import { makeGenerate } from "@/scripts/v2/openrouter";
 import { SET2_SHAPES } from "@/scripts/v2/set2Main";
+import { makeLiveGenerate } from "@/lib/v2/live/openrouterModel";
+import { runLiveCheck } from "@/lib/v2/live/pipeline";
+import { AD_READ, AD_TEXT, CV_FACTS, CV_FIRST, CV_LINES, CV_READ, MATCH_ANSWER } from "../v2live/standIns";
 
 // CR-59 part D: a free gate, with no network: every answer shape a script sends to a Claude model through OpenRouter stays within Claude's limits. The shape is read from the request body the
 // installed AI SDK would send (a stand-in fetch takes it), so the gate counts what really goes out.
 //
 // HAND-WORKED, the small made-up shape below:
 //  fields: a, b, c, d, e (inside c's items), f, g (inside f), h = 8. either-or: b (nullable), d (nullable), f (nullable object) = 3. optional (not in "required"): h = 1.
+//
+// CR-60 B: the same gate for the app's own v2 check, read from the requests the official OpenRouter package builds while the real pipeline runs against a stand-in network. HAND-WORKED, written before the
+// pipeline changed: four requests, cv, cvfacts, ad, match, with CR-59's counts [either-or, fields] [4, 22], [11, 18], [14, 22], [1, 6], none optional, none over a limit.
 
 const made = z.strictObject({
   a: z.string(),
@@ -40,6 +46,38 @@ async function sent(schema: z.ZodType): Promise<unknown> {
   expect(found, "the request carries a schema").toBeDefined();
   return found;
 }
+
+// the JSON schema of every request the app makes in one check: the real pipeline and the real package, a stand-in for the network that answers by the shape it is asked for
+async function sentByTheApp(): Promise<unknown[]> {
+  const shapes: unknown[] = [];
+  const fetch = (async (_: unknown, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body)) as { response_format: { json_schema: { schema: { properties: Record<string, unknown> } } } };
+    const schema = body.response_format.json_schema.schema;
+    shapes.push(schema);
+    const has = (name: string) => name in schema.properties;
+    const answer = has("results") ? MATCH_ANSWER : has("requirements") ? AD_READ : has("skills") ? (has("place") ? CV_READ : CV_FIRST) : CV_FACTS;
+    return new Response(
+      JSON.stringify({ id: "gen-1", model: claude.id, choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: JSON.stringify(answer) } }], usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 } }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as unknown as typeof globalThis.fetch;
+  await runLiveCheck({ lines: CV_LINES, adText: AD_TEXT }, { generate: makeLiveGenerate({ env: { OPENROUTER_API_KEY: "invented-openrouter-key" }, settings: { fetch } }), modelId: claude.id });
+  return shapes;
+}
+
+describe("CR-60 B the gate for the app", () => {
+  it("D5 every answer shape the app's v2 check sends is within the limits", async () => {
+    const shapes = await sentByTheApp();
+    expect(shapes.map((s) => shapeProblems(countJsonSchema(s)))).toEqual([[], [], [], []]);
+    expect(shapes.map((s) => countJsonSchema(s)).map((c) => [c.eitherOr, c.optional, c.fields])).toEqual([[4, 0, 22], [11, 0, 18], [14, 0, 22], [1, 0, 6]]);
+  });
+  it("D5b the v2 check is the only code of the app that sends to OpenRouter, so these are all the shapes the app sends to Claude", () => {
+    const users = fs.readdirSync("lib/v2/live").filter((f) => /makeLiveGenerate|openrouterModel"/.test(fs.readFileSync(`lib/v2/live/${f}`, "utf8")) && f !== "openrouterModel.ts");
+    expect(users).toEqual([]);
+    const routes = fs.readdirSync("app/api", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts") && /openrouterModel/.test(fs.readFileSync(`app/api/${f}`, "utf8")));
+    expect(routes).toEqual(["v2/check/route.ts"]);
+  });
+});
 
 describe("CR-59 D the counter", () => {
   it("D1 the hand-worked shape: 3 either-or fields, 1 optional, 8 fields, from the request body and from the shape itself", async () => {

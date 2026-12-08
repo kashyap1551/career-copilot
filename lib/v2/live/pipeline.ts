@@ -1,19 +1,27 @@
-import { callModel, type Generate } from "../callModel";
+import { NoObjectGeneratedError } from "ai";
+import type { z } from "zod";
+import { estimateInput } from "../budget";
+import { callModel, type Answered, type Generate, type ModelCallError } from "../callModel";
 import { checkAdRead } from "../check";
 import { checkMatchWithRule, readRequirementId, type Rule } from "../cantTellRule";
 import type { LogicalLine } from "../logicalLines";
 import { adPrompt, cvPrompt } from "../prompts";
-import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, MATCH_INSTRUCTIONS_F, matchPromptF } from "../promptsF";
+import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, instructionsHashF, MATCH_INSTRUCTIONS_F, matchPromptF } from "../promptsF";
 import { toLogical } from "../readCvV2";
-import { matchSchema } from "../schemas";
-import { adReadSchemaE, cvLogisticsOf, cvReadSchemaE } from "../schemasE";
+import { cvReadSchema, matchSchema } from "../schemas";
+import { adReadSchemaE, cvFactsSchemaE, cvLogisticsOf, cvReadSchemaE } from "../schemasE";
 import { verdict, type Group, type ReqType, type Status, type Verdict } from "../verdict";
-import { LIVE_DEFAULT_MODEL, LIVE_OUT, LIVE_PRICES } from "./config";
+import type { CallLog, CallStep } from "./callLog";
+import { LIVE_DEFAULT_MODEL, LIVE_INPUT_ALLOWANCE, LIVE_OUT, LIVE_PRICES, LIVE_TOKEN_CAP } from "./config";
+import { TokenCapStop } from "./errors";
 import { NO_ANSWER_REASON, UNCONFIRMED_REASON } from "./wording";
 
 // CR-54 part C: the v2 check as the app runs it: read the CV (CR-52's fields), read the ad, match, then CODE decides what it may: the answer is checked line by line (lib/v2/check.ts), languages
 // (CR-50), logistics (CR-52) and qualities (CR-53) are decided by code whatever the model said, and the verdict is counted by code (lib/v2/verdict.ts). The prompts are the owner-approved ones
-// of lib/v2/promptsF.ts. Three calls, in order, none repeated here (callModel's one repair of a wrongly shaped answer is the only second try). Nothing is stored and nothing is logged here.
+// of lib/v2/promptsF.ts. Nothing is stored and nothing is written to a log here.
+// CR-60: FOUR calls, in order: "cv" (cvReadSchema) and "cvfacts" (cvFactsSchemaE) read the CV with the same text, as SET-2 does since CR-59, because the one large shape was refused; code merges the two
+// and checks them with cvReadSchemaE. Then "ad" and "match". None repeated here (callModel's one repair of a wrongly shaped answer is the only second try). Before EVERY request, the repair too, the check
+// stops if the request could take its total past LIVE_TOKEN_CAP. Each call that was made is reported once to `onCall` (the route turns it into one log line: lib/v2/live/callLog.ts).
 
 export type LiveLine = { id: string; text: string };
 export type LiveRow = {
@@ -34,22 +42,75 @@ export type LiveResult = { report: LiveReport; usage: { inputTokens: number; out
 
 const MAX_REASON = 300;
 
-export async function runLiveCheck(input: { lines: string[]; adText: string }, deps: { generate: Generate; modelId: string; now?: Date }): Promise<LiveResult> {
-  const lines = toLogical(input.lines);
-  const model = { id: deps.modelId };
-  const generate = deps.generate;
+export type LiveDeps = { generate: Generate; modelId: string; now?: Date; onCall?: (entry: CallLog) => void; clock?: () => number };
 
-  const cv = await callModel({ model, system: CV_INSTRUCTIONS_F, prompt: cvPrompt(lines), schema: cvReadSchemaE, maxOutputTokens: LIVE_OUT.cv, generate });
-  const ad = await callModel({ model, system: AD_INSTRUCTIONS_F, prompt: adPrompt(input.adText), schema: adReadSchemaE, maxOutputTokens: LIVE_OUT.ad, generate });
+// The calls of ONE check: they share one total of tokens, and none is made that could pass the cap.
+function meteredCalls(deps: LiveDeps) {
+  const clock = deps.clock ?? Date.now;
+  const promptHash = instructionsHashF();
+  let total = 0;
+  return async function ask<T>(step: CallStep, system: string, prompt: string, schema: z.ZodType<T>): Promise<Answered<T>> {
+    const started = clock();
+    let requests = 0;
+    let tokensIn = 0;
+    let tokensOut = 0;
+    let stopped = false;
+    // an answer's tokens; one that reports none counts as the request's worst case, so the cap can never be passed unseen
+    const spend = (usage: { inputTokens?: number; outputTokens?: number } | undefined, worst: number) => {
+      tokensIn += usage?.inputTokens ?? 0;
+      tokensOut += usage?.outputTokens ?? 0;
+      total += usage?.inputTokens === undefined && usage?.outputTokens === undefined ? worst : (usage.inputTokens ?? 0) + (usage.outputTokens ?? 0);
+    };
+    // callModel makes every request through this, the repair too
+    const capped: Generate = async (args) => {
+      const worst = estimateInput(args.system.length + args.prompt.length) + LIVE_INPUT_ALLOWANCE + args.maxOutputTokens;
+      if (total + worst > LIVE_TOKEN_CAP) {
+        stopped = true;
+        throw new TokenCapStop();
+      }
+      requests += 1;
+      try {
+        const answer = await deps.generate(args);
+        spend(answer.usage, worst);
+        return answer;
+      } catch (error) {
+        if (NoObjectGeneratedError.isInstance(error)) spend(error.usage, worst);
+        throw error;
+      }
+    };
+    const report = (ok: boolean, status: number | null) =>
+      deps.onCall?.({ step, model: deps.modelId, promptHash, ok, status, ms: clock() - started, tokensIn, tokensOut, repaired: requests > 1, checkTokens: total });
+    try {
+      const answered = await callModel({ model: { id: deps.modelId }, system, prompt, schema, maxOutputTokens: LIVE_OUT[step], generate: capped });
+      report(true, null);
+      return answered;
+    } catch (error) {
+      if (requests > 0) report(false, (error as Partial<ModelCallError>).status ?? null); // a call that was never made has no line
+      throw stopped ? new TokenCapStop() : error; // callModel wraps what a request throws, so the cap's own stop is thrown again here
+    }
+  };
+}
+
+export async function runLiveCheck(input: { lines: string[]; adText: string }, deps: LiveDeps): Promise<LiveResult> {
+  const lines = toLogical(input.lines);
+  const ask = meteredCalls(deps);
+
+  const cvText = cvPrompt(lines);
+  const first = await ask("cv", CV_INSTRUCTIONS_F, cvText, cvReadSchema);
+  const facts = await ask("cvfacts", CV_INSTRUCTIONS_F, cvText, cvFactsSchemaE);
+  const merged = cvReadSchemaE.safeParse({ ...first.data, ...facts.data });
+  if (!merged.success) throw Object.assign(new Error("The two answers do not make one CV reading."), { status: undefined }); // the existing "not in the expected shape"
+  const cv = merged.data;
+  const ad = await ask("ad", AD_INSTRUCTIONS_F, adPrompt(input.adText), adReadSchemaE);
   const checked = checkAdRead(ad.data, input.adText);
   const inAd = checked.filter((r) => r.inAd);
-  const match = await callModel({ model, system: MATCH_INSTRUCTIONS_F, prompt: matchPromptF(inAd, lines), schema: matchSchema, maxOutputTokens: LIVE_OUT.match, generate });
+  const match = await ask("match", MATCH_INSTRUCTIONS_F, matchPromptF(inAd, lines), matchSchema);
 
   const ruled = checkMatchWithRule(
     match.data,
     inAd.map((r) => ({ id: r.id, type: r.type, quote: r.quote, logistics: r.logistics })),
     lines,
-    { cantTell: true, readIds: true, languages: cv.data.languages, logistics: cvLogisticsOf(cv.data), qualities: true },
+    { cantTell: true, readIds: true, languages: cv.languages, logistics: cvLogisticsOf(cv), qualities: true },
   );
 
   const byId = new Map(lines.map((l): [string, LogicalLine] => [l.id, l]));
@@ -81,9 +142,10 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     };
   });
 
+  const calls = [first, facts, ad, match];
   const usage = {
-    inputTokens: cv.usage.inputTokens + ad.usage.inputTokens + match.usage.inputTokens,
-    outputTokens: cv.usage.outputTokens + ad.usage.outputTokens + match.usage.outputTokens,
+    inputTokens: calls.reduce((n, c) => n + c.usage.inputTokens, 0),
+    outputTokens: calls.reduce((n, c) => n + c.usage.outputTokens, 0),
   };
   const price = deps.modelId === LIVE_DEFAULT_MODEL ? LIVE_PRICES[LIVE_DEFAULT_MODEL] : undefined;
   return {
@@ -96,6 +158,6 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     },
     usage,
     costMicro: price ? usage.inputTokens * price.inPerM + usage.outputTokens * price.outPerM : null,
-    calls: 3,
+    calls: calls.length,
   };
 }

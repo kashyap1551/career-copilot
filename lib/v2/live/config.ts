@@ -24,8 +24,14 @@ export function dailyCheckCap(env: Env = process.env): number {
 // Every request carries these three (OpenRouter's per-request provider preferences): no provider that collects data, only endpoints with Zero Data Retention, and only providers that support every parameter sent.
 export const PROVIDER_OPTIONS = { data_collection: "deny", zdr: true, require_parameters: true } as const;
 
-// The output limits of the three calls: SET-2's (scripts/v2/set2Main.ts OUT).
-export const LIVE_OUT = { cv: 2500, ad: 5000, match: 3500 } as const;
+// The output limits of the four calls: SET-2's (scripts/v2/set2Main.ts OUT). CR-60: the CV is read in two calls, "cv" and "cvfacts".
+export const LIVE_OUT = { cv: 2500, cvfacts: 2500, ad: 5000, match: 3500 } as const;
+
+// CR-60 part C: the most tokens one check may use. Asked before every request (a repair too): the total so far plus the request's worst case, which is the input estimate (lib/v2/budget.ts) plus
+// LIVE_INPUT_ALLOWANCE plus the output limit. The allowance is for what the estimate does not see, the answer shape and its framing: SET-2's real calls took up to 1,317 more input tokens than the
+// estimate of their instructions and text.
+export const LIVE_TOKEN_CAP = 35_000;
+export const LIVE_INPUT_ALLOWANCE = 1_500;
 
 // Dollars per million tokens, in and out, of the default model, as read by the reviewer on 2026-12-07 (they may change). A model that is not here has no known price: the log says so.
 export const LIVE_PRICES: Record<string, { inPerM: number; outPerM: number }> = { [LIVE_DEFAULT_MODEL]: { inPerM: 2, outPerM: 10 } };

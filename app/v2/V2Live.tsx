@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
 import LiveRowView from "./LiveRowView";
 import { postJson } from "../accessFetch";
 import { readLinkText } from "../linkRead";
+import { SavedDeleteAll, SavedStatus } from "../SavedControls";
+import { useSaved } from "../useSaved";
 import { isJobLink } from "@/lib/joblink/linkUrl";
 import { LINK_AD_PLACEHOLDER, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
@@ -20,7 +22,9 @@ import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
 
 // CR-54 part C: version 2 in the app, shown only when the switch V2_ENABLED is on (app/v2/page.tsx, app/page.tsx through proxy.ts). Three steps: your CV, the job ad, the result. Nothing is sent
 // until "Check my fit", and only after the tick. The check is ONE request (POST /api/v2/check): the server reads the CV, reads the ad, matches; plain code decides what it may and counts the verdict.
-// Nothing is stored here. All words are in lib/v2/live/wording.ts (DRAFT until the owner approves them).
+// Nothing is saved here. All words are in lib/v2/live/wording.ts (DRAFT until the owner approves them).
+// CR-60: "Delete everything saved on this device" is version 1's own control (the same words and confirmation), because with the switch on "/" is this page and version 1's saved profile and ads are
+// still in the browser. It also drops the report held here.
 
 class Refused extends Error {
   shown: string | null;
@@ -98,6 +102,15 @@ export default function V2Live() {
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkNote, setLinkNote] = useState<string | null>(null);
   const acknowledged = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
+  const saved = useSaved(); // CR-60: only reads; the delete runs from its own click
+  const generation = useRef(0); // raised by a delete: an answer asked for before it changes nothing. Read only in handlers.
+
+  // CR-60: "Yes, delete everything": the report held in the page's memory goes at once (as version 1's check answers do).
+  function dropReport() {
+    generation.current += 1;
+    setReport(null);
+    setStep((s) => (s === 2 ? 1 : s));
+  }
 
   const lines = useMemo(() => cvLogicalLines(cvText).lines.map((l) => l.text), [cvText]);
   const sentChars = lines.reduce((n, l) => n + l.length, 0);
@@ -162,10 +175,12 @@ export default function V2Live() {
       setChecking(true);
       setError(null);
       setReport(null);
+      const asked = generation.current;
       try {
         const sent = await postJson("/api/v2/check", { lines, adText }, { source: "check" });
         if (sent.kind === "access") return; // the Access code box says it
         const data = await sent.res.json().catch(() => null);
+        if (asked !== generation.current) return; // deleted while the check ran
         if (!sent.res.ok) throw new Refused(typeof data?.error === "string" ? data.error : `The server returned an error (${sent.res.status}).`);
         if (!data?.report) throw new Error("no answer");
         setReport(data.report as LiveReport);
@@ -328,6 +343,9 @@ export default function V2Live() {
             </div>
           </>
         )}
+
+        <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
+        <SavedStatus saved={saved} currentKey={null} />
       </div>
     </>
   );

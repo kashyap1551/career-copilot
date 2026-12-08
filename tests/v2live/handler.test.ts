@@ -8,6 +8,8 @@ import { makeLiveGenerate } from "@/lib/v2/live/openrouterModel";
 import { AD_TEXT, apiError, CV_LINES, standIn, USAGE } from "./standIns";
 
 // CR-54 part C: the route's logic, with stand-ins (no network). The doors in the order of the other routes: the switch, the kill switch, the access code, the settings, the body, the daily cap, then the calls.
+// CR-60: four calls a check (cv, cvfacts, ad, match), so by hand 4,300 tokens in and 1,800 out = $0.027. Besides the one summary line a check, the log gets one JSON line per call (tests/v2live/callLog.test.ts);
+// `summary()` is the lines that are not those.
 
 const CODE = "invented-access-code-123";
 const envOn = { V2_ENABLED: "true", AI_ENABLED: undefined, ACCESS_CODE: CODE, OPENROUTER_API_KEY: "test-key-not-real", NODE_ENV: "production" } as Record<string, string | undefined>;
@@ -16,6 +18,7 @@ const post = (body: unknown, code: string | null = CODE) =>
 const good = { lines: CV_LINES, adText: AD_TEXT };
 
 let logged: string[];
+const summary = () => logged.filter((l) => !l.startsWith("{"));
 function deps(over: Partial<HandlerDeps> & { generate?: HandlerDeps["generate"] } = {}): HandlerDeps & { calls: ReturnType<typeof standIn>["calls"] } {
   const s = standIn();
   return { env: envOn, generate: s.generate, cap: new DailyCap(() => Date.UTC(2026, 11, 8)), access: checkAccess, log: (line) => logged.push(line), now: () => new Date("2026-12-08T10:00:00Z"), ...over, calls: s.calls };
@@ -80,7 +83,7 @@ describe("CR-54 C: the doors", () => {
 });
 
 describe("CR-54 C: the check, the cap and the stops", () => {
-  it("LH6: a good request answers 200 with the report, no-store, and three calls were made", async () => {
+  it("LH6: a good request answers 200 with the report, no-store, and four calls were made", async () => {
     const d = deps();
     const res = await handleCheck(post(good), d);
     expect(res.status).toBe(200);
@@ -89,17 +92,17 @@ describe("CR-54 C: the check, the cap and the stops", () => {
     expect(body.report.verdict.level).toBe("Long shot");
     expect(body.report.rows).toHaveLength(5);
     expect(Object.keys(body).sort()).toEqual(["report"]); // no usage, no cost, no raw reading
-    expect(d.calls.map((c) => c.kind)).toEqual(["cv", "ad", "match"]);
+    expect(d.calls.map((c) => c.kind)).toEqual(["cv", "cvfacts", "ad", "match"]);
   });
   it("LH7: the daily cap: with a cap of 2 the third check is 429 with the cap's words, and no call is made for it", async () => {
     const d = deps({ env: { ...envOn, V2_DAILY_CHECK_CAP: "2" } });
     expect((await handleCheck(post(good), d)).status).toBe(200);
     expect((await handleCheck(post(good), d)).status).toBe(200);
-    expect(d.calls).toHaveLength(6);
+    expect(d.calls).toHaveLength(8);
     const third = await handleCheck(post(good), d);
     expect(third.status).toBe(429);
     expect((await third.json()).error).toBe("The daily limit of checks for this site is reached. Try again tomorrow.");
-    expect(d.calls).toHaveLength(6);
+    expect(d.calls).toHaveLength(8);
   });
   it("LH8: the default cap is 20: the 21st check of a day is refused", async () => {
     const d = deps();
@@ -112,7 +115,7 @@ describe("CR-54 C: the check, the cap and the stops", () => {
     const res = await handleCheck(post(good), d);
     expect(res.status).toBe(503);
     expect((await res.json()).error).toBe(CREDITS_USED_UP);
-    expect(s.calls.map((c) => c.kind)).toEqual(["cv", "ad"]);
+    expect(s.calls.map((c) => c.kind)).toEqual(["cv", "cvfacts", "ad"]);
   });
   it("LH10: 403 is the same clean stop", async () => {
     const s = standIn({ fail: { cv: apiError(403) } });
@@ -128,7 +131,7 @@ describe("CR-54 C: the check, the cap and the stops", () => {
     expect((await stopped.json()).error).toBe(CREDITS_USED_UP);
     const other = await handleCheck(post(good), deps({ generate: inside({ message: "provider returned error" }) }));
     expect(other.status).toBe(502);
-    expect(logged).toEqual(["v2 check: AI service error, status 402", "v2 check: AI service error, status 502"]);
+    expect(summary()).toEqual(["v2 check: AI service error, status 402", "v2 check: AI service error, status 502"]);
   });
   it("LH12: 429 is busy and is not asked again (one call of that kind); an answer in the wrong shape is 502", async () => {
     const s = standIn({ fail: { ad: apiError(429) } });
@@ -149,9 +152,9 @@ describe("CR-54 C: the check, the cap and the stops", () => {
 
 describe("CR-54 C: what the server writes to its log", () => {
   const WORDS = [...CV_LINES, AD_TEXT, "Jane Sample", "Sample Foods", "Exampleworks", "Excel", "German"];
-  it("LH14: one cost line per check: tokens and an estimate in dollars, by hand 3,500 in, 1,700 out = $0.024", async () => {
+  it("LH14: one cost line per check: tokens and an estimate in dollars, by hand 4,300 in, 1,800 out = $0.027", async () => {
     await handleCheck(post(good), deps());
-    expect(logged).toEqual(["v2 check: 3 calls, 3500 tokens in, 1700 out, about $0.024"]);
+    expect(summary()).toEqual(["v2 check: 4 calls, 4300 tokens in, 1800 out, about $0.027"]);
     expect(USAGE.match.outputTokens).toBe(600);
   });
   it("LH15: no CV text and no ad text is in any log line: not on success, not on a refused call, not on a stop", async () => {
@@ -164,7 +167,7 @@ describe("CR-54 C: what the server writes to its log", () => {
   });
   it("LH16: a failed call is logged with its status only", async () => {
     await handleCheck(post(good), deps({ generate: standIn({ fail: { ad: apiError(402) } }).generate }));
-    expect(logged).toEqual(["v2 check: AI service error, status 402"]);
+    expect(summary()).toEqual(["v2 check: AI service error, status 402"]);
   });
   it("LH17: nothing is written to the console by the handler itself", async () => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => undefined));
