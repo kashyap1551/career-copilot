@@ -25,7 +25,13 @@ function Ring({ met, total }: CardCounts) {
   );
 }
 
-export default function ResultView({ report, onAgain }: { report: LiveReport; onAgain: () => void }) {
+// the headline, also read out by the live region of the page (app/v2/V2Live.tsx)
+export const headlineOf = (report: LiveReport): string => {
+  const counts = cardCounts(report.verdict);
+  return counts.total > 0 ? L.LIVE_HEADLINE(counts.met, counts.total) : L.LIVE_VERDICT_TITLE;
+};
+
+export default function ResultView({ report, onAgain, headlineRef }: { report: LiveReport; onAgain: () => void; headlineRef?: (heading: HTMLElement | null) => void }) {
   const v = report.verdict;
   const counts = cardCounts(v);
   const qualities = report.rows.filter((r) => r.type === "quality");
@@ -47,8 +53,8 @@ export default function ResultView({ report, onAgain }: { report: LiveReport; on
       <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
         <div className="result-head">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 id="verdict-headline" className="result-title">
-              {counts.total > 0 ? L.LIVE_HEADLINE(counts.met, counts.total) : L.LIVE_VERDICT_TITLE}
+            <h1 id="verdict-headline" ref={headlineRef} tabIndex={-1} className="result-title">
+              {headlineOf(report)}
             </h1>
             <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
             {counted ? <p className="muted small">{L.LIVE_VERDICT_LINE(v)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}

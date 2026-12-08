@@ -144,14 +144,14 @@ export default function PrivacyPage() {
         </section>
       ) : null}
 
-      <nav className="small mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--line-soft)] pt-4">
+      <div className="small mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--line-soft)] pt-4">
         <Link href="/" prefetch={false} className="link inline-block py-2">
           {LABEL_BACK_TO_APP}
         </Link>
         <Link href="/demo" prefetch={false} className="link inline-block py-2">
           {LABEL_TO_DEMO}
         </Link>
-      </nav>
+      </div>
     </main>
   );
 }

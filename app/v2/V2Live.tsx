@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import AccessBox from "../AccessBox";
 import Hero from "./Hero";
 import ResultNav from "./ResultNav";
-import ResultView from "./ResultView";
+import ResultView, { headlineOf } from "./ResultView";
 import SiteSections from "./SiteSections";
 import { postJson } from "../accessFetch";
 import { readLinkText } from "../linkRead";
@@ -108,6 +109,18 @@ export default function V2Live() {
   const notAnAd = !adIsLink && adText.trim() !== "" && !seemsLikeJobAd(adText); // CR-68: a warning only; the button stays as it was
   const result = step === 2 ? report : null;
 
+  // CR-69: the focus is never left at the top of the page when what had it goes away. A new step (or the result) takes it to its heading, as the heading appears; a check that did not go through gives it
+  // back to the button (in check below). Not by an effect: this file sends, and a file that sends has none (tests/privacyInventory.test.ts I2).
+  const moved = useRef(false); // true once the person has changed the step: at page load the focus stays where the browser put it
+  const takeFocus = useCallback((heading: HTMLElement | null) => {
+    if (moved.current) heading?.focus({ preventScroll: true });
+  }, []);
+  const checkButton = useRef<HTMLButtonElement>(null);
+  function goTo(to: number) {
+    moved.current = true;
+    setStep(to);
+  }
+
   // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor. CR-67: so does the last button, below the sections.
   function toCv() {
     document.getElementById("cv")?.scrollIntoView({ block: "start" });
@@ -118,7 +131,7 @@ export default function V2Live() {
   function leaveResult(to: 0 | 1) {
     setReport(null);
     setAdText("");
-    setStep(to);
+    goTo(to);
     window.scrollTo(0, 0);
   }
 
@@ -129,6 +142,8 @@ export default function V2Live() {
     setLinkNote(null);
     const out = await readLinkText(adText, "check");
     setLinkLoading(false);
+    // CR-69: "Read this link" goes away or was disabled, so the box takes the focus: its text is what to check now, or where to paste instead
+    if (out.kind !== "access" && document.activeElement === document.body) document.getElementById("job-text")?.focus();
     if (out.kind === "text") {
       setAdText(out.text);
       setLinkNote(out.leftOut ? `${LINK_TEXT_READ} ${LINK_LEFT_OUT(out.leftOut)}` : LINK_TEXT_READ);
@@ -155,12 +170,13 @@ export default function V2Live() {
         if (!sent.res.ok) throw new Refused(typeof data?.error === "string" ? data.error : `The server returned an error (${sent.res.status}).`);
         if (!data?.report) throw new Error("no answer");
         setReport(data.report as LiveReport);
-        setStep(2);
+        goTo(2);
         window.scrollTo(0, 0); // CR-65: the answer first
       } catch (e) {
         setError(e instanceof Refused ? e.shown : "Could not reach the server. Check your connection and try again.");
       } finally {
-        setChecking(false);
+        flushSync(() => setChecking(false)); // the button is usable again before it takes the focus back
+        if (document.activeElement === document.body) checkButton.current?.focus({ preventScroll: true });
       }
     });
     setTickNeeded(!gated.sent);
@@ -177,6 +193,10 @@ export default function V2Live() {
 
   return (
     <div className={result ? "app-shell" : "v2-site"}>
+      {/* CR-69: there from the start, so that the answer is read out when it arrives */}
+      <p role="status" className="sr-only">
+        {result ? `${headlineOf(result)}. ${result.verdict.level}.` : ""}
+      </p>
       {result && <ResultNav onNew={() => leaveResult(0)} />}
       {!result && (
         <header className={step === 0 ? "v2-opening" : "v2-head"}>
@@ -203,7 +223,9 @@ export default function V2Live() {
       <div className={result ? "app-main" : "page"}>
         {step === 0 && (
           <section id="cv" className="card flex flex-col gap-3">
-            <h2 className="section-title">Your CV</h2>
+            <h2 ref={takeFocus} tabIndex={-1} className="section-title">
+              Your CV
+            </h2>
             <p className="font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
             <div className="flex flex-wrap items-center gap-3">
               <input id="cv-file" type="file" accept=".pdf,.docx,.txt" onChange={onFile} disabled={reading} className="peer sr-only" />
@@ -237,7 +259,7 @@ export default function V2Live() {
               </div>
             )}
             <div>
-              <button onClick={() => setStep(1)} disabled={cvProblem !== null} className="btn btn-primary">
+              <button onClick={() => goTo(1)} disabled={cvProblem !== null} className="btn btn-primary">
                 {L.LIVE_NEXT_AD}
               </button>
               {cvProblem && lines.length > 0 && <span className="small error-text ml-3">{cvProblem}</span>}
@@ -247,7 +269,9 @@ export default function V2Live() {
 
         {step === 1 && (
           <section id="job" className="card flex flex-col gap-3">
-            <h2 className="section-title">The job ad</h2>
+            <h2 ref={takeFocus} tabIndex={-1} className="section-title">
+              The job ad
+            </h2>
             <label htmlFor="job-text" className="font-medium">
               {L.LIVE_AD_LABEL}
             </label>
@@ -288,10 +312,10 @@ export default function V2Live() {
               </p>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <button className="btn btn-secondary" onClick={() => setStep(0)}>
+              <button className="btn btn-secondary" onClick={() => goTo(0)}>
                 {V2_BACK}
               </button>
-              <button onClick={check} disabled={checking || adIsLink || adProblem !== null} className="btn btn-primary">
+              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} className="btn btn-primary">
                 {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
               </button>
               {adProblem && adText.length > 0 && <span className="small error-text">{adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}</span>}
@@ -310,7 +334,7 @@ export default function V2Live() {
           </section>
         )}
 
-        {result && <ResultView report={result} onAgain={() => leaveResult(1)} />}
+        {result && <ResultView report={result} onAgain={() => leaveResult(1)} headlineRef={takeFocus} />}
 
         <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
         <SavedStatus saved={saved} currentKey={null} />
