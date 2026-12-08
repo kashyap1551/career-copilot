@@ -68,3 +68,7 @@ export const LIVE_PROOF_TITLE = "Proof, not a score";
 export const LIVE_PROOF_LINE = "The CV lines shown with a match are your own, word for word.";
 export const LIVE_MENU = "Menu";
 export const LIVE_MENU_CLOSE = "Close menu";
+
+// CR-66: a condition of the job that asks nothing of the person (remote work with no place named), listed apart and not counted. DRAFT until the owner approves it (docs/v2/DRAFT-SENTENCES.md).
+export const LIVE_CONDITIONS_TITLE = "Conditions of the job";
+export const LIVE_CONDITIONS_NOTE = "These ask nothing of you, so they are not counted.";

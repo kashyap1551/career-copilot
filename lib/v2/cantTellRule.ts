@@ -21,7 +21,8 @@ import type { ReqType } from "./verdict";
 export const NOT_FOUND_ON_CV = "Not found on your CV."; // DRAFT wording (docs/v2/DRAFT-SENTENCES.md): never shown to a person before the owner approves it
 export const RULE_TYPES: readonly ReqType[] = ["tool", "experience", "education", "language"];
 
-export type Rule = "not-found" | "cited-kept" | "language-level" | "logistics" | "quality" | null;
+// "condition" (CR-66): a condition of the job that asks nothing of the person: listed apart, never counted.
+export type Rule = "not-found" | "cited-kept" | "language-level" | "logistics" | "quality" | "condition" | null;
 // hints: only on a quality row decided by code (CR-53): the lines the model cited that exist, shown apart and never scored
 export type RuledResult = CheckedResult & { rule: Rule; reason: string | null; hints?: string[] };
 
@@ -42,6 +43,16 @@ export function readRequirementId(field: string): string {
 export type RuleOptions = { cantTell?: boolean; readIds?: boolean; languages?: CvLanguage[]; logistics?: CvLogistics; qualities?: boolean }; // the first two on by default
 
 const NO_FACTS: AdLogistics = { kinds: [], mode: null, places: [], hoursMin: null, hoursMax: null, durationWeeks: null, start: null, contract: null, permitCountry: null, otherKind: null };
+
+// CR-66: THE GATE, after every rule: a "met" or "partly" that shows none of the CV's lines is refused. check.ts already refuses the model's; this is the one place that holds for code's rules too.
+const proven = (r: RuledResult, known: ReadonlySet<string>): RuledResult =>
+  (r.status === "met" || r.status === "partly") && !r.lines.some((l) => known.has(l)) ? { ...r, status: "unconfirmed", refused: "no-line", lines: [], reason: null } : r;
+
+// the facts of the CV reading, with only the line numbers the CV has
+const citedFacts = (facts: CvLogistics, known: ReadonlySet<string>): CvLogistics => {
+  const real = <F extends { lines: string[] }>(f: F): F => ({ ...f, lines: f.lines.filter((l) => known.has(l)) });
+  return { place: facts.place && real(facts.place), availability: facts.availability.map(real), permits: facts.permits.map(real) };
+};
 
 export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: string; type: ReqType; quote?: string; logistics?: AdLogistics | null }[], lines: LogicalLine[], options: RuleOptions = {}): RuledResult[] {
   const useRule = options.cantTell ?? true;
@@ -71,13 +82,17 @@ export function checkMatchWithRule(answer: MatchAnswer, requirements: { id: stri
           if (req.type !== "language" || req.quote === undefined || r.status === "missing" || !languageBelow(req.quote, languages)) return r;
           return { ...r, status: "missing", lines: [], refused: null, rule: "language-level", reason: LANGUAGE_BELOW_REASON };
         });
-  const facts = options.logistics;
-  if (facts === undefined) return withLanguages;
-  return withLanguages.map((r, i): RuledResult => {
-    const req = requirements[i];
-    if (req.type !== "logistics") return r;
-    const decided = decideLogistics(req.logistics ?? NO_FACTS, facts);
-    const shown = decided.status === "met" || decided.status === "partly";
-    return { ...r, status: decided.status, lines: shown ? decided.lines : [], refused: null, rule: "logistics", reason: decided.reason };
-  });
+  const facts = options.logistics && citedFacts(options.logistics, known);
+  const decidedRows =
+    facts === undefined
+      ? withLanguages
+      : withLanguages.map((r, i): RuledResult => {
+          const req = requirements[i];
+          if (req.type !== "logistics") return r;
+          const decided = decideLogistics(req.logistics ?? NO_FACTS, facts);
+          if (decided.condition) return { ...r, status: "cant_tell", lines: [], refused: null, rule: "condition", reason: null };
+          const shown = decided.status === "met" || decided.status === "partly";
+          return { ...r, status: decided.status, lines: shown ? decided.lines : [], refused: null, rule: "logistics", reason: decided.reason };
+        });
+  return decidedRows.map((r) => proven(r, known));
 }

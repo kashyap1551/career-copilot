@@ -153,12 +153,8 @@ export function engineView(job: Job, built: BuiltProfile, extras?: ViewExtras): 
     const sentence = groupOfIndex.get(i);
     const a = answers.find((x) => x.index === i) ?? (sentence ? answers.find((x) => sentence.indexes.includes(x.index)) : undefined);
     if (!a) return;
-    if (a.verdict === "met") {
-      if (a.entry === null) return; // a met answer with no entry cannot be shown: left alone
-      rewrite(i, r, `ev:${i + 1}`, a.entry);
-    } else {
-      rewrite(i, r, `ev:${i + 1}`, null);
-    }
+    if (a.verdict !== "none" && a.entry === null) return; // a met or partly answer with no entry cannot be shown: left alone (partly too since CR-66)
+    rewrite(i, r, `ev:${i + 1}`, a.verdict === "met" ? a.entry : null);
     aiJudged.push({ index: i, original: r, verdict: a.verdict, entry: a.entry, quote: a.quote, ...(a.more ? { more: a.more } : {}) });
   });
 

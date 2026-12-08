@@ -1652,6 +1652,14 @@
     }
   }
 
+  /* CR-66: what stands beside the requirements: the job's conditions and the qualities */
+  .result-aside {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
   /* a status: an icon tile and a word, never the colour alone */
   .tile {
     display: inline-flex;

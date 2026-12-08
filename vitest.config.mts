@@ -8,7 +8,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
-    // The tests must not depend on the shell they run in (AU-2).
-    setupFiles: ["./tests/setup/cleanEnv.ts"],
+    // The tests must not depend on the shell they run in (AU-2). And no test may build a "met" or "partly" with no proof (CR-66).
+    setupFiles: ["./tests/setup/cleanEnv.ts", "./tests/setup/proofGate.ts"],
   },
 });
