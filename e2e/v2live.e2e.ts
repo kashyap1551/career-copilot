@@ -279,6 +279,8 @@ test("V2L-8: a CV file over 8,000 characters is turned away with version 2's wor
   const choose = (body: string) => page.locator("#cv-file").setInputFiles({ name: "made-up.txt", mimeType: "text/plain", buffer: Buffer.from(body) });
   const box = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
   await page.goto("/v2");
+  // CR-63 C: this button is drawn only after a browser effect has run, so the page is listening: a file picked before that was lost
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
   await choose(`${lines(80)}\nx`);
   await expect(page.getByRole("alert").filter({ hasText: L.LIVE_CV_TOO_LONG(8001) })).toBeVisible();
   await expect(box).toHaveValue("");
@@ -334,4 +336,51 @@ test("V2L-11: with no access code the link read shows the Access code box", asyn
   await expect(page.getByText(NEED_CODE_MESSAGE).first()).toBeVisible();
   await expect(box).toHaveValue(JOB_LINK);
   expect(api.of("/api/link")).toHaveLength(1);
+});
+
+// CR-63 B: the pages whose words follow the switch, each as a whole page: every word, label, folded text, tab title and description, against e2e/text-baseline.json. The stored words 63 to 66 were made by
+// hand from version 1's own (24-plans, 33-board-empty, 12-demo, 34-demo-board) and the owner's approved replacements, before the pages changed. Off, version 1's runs compare the same pages unchanged.
+test("V2L-12: /plans: the free plan keeps the fit report only", async ({ page, api }, info) => {
+  await page.goto("/plans");
+  await expect(page.locator("main:visible .plans > section").nth(0).getByRole("listitem")).toHaveText(["Fit report with your CV line as proof"]);
+  await snap(page, info, "63-v2live-plans");
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-13: /applications with nothing saved", async ({ page, api }, info) => {
+  await page.goto("/applications");
+  await expect(page.getByText("No saved ads on this device.", { exact: true })).toBeVisible();
+  await expect(page.getByText("No profile is saved on this device, so no fit level is shown.", { exact: true })).toBeVisible();
+  await snap(page, info, "64-v2live-board-empty");
+  expect(api.calls).toEqual([]);
+});
+
+const LINKEDIN_ON = "It is off in the demo, which sends nothing.";
+
+test("V2L-14: /demo, a report in it, and the demo's board", async ({ page, api }, info) => {
+  await page.goto("/demo");
+  await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await snap(page, info, "65-v2live-demo");
+  await page.getByRole("listitem").filter({ hasText: "Dashboard Specialist" }).getByRole("button", { name: "Open" }).click();
+  await expect(page.getByText(LINKEDIN_ON, { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Applications", exact: true }).click();
+  await expect(page).toHaveURL(/\/demo\/applications$/);
+  await expect(page.locator("li.board-row:visible")).toHaveCount(10);
+  await page.waitForLoadState("networkidle");
+  await snap(page, info, "66-v2live-demo-board");
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-15: the pages' own links keep the words of version 2, and a version 2 address leads to the plain one", async ({ page, api }) => {
+  await page.goto("/");
+  await page.locator(".topbar").getByRole("link", { name: "Try the demo", exact: true }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page.getByText("This demo shows an earlier version of the app.")).toBeVisible();
+  for (const path of ["/plans", "/applications", "/demo/applications", "/demo"]) {
+    await page.goto(`${path}/v2`);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  expect(api.calls).toEqual([]);
 });

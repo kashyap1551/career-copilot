@@ -9,8 +9,10 @@ import { deleteJob, listJobs, saveApplication, type SavedContext } from "@/lib/s
 import type { SavedProfile } from "@/lib/saved/types";
 import { listNotice } from "@/lib/saved/ui";
 import * as words from "@/lib/shell/boardWording";
+import { BOARD_NO_PROFILE_ON } from "@/lib/shell/switchedWording";
 import ApplicationsBoard from "../ApplicationsBoard";
 import { boardRows } from "../board";
+import { useSwitchedOn } from "../SwitchedOn";
 import { useSaved, type Saved } from "../useSaved";
 
 // CR-36 C: the applications board of this browser. It reads what is saved here (app/useSaved.ts, read only) and writes only after a click: "Save" in a row
@@ -21,6 +23,7 @@ const quiet = "muted small";
 function Board({ saved, ctx }: { saved: Saved; ctx: SavedContext }) {
   const { state, setAds } = saved;
   const [using, setUsing] = useState<SavedProfile | null>(null);
+  const switchedOn = useSwitchedOn(); // CR-63
   const profile = useMemo(() => (using ? builtFromSaved(using) : null), [using]);
   const list = state.phase === "ready" ? state.ads.list : null;
   const rows = useMemo(() => (list ? boardRows(list, profile, skills, ctx.stamps) : []), [list, profile, ctx]);
@@ -63,7 +66,7 @@ function Board({ saved, ctx }: { saved: Saved; ctx: SavedContext }) {
       ) : offer.kind === "problem" ? (
         <p className={quiet}>{offer.message}</p>
       ) : (
-        <p className={quiet}>{words.BOARD_NO_PROFILE}</p>
+        <p className={quiet}>{switchedOn ? BOARD_NO_PROFILE_ON : words.BOARD_NO_PROFILE}</p>
       )}
       {notice && (
         <ul className={`list-disc pl-5 ${quiet}`}>

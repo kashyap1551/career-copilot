@@ -12,7 +12,7 @@ import { personW } from "../support/checkWorld";
 
 const ENTITIES: Record<string, string> = { "&#x27;": "'", "&quot;": '"', "&lt;": "<", "&gt;": ">", "&amp;": "&" };
 
-function words(node: React.ReactElement): string {
+export function words(node: React.ReactElement): string {
   return renderToStaticMarkup(node)
     .replaceAll("<!-- -->", "")
     .replace(/<[a-z][^>]*>/gi, (tag) => `\n${[...tag.matchAll(/\b(placeholder|aria-label|alt|title)="([^"]*)"/g)].map((m) => `[${m[1]}] ${m[2]}`).join("\n")}\n`)

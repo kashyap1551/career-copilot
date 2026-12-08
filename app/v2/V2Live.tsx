@@ -237,7 +237,7 @@ export default function V2Live() {
               </label>
               <span className="muted small min-w-0 break-all">{fileName ?? "No file chosen"}</span>
             </div>
-            <p className="muted small">The file is read on your device. Nothing is sent until you press &ldquo;{L.LIVE_CHECK}&rdquo;.</p>
+            <p className="muted small">The file is read on your device. Your CV is not sent until you press &ldquo;{L.LIVE_CHECK}&rdquo;.</p>
             {reading && <p className="muted small">Reading the file…</p>}
             {message && (
               <p role="alert" className="callout callout-error">

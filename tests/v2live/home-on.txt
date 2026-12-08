@@ -1,0 +1,14 @@
+Career Co-pilot
+Add your CV, paste a job ad, and see where you stand, requirement by requirement.
+[aria-label] Steps
+1 Your CV
+2 The job ad
+3 The result
+Your CV
+Choose a PDF, Word (.docx) or .txt file, or paste the text below
+Choose file
+No file chosen
+The file is read on your device. Your CV is not sent until you press “Check my fit”.
+Your CV text (what was read from the file, or paste it here)
+[placeholder] Your CV text appears here…
+Next: the job ad

@@ -11,6 +11,7 @@ import { loadJob } from "@/lib/saved/saved";
 import type { SavedReading } from "@/lib/saved/types";
 import { openView } from "@/lib/saved/ui";
 import { LINK_APPLICATIONS } from "@/lib/shell/boardWording";
+import { DEMO_PREPARED_ON, DEMO_PREPARED_WITH_PACKS_ON } from "@/lib/shell/switchedWording";
 import ConfirmBox from "../ConfirmBox";
 import { LinkedInOff } from "../LinkedIn";
 import { reportNote } from "../reportText";
@@ -23,6 +24,7 @@ import RoadmapView from "../RoadmapView";
 import { openedReadings, reportFor } from "../savedAdRows";
 import { SavedAdsList } from "../SavedControls";
 import { screenOutcomes } from "../screenOutcomes";
+import { useSwitchedOn } from "../SwitchedOn";
 import type { Saved } from "../useSaved";
 import DemoBullets from "./DemoBullets";
 import { DemoPackButton, DemoPackPanel, DemoPackProvider, PREPARED_PACKS } from "./DemoPack";
@@ -41,6 +43,7 @@ export default function DemoPage() {
   const [failed, setFailed] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [shown, setShown] = useState<SavedReading | null>(null);
+  const switchedOn = useSwitchedOn(); // CR-63
 
   useEffect(() => {
     let alive = true;
@@ -123,6 +126,8 @@ export default function DemoPage() {
     );
   }
 
+  // CR-63: with version 2 switched on, the notice ends with the approved sentences about this being an earlier version.
+  const [prepared, preparedWithPacks] = switchedOn ? [DEMO_PREPARED_ON, DEMO_PREPARED_WITH_PACKS_ON] : [DEMO_PREPARED, DEMO_PREPARED_WITH_PACKS];
   const report = shown ? reportFor(shown, built, skills, demo.cv.result.unlisted) : null;
   const shownTitle = shown ? `${shown.job.title}${shown.job.company ? `, ${shown.job.company}` : ""}` : "";
 
@@ -130,7 +135,7 @@ export default function DemoPage() {
     <main className="page">
       <h1 className="title">Career Co-pilot demo</h1>
       {/* CR-32: the sentence names the interview packs once the file holds one, and not before. */}
-      <p className={quiet}>{PREPARED_PACKS && PREPARED_PACKS.ads.length > 0 ? DEMO_PREPARED_WITH_PACKS : DEMO_PREPARED}</p>
+      <p className={quiet}>{PREPARED_PACKS && PREPARED_PACKS.ads.length > 0 ? preparedWithPacks : prepared}</p>
       <p className="callout">{DEMO_TRY}</p>
       <p>
         <Link href="/demo/applications" prefetch={false} className="link inline-block py-2">
