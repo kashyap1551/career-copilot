@@ -61,8 +61,8 @@ describe("CR-60 D: exactly one line per call", () => {
     expect(out).toEqual([line("cv", 2200, 200, 2400, { ok: false, repaired: true })]);
   });
   it("CL5: the cap stops the repair: one line for the call, not ok and not repaired, because the second request was never made", async () => {
-    const out = await lines(throwingOn({ 4: bad({ inputTokens: 28_000, outputTokens: 3_000 }) }));
-    expect(out[3]).toEqual(line("match", 28_000, 3_000, 35_000, { ok: false }));
+    const out = await lines(throwingOn({ 4: bad({ inputTokens: 33_000, outputTokens: 3_000 }) }));
+    expect(out[3]).toEqual(line("match", 33_000, 3_000, 40_000, { ok: false })); // CR-61b: 4,000 before it + 36,000 = the cap of 40,000
     expect(out).toHaveLength(4);
   });
   it("CL5b: the cap stops a call before it is made: that call writes no line", async () => {

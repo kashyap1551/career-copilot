@@ -24,14 +24,21 @@ export function dailyCheckCap(env: Env = process.env): number {
 // Every request carries these three (OpenRouter's per-request provider preferences): no provider that collects data, only endpoints with Zero Data Retention, and only providers that support every parameter sent.
 export const PROVIDER_OPTIONS = { data_collection: "deny", zdr: true, require_parameters: true } as const;
 
-// The output limits of the four calls. CR-60: the CV is read in two calls, "cv" and "cvfacts". "cvfacts", "ad" and "match" have SET-2's (scripts/v2/set2Main.ts OUT).
-// CR-61: "cv" has room for a CV of 8,000 characters with 25% to spare: the owner's CV in SET-2 (3,554 characters) wrote 2,258 tokens (tests/v2live/config.test.ts, LC9).
-export const LIVE_OUT = { cv: 6500, cvfacts: 2500, ad: 5000, match: 3500 } as const;
+// CR-61b: the most characters version 2 takes (the owner's decision, 2026-12-08). A CV is counted as the sum of its lines, an ad without the spaces around it. The page and the server turn a longer one
+// away before anything is sent. Version 1 has its own limits (lib/cv/limits.ts, lib/schemas/job.ts).
+export const V2_MAX_CV_CHARS = 8_000;
+export const V2_MAX_AD_CHARS = 8_000;
+
+// The output limits of the four calls. CR-60: the CV is read in two calls, "cv" and "cvfacts". "cvfacts" has SET-2's (scripts/v2/set2Main.ts OUT).
+// CR-61 and CR-61b: "cv" and "ad" have room for a CV and an ad at their limits with 25% to spare: the owner's CV in SET-2 (3,554 characters) wrote 2,258 tokens, and SET-2's longest ad (6,664
+// characters) wrote 4,057 (tests/v2live/config.test.ts, LC9).
+// CR-61b: "match" too (was 3,500): the matching on that longest ad wrote 2,988, which for 8,000 characters is 3,588, more than the old room.
+export const LIVE_OUT = { cv: 6500, cvfacts: 2500, ad: 6500, match: 4500 } as const;
 
 // CR-60 part C: the most tokens one check may use. Asked before every request (a repair too): the total so far plus the request's worst case, which is the input estimate (lib/v2/budget.ts) plus
 // LIVE_INPUT_ALLOWANCE plus the output limit. The allowance is for what the estimate does not see, the answer shape and its framing: SET-2's real calls took up to 1,317 more input tokens than the
 // estimate of their instructions and text.
-export const LIVE_TOKEN_CAP = 35_000;
+export const LIVE_TOKEN_CAP = 40_000; // CR-61b: was 35,000; the owner's decision with the 8,000-character limits
 export const LIVE_INPUT_ALLOWANCE = 1_500;
 
 // Dollars per million tokens, in and out, of the default model, as read by the reviewer on 2026-12-07 (they may change). A model that is not here has no known price: the log says so.

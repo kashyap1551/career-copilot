@@ -1,18 +1,17 @@
-# Handoff (state on 2026-12-08, CR-61)
+# Handoff (state on 2026-12-08, CR-61b)
 
 ## Start here
 
 - **Live:** main db47475 (v1). Nothing on the branch is live.
 - **On the branch `cr-44-v2-day0`, not merged:** v2 behind `V2_ENABLED` (off), and the job-link reader (CR-56).
-- **Done:** SET-2 is scored (docs/v2/SET-2-RESULTS.md): every quality bar met, the budget bar failed (DECISIONS, CR-60 A). CR-60 built the go-live code. CR-61 gave the "cv" call room for an 8,000-character CV (6,500 tokens).
-- **CR-61 STOPPED at part B3 (docs/rounds/CR-61-report.md):** with an 8,000-character CV, even an 8,000-character ad does not fit under 35,000 tokens in the stand-in. **The reviewer decides: the cap, the CV limit, or something else.**
-- **The three risks of CR-60:** (1) the "cv" room: fixed up to 8,000 characters, but the 8,000 limit itself is not built (the page still takes 12,000); (2) the route's 60 seconds: still open (provisional figure: 240); (3) a long CV hitting the cap: still open.
+- **Done:** SET-2 is scored (docs/v2/SET-2-RESULTS.md): every quality bar met, the budget bar failed (DECISIONS, CR-60 A). CR-60 built the go-live code. CR-61 and CR-61b finished the limits: version 2 takes a CV and an ad of at most 8,000 characters, the cap is 40,000 tokens a check, the route may run 240 seconds (docs/rounds/CR-61b-report.md).
+- **The three risks of CR-60 are closed:** the "cv" room, the route's time, a long CV hitting the cap. `npx tsx scripts/v2/standIn.ts` shows it with made-up texts.
+- **For the reviewer to read:** the matching's room went from 3,500 to 4,500 (Claude Code's choice); with an 8,000-character CV there is no room under the cap for a repair of a badly formed answer.
 - **Next, in order:**
-  1. The reviewer's decision on B3, then the rest of CR-61.
-  2. The owner approves the privacy words (docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live").
-  3. The go-live round: `/privacy`, `lib/privacy/messages.ts`, `lib/privacy/facts.ts`, `V2_ENABLED`, merge.
-- **Merge blockers left:** the rest of CR-61, the owner's approval of the privacy words, then the go-live round. The owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
-- **Go-live checks for the reviewer:** a real Greenhouse link, a real Lever link (its title field), a refused site, and a page that is not a job ad.
+  1. The owner approves the privacy words (docs/v2/DRAFT-SENTENCES.md, "For /privacy at go-live").
+  2. The go-live round: `/privacy`, `lib/privacy/messages.ts`, `lib/privacy/facts.ts`, `V2_ENABLED`, merge.
+- **Merge blockers left:** the owner's approval of the privacy words, then the go-live round. The owner sets `V2_ENABLED`, `OPENROUTER_API_KEY` and, if wanted, `LINK_READS_DAILY_CAP` in Vercel.
+- **Go-live checks for the reviewer:** a real Greenhouse link, a real Lever link (its title field), a refused site, a page that is not a job ad, and the `repaired` field of the log lines.
 - **Nothing for the owner to install.**
 
 ## What is live

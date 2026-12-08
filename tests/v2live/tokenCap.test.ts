@@ -15,11 +15,12 @@ import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F } from "@/lib/v2/promptsF";
 import { cvFactsSchemaE, type AdReadE } from "@/lib/v2/schemasE";
 import { AD_TEXT, CV_FACTS, CV_FIRST, CV_LINES, MATCH_ANSWER, standIn, USAGE, type Kind } from "./standIns";
 
-// CR-60 part C: a check stops before any call that could take its total past 35,000 tokens. Written before the code.
+// CR-60 part C: a check stops before any call that could take its total past its cap. Written before the code.
+// CR-61b: the owner's cap is 40,000 tokens (was 35,000) and the ad step may write 6,500 (was 5,000). The numbers below were worked again by hand before the code changed.
 //
-// THE RULE, by hand: before EVERY request (cv, cvfacts, ad, match, and a repair) the check asks: total so far + worst case of this request <= 35,000? The worst case is the input estimate
+// THE RULE, by hand: before EVERY request (cv, cvfacts, ad, match, and a repair) the check asks: total so far + worst case of this request <= 40,000? The worst case is the input estimate
 // (about 3 characters a token, plus 300: lib/v2/budget.ts, as SET-2's) plus 1,500 for what the estimate does not see (the answer shape and its framing; SET-2's real calls took up to 1,317 more input
-// tokens than the estimate), plus the output limit (cv 2,500, cvfacts 2,500, ad 5,000, match 3,500). The total so far is what the answers report; an answer that reports nothing counts as its worst case.
+// tokens than the estimate), plus the output limit (cv 6,500, cvfacts 2,500, ad 6,500, match 4,500). The total so far is what the answers report; an answer that reports nothing counts as its worst case.
 //
 // THE REAL PAIRS: token counts are SET-2's saved usage (docs/v2/SET-2-RESULTS.md has the totals; in and out are the numbers of the saved answers), sizes are the character counts of the real prompts. The
 // texts here are MADE UP and only as long. No word of an ad or a CV.
@@ -60,13 +61,13 @@ const madeUpAd = (promptChars: number, requirements: number): { text: string; re
 };
 
 describe("CR-60 C: the numbers", () => {
-  it("TC1: the cap is 35,000 tokens a check, and 1,500 are added to the input estimate of each request", () => {
-    expect(LIVE_TOKEN_CAP).toBe(35_000);
+  it("TC1: the cap is 40,000 tokens a check, and 1,500 are added to the input estimate of each request", () => {
+    expect(LIVE_TOKEN_CAP).toBe(40_000);
     expect(LIVE_INPUT_ALLOWANCE).toBe(1_500);
   });
-  it("TC2: a request whose worst case ends exactly at 35,000 is asked; one token more and it is not", async () => {
+  it("TC2: a request whose worst case ends exactly at 40,000 is asked; one token more and it is not", async () => {
     const prompt = cvPrompt(toLogical(CV_LINES));
-    const left = 35_000 - worst(CV_INSTRUCTIONS_F, prompt, 2500); // the most the first call may have used for the second still to be asked
+    const left = 40_000 - worst(CV_INSTRUCTIONS_F, prompt, 2500); // the most the first call may have used for the second still to be asked
     const exact = scripted({ cv: [{ output: CV_FIRST, in: left, out: 0 }] });
     expect(await stopped(check(exact.generate))).toBeInstanceOf(TokenCapStop); // cvfacts is asked; the ad after it is not
     expect(exact.kinds()).toEqual(["cv", "cvfacts"]);
@@ -99,18 +100,18 @@ describe("CR-60 C: SET-2's real pairs do not hit the cap", () => {
 });
 
 describe("CR-60 C: the stops, always before the call", () => {
-  it("TC5: a made-up oversized ad: its reading is never asked (90,000 characters are at least 30,000 tokens, and 30,000 + 1,500 + 5,000 is over the cap)", async () => {
+  it("TC5: a made-up oversized ad: its reading is never asked (90,000 characters are at least 30,000 tokens; with 2,200 used before, 2,200 + 30,000 + 300 + 1,500 + 6,500 is over the cap)", async () => {
     const s = standIn();
     expect(await stopped(check(s.generate, CV_LINES, "made-up ".repeat(11_250)))).toBeInstanceOf(TokenCapStop);
     expect(s.calls.map((c) => c.kind)).toEqual(["cv", "cvfacts"]);
   });
   it("TC6: a large ad reading leaves no room for the matching: it is never asked", async () => {
-    const s = scripted({ ad: [{ output: { title: null, company: null, requirements: [] }, in: 25_000, out: 5_000 }] });
+    const s = scripted({ ad: [{ output: { title: null, company: null, requirements: [] }, in: 30_000, out: 5_000 }] }); // 37,200 used; a matching could take at least 6,300 more
     expect(await stopped(check(s.generate))).toBeInstanceOf(TokenCapStop);
     expect(s.kinds()).toEqual(["cv", "cvfacts", "ad"]);
   });
   it("TC7: the cap is checked again before a repair: the matching is asked once, and the stop is the cap's, not 'wrong shape'", async () => {
-    const s = scripted({ match: [{ throws: bad({ inputTokens: 22_000, outputTokens: 3_500 }) }] }); // 4,000 used before it; 29,500 after; a repair could take at least 5,000 more
+    const s = scripted({ match: [{ throws: bad({ inputTokens: 30_000, outputTokens: 3_500 }) }] }); // 4,000 used before it; 37,500 after; a repair could take at least 6,300 more
     const failed = await stopped(check(s.generate));
     expect(failed).toBeInstanceOf(TokenCapStop);
     expect(liveFailure(failed)).toEqual({ status: 413, message: TOKEN_CAP_REACHED, credits: false });
@@ -118,8 +119,8 @@ describe("CR-60 C: the stops, always before the call", () => {
   });
   it("TC8: a wrong-shaped answer that reports no tokens counts as its worst case, so the next request is judged with it", async () => {
     const first = worst(CV_INSTRUCTIONS_F, cvPrompt(toLogical(CV_LINES)), 2500);
-    // the repaired answer reports 35,000 less one call's worst case: without the first answer's worst case, cvfacts would end exactly at the cap and be asked; with it, it is not
-    const s = scripted({ cv: [{ throws: bad() }, { output: CV_FIRST, in: 35_000 - first, out: 0 }] });
+    // the repaired answer reports 40,000 less one call's worst case: without the first answer's worst case, cvfacts would end exactly at the cap and be asked; with it, it is not
+    const s = scripted({ cv: [{ throws: bad() }, { output: CV_FIRST, in: 40_000 - first, out: 0 }] });
     expect(await stopped(check(s.generate))).toBeInstanceOf(TokenCapStop);
     expect(s.kinds()).toEqual(["cv", "cv"]);
   });
@@ -135,12 +136,12 @@ describe("CR-60 C: what the person and the log get", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("TC9: the words (DRAFT) are exactly these", () => {
-    expect(TOKEN_CAP_REACHED).toBe("This check stopped before it finished, to keep its cost down. A shorter job ad may help.");
+    expect(TOKEN_CAP_REACHED).toBe("This check stopped before it finished, to keep its cost down. Trying again may work."); // CR-61b
   });
   it("TC10: the route answers 413 with those words and no report, logs one summary line, and the check still counts against the day", async () => {
     const logged: string[] = [];
     const cap = new DailyCap(() => 0);
-    const s = scripted({ ad: [{ output: { title: null, company: null, requirements: [] }, in: 25_000, out: 5_000 }] });
+    const s = scripted({ ad: [{ output: { title: null, company: null, requirements: [] }, in: 30_000, out: 5_000 }] });
     const request = new Request("http://localhost/api/v2/check", { method: "POST", headers: { "content-type": "application/json", [ACCESS_HEADER]: CODE }, body: JSON.stringify({ lines: CV_LINES, adText: AD_TEXT }) });
     const res = await handleCheck(request, { env: { V2_ENABLED: "true", OPENROUTER_API_KEY: "test-key-not-real" }, generate: s.generate, cap, access: checkAccess, log: (l) => logged.push(l), now: () => new Date(0) });
     expect(res.status).toBe(413);

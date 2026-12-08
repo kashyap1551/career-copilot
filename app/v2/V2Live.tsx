@@ -11,13 +11,13 @@ import { useSaved } from "../useSaved";
 import { isJobLink } from "@/lib/joblink/linkUrl";
 import { LINK_AD_PLACEHOLDER, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
-import { fileToText, MAX_CV_CHARS } from "@/lib/cv/fileToText";
+import { fileToText } from "@/lib/cv/fileToText";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { cvLogicalLines } from "@/lib/v2/cvLines";
+import { V2_MAX_AD_CHARS, V2_MAX_CV_CHARS } from "@/lib/v2/live/config";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
-import { MAX_AD_CHARS } from "@/lib/schemas/job";
 import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
 
 // CR-54 part C: version 2 in the app, shown only when the switch V2_ENABLED is on (app/v2/page.tsx, app/page.tsx through proxy.ts). Three steps: your CV, the job ad, the result. Nothing is sent
@@ -117,14 +117,14 @@ export default function V2Live() {
   const cvProblem =
     lines.length === 0
       ? "Add your CV text first."
-      : sentChars > MAX_CV_CHARS
-        ? `Too long: ${sentChars.toLocaleString("en-US")} of ${MAX_CV_CHARS.toLocaleString("en-US")} characters.`
+      : sentChars > V2_MAX_CV_CHARS
+        ? L.LIVE_CV_TOO_LONG(sentChars)
         : lines.length > MAX_CV_LINES
           ? `Too many lines: ${lines.length} of ${MAX_CV_LINES}.`
           : lines.some((l) => l.length > MAX_LINE_CHARS)
             ? `A line is longer than ${MAX_LINE_CHARS.toLocaleString("en-US")} characters; split it.`
             : null;
-  const adProblem = adText.trim() === "" ? L.LIVE_AD_PROBLEM : adText.length > MAX_AD_CHARS ? `This ad is too long. The limit is ${MAX_AD_CHARS.toLocaleString("en-US")} characters.` : null;
+  const adProblem = adText.trim() === "" ? L.LIVE_AD_PROBLEM : adText.trim().length > V2_MAX_AD_CHARS ? L.LIVE_AD_TOO_LONG : null;
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.target;

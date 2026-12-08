@@ -2,13 +2,17 @@
 // The privacy sentences (LIVE_INFO, LIVE_TICK) say where the text goes when v2 is on; they are not on the /privacy page yet (that page is static and is changed in the round that switches v2 on).
 
 import { LINK_AD_LABEL } from "../../joblink/messages";
+import { V2_MAX_AD_CHARS, V2_MAX_CV_CHARS } from "./config";
 
 // what the server answers
 export const DAILY_CAP_REACHED = "The daily limit of checks for this site is reached. Try again tomorrow.";
 export const NOT_AVAILABLE = "Not available.";
 export const MISSING_SETTINGS = "The server is missing its AI settings. Check OPENROUTER_API_KEY.";
 // CR-60 part C: the check stopped before it could pass its token cap. DRAFT until the owner approves it.
-export const TOKEN_CAP_REACHED = "This check stopped before it finished, to keep its cost down. A shorter job ad may help.";
+export const TOKEN_CAP_REACHED = "This check stopped before it finished, to keep its cost down. Trying again may work."; // CR-61b: since the size limits, the stop only follows a repair
+// CR-61b: a CV or an ad that is too long, said by the page and by the server. The two sentences are the approved ones of version 1's page and server, with version 2's limits.
+export const LIVE_CV_TOO_LONG = (chars: number) => `Too long: ${chars.toLocaleString("en-US")} of ${V2_MAX_CV_CHARS.toLocaleString("en-US")} characters.`;
+export const LIVE_AD_TOO_LONG = `This ad is too long. The limit is ${V2_MAX_AD_CHARS.toLocaleString("en-US")} characters.`;
 // the reasons the code gives when the AI's own reason cannot be used
 export const UNCONFIRMED_REASON = "The AI named a CV line that does not show this, so it is not counted.";
 export const NO_ANSWER_REASON = "The AI gave no answer for this.";

@@ -217,3 +217,32 @@ test("V2L-5: keep something on version 2, delete everything, reload: nothing is 
   await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
   expect(api.of("/api/v2/check")[2].headers[ACCESS_HEADER]).toBeUndefined();
 });
+
+// CR-61b B: version 2's size limits on the page, by hand: a CV of 8,000 characters (80 lines of 100) goes on to the ad, 8,001 keeps the button off; an ad of 8,000 characters can be checked, 8,001 cannot.
+// Nothing at all is sent while it is typed and refused.
+test("V2L-6: a CV or an ad over 8,000 characters is turned away on the page, before anything is sent", async ({ page, api }) => {
+  const line = "kept made-up records ".repeat(6).slice(0, 99) + ".";
+  const cv8000 = Array.from({ length: 80 }, () => line).join("\n");
+  const ad8000 = "made-up advertisement ".repeat(400).slice(0, 7999) + ".";
+  await page.goto("/v2");
+  const cvBox = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
+  const next = page.getByRole("button", { name: L.LIVE_NEXT_AD });
+  await cvBox.fill(`${cv8000}\nx`);
+  await expect(page.getByText(L.LIVE_CV_TOO_LONG(8001))).toBeVisible();
+  await expect(next).toBeDisabled();
+  await cvBox.fill(cv8000);
+  await expect(page.getByText("What will be sent (80 lines, 8,000 characters)")).toBeVisible();
+  await expect(next).toBeEnabled();
+  await next.click();
+
+  const adBox = page.getByLabel(L.LIVE_AD_LABEL);
+  const check = page.getByRole("button", { name: L.LIVE_CHECK });
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await adBox.fill(`${ad8000}x`);
+  await expect(page.getByText(L.LIVE_AD_TOO_LONG)).toBeVisible();
+  await expect(check).toBeDisabled();
+  await adBox.fill(ad8000);
+  await expect(page.getByText(L.LIVE_AD_TOO_LONG)).toHaveCount(0);
+  await expect(check).toBeEnabled();
+  expect(api.calls).toEqual([]);
+});
