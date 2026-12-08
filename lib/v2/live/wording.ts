@@ -18,6 +18,10 @@ export const LIVE_CV_TOO_LONG = (chars: number) => `Too long: ${chars.toLocaleSt
 export const LIVE_AD_TOO_LONG = `This ad is too long. The limit is ${V2_MAX_AD_CHARS.toLocaleString("en-US")} characters.`;
 // CR-62 C: a CV file that is not counted (more than 20 pages, or far beyond the limit). Version 1's sentence for a file with version 2's number. DRAFT until the owner approves it.
 export const LIVE_CV_FILE_TOO_LONG = `This CV is too long. The limit is ${MAX_CV_PAGES} pages or ${V2_MAX_CV_CHARS.toLocaleString("en-US")} characters.`;
+// CR-68: what the live check of 2026-12-08 found. DRAFT until the owner approves them.
+export const LIVE_AD_WARNING = "This doesn't look like a job ad. Check the text in the box before you run the check.";
+export const LIVE_NO_MUSTS = "No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements.";
+export const LIVE_AD_OVER = (over: number) => `It is ${over.toLocaleString("en-US")} ${over === 1 ? "character" : "characters"} over.`;
 // the reasons the code gives when the AI's own reason cannot be used
 export const UNCONFIRMED_REASON = "The AI named a CV line that does not show this, so it is not counted.";
 export const NO_ANSWER_REASON = "The AI gave no answer for this.";

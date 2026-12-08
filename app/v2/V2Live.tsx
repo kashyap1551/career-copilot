@@ -12,12 +12,13 @@ import { readLinkText } from "../linkRead";
 import { SavedDeleteAll, SavedStatus } from "../SavedControls";
 import { useSaved } from "../useSaved";
 import { isJobLink } from "@/lib/joblink/linkUrl";
-import { LINK_AD_PLACEHOLDER, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
+import { LINK_AD_PLACEHOLDER, LINK_LEFT_OUT, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
 import { fileToText } from "@/lib/cv/fileToText";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { cvLogicalLines } from "@/lib/v2/cvLines";
+import { seemsLikeJobAd } from "@/lib/v2/live/adWarning";
 import { V2_MAX_AD_CHARS, V2_MAX_CV_CHARS } from "@/lib/v2/live/config";
 import { lineChars, V2_CV_FILE_LIMIT } from "@/lib/v2/live/cvFile";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
@@ -103,6 +104,8 @@ export default function V2Live() {
   }
 
   const adIsLink = isJobLink(adText);
+  const adOver = adText.trim().length - V2_MAX_AD_CHARS; // CR-68: by how much, when it is too long
+  const notAnAd = !adIsLink && adText.trim() !== "" && !seemsLikeJobAd(adText); // CR-68: a warning only; the button stays as it was
   const result = step === 2 ? report : null;
 
   // CR-65: the hero's button leads to step 1: its box is brought into view and takes the cursor. CR-67: so does the last button, below the sections.
@@ -128,7 +131,7 @@ export default function V2Live() {
     setLinkLoading(false);
     if (out.kind === "text") {
       setAdText(out.text);
-      setLinkNote(LINK_TEXT_READ);
+      setLinkNote(out.leftOut ? `${LINK_TEXT_READ} ${LINK_LEFT_OUT(out.leftOut)}` : LINK_TEXT_READ);
     } else if (out.kind === "problem") {
       setError(out.message);
     }
@@ -279,6 +282,11 @@ export default function V2Live() {
               <input type="checkbox" checked={acknowledged} onChange={onTick} />
               {L.LIVE_TICK}
             </label>
+            {notAnAd && (
+              <p role="status" className="callout callout-warn">
+                {L.LIVE_AD_WARNING}
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <button className="btn btn-secondary" onClick={() => setStep(0)}>
                 {V2_BACK}
@@ -286,7 +294,7 @@ export default function V2Live() {
               <button onClick={check} disabled={checking || adIsLink || adProblem !== null} className="btn btn-primary">
                 {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
               </button>
-              {adProblem && adText.length > 0 && <span className="small error-text">{adProblem}</span>}
+              {adProblem && adText.length > 0 && <span className="small error-text">{adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}</span>}
               {tickNeeded && !acknowledged && (
                 <span role="alert" className="small error-text">
                   {L.LIVE_TICK_NEEDED}

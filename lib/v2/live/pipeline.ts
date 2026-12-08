@@ -110,7 +110,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     match.data,
     inAd.map((r) => ({ id: r.id, type: r.type, quote: r.quote, logistics: r.logistics })),
     lines,
-    { cantTell: true, readIds: true, languages: cv.languages, logistics: cvLogisticsOf(cv), qualities: true },
+    { cantTell: true, readIds: true, languages: cv.languages, logistics: cvLogisticsOf(cv), qualities: true, vague: true },
   );
 
   const byId = new Map(lines.map((l): [string, LogicalLine] => [l.id, l]));

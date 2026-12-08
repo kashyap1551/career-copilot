@@ -4,11 +4,14 @@ import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy
 import { ACCESS_HEADER, ACCESS_LABEL, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
 import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
-import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
+import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
-import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, otherReport } from "./v2liveMaterial";
+import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, goodLayout, halfEmptyText, scan, snap, test } from "./support";
+
+const noSeriousFindings = async (page: import("@playwright/test").Page) =>
+  expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
 
 // CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
 // request to /api/v2/check, and the page shows the verdict, each requirement with its status, its reason and its cited CV lines, and the qualities apart with their hints. The AI service is a stand-in
@@ -688,3 +691,55 @@ test("V2L-25: with wider fonts, at every width, no box on the way to a result ho
   found.push(...(await halfEmptyWithWiderFonts(page, "the result")));
   expect(found).toEqual([]);
 });
+
+// CR-68: what the reviewer's live check found. Invented texts. A page that is not a job ad is read, warned about and still allowed; a link's ad that was shortened says what was left out; an ad still too long
+// says by how much; and a result with no must-have says so in words. goodLayout holds the layout rules and `scan` the contrast, with the new sentences on the page.
+const NOT_AN_AD =
+  "How to reset your password. For the best experience, use the newest version of the app. You will receive an email with a link. If you have not received it after a few minutes, check your spam folder and ask again.";
+
+test("V2L-26: a text that is not a job ad is warned about above 'Check my fit', which stays usable; a real ad is not", async ({ page, api }) => {
+  await page.goto("/v2");
+  await fill(page);
+  const box = page.getByLabel(L.LIVE_AD_LABEL);
+  const button = page.getByRole("button", { name: L.LIVE_CHECK });
+  await expect(page.getByText(L.LIVE_AD_WARNING)).toHaveCount(0); // the ad the other tests use
+  await box.fill(NOT_AN_AD);
+  const warning = page.getByText(L.LIVE_AD_WARNING);
+  await expect(warning).toBeVisible();
+  await expect(button).toBeEnabled();
+  expect((await warning.boundingBox())!.y).toBeLessThan((await button.boundingBox())!.y);
+  await goodLayout(page, "v2live-not-an-ad");
+  await noSeriousFindings(page);
+  await box.fill("");
+  await expect(warning).toHaveCount(0);
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-27: a link's long ad says what was left out; an ad still too long says by how many characters", async ({ page, api }) => {
+  api.answer("/api/link", () => ({ json: { text: `${LIVE_AD} ${"more ".repeat(1_700)}`.trim(), via: "page", leftOut: ["company", "benefits"] } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByLabel(L.LIVE_AD_LABEL).fill("https://careers.example.org/jobs/line-cook");
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(LINK_LEFT_OUT(["company", "benefits"]))).toBeVisible();
+  const over = (await page.getByLabel(L.LIVE_AD_LABEL).inputValue()).length - 8_000;
+  expect(over).toBeGreaterThan(0);
+  await expect(page.getByText(`${L.LIVE_AD_TOO_LONG} ${L.LIVE_AD_OVER(over)}`)).toBeVisible();
+  await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toBeDisabled();
+  await goodLayout(page, "v2live-left-out");
+});
+
+test("V2L-28: a result with no must-have says so, with no empty list", async ({ page, api }) => {
+  const report = await noMustReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByText(L.LIVE_NO_MUSTS)).toBeVisible();
+  await expect(page.getByText("Of 0 must-have")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: L.LIVE_REQUIREMENTS_TITLE })).toHaveCount(0);
+  await goodLayout(page, "v2live-no-musts");
+  await noSeriousFindings(page);
+});
+
