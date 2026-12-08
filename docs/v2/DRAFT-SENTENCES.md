@@ -140,11 +140,22 @@ From `lib/v2/live/wording.ts`. N is a number code counted.
 | L13 | The CV lines shown with a match are your own, word for word. | the sidebar's card | APPROVED 2026-12-08 |
 | L14 | Menu / Close menu / Main | read aloud only: the phone's menu buttons and the sidebar's name | APPROVED 2026-12-08 |
 
-## CR-66: conditions of the job (DRAFT until the owner approves)
+## CR-66: conditions of the job (approved by the owner 2026-12-08, CR-67)
 
 From `lib/v2/live/wording.ts`.
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L15 | Conditions of the job | the heading beside the requirements, shown only when the ad has such a condition | DRAFT |
-| L16 | These ask nothing of you, so they are not counted. | under that heading | DRAFT |
+| L15 | Conditions of the job | the heading beside the requirements, shown only when the ad has such a condition | APPROVED 2026-12-08 |
+| L16 | These ask nothing of you, so they are not counted. | under that heading | APPROVED 2026-12-08 |
+
+## CR-67: the sections below the tool (DRAFT until the owner approves)
+
+From `lib/v2/live/wording.ts` and, for L20, `fixtures/example-row.ts`. The sections' other words are already approved.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L17 | Example: the job line and the CV line are made up. | over the example row, under "Proof, not a score" | DRAFT |
+| L18 | Your CV stays yours | the privacy section's heading | DRAFT |
+| L19 | Check your fit before you apply | the heading over the last "Check my fit" | DRAFT |
+| L20 | Weekly reporting in SQL / Wrote the weekly sales report for three shops in SQL | the two made-up lines of the example row | DRAFT |
