@@ -37,3 +37,21 @@ Branch cr-67-sections, cut from cr-66-depth (pushed first, with its last records
 - **Out of scope:** what version 2 asks the AI; the switch; Vercel and OpenRouter settings.
 - **A failure that would surprise a junior engineer:** the same tests passed here and failed on GitHub because its font is wider. Setting a wide font here reproduced it to the same percent. Also: every test passed while the new glows ended in straight lines; only the pictures showed it.
 - **Did we solve the right problem?** The page now shows what "proof" means before anyone pastes a CV. Whether visitors scroll that far is not measured, and there are no analytics.
+
+## CR-67b (2026-12-08): GitHub's browser tests and the wider Linux font. No AI call.
+
+**What failed.** V2L-2 on `desktop` and `desktop-dark`: "83%: Your CV gives a lower level than the ad". On a wide screen a requirement's words sat in the row's middle column and stopped before the status word. With a wider font the reason wrapped, and the rule that no text column may be half empty caught it.
+
+**The fix.** The words now run to the row's edge, under the status word, which only needs the first line. Chosen over `text-wrap: pretty` (it was already on and moves words, not the box's edge) and over a box as wide as its text (still short of the card).
+
+**The test, before and after.** V2L-25 spaces the letters out at four steps and holds the same rule at 375, 700, 1280 and 1920px, on the first screen, step 2 and a result, in every card, number card and new glass card. V2L-24 checks that a row's words reach its edge.
+- With the row fix undone: V2L-25 shows GitHub's message here, "83%: Your CV gives a lower level than the ad", and V2L-24 fails. Restored equal.
+- With it: both pass.
+- **It also found a fault of CR-67's own:** at 700px the "Your CV stays yours" sentences stopped at 88% of their card. Seen red, then fixed: in that card the card's width is now the limit.
+
+The row fix was made inside CR-67, before this round's file arrived, so V2L-25 was seen red by undoing the fix, not before writing it. The rule's function in `e2e/support.ts` now takes extra boxes; the cards it already checked are checked the same way.
+
+- **Measured:** `npm run verify` exit 0 (336 files, 4,441 passed, 2 skipped); `npm run e2e` exit 0: 12, 258 and 100 passed.
+- **Cut and why:** nothing.
+- **Left for Deploy:** the owner's look at a result and at `/` on the live site.
+- **A failure that would surprise a junior engineer:** a card can be right on a phone and on a desktop and wrong in between. The sizes we had tested skipped it.
