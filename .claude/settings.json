@@ -53,7 +53,9 @@
 
       "Bash(*DEMO_BULLETS_GO=*)",
       "Bash(*DEMO_PACK_GO=*)",
-      "Bash(*PACK_EVAL_GO=*)"
+      "Bash(*PACK_EVAL_GO=*)",
+      "Bash(*V2_DAY0C_GO=*)",
+      "Bash(*V2_SET2_GO=*)"
     ],
     "ask": [
       "Edit(/lib/privacy/**)",

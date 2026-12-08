@@ -1,0 +1,56 @@
+import type { LogicalLine } from "./logicalLines";
+import { quoteInText } from "./quoteInText";
+import type { AdRead, CvRead, MatchAnswer } from "./schemas";
+import type { Status } from "./verdict";
+
+// CR-44 part E (docs/V2-PRD.md sections 3 and 4.3): what the plain code decides about what the AI answered. Nothing the code refuses is dropped silently:
+// it is kept and marked, so the page can show it as "couldn't confirm" (principle 3). Pure code.
+
+export type CheckedRequirement = AdRead["requirements"][number] & { id: string; inAd: boolean };
+
+// An ad requirement whose quote is not in the ad is marked inAd false (invented); the rest keep their number R1, R2, ... in the AI's order.
+// CR-52: generic, so that a reading with more fields on each requirement (lib/v2/schemasE.ts) keeps them; for the earlier reading it returns what it always did.
+export function checkAdRead<R extends AdRead["requirements"][number]>(read: { requirements: R[] }, adText: string): (R & { id: string; inAd: boolean })[] {
+  return read.requirements.map((r, i) => ({ ...r, id: `R${i + 1}`, inAd: quoteInText(r.quote, adText) }));
+}
+
+export type CheckedResult = {
+  requirement: string;
+  asked: MatchAnswer["results"][number]["status"] | "none"; // what the AI said ("none": it gave no result for the requirement)
+  status: Status; // after the check
+  refused: "no-line" | "unknown-line" | "quote-not-in-line" | null;
+  lines: string[];
+};
+
+// Every requirement gets one result. A met or partly without a real line, or whose quote is not in the cited lines, is refused and becomes "unconfirmed".
+// A requirement the AI gave no result for is "cant_tell". A status of missing or cant_tell stands as it is; the cited lines of those are ignored.
+export function checkMatch(answer: MatchAnswer, requirementIds: string[], lines: LogicalLine[]): CheckedResult[] {
+  const byId = new Map(lines.map((l) => [l.id, l.text]));
+  const first = new Map<string, MatchAnswer["results"][number]>();
+  for (const r of answer.results) if (requirementIds.includes(r.requirement) && !first.has(r.requirement)) first.set(r.requirement, r);
+  return requirementIds.map((id) => {
+    const r = first.get(id);
+    if (!r) return { requirement: id, asked: "none", status: "cant_tell", refused: null, lines: [] };
+    if (r.status === "missing" || r.status === "cant_tell") return { requirement: id, asked: r.status, status: r.status, refused: null, lines: [] };
+    const cited = [...new Set(r.lines)];
+    const refuse = (why: NonNullable<CheckedResult["refused"]>): CheckedResult => ({ requirement: id, asked: r.status, status: "unconfirmed", refused: why, lines: cited });
+    if (cited.length === 0) return refuse("no-line");
+    if (cited.some((l) => !byId.has(l))) return refuse("unknown-line");
+    if (r.quote === null || !quoteInText(r.quote, cited.map((l) => byId.get(l)!).join(" "))) return refuse("quote-not-in-line");
+    return { requirement: id, asked: r.status, status: r.status, refused: null, lines: cited };
+  });
+}
+
+// How many of the line numbers the CV reading cites do not exist.
+export function checkCvRead(read: CvRead, lines: LogicalLine[]): { cited: number; unknown: number } {
+  const known = new Set(lines.map((l) => l.id));
+  const all = [
+    ...(read.location ? read.location.lines : []),
+    ...read.languages.flatMap((x) => x.lines),
+    ...read.education.flatMap((x) => x.lines),
+    ...read.experience.flatMap((x) => x.lines),
+    ...read.projects.flatMap((x) => x.lines),
+    ...read.skills.flatMap((x) => x.lines),
+  ];
+  return { cited: all.length, unknown: all.filter((l) => !known.has(l)).length };
+}

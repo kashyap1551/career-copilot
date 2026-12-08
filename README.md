@@ -11,7 +11,7 @@ Saved ads and your profile stay in your browser; our server has no database. Tex
 
 ## The business side
 
-Nothing is for sale: this is a portfolio project. [The plans page](https://career-copilot-theta-seven.vercel.app/plans) shows what is free and a planned €9 bundle per ad, and a business case, kept private until the owner approves it, sets out who might buy it, what competitors charge, what one ad's AI calls cost, the risks and what would show it works.
+Nothing is for sale: this is a portfolio project. [The plans page](https://career-copilot-theta-seven.vercel.app/plans) shows what is free and a planned €9 bundle per ad, and a business case, kept private by the owner's choice, sets out who might buy it, what competitors charge, what one ad's AI calls cost, the risks and what would show it works.
 
 ## Run it locally
 

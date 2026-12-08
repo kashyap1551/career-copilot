@@ -135,6 +135,18 @@
     "42-feedback-privacy": {
       "serious": 0,
       "critical": 0
+    },
+    "60-v2live-start": {
+      "serious": 0,
+      "critical": 0
+    },
+    "61-v2live-ad": {
+      "serious": 0,
+      "critical": 0
+    },
+    "62-v2live-report": {
+      "serious": 0,
+      "critical": 0
     }
   },
   "phone": {
@@ -271,6 +283,18 @@
       "critical": 0
     },
     "41-feedback-demo": {
+      "serious": 0,
+      "critical": 0
+    },
+    "60-v2live-start": {
+      "serious": 0,
+      "critical": 0
+    },
+    "61-v2live-ad": {
+      "serious": 0,
+      "critical": 0
+    },
+    "62-v2live-report": {
       "serious": 0,
       "critical": 0
     }

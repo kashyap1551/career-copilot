@@ -1,0 +1,100 @@
+baseline (unbroken) exit status: 0
+  1 RED            3 failed  lib/joblink/address.ts: IPv4 0.0.0.0/8 no longer refused
+  2 RED            6 failed  lib/joblink/address.ts: IPv4 10/8 private no longer refused
+  3 RED            3 failed  lib/joblink/address.ts: IPv4 100.64/10 carrier-grade NAT no longer refused
+  4 RED           11 failed  lib/joblink/address.ts: IPv4 127/8 loopback no longer refused
+  5 RED            9 failed  lib/joblink/address.ts: IPv4 169.254/16 link-local and the metadata address no longer refused
+  6 RED            3 failed  lib/joblink/address.ts: IPv4 172.16/12 private no longer refused
+  7 RED            1 failed  lib/joblink/address.ts: IPv4 192.0.0/24 IETF protocol no longer refused
+  8 RED            1 failed  lib/joblink/address.ts: IPv4 192.0.2/24 documentation no longer refused
+  9 RED            1 failed  lib/joblink/address.ts: IPv4 192.88.99/24 no longer refused
+ 10 RED            3 failed  lib/joblink/address.ts: IPv4 192.168/16 private no longer refused
+ 11 RED            2 failed  lib/joblink/address.ts: IPv4 198.18/15 benchmarking no longer refused
+ 12 RED            1 failed  lib/joblink/address.ts: IPv4 198.51.100/24 documentation no longer refused
+ 13 RED            1 failed  lib/joblink/address.ts: IPv4 203.0.113/24 documentation no longer refused
+ 14 RED            3 failed  lib/joblink/address.ts: IPv4 224/4 multicast no longer refused
+ 15 RED            3 failed  lib/joblink/address.ts: IPv4 240/4 reserved and broadcast no longer refused
+ 16 STAYED GREEN   0 failed  lib/joblink/address.ts: IPv6 :: allowed
+ 17 STAYED GREEN   0 failed  lib/joblink/address.ts: IPv6 ::1 allowed
+ 18 RED            7 failed  lib/joblink/address.ts: IPv4-mapped IPv6 allowed whatever the IPv4 address
+ 19 STAYED GREEN   0 failed  lib/joblink/address.ts: IPv4-compatible IPv6 allowed
+ 20 RED            3 failed  lib/joblink/address.ts: NAT64 allowed whatever the IPv4 address
+ 21 STAYED GREEN   0 failed  lib/joblink/address.ts: local-use NAT64 allowed
+ 22 RED           13 failed  lib/joblink/address.ts: everything outside 2000::/3 allowed (unique local, link-local, multicast, site-local, 100::)
+ 23 RED            1 failed  lib/joblink/address.ts: Teredo allowed
+ 24 RED            1 failed  lib/joblink/address.ts: IPv6 documentation range allowed
+ 25 RED            3 failed  lib/joblink/address.ts: 6to4 allowed whatever the IPv4 address
+ 26 RED           15 failed  lib/joblink/address.ts: text that is not an address is allowed
+ 27 RED            8 failed  lib/joblink/linkUrl.ts: any scheme allowed
+ 28 RED            6 failed  lib/joblink/linkUrl.ts: user name and password allowed
+ 29 RED            7 failed  lib/joblink/linkUrl.ts: any port allowed
+ 30 RED           22 failed  lib/joblink/linkUrl.ts: an address written into the link allowed (IPv4 in every form and IPv6)
+ 31 RED            3 failed  lib/joblink/linkUrl.ts: IPv6 written into the link allowed
+ 32 RED           19 failed  lib/joblink/linkUrl.ts: IPv4 written into the link allowed (decimal, octal, hex, short forms)
+ 33 RED            1 failed  lib/joblink/linkUrl.ts: a very long link allowed
+ 34 STAYED GREEN   0 failed  lib/joblink/linkUrl.ts: localhost allowed
+ 35 RED            1 failed  lib/joblink/linkUrl.ts: single-label names allowed
+ 36 RED            3 failed  lib/joblink/linkUrl.ts: .local, .internal, .localhost names allowed
+ 37 RED            2 failed  lib/joblink/linkUrl.ts: trailing dot not removed (localhost. slips through)
+ 38 RED            9 failed  lib/joblink/blockedSites.ts: LinkedIn no longer refused
+ 39 RED            6 failed  lib/joblink/blockedSites.ts: Indeed no longer refused
+ 40 RED            3 failed  lib/joblink/blockedSites.ts: Glassdoor no longer refused
+ 41 RED            3 failed  lib/joblink/blockedSites.ts: StepStone no longer refused
+ 42 RED            4 failed  lib/joblink/blockedSites.ts: Monster no longer refused
+ 43 RED            3 failed  lib/joblink/blockedSites.ts: XING no longer refused
+ 44 RED            2 failed  lib/joblink/blockedSites.ts: lnkd.in no longer refused
+ 45 RED           20 failed  lib/joblink/guardedGet.ts: the link check is skipped at every hop (first and after a redirect)
+ 46 RED            9 failed  lib/joblink/guardedGet.ts: a redirect is not checked again as a link
+ 47 RED            2 failed  lib/joblink/guardedGet.ts: refused sites are not refused
+ 48 RED            1 failed  lib/joblink/guardedGet.ts: a redirect to a refused site is followed
+ 49 RED            2 failed  lib/joblink/guardedGet.ts: robots.txt is asked only for the first hop
+ 50 RED           22 failed  lib/joblink/guardedGet.ts: no address check at all
+ 51 RED            1 failed  lib/joblink/guardedGet.ts: one public address among private ones is enough
+ 52 RED            1 failed  lib/joblink/guardedGet.ts: the address check is skipped after a redirect
+ 53 RED            3 failed  lib/joblink/guardedGet.ts: the connection goes to the NAME, not the checked address
+ 54 RED            4 failed  lib/joblink/guardedGet.ts: the name is resolved twice and the second answer is used
+ 55 RED            1 failed  lib/joblink/guardedGet.ts: a fourth redirect is followed
+ 56 RED            1 failed  lib/joblink/guardedGet.ts: redirects are not limited
+ 57 RED            1 failed  lib/joblink/guardedGet.ts: no time left is not a stop
+ 58 RED            1 failed  lib/joblink/guardedGet.ts: the 10 seconds restart at every hop
+ 59 RED            1 failed  lib/joblink/guardedGet.ts: an over-size body is read
+ 60 RED            1 failed  lib/joblink/guardedGet.ts: the size limit is 200 MB
+ 61 RED            3 failed  lib/joblink/guardedGet.ts: any content type is read
+ 62 RED            4 failed  lib/joblink/guardedGet.ts: an error status is read as a page
+ 63 RED            2 failed  lib/joblink/guardedGet.ts: a cookie is sent
+ 64 RED            1 failed  lib/joblink/guardedGet.ts: a browser's user agent is sent
+ 65 RED            1 failed  lib/joblink/guardedGet.ts: the user agent does not name Career Co-pilot
+ 66 RED            3 failed  lib/joblink/guardedGet.ts: the real transport connects to another address than the given one
+ 67 RED            1 failed  lib/joblink/guardedGet.ts: the real transport does not stop an over-size body
+ 68 RED            1 failed  lib/joblink/guardedGet.ts: the real transport has no time limit
+ 69 RED            1 failed  lib/joblink/robots.ts: the * group beats our own group
+ 70 RED            1 failed  lib/joblink/robots.ts: Allow no longer wins a tie
+ 71 RED            1 failed  lib/joblink/robots.ts: the last matching rule wins instead of the longest
+ 72 RED            2 failed  lib/joblink/robots.ts: robots.txt kept for far longer than an hour
+ 73 RED            2 failed  lib/joblink/robots.ts: robots.txt kept forever
+ 74 RED            8 failed  lib/joblink/readLink.ts: the reader no longer answers refused sites at once (the guard still stops them, but the cap is used)
+ 75 RED            4 failed  lib/joblink/readLink.ts: the daily cap is not asked
+ 76 RED            2 failed  lib/joblink/readLink.ts: robots.txt is read but ignored
+ 77 RED            1 failed  lib/joblink/readLink.ts: a robots.txt that cannot be read allows the page
+ 78 RED            1 failed  lib/joblink/readLink.ts: a page that is not a job ad is passed on
+ 79 RED            1 failed  lib/joblink/adapters.ts: the adapter takes any board name
+ 80 RED            1 failed  lib/joblink/adapters.ts: the adapter takes any job id
+ 81 RED            1 failed  lib/joblink/adapters.ts: a look-alike Greenhouse host is read through the API
+ 82 RED            3 failed  lib/joblink/handler.ts: the access code is not asked
+ 83 RED            2 failed  lib/joblink/handler.ts: a body that is not one link is read
+ 84 RED            2 failed  lib/joblink/handler.ts: the cap answer is not 429
+ 85 RED            1 failed  lib/joblink/looksLikeAd.ts: a very short page is an ad
+ 86 RED           16 failed  lib/joblink/address.ts: IPv6 :: allowed (its layers removed together)
+ 87 RED           17 failed  lib/joblink/address.ts: IPv6 ::1 allowed (its layers removed together)
+ 88 RED           14 failed  lib/joblink/address.ts: IPv4-compatible IPv6 allowed (both layers removed)
+ 89 RED           14 failed  lib/joblink/address.ts: local-use NAT64 allowed (both layers removed)
+ 90 RED            7 failed  lib/joblink/linkUrl.ts: localhost allowed (both layers removed)
+
+breaks: 90  red: 85  not red: 5
+  NOT RED: (16, 'lib/joblink/address.ts', 'IPv6 :: allowed', 'STAYED GREEN', 0)
+  NOT RED: (17, 'lib/joblink/address.ts', 'IPv6 ::1 allowed', 'STAYED GREEN', 0)
+  NOT RED: (19, 'lib/joblink/address.ts', 'IPv4-compatible IPv6 allowed', 'STAYED GREEN', 0)
+  NOT RED: (21, 'lib/joblink/address.ts', 'local-use NAT64 allowed', 'STAYED GREEN', 0)
+  NOT RED: (34, 'lib/joblink/linkUrl.ts', 'localhost allowed', 'STAYED GREEN', 0)
+every file equals its saved copy: True
+tests after restoring, exit status: 0

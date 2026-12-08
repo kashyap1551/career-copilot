@@ -493,7 +493,7 @@ describe("stage 5 source guards: no AI call can come from a test", () => {
   it("S3: package.json has the script entry eval-bullets and no dependency was added for it", () => {
     const pkg = JSON.parse(src("package.json"));
     expect(pkg.scripts["eval-bullets"]).toBe("tsx scripts/evalBullets.ts");
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "@openrouter/ai-sdk-provider", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
   });
 
   it("S4: eval-runs/ is git-ignored (the full outputs and the review sheets are never committed, CLAUDE.md rule 8)", () => {

@@ -23,6 +23,13 @@ const fail = (problem: FileTextProblem, message: string): FileTextResult => ({
   message,
 });
 
+// CR-62 C: a caller with a limit of its own (version 2's page, shown only with its switch on) hands it in. Without one, nothing changes: version 1's two limits and sentences.
+export type FileLimit = {
+  rawChars: number; // a text longer than this is refused uncounted (counting a very long text can take seconds)
+  check: (text: string) => string | null; // the sentence for a text over the limit, or null
+  uncounted: string; // for a PDF over MAX_CV_PAGES and a text over rawChars
+};
+
 // Line endings, stray control characters and runs of blank lines. Words are
 // never changed.
 export function tidyText(raw: string): string {
@@ -34,13 +41,17 @@ export function tidyText(raw: string): string {
     .trim();
 }
 
-function finish(raw: string): FileTextResult {
+function finish(raw: string, limit?: FileLimit): FileTextResult {
   const text = tidyText(raw);
   if (text === "") {
     return fail(
       "no-text",
       "No text was found in this file. It may be a scan (a picture of a page). Paste your CV text into the box instead.",
     );
+  }
+  if (limit) {
+    const long = text.length > limit.rawChars ? limit.uncounted : limit.check(text);
+    return long === null ? { ok: true, text } : fail("too-long", long);
   }
   if (text.length > MAX_CV_CHARS) {
     return fail(
@@ -51,7 +62,7 @@ function finish(raw: string): FileTextResult {
   return { ok: true, text };
 }
 
-async function pdfToText(bytes: Uint8Array): Promise<string> {
+async function pdfToText(bytes: Uint8Array, mostChars: number): Promise<string> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   // The "legacy" build is used everywhere: pdf.js's own build for Node (the
   // tests) and for browsers without the newest features, so one code path is
@@ -87,7 +98,7 @@ async function pdfToText(bytes: Uint8Array): Promise<string> {
         if ("str" in item) out += item.str + (item.hasEOL ? "\n" : "");
       }
       out += "\n";
-      if (out.length > MAX_CV_CHARS * 2) throw new TooLongError();
+      if (out.length > mostChars) throw new TooLongError();
     }
     return out;
   } finally {
@@ -108,7 +119,7 @@ async function docxToText(bytes: Uint8Array): Promise<string> {
   return result.value.replace(/\n\n+/g, "\n");
 }
 
-export async function fileToText(file: File): Promise<FileTextResult> {
+export async function fileToText(file: File, limit?: FileLimit): Promise<FileTextResult> {
   const name = file.name.toLowerCase();
   const kind = name.endsWith(".pdf")
     ? "pdf"
@@ -131,14 +142,14 @@ export async function fileToText(file: File): Promise<FileTextResult> {
   }
 
   try {
-    if (kind === "txt") return finish(await file.text());
+    if (kind === "txt") return finish(await file.text(), limit);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    return finish(kind === "pdf" ? await pdfToText(bytes) : await docxToText(bytes));
+    return finish(kind === "pdf" ? await pdfToText(bytes, limit ? limit.rawChars : MAX_CV_CHARS * 2) : await docxToText(bytes), limit);
   } catch (error) {
     if (error instanceof TooLongError) {
       return fail(
         "too-long",
-        `This CV is too long. The limit is ${MAX_CV_PAGES} pages or ${MAX_CV_CHARS.toLocaleString("en-US")} characters.`,
+        limit?.uncounted ?? `This CV is too long. The limit is ${MAX_CV_PAGES} pages or ${MAX_CV_CHARS.toLocaleString("en-US")} characters.`,
       );
     }
     // Nothing from the file goes to the console: only that reading failed.

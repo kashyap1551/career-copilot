@@ -1,0 +1,36 @@
+Career Co-pilot
+Add your CV, confirm your profile, paste a job ad, and see where you stand.
+Try a demo with invented data
+No upload and no access code. About one minute.
+Your CV
+Your profile
+Job ad
+Report
+Your CV
+Choose a PDF, Word (.docx) or .txt file, or paste the text below
+Choose file
+No file chosen
+The file is read on your device. Nothing is sent until you press “Send for reading”.
+Your CV text (what was read from the file, or paste it here)
+[placeholder] Your CV text appears here…
+'Send for reading' sends your CV lines to our server and an AI service (Groq); your name and address are not removed.
+Details
+When you press 'Send for reading', the numbered lines (shown above once you add your CV text) leave your device. They go to our server and on to an AI service (Groq) that reads them. An automatic check has taken out email addresses, most phone numbers and some web links, but it can miss some formats, and it does not touch your name or address. Read the lines before you send. The privacy page says what is kept.
+Open the privacy page in a new tab
+I understand that my own text is sent to an AI service (Groq), which reads it and, when I ask, checks it against an ad, writes CV bullets from it or prepares an interview pack.
+Send for reading
+Or type a list of skills instead
+Your skills, one per line (from your list, not a CV)
+[placeholder] SQL
+Excel
+Python
+The job ad
+[placeholder] Paste the job ad here…
+'Read this ad' sends the whole ad text, as it is, to our server and an AI service (Groq).
+Details
+When you press 'Read this ad', the whole text in the box leaves your device. It goes to our server and on to an AI service (Groq). It is not cleaned: an email address or phone number in it is sent as it is. Do not paste anything you do not want to send. The privacy page says what is kept.
+Open the privacy page in a new tab
+Read this ad
+Privacy
+Plans
+Applications

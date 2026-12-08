@@ -1,0 +1,30 @@
+CR-60 break checks: each break applied once to the finished code, tests/v2live and tests/v2/answerShapes.test.ts run, the file restored and compared.
+
+B1 the CV call sends the refused shape again: RED (D5 every answer shape the app's v2 check sends is within the limits 33ms, LP1); restored equal: True
+B2 the merge is not checked: RED (LP14); restored equal: True
+B3 the second CV call is not merged in: RED (LP14, LP3, LP4, LP6); restored equal: True
+C1 no cap check: RED (CL5, CL5b, TC10, TC2, TC5, TC6, TC7, TC8); restored equal: True
+C2 stops at exactly the cap too: RED (TC2); restored equal: True
+C3 no allowance on the input estimate: RED (CL6, TC1, TC2, TC7); restored equal: True
+C4 a higher cap: RED (TC1, TC10, TC2, TC6, TC7); restored equal: True
+C5 the output limit left out of the worst case: RED (CL6, TC2, TC7); restored equal: True
+C6 the repair is not checked: RED (CL5, TC7); restored equal: True
+C7 an answer that reports no tokens counts as nothing: RED (CL6, TC8); restored equal: True
+C8 a wrong-shaped answer's tokens are not counted: RED (CL2, CL4, CL5, CL6, TC7, TC8); restored equal: True
+C9 the cap's stop is not thrown again: RED (TC10, TC2, TC5, TC6, TC7, TC8); restored equal: True
+C10 the person is not given the cap's words: RED (TC10, TC7); restored equal: True
+C11 the log does not name the stop: RED (TC10); restored equal: True
+D1 every field handed in is written: RED (CL7); restored equal: True
+D2 a text value is not checked: RED (CL8, CL9); restored equal: True
+D3 a number is not checked: RED (CL8); restored equal: True
+D4 a true or false is not checked: RED (CL8); restored equal: True
+D5 a line for a call never made: RED (CL5b); restored equal: True
+D6 no line for a failed call: RED (CL3, CL4, CL5); restored equal: True
+D7 two lines for a good call: RED (CL1, CL10, CL2, CL3, CL5, CL5b); restored equal: True
+D8 the route does not log the calls: RED (CL10); restored equal: True
+D9 the status of a refused call is lost: RED (CL3); restored equal: True
+D10 every call says repaired: RED (CL1, CL3, CL5); restored equal: True
+E1 no delete control on version 2: RED (DB1); restored equal: True
+E2 the report stays after a delete: RED (DB2); restored equal: True
+E3 a late answer is shown after a delete: RED (DB2); restored equal: True
+E4 the control only on the first step: RED (DB1); restored equal: True

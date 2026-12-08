@@ -119,3 +119,51 @@ export const FACTS: Fact[] = [
 
 // The facts the privacy page shows under "Cookies and analytics"; every other confirmed fact is shown under "Who processes your text" (CR-13).
 export const COOKIE_FACT_IDS: readonly string[] = ["U6"];
+
+// ---- CR-62: version 2 ---------------------------------------------------------------------------------------------------------------------------
+
+// The facts of the list above that are about Groq, version 1's AI service. With the switch V2_ENABLED on, no page sends text to it, so /privacy leaves them out.
+export const V1_ONLY_FACT_IDS: readonly string[] = ["U1", "U2a", "U2b", "U3", "U3b"];
+
+// What each sentence of lib/privacy/messagesV2.ts rests on. FOR US, NOT FOR THE PAGE: no page shows this list.
+// "code": the files of this repository that do what the sentence says, as read on the date. "quoted": the provider's own words on the date (markdown marks left out). "observed": seen elsewhere, named.
+export type V2Source =
+  | { sentences: string[]; kind: "code" | "observed"; source: string; date: string; words?: string }
+  | { sentences: string[]; kind: "quoted"; source: string; date: string; words: string };
+
+export const V2_SOURCES: V2Source[] = [
+  { sentences: ["P1"], kind: "code", source: "app/v2/V2Live.tsx, lib/cv/fileToText.ts, lib/v2/live/openrouterModel.ts, lib/v2/live/config.ts", date: "2026-12-08" },
+  { sentences: ["P2"], kind: "code", source: "lib/v2/cvLines.ts, lib/cv/redact.ts, lib/schemas/cv.ts, lib/v2/live/handler.ts", date: "2026-12-08" },
+  { sentences: ["P3"], kind: "code", source: "lib/v2/live/pipeline.ts", date: "2026-12-08" },
+  { sentences: ["P4"], kind: "code", source: "lib/v2/live/config.ts, lib/v2/live/openrouterModel.ts", date: "2026-12-08" },
+  {
+    sentences: ["P4"],
+    kind: "quoted",
+    source: "OpenRouter documentation, Provider Routing (openrouter.ai/docs/guides/routing/provider-selection), sections on data policies and on Zero Data Retention",
+    date: "2026-12-08",
+    words:
+      "deny: use only providers which do not collect user data. When zdr is set to true, the request will only be routed to ZDR endpoints. Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only.",
+  },
+  {
+    sentences: ["P4"],
+    kind: "quoted",
+    source: "OpenRouter documentation, Zero Data Retention (openrouter.ai/docs/guides/features/zdr)",
+    date: "2026-12-08",
+    words:
+      "Zero Data Retention (ZDR) means no routine storage of prompts or responses after processing, apart from the CSAM exception described on this page. If you haven't chosen, self-serve accounts allow Safety Retention and enterprise accounts use ZDR only.",
+  },
+  { sentences: ["P5"], kind: "code", source: "lib/v2/callModel.ts, lib/v2/live/openrouterModel.ts, lib/v2/live/pipeline.ts", date: "2026-12-08" },
+  { sentences: ["P6"], kind: "code", source: "lib/v2/live/handler.ts, app/api/v2/check/route.ts, app/v2/V2Live.tsx", date: "2026-12-08" },
+  { sentences: ["P7", "P7c"], kind: "code", source: "lib/v2/live/callLog.ts, lib/v2/live/handler.ts", date: "2026-12-08" },
+  { sentences: ["P7b"], kind: "code", source: "lib/v2/live/handler.ts", date: "2026-12-08" },
+  { sentences: ["P7d"], kind: "observed", source: "Fact U4b above (Vercel documentation, Runtime Logs, and the plan shown in the Vercel dashboard)", date: "2026-12-04" },
+  { sentences: ["P8"], kind: "code", source: "lib/v2/live/dailyCap.ts, lib/v2/live/config.ts, lib/v2/live/handler.ts", date: "2026-12-08" },
+  { sentences: ["P9"], kind: "code", source: "app/api/v2/check/route.ts, lib/v2/live/openrouterModel.ts", date: "2026-12-08" },
+  { sentences: ["P10"], kind: "code", source: "lib/v2/live/pipeline.ts, lib/v2/live/config.ts", date: "2026-12-08" },
+  { sentences: ["J1", "J6"], kind: "code", source: "lib/joblink/readLink.ts, lib/joblink/robots.ts, lib/joblink/handler.ts", date: "2026-12-08" },
+  { sentences: ["J2"], kind: "code", source: "app/linkRead.ts, app/v2/V2Live.tsx", date: "2026-12-08" },
+  { sentences: ["J3"], kind: "code", source: "lib/joblink/guardedGet.ts", date: "2026-12-08" },
+  { sentences: ["J4"], kind: "code", source: "lib/joblink/readLink.ts, lib/joblink/robots.ts, lib/joblink/adapters.ts", date: "2026-12-08" },
+  { sentences: ["J5"], kind: "code", source: "lib/joblink/blockedSites.ts", date: "2026-12-08" },
+  { sentences: ["J7"], kind: "code", source: "lib/joblink/config.ts, lib/joblink/handler.ts", date: "2026-12-08" },
+];

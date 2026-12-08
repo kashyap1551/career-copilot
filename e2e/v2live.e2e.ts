@@ -1,0 +1,337 @@
+import { DELETE_ALL_DONE } from "../app/deleteAll";
+import { CLAIM_C1, HEADING_CONTROLS, HEADING_COOKIES, HEADING_DEMO, HEADING_LEAVES, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LINK_PRIVACY } from "../lib/privacy/messages";
+import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy/messagesV2";
+import { ACCESS_HEADER, ACCESS_LABEL, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
+import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
+import * as L from "../lib/v2/live/wording";
+import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
+import { CREDITS_USED_UP } from "../lib/v2/live/config";
+import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
+import { expect, goodLayout, scan, snap, test } from "./support";
+
+// CR-54 part C: version 2 in the app with the switch on (V2_ENABLED=true; playwright.v2live.config.ts builds and starts the server that way). The front page "/" shows the v2 flow, "Check my fit" makes ONE
+// request to /api/v2/check, and the page shows the verdict, each requirement with its status, its reason and its cited CV lines, and the qualities apart with their hints. The AI service is a stand-in
+// (the report is made by the real pipeline from invented answers); nothing reaches a network. Every project: desktop and phone, light and dark.
+
+async function fill(page: import("@playwright/test").Page) {
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+}
+
+test("V2L-1: with the switch on, the front page is the v2 flow and nothing is sent by looking", async ({ page, api }, info) => {
+  await page.goto("/");
+  expect(new URL(page.url()).pathname).toBe("/");
+  await expect(page.getByRole("heading", { name: L.LIVE_TITLE, level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: L.LIVE_NEXT_AD })).toBeDisabled();
+  await snap(page, info, "60-v2live-start");
+  await scan(page, info, "60-v2live-start");
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-2: paste a CV and an ad, tick, 'Check my fit': one request, then the verdict, the statuses, the reasons, the cited lines and the qualities apart", async ({ page, api }, info) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await expect(page.getByText(L.LIVE_INFO)).toBeVisible();
+  await snap(page, info, "61-v2live-ad");
+  await scan(page, info, "61-v2live-ad");
+
+  // no tick: nothing is sent
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByText(L.LIVE_TICK_NEEDED)).toBeVisible();
+  expect(api.calls).toEqual([]);
+
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")).toHaveLength(1);
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check"]);
+  expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
+
+  // the counts, by hand: 4 must-haves, 2 met, 1 partly, 1 missing, none unjudged
+  await expect(page.getByText(L.LIVE_VERDICT_LINE({ mustMet: 2, mustPartly: 1, mustJudged: 4, mustTotal: 4 }))).toBeVisible();
+  await expect(page.getByText(L.LIVE_BLOCKER)).toBeVisible();
+  await expect(page.getByText(L.LIVE_DROPPED(1))).toBeVisible();
+
+  // each requirement: status, the ad's words, the reason, the cited CV lines
+  const rows = page.locator("li.live-row");
+  await expect(rows).toHaveCount(4);
+  const excel = rows.filter({ hasText: "Excel and SQL" });
+  await expect(excel).toHaveAttribute("data-status", "met");
+  await expect(excel).toContainText(L.LIVE_STATUS.met);
+  await expect(excel).toContainText("Excel and SQL are used for the weekly reports.");
+  await expect(excel.getByText(L.LIVE_BY_AI, { exact: true })).toHaveCount(1); // CR-55 C: the model's reason is labelled
+  await expect(excel).toContainText("L3: Built weekly sales reports in Excel and SQL");
+  const german = rows.filter({ hasText: "Fluent German (C1)" });
+  await expect(german).toHaveAttribute("data-status", "missing");
+  await expect(german).toContainText("Your CV gives a lower level than the ad asks.");
+  await expect(german.getByText(L.LIVE_BY_RULE, { exact: true })).toHaveCount(1); // CR-55 C: code's reason is labelled "Checked by code"
+  await expect(german.getByText(L.LIVE_BY_AI, { exact: true })).toHaveCount(0);
+  await expect(german.getByText(L.LIVE_CITED)).toHaveCount(0);
+  const lead = rows.filter({ hasText: "Experience leading a team of ten" });
+  await expect(lead).toHaveAttribute("data-status", "partly");
+  await expect(lead).toContainText("L2: 2021-2024 Data analyst, Sample Foods GmbH");
+  const hours = rows.filter({ hasText: "20 hours a week" });
+  await expect(hours).toHaveAttribute("data-status", "met");
+  await expect(hours).toContainText("L5: Based in Berlin, available 10 to 40 hours a week");
+
+  // the quality is apart, never in the list of requirements, with the line that may hint at it
+  const qualities = page.locator("#qualities");
+  await expect(qualities.getByRole("heading", { name: L.LIVE_QUALITIES_TITLE })).toBeVisible();
+  await expect(qualities).toContainText("A team player");
+  await expect(qualities).toContainText(L.LIVE_HINTS);
+  await expect(qualities).toContainText("L3: Built weekly sales reports in Excel and SQL");
+  await expect(rows.filter({ hasText: "A team player" })).toHaveCount(0);
+  await snap(page, info, "62-v2live-report");
+  await scan(page, info, "62-v2live-report");
+});
+
+test("V2L-3: the credits stop and the daily cap are shown in the owner's words, and the page stays usable", async ({ page, api, guard }) => {
+  guard.expectStatus(503, 1);
+  guard.expectStatus(429, 1);
+  api.answer("/api/v2/check", (_call, n) => (n === 1 ? { status: 503, json: { error: CREDITS_USED_UP } } : { status: 429, json: { error: L.DAILY_CAP_REACHED } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByRole("alert").filter({ hasText: CREDITS_USED_UP })).toBeVisible();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByRole("alert").filter({ hasText: L.DAILY_CAP_REACHED })).toBeVisible();
+  await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toBeEnabled();
+});
+
+// CR-56 B10: the same ad box takes a job link. Worked out by hand: a link alone shows the privacy sentence and "Read this link", and "Check my fit" is off; "Read this link" makes ONE request (/api/link) and puts the text in the box;
+// no tick is asked for it; nothing goes to /api/v2/check until the visitor, having seen the text, ticks and presses "Check my fit", and then the body holds the TEXT, not the link.
+test("V2L-4: a link in the ad box is read into text first; 'Check my fit' sends the text the visitor saw", async ({ page, api }) => {
+  const report = await liveReport();
+  const link = "https://careers.example.org/jobs/line-cook";
+  api.answer("/api/link", () => ({ json: { text: LIVE_AD, via: "page" } }));
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(link);
+  await expect(page.getByText(LINK_READ_PRIVACY)).toBeVisible();
+  await expect(page.getByRole("button", { name: L.LIVE_CHECK })).toBeDisabled();
+  expect(api.calls).toEqual([]);
+
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue(LIVE_AD);
+  await expect(page.getByText(LINK_TEXT_READ)).toBeVisible();
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/link"]);
+  expect(api.of("/api/link")[0].body).toEqual({ url: link });
+
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")).toHaveLength(1);
+  expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
+});
+
+// CR-60 E: "Delete everything saved on this device" on version 2. What version 2 keeps in the browser: the Light or Dark choice (localStorage), the access code and the tick (this tab), and nothing else; the
+// saved profile and ads version 1 kept in this browser (the database "career-copilot") are still there. All of it goes; after a reload nothing is kept. By hand: one profile and one ad are put in the database
+// (invented), Dark is chosen, the tick given and a code typed after a 401; then 1 + 1 records, 1 localStorage key; after the delete and a reload: 0 + 0 records, no key, the tick off, and the next check carries no code.
+// The tab's own storage is never opened: the tick and the code are checked by what the page does.
+const records = (page: import("@playwright/test").Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number[]>((resolve, reject) => {
+        const open = indexedDB.open("career-copilot");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const t = db.transaction(["profile", "jobs"]);
+          const counts = [t.objectStore("profile").count(), t.objectStore("jobs").count()];
+          t.oncomplete = () => {
+            db.close();
+            resolve(counts.map((c) => c.result));
+          };
+        };
+      }),
+  );
+const seed = (page: import("@playwright/test").Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("career-copilot");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const t = db.transaction(["profile", "jobs"], "readwrite");
+          t.objectStore("profile").put({ note: "an invented saved profile" }, "current");
+          t.objectStore("jobs").put({ note: "an invented saved ad" }, "invented-ad");
+          t.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+  );
+const localKeys = (page: import("@playwright/test").Page) => page.evaluate(() => Object.keys(window.localStorage));
+const DELETE = "Delete everything saved on this device";
+
+test("V2L-5: keep something on version 2, delete everything, reload: nothing is kept", async ({ page, api, guard }) => {
+  const report = await liveReport();
+  guard.expectStatus(401, 1);
+  api.answer("/api/v2/check", (_call, n) => (n === 1 ? { status: 401, json: { error: "no code" } } : { json: { report } }));
+  await page.goto("/v2");
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  await seed(page);
+  if (page.viewportSize()!.width < 500) await page.getByRole("combobox", { name: THEME_NAME }).selectOption({ label: THEME_DARK });
+  else await page.getByRole("button", { name: THEME_DARK, exact: true }).click();
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.getByLabel(ACCESS_LABEL).fill("test-only-code");
+  await page.getByRole("button", { name: USE_CODE_LABEL }).click();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")[1].headers[ACCESS_HEADER]).toBe("test-only-code");
+  expect(await records(page)).toEqual([1, 1]);
+  expect(await localKeys(page)).toEqual(["career-copilot.theme"]);
+
+  // Cancel keeps everything
+  await page.getByRole("button", { name: DELETE }).click();
+  await expect(page.getByText("Delete the saved profile, the saved ads, the applications board and everything else saved on this device?")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  expect(await records(page)).toEqual([1, 1]);
+
+  await page.getByRole("button", { name: DELETE }).click();
+  await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await expect(page.getByText(`${DELETE_ALL_DONE} ${THEME_REMOVED_TOO}`)).toBeVisible();
+  await expect(page.getByTestId("verdict-level")).toHaveCount(0); // the report held in the page is gone
+  expect(await records(page)).toEqual([0, 0]);
+  expect(await localKeys(page)).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: DELETE })).toBeVisible();
+  expect(await records(page)).toEqual([0, 0]);
+  expect(await localKeys(page)).toEqual([]);
+  expect(await page.context().cookies()).toEqual([]);
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+  await expect(page.getByLabel("Your CV text (what was read from the file, or paste it here)")).toHaveValue("");
+  await fill(page);
+  await expect(page.getByRole("checkbox", { name: L.LIVE_TICK })).not.toBeChecked();
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  expect(api.of("/api/v2/check")[2].headers[ACCESS_HEADER]).toBeUndefined();
+});
+
+// CR-61b B: version 2's size limits on the page, by hand: a CV of 8,000 characters (80 lines of 100) goes on to the ad, 8,001 keeps the button off; an ad of 8,000 characters can be checked, 8,001 cannot.
+// Nothing at all is sent while it is typed and refused.
+test("V2L-6: a CV or an ad over 8,000 characters is turned away on the page, before anything is sent", async ({ page, api }) => {
+  const line = "kept made-up records ".repeat(6).slice(0, 99) + ".";
+  const cv8000 = Array.from({ length: 80 }, () => line).join("\n");
+  const ad8000 = "made-up advertisement ".repeat(400).slice(0, 7999) + ".";
+  await page.goto("/v2");
+  const cvBox = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
+  const next = page.getByRole("button", { name: L.LIVE_NEXT_AD });
+  await cvBox.fill(`${cv8000}\nx`);
+  await expect(page.getByText(L.LIVE_CV_TOO_LONG(8001))).toBeVisible();
+  await expect(next).toBeDisabled();
+  await cvBox.fill(cv8000);
+  await expect(page.getByText("What will be sent (80 lines, 8,000 characters)")).toBeVisible();
+  await expect(next).toBeEnabled();
+  await next.click();
+
+  const adBox = page.getByLabel(L.LIVE_AD_LABEL);
+  const check = page.getByRole("button", { name: L.LIVE_CHECK });
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await adBox.fill(`${ad8000}x`);
+  await expect(page.getByText(L.LIVE_AD_TOO_LONG)).toBeVisible();
+  await expect(check).toBeDisabled();
+  await adBox.fill(ad8000);
+  await expect(page.getByText(L.LIVE_AD_TOO_LONG)).toHaveCount(0);
+  await expect(check).toBeEnabled();
+  expect(api.calls).toEqual([]);
+});
+
+// CR-62 B: with the switch on, /privacy is version 2's page, reached by the page's own link or by its address; version 2's own address leads back to /privacy; "Back to the app" is version 2.
+test("V2L-7: the privacy page follows the switch", async ({ page, api }) => {
+  const headings = [HEADING_LEAVES, HEADING_PROCESSORS, HEADING_STORED, V2_HEADING_LIMITS, HEADING_LOGGED, V2_HEADING_LINK, HEADING_COOKIES, HEADING_CONTROLS, HEADING_DEMO];
+  const shown = async () => {
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.locator("main:visible").getByRole("heading", { level: 2 })).toHaveText(headings);
+    await expect(page.getByText(V2_P1)).toBeVisible();
+    await expect(page.getByText(V2_J2)).toBeVisible();
+    await expect(page.getByText(CLAIM_C1)).toHaveCount(0);
+  };
+  await page.goto("/");
+  await page.locator(".topbar").getByRole("link", { name: LINK_PRIVACY }).click();
+  await shown();
+  await goodLayout(page, "v2 privacy");
+  await page.getByRole("link", { name: LABEL_BACK_TO_APP }).click();
+  await expect(page.getByRole("button", { name: L.LIVE_NEXT_AD })).toBeVisible();
+  await page.goto("/privacy");
+  await shown();
+  await page.goto("/privacy/v2");
+  await shown();
+  expect(api.calls).toEqual([]);
+});
+
+// CR-62 C: a file over version 2's limit gets version 2's words, whether or not it is also over version 1's 12,000. By hand: 80 lines of 100 and "x" are 8,001; 125 lines are 12,500.
+test("V2L-8: a CV file over 8,000 characters is turned away with version 2's words", async ({ page, api }) => {
+  const line = "kept made-up records ".repeat(6).slice(0, 99) + ".";
+  const lines = (n: number) => Array.from({ length: n }, () => line).join("\n");
+  const choose = (body: string) => page.locator("#cv-file").setInputFiles({ name: "made-up.txt", mimeType: "text/plain", buffer: Buffer.from(body) });
+  const box = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
+  await page.goto("/v2");
+  await choose(`${lines(80)}\nx`);
+  await expect(page.getByRole("alert").filter({ hasText: L.LIVE_CV_TOO_LONG(8001) })).toBeVisible();
+  await expect(box).toHaveValue("");
+  await choose(lines(125));
+  await expect(page.getByRole("alert").filter({ hasText: L.LIVE_CV_TOO_LONG(12500) })).toBeVisible();
+  await choose(lines(80));
+  await expect(box).toHaveValue(lines(80));
+  await expect(page.getByRole("alert").filter({ hasText: "Too long" })).toHaveCount(0);
+  expect(api.calls).toEqual([]);
+});
+
+// CR-62b: the link reader's other cases, moved here from version 1's page (which no longer reads links). By hand: a refused link keeps the link in the box, says why and sends nothing to the AI; text that only
+// holds a link is not a link; a change to the text read takes the note away; a 401 shows the Access code box.
+const openAd = async (page: import("@playwright/test").Page) => {
+  await page.goto("/v2");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  return page.getByLabel(L.LIVE_AD_LABEL);
+};
+const JOB_LINK = "https://careers.example.org/jobs/line-cook";
+
+test("V2L-9: a link that cannot be read keeps the link in the box and says why", async ({ page, api, guard }) => {
+  guard.expectStatus(422);
+  api.answer("/api/link", () => ({ status: 422, json: { error: LINK_BLOCKED, code: "blocked-site" } }));
+  const box = await openAd(page);
+  await box.fill(JOB_LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: LINK_BLOCKED })).toBeVisible();
+  await expect(box).toHaveValue(JOB_LINK);
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/link"]);
+});
+
+test("V2L-10: text with a link in it is only text, and a change to the text read takes the note away", async ({ page, api }) => {
+  api.answer("/api/link", () => ({ json: { text: LIVE_AD, via: "page" } }));
+  const box = await openAd(page);
+  await box.fill(`${LIVE_AD}\nMore: https://careers.example.org/more`);
+  await expect(page.getByRole("button", { name: LINK_READ_BUTTON, exact: true })).toHaveCount(0);
+  await expect(page.getByText(LINK_READ_PRIVACY)).toHaveCount(0);
+  expect(api.calls).toEqual([]);
+  await box.fill(JOB_LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(LINK_TEXT_READ)).toBeVisible();
+  await box.fill(`${LIVE_AD}\nStart: as soon as possible.`);
+  await expect(page.getByText(LINK_TEXT_READ)).toHaveCount(0);
+});
+
+test("V2L-11: with no access code the link read shows the Access code box", async ({ page, api, guard }) => {
+  guard.expectStatus(401);
+  api.answer("/api/link", () => ({ status: 401, json: { error: "x" } }));
+  const box = await openAd(page);
+  await box.fill(JOB_LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(NEED_CODE_MESSAGE).first()).toBeVisible();
+  await expect(box).toHaveValue(JOB_LINK);
+  expect(api.of("/api/link")).toHaveLength(1);
+});

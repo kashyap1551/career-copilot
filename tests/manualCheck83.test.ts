@@ -257,8 +257,8 @@ describe("M7: the request names and the Network list (stage 7b)", () => {
     .sort();
 
   it("M7a: the names step 17 counts are exactly the folders under app/api that existed at its run (bullets, check, cv, read); `ad` is not offered as a request name", () => {
-    expect(folders).toEqual(["bullets", "check", "cv", "pack", "read"]); // CR-12: /api/check came to main before 8.3 was merged; CR-32: /api/pack came after the run
-    const atTheRun = folders.filter((f) => f !== "pack"); // the doc is the record of a run: its step keeps its counts, and a note names the later route
+    expect(folders).toEqual(["bullets", "check", "cv", "link", "pack", "read", "v2"]); // CR-56: /api/link (reads a job link into text, no AI), after the run; CR-12: /api/check came to main before 8.3 was merged; CR-32: /api/pack came after the run; CR-45: /api/v2 (the v2 CV reading)
+    const atTheRun = folders.filter((f) => f !== "pack" && f !== "v2" && f !== "link"); // the doc is the record of a run: its step keeps its counts, and a note names the later route
     expect(doc).toContain("there is a fifth request, to the folder app/api/pack");
     const s17 = stepText(17);
     const offered = [...s17.matchAll(/\(`([a-z]+)` in the name\)|requests? to `([a-z]+)`|\*\*`([a-z]+)`\*\*/g)].map((m) => m[1] ?? m[2] ?? m[3]);

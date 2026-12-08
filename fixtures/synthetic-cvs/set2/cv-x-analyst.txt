@@ -1,0 +1,17 @@
+Jane Sample, Product Analyst
+London, United Kingdom | jane.sample@example.com
+Profile
+Data analyst with about 3 years in e-commerce, moving into product analytics
+Available from March 2027, full-time, right to work in the UK
+Experience
+2023-2026 Data Analyst, Pretend Shop Ltd
+Wrote SQL queries on the sales database to report weekly revenue and returns
+Built Tableau dashboards for the category managers and the customer service team
+Ran 9 A/B tests on the checkout page with the product manager and wrote up each result
+Automated the monthly stock report in Python with pandas and cut the time by two days
+Projects
+Side project: built and shipped a small price tracker web app in Python and Flask, used by about 40 people
+Education
+2020-2023 BSc Economics, Imaginary University of Northfield
+Skills: SQL, Python, Tableau, A/B testing, Excel
+Languages: English (native), Spanish (B1)

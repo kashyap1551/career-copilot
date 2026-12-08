@@ -82,7 +82,7 @@ I then tried version 2 of the pack's instructions, to stop answers that only rep
 
 - **The applications board** gives each saved ad a status, a next-step date and a short note, with filters and a CSV file. It is kept in the browser and sends nothing [DECISIONS 2026-12-05, CR-36].
 - **"People at <company> on LinkedIn"** opens LinkedIn's own people search in a new tab, only on a click. There is no scraping and no use of LinkedIn's programming interface, and the demo keeps it off.
-- **The business side** is on paper only: /plans shows planned prices, and a business case, kept private until the owner approves it, works out one ad's AI calls at under one US cent and says that no user interviews were held.
+- **The business side** is on paper only: /plans shows planned prices, and a business case, kept private by the owner's choice, works out one ad's AI calls at under one US cent and says that no user interviews were held.
 
 ## What is left, and known limits
 
