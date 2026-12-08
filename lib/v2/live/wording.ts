@@ -1,4 +1,5 @@
-// CR-54 part C: the words of the v2 check in the app. EVERY sentence here is DRAFT until the owner approves it (docs/v2/DRAFT-SENTENCES.md). Shown only when V2_ENABLED is on.
+// CR-54 part C: the words of the v2 check in the app. Shown only when V2_ENABLED is on. The owner approved the sentences a visitor can see on 2026-12-08 (docs/v2/GO-LIVE-WORDING.md; recorded in CR-63);
+// where a comment below still says DRAFT, that file is the later record. A new or changed sentence is DRAFT until he approves it.
 // The privacy sentences (LIVE_INFO, LIVE_TICK) say where the text goes when v2 is on; they are not on the /privacy page yet (that page is static and is changed in the round that switches v2 on).
 
 import { MAX_CV_PAGES } from "../../cv/limits";
@@ -8,7 +9,8 @@ import { V2_MAX_AD_CHARS, V2_MAX_CV_CHARS } from "./config";
 // what the server answers
 export const DAILY_CAP_REACHED = "The daily limit of checks for this site is reached. Try again tomorrow.";
 export const NOT_AVAILABLE = "Not available.";
-export const MISSING_SETTINGS = "The server is missing its AI settings. Check OPENROUTER_API_KEY.";
+// CR-63 B: for a visitor, so it names no setting (approved by the owner 2026-12-08; version 1 says the same of its own missing access code).
+export const MISSING_SETTINGS = "This site is not set up to read yet. Please try again later.";
 // CR-60 part C: the check stopped before it could pass its token cap. APPROVED by the owner 2026-12-08 (CR-62).
 export const TOKEN_CAP_REACHED = "This check stopped before it finished, to keep its cost down. Trying again may work."; // CR-61b: since the size limits, the stop only follows a repair
 // CR-61b: a CV or an ad that is too long, said by the page and by the server. The two sentences are the approved ones of version 1's page and server, with version 2's limits.

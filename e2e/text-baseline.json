@@ -718,7 +718,7 @@
    "description": "What leaves your browser, and what is kept where."
   },
   "60-v2live-start": {
-   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Check my fit”. Your CV text (what was read from the file, or paste it here) Next: the job ad Delete everything saved on this device Send feedback",
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Your CV is not sent until you press “Check my fit”. Your CV text (what was read from the file, or paste it here) Next: the job ad Delete everything saved on this device Send feedback",
    "attributes": [
     "aria-label: Colour theme",
     "aria-label: Steps",
@@ -726,8 +726,8 @@
    ],
    "folded": [],
    "drawn": [],
-   "title": "Career Co-pilot, version 2: your CV",
-   "description": "The CV step of version 2."
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   },
   "61-v2live-ad": {
    "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text, or its link) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Delete everything saved on this device Send feedback",
@@ -738,8 +738,8 @@
    ],
    "folded": [],
    "drawn": [],
-   "title": "Career Co-pilot, version 2: your CV",
-   "description": "The CV step of version 2."
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   },
   "62-v2live-report": {
    "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Where you stand Junior Analyst, Exampleworks GmbH Long shot Of 4 must-have requirements: 2 met, 1 partly, 1 missing; 0 could not be judged. A must-have language or logistics requirement is missing. 1 requirement the AI listed could not be found in the ad and was left out. Requirement by requirement Met Must-have Excel and SQL Excel and SQL are used for the weekly reports. Written by AI Your CV lines L3: Built weekly sales reports in Excel and SQL Missing Must-have Fluent German (C1) Your CV gives a lower level than the ad asks. Checked by code Partly Must-have Experience leading a team of ten An analyst job, but no team is led. Written by AI Your CV lines L2: 2021-2024 Data analyst, Sample Foods GmbH Met Must-have 20 hours a week Your CV states this and it fits. Checked by code Your CV lines L5: Based in Berlin, available 10 to 40 hours a week What a CV can't show Your CV can't show these. Show them in your letter or interview. A team player Lines that may hint at it L3: Built weekly sales reports in Excel and SQL Check another ad Delete everything saved on this device Send feedback",
@@ -749,8 +749,71 @@
    ],
    "folded": [],
    "drawn": [],
-   "title": "Career Co-pilot, version 2: your CV",
-   "description": "The CV step of version 2."
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "63-v2live-plans": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Plans Planned prices. Nothing is for sale; this page shows how the product could earn money. Free Fit report with your CV line as proof Complete bundle €9 per ad (planned) A CV tailored to the ad A cover letter in English or German A short brief on the company A mock interview Hiring manager finder: likely hiring managers at the company, and a work email where a data provider has one Application workflow: reminders, and follow-up emails drafted for you to send Back to the app Try the demo with invented data Send feedback",
+   "attributes": [
+    "aria-label: Colour theme"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Plans",
+   "description": "Planned prices. Nothing is for sale."
+  },
+  "64-v2live-board-empty": {
+   "text": "Career Co-pilot Applications Try the demo Privacy Light Dark System Applications One row for each ad you saved. The status, date and note are kept in this browser only. No profile is saved on this device, so no fit level is shown. No saved ads on this device. Back to the app Send feedback",
+   "attributes": [
+    "aria-label: Colour theme"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Applications",
+   "description": "Your saved ads with their status, next-step date and note, kept in this browser."
+  },
+  "65-v2live-demo": {
+   "text": "Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere. Leave the demo Career Co-pilot demo The AI readings, CV bullets and interview packs in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. This demo shows an earlier version of the app. The live version checks your CV against one job ad at a time. Untick a skill below and watch the fit levels change. Applications The invented CV Show the eight lines of the invented CV Confirm your profile Skills found in your CV SQL (CV line 3) “Wrote SQL queries” Tableau (CV line 4) “dashboards in Tableau” Excel (CV line 5) “weekly sales sheet in Excel” Add a skill by hand A skill added by hand has no CV line, so it does not count. Add Skills you are learning Add What the job should be judged against Set only what you want judged. Anything you leave empty stays “not judged” in the report. Languages English German French Spanish Italian Portuguese Dutch Polish Hindi Kannada A1 A2 B1 B2 C1 C2 Add Cities you can work in (separate with commas) Work modes you accept On-site Hybrid Remote Years of experience (total) Available from Saved ads Insight Analyst, Quillon Foods Ltd (2026-11-24) Fit: Strong (judged: skills, location) Open Records Clerk, Marrowby Freight Ltd (2026-11-24) Fit: Strong (judged: skills, location) Open Revenue Analyst, Tarnbridge Mills Ltd (2026-11-24) Fit: Strong (judged: skills, location) Open BI Engineer, Pellwick Print Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Budget Analyst, Ostrander Glass Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Dashboard Specialist, Corvane Tools Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Management Reporting Lead, Haldane Paper Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Data Platform Engineer, Fenwick Quarry Ltd (2026-11-24) Fit: Stretch (judged: skills, location) Open Campaign Analyst, Yarrowdale Games Ltd (2026-11-24) Fit: Stretch (judged: skills, location) Open Site Coordinator, Wexcombe Textiles Ltd (2026-11-24) Fit: Long shot (judged: skills, location) Long shot because of location: The job is in Exampleville; the cities on your profile are: Berlin. That can't be closed soon. Open What to learn Skills you are missing across your 10 saved ads (Counted against the profile in use. Must-haves and nice-to-haves are counted apart.) Power BI: must-have in 4 ads, nice-to-have in 1 ad Python: must-have in 4 ads, nice-to-have in 1 ad 1 of your 10 counted saved ads is held back by something other than skills (location), so learning the skills above may not open it. Already Strong: 3 jobs (Insight Analyst, Quillon Foods Ltd; Records Clerk, Marrowby Freight Ltd; Revenue Analyst, Tarnbridge Mills Ltd) Skills to build, in order: 1. Power BI: unlocks 2 jobs (Dashboard Specialist, Corvane Tools Ltd; Management Reporting Lead, Haldane Paper Ltd). Total so far: 2 jobs. 2. Python: unlocks 4 jobs (BI Engineer, Pellwick Print Ltd; Budget Analyst, Ostrander Glass Ltd; Data Platform Engineer, Fenwick Quarry Ltd; Campaign Analyst, Yarrowdale Games Ltd). Total so far: 6 jobs. Blocked jobs (skills alone can't make these Strong): 1 - Site Coordinator, Wexcombe Textiles Ltd: blocked by 1 thing; it can't be closed soon (can't be closed soon) The job is in Exampleville; the cities on your profile are: Berlin. Timeline from skills in progress: none. Make my roadmap report Show my analytics Send feedback",
+   "attributes": [
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "aria-label: What to learn"
+   ],
+   "folded": [
+    "Show the eight lines of the invented CVAlex Example, Reporting Analyst, Exampleville2022-2025 Reporting Analyst, Imaginary Logistics LtdWrote SQL queries to reconcile order dataBuilt monthly dashboards in TableauKept the weekly sales sheet in Excel2020-2022 Junior Assistant, Pretend Bakery LtdAnswered customer questions and kept the stock list up to dateLanguages: English (native), German (B2)"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "66-v2live-demo-board": {
+   "text": "Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere. Leave the demo Applications Invented statuses, dates and notes for the demo's ten ads. Nothing here is saved or sent. All (10) To apply (6) Applied (1) Interview (1) Offer (1) Closed (1) Download as CSV Insight Analyst Quillon Foods Ltd Fit: Strong (judged: skills, location) Saved on 2026-11-24 Status: Applied Next step: 2026-12-11 Note: Sent the CV on the company's job page. People at Quillon Foods Ltd on LinkedIn It is off in the demo, which sends nothing. Records Clerk Marrowby Freight Ltd Fit: Strong (judged: skills, location) Saved on 2026-11-24 Status: Closed Note: Decided not to apply: the shifts do not fit. People at Marrowby Freight Ltd on LinkedIn It is off in the demo, which sends nothing. Revenue Analyst Tarnbridge Mills Ltd Fit: Strong (judged: skills, location) Saved on 2026-11-24 Status: Offer Next step: 2026-12-18 Note: Offer received; answer by this date. People at Tarnbridge Mills Ltd on LinkedIn It is off in the demo, which sends nothing. BI Engineer Pellwick Print Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Pellwick Print Ltd on LinkedIn It is off in the demo, which sends nothing. Budget Analyst Ostrander Glass Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Ostrander Glass Ltd on LinkedIn It is off in the demo, which sends nothing. Dashboard Specialist Corvane Tools Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: Interview Next step: 2026-12-15 Note: First call with the team lead: bring a dashboard to talk about. People at Corvane Tools Ltd on LinkedIn It is off in the demo, which sends nothing. Management Reporting Lead Haldane Paper Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Haldane Paper Ltd on LinkedIn It is off in the demo, which sends nothing. Data Platform Engineer Fenwick Quarry Ltd Fit: Stretch (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Fenwick Quarry Ltd on LinkedIn It is off in the demo, which sends nothing. Campaign Analyst Yarrowdale Games Ltd Fit: Stretch (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Yarrowdale Games Ltd on LinkedIn It is off in the demo, which sends nothing. Site Coordinator Wexcombe Textiles Ltd Fit: Long shot (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Wexcombe Textiles Ltd on LinkedIn It is off in the demo, which sends nothing. Back to the demo Send feedback",
+   "attributes": [
+    "aria-label: Filter by status",
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "aria-label: What to learn"
+   ],
+   "folded": [
+    "Show the eight lines of the invented CVAlex Example, Reporting Analyst, Exampleville2022-2025 Reporting Analyst, Imaginary Logistics LtdWrote SQL queries to reconcile order dataBuilt monthly dashboards in TableauKept the weekly sales sheet in Excel2020-2022 Junior Assistant, Pretend Bakery LtdAnswered customer questions and kept the stock list up to dateLanguages: English (native), German (B2)"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   }
  },
  "phone": {
@@ -1472,7 +1535,7 @@
    "description": "Paste a job ad and see where you stand, requirement by requirement."
   },
   "60-v2live-start": {
-   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Nothing is sent until you press “Check my fit”. Your CV text (what was read from the file, or paste it here) Next: the job ad Delete everything saved on this device Send feedback",
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Your CV Choose a PDF, Word (.docx) or .txt file, or paste the text below Choose file No file chosen The file is read on your device. Your CV is not sent until you press “Check my fit”. Your CV text (what was read from the file, or paste it here) Next: the job ad Delete everything saved on this device Send feedback",
    "attributes": [
     "aria-label: Colour theme",
     "aria-label: Steps",
@@ -1480,8 +1543,8 @@
    ],
    "folded": [],
    "drawn": [],
-   "title": "Career Co-pilot, version 2: your CV",
-   "description": "The CV step of version 2."
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   },
   "61-v2live-ad": {
    "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result The job ad The job ad (paste the text, or its link) When you press “Check my fit”, your CV lines and the job ad are sent to OpenRouter and on to the company that runs the AI model. Each request asks for no data collection and for Zero Data Retention. Nothing is stored on this site's server. Open the privacy page in a new tab I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers. Back Check my fit Delete everything saved on this device Send feedback",
@@ -1492,8 +1555,8 @@
    ],
    "folded": [],
    "drawn": [],
-   "title": "Career Co-pilot, version 2: your CV",
-   "description": "The CV step of version 2."
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   },
   "62-v2live-report": {
    "text": "Career Co-pilot Try the demo Privacy Light Dark System Career Co-pilot Add your CV, paste a job ad, and see where you stand, requirement by requirement. 1 Your CV 2 The job ad 3 The result Where you stand Junior Analyst, Exampleworks GmbH Long shot Of 4 must-have requirements: 2 met, 1 partly, 1 missing; 0 could not be judged. A must-have language or logistics requirement is missing. 1 requirement the AI listed could not be found in the ad and was left out. Requirement by requirement Met Must-have Excel and SQL Excel and SQL are used for the weekly reports. Written by AI Your CV lines L3: Built weekly sales reports in Excel and SQL Missing Must-have Fluent German (C1) Your CV gives a lower level than the ad asks. Checked by code Partly Must-have Experience leading a team of ten An analyst job, but no team is led. Written by AI Your CV lines L2: 2021-2024 Data analyst, Sample Foods GmbH Met Must-have 20 hours a week Your CV states this and it fits. Checked by code Your CV lines L5: Based in Berlin, available 10 to 40 hours a week What a CV can't show Your CV can't show these. Show them in your letter or interview. A team player Lines that may hint at it L3: Built weekly sales reports in Excel and SQL Check another ad Delete everything saved on this device Send feedback",
@@ -1503,8 +1566,71 @@
    ],
    "folded": [],
    "drawn": [],
-   "title": "Career Co-pilot, version 2: your CV",
-   "description": "The CV step of version 2."
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "63-v2live-plans": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Plans Planned prices. Nothing is for sale; this page shows how the product could earn money. Free Fit report with your CV line as proof Complete bundle €9 per ad (planned) A CV tailored to the ad A cover letter in English or German A short brief on the company A mock interview Hiring manager finder: likely hiring managers at the company, and a work email where a data provider has one Application workflow: reminders, and follow-up emails drafted for you to send Back to the app Try the demo with invented data Send feedback",
+   "attributes": [
+    "aria-label: Colour theme"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Plans",
+   "description": "Planned prices. Nothing is for sale."
+  },
+  "64-v2live-board-empty": {
+   "text": "Career Co-pilot Try the demo Privacy Light Dark System Applications One row for each ad you saved. The status, date and note are kept in this browser only. No profile is saved on this device, so no fit level is shown. No saved ads on this device. Back to the app Send feedback",
+   "attributes": [
+    "aria-label: Colour theme"
+   ],
+   "folded": [],
+   "drawn": [],
+   "title": "Applications",
+   "description": "Your saved ads with their status, next-step date and note, kept in this browser."
+  },
+  "65-v2live-demo": {
+   "text": "Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere. Leave the demo Career Co-pilot demo The AI readings, CV bullets and interview packs in this demo were prepared in advance and are part of this page. No AI is used here, and nothing you do in the demo is sent anywhere. This demo shows an earlier version of the app. The live version checks your CV against one job ad at a time. Untick a skill below and watch the fit levels change. Applications The invented CV Show the eight lines of the invented CV Confirm your profile Skills found in your CV SQL (CV line 3) “Wrote SQL queries” Tableau (CV line 4) “dashboards in Tableau” Excel (CV line 5) “weekly sales sheet in Excel” Add a skill by hand A skill added by hand has no CV line, so it does not count. Add Skills you are learning Add What the job should be judged against Set only what you want judged. Anything you leave empty stays “not judged” in the report. Languages English German French Spanish Italian Portuguese Dutch Polish Hindi Kannada A1 A2 B1 B2 C1 C2 Add Cities you can work in (separate with commas) Work modes you accept On-site Hybrid Remote Years of experience (total) Available from Saved ads Insight Analyst, Quillon Foods Ltd (2026-11-24) Fit: Strong (judged: skills, location) Open Records Clerk, Marrowby Freight Ltd (2026-11-24) Fit: Strong (judged: skills, location) Open Revenue Analyst, Tarnbridge Mills Ltd (2026-11-24) Fit: Strong (judged: skills, location) Open BI Engineer, Pellwick Print Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Budget Analyst, Ostrander Glass Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Dashboard Specialist, Corvane Tools Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Management Reporting Lead, Haldane Paper Ltd (2026-11-24) Fit: Good (judged: skills, location) Open Data Platform Engineer, Fenwick Quarry Ltd (2026-11-24) Fit: Stretch (judged: skills, location) Open Campaign Analyst, Yarrowdale Games Ltd (2026-11-24) Fit: Stretch (judged: skills, location) Open Site Coordinator, Wexcombe Textiles Ltd (2026-11-24) Fit: Long shot (judged: skills, location) Long shot because of location: The job is in Exampleville; the cities on your profile are: Berlin. That can't be closed soon. Open What to learn Skills you are missing across your 10 saved ads (Counted against the profile in use. Must-haves and nice-to-haves are counted apart.) Power BI: must-have in 4 ads, nice-to-have in 1 ad Python: must-have in 4 ads, nice-to-have in 1 ad 1 of your 10 counted saved ads is held back by something other than skills (location), so learning the skills above may not open it. Already Strong: 3 jobs (Insight Analyst, Quillon Foods Ltd; Records Clerk, Marrowby Freight Ltd; Revenue Analyst, Tarnbridge Mills Ltd) Skills to build, in order: 1. Power BI: unlocks 2 jobs (Dashboard Specialist, Corvane Tools Ltd; Management Reporting Lead, Haldane Paper Ltd). Total so far: 2 jobs. 2. Python: unlocks 4 jobs (BI Engineer, Pellwick Print Ltd; Budget Analyst, Ostrander Glass Ltd; Data Platform Engineer, Fenwick Quarry Ltd; Campaign Analyst, Yarrowdale Games Ltd). Total so far: 6 jobs. Blocked jobs (skills alone can't make these Strong): 1 - Site Coordinator, Wexcombe Textiles Ltd: blocked by 1 thing; it can't be closed soon (can't be closed soon) The job is in Exampleville; the cities on your profile are: Berlin. Timeline from skills in progress: none. Make my roadmap report Show my analytics Send feedback",
+   "attributes": [
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "aria-label: What to learn"
+   ],
+   "folded": [
+    "Show the eight lines of the invented CVAlex Example, Reporting Analyst, Exampleville2022-2025 Reporting Analyst, Imaginary Logistics LtdWrote SQL queries to reconcile order dataBuilt monthly dashboards in TableauKept the weekly sales sheet in Excel2020-2022 Junior Assistant, Pretend Bakery LtdAnswered customer questions and kept the stock list up to dateLanguages: English (native), German (B2)"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
+  },
+  "66-v2live-demo-board": {
+   "text": "Demo: invented data. The person, the CV and the ten job ads are made up. Nothing you do here is saved or sent anywhere. Leave the demo Applications Invented statuses, dates and notes for the demo's ten ads. Nothing here is saved or sent. All (10) To apply (6) Applied (1) Interview (1) Offer (1) Closed (1) Download as CSV Insight Analyst Quillon Foods Ltd Fit: Strong (judged: skills, location) Saved on 2026-11-24 Status: Applied Next step: 2026-12-11 Note: Sent the CV on the company's job page. People at Quillon Foods Ltd on LinkedIn It is off in the demo, which sends nothing. Records Clerk Marrowby Freight Ltd Fit: Strong (judged: skills, location) Saved on 2026-11-24 Status: Closed Note: Decided not to apply: the shifts do not fit. People at Marrowby Freight Ltd on LinkedIn It is off in the demo, which sends nothing. Revenue Analyst Tarnbridge Mills Ltd Fit: Strong (judged: skills, location) Saved on 2026-11-24 Status: Offer Next step: 2026-12-18 Note: Offer received; answer by this date. People at Tarnbridge Mills Ltd on LinkedIn It is off in the demo, which sends nothing. BI Engineer Pellwick Print Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Pellwick Print Ltd on LinkedIn It is off in the demo, which sends nothing. Budget Analyst Ostrander Glass Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Ostrander Glass Ltd on LinkedIn It is off in the demo, which sends nothing. Dashboard Specialist Corvane Tools Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: Interview Next step: 2026-12-15 Note: First call with the team lead: bring a dashboard to talk about. People at Corvane Tools Ltd on LinkedIn It is off in the demo, which sends nothing. Management Reporting Lead Haldane Paper Ltd Fit: Good (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Haldane Paper Ltd on LinkedIn It is off in the demo, which sends nothing. Data Platform Engineer Fenwick Quarry Ltd Fit: Stretch (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Fenwick Quarry Ltd on LinkedIn It is off in the demo, which sends nothing. Campaign Analyst Yarrowdale Games Ltd Fit: Stretch (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Yarrowdale Games Ltd on LinkedIn It is off in the demo, which sends nothing. Site Coordinator Wexcombe Textiles Ltd Fit: Long shot (judged: skills, location) Saved on 2026-11-24 Status: To apply People at Wexcombe Textiles Ltd on LinkedIn It is off in the demo, which sends nothing. Back to the demo Send feedback",
+   "attributes": [
+    "aria-label: Filter by status",
+    "aria-label: Skill name",
+    "placeholder: Skill name",
+    "aria-label: Skill you are learning",
+    "placeholder: Skill name",
+    "aria-label: Expected date",
+    "aria-label: Language",
+    "aria-label: Level",
+    "placeholder: Berlin, Manchester",
+    "placeholder: e.g. 3",
+    "aria-label: What to learn"
+   ],
+   "folded": [
+    "Show the eight lines of the invented CVAlex Example, Reporting Analyst, Exampleville2022-2025 Reporting Analyst, Imaginary Logistics LtdWrote SQL queries to reconcile order dataBuilt monthly dashboards in TableauKept the weekly sales sheet in Excel2020-2022 Junior Assistant, Pretend Bakery LtdAnswered customer questions and kept the stock list up to dateLanguages: English (native), German (B2)"
+   ],
+   "drawn": [],
+   "title": "Career Co-pilot",
+   "description": "Paste a job ad and see where you stand, requirement by requirement."
   }
  }
 }

@@ -4,8 +4,10 @@ import { useId, useState } from "react";
 import { NOTE_MAX, STATUSES, type Application, type Status } from "@/lib/saved/applications";
 import * as words from "@/lib/shell/boardWording";
 import { DELETE_AD_QUESTION } from "@/lib/shell/boardWording";
+import { BOARD_EMPTY_ON } from "@/lib/shell/switchedWording";
 import { boardCsv, countByStatus, rowsWithStatus, type BoardRow, type Filter } from "./board";
 import { LinkedInOff, LinkedInPeople } from "./LinkedIn";
+import { useSwitchedOn } from "./SwitchedOn";
 import { toneOfLabel } from "./tone";
 import ToneIcon from "./ToneIcon";
 
@@ -116,6 +118,7 @@ export default function ApplicationsBoard({ rows, readOnly = false, onSave, onDe
   const [filter, setFilter] = useState<Filter>("all");
   const [asking, setAsking] = useState<string | null>(null);
   const [line, setLine] = useState("");
+  const switchedOn = useSwitchedOn(); // CR-63
   const counts = countByStatus(rows);
   const shown = rowsWithStatus(rows, filter);
 
@@ -130,7 +133,7 @@ export default function ApplicationsBoard({ rows, readOnly = false, onSave, onDe
         {line}
       </p>
       {rows.length === 0 ? (
-        <p>{words.BOARD_EMPTY}</p>
+        <p>{switchedOn ? BOARD_EMPTY_ON : words.BOARD_EMPTY}</p>
       ) : (
         <>
           <div role="group" aria-label={words.FILTER_LABEL} className="flex flex-wrap gap-2">

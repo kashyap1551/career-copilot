@@ -33,8 +33,9 @@ describe("CR-54 C: the switch V2_ENABLED", () => {
     expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/v2");
   });
   // CR-62: the privacy page follows the same switch (tests/v2live/privacyPage.test.ts), so the proxy matches it and version 2's own address too
-  it("SW3: the proxy matches the front page, the privacy page and /v2, and nothing else", () => {
-    expect(config.matcher).toEqual(["/", "/privacy", "/privacy/v2", "/v2"]); // CR-62b: /v2 too (off: 404)
+  it("SW3: the proxy matches the pages that follow the switch, and nothing else", () => {
+    // CR-63: the four pages whose words follow the switch (tests/v2live/switchedPages.test.ts), and their version 2 addresses
+    expect(config.matcher).toEqual(["/", "/privacy", "/privacy/v2", "/v2", "/applications", "/applications/v2", "/plans", "/plans/v2", "/demo", "/demo/v2", "/demo/applications", "/demo/applications/v2"]);
   });
   // CR-62b: app/api/link/route.ts reads the switch, because the link reader now belongs to version 2
   // CR-62: lib/privacy/facts.ts names version 2's code files as the sources of the privacy sentences (a record, never an import), so it is read for its imports only

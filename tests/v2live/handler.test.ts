@@ -66,7 +66,7 @@ describe("CR-54 C: the doors", () => {
     const d = deps({ env: { ...envOn, OPENROUTER_API_KEY: undefined }, cap });
     const res = await handleCheck(post(good), d);
     expect(res.status).toBe(500);
-    expect((await res.json()).error).toBe("The server is missing its AI settings. Check OPENROUTER_API_KEY.");
+    expect((await res.json()).error).toBe("This site is not set up to read yet. Please try again later."); // CR-63: the owner's approved replacement
     expect(d.calls).toHaveLength(0);
     expect(cap.take(1).used).toBe(1);
   });

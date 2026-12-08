@@ -8,6 +8,7 @@ import { LANGUAGE_LEVELS, type LanguageLevel, type WorkMode } from "@/lib/engine
 import { keptLineText, UNLISTED_TAG } from "@/lib/cv/confirmWording";
 import { HAND_NOTE, HAND_SHORT } from "@/lib/shell/launchWording";
 import ShortNotice from "./ShortNotice";
+import { useSwitchedOn } from "./SwitchedOn";
 import { closeMatchLine } from "./reportText";
 
 // Step 4.3: the confirm screen. Keep or remove each skill the AI found, add
@@ -62,6 +63,7 @@ export default function ConfirmBox({
   onChange: (c: ConfirmState) => void;
   built: BuiltProfile;
 }) {
+  const switchedOn = useSwitchedOn(); // CR-63: version 2 has no reading to send again, so only the short sentence is said
   const [handName, setHandName] = useState("");
   const [progName, setProgName] = useState("");
   const [progDate, setProgDate] = useState("");
@@ -101,7 +103,7 @@ export default function ConfirmBox({
       <div className="optional flex flex-col gap-2">
         <h3>Add a skill by hand</h3>
         <div className="notice muted small">
-          <ShortNotice short={HAND_SHORT} full={HAND_NOTE} />
+          {switchedOn ? <p>{HAND_SHORT}</p> : <ShortNotice short={HAND_SHORT} full={HAND_NOTE} />}
         </div>
         <div className="flex gap-2">
           <input aria-label="Skill name" value={handName} onChange={(e) => setHandName(e.target.value)} placeholder="Skill name" className={field} />
