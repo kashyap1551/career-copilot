@@ -14,6 +14,7 @@ import { matchSchema, type AdRead, type MatchAnswer } from "../../lib/v2/schemas
 import { costOf, loadRun, savedOf, score, type ModelRun, type Saved } from "./day0Main";
 import { buildResults, type ModelResult } from "./day0Report";
 import { prepare, type Prepared } from "./day0Prepare";
+import { failedLine } from "./failureWords";
 import { rescoreSection } from "./rescoreSection";
 import { typeSplit, typeSplitTable } from "./typeSplit";
 
@@ -238,10 +239,11 @@ async function runModel(pl: Plan, p: Prepared, d: Match1Deps, budget: Budget, mo
       seconds: 0,
       repaired: false,
       limits: {},
-      failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}) },
+      failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}), ...(e.failureWords ? { words: e.failureWords } : {}) },
     });
     const saved: Saved & { shown?: Record<string, string[]> } = outcome.ok ? { usage: outcome.result.usage, seconds: outcome.result.seconds, repaired: outcome.result.repaired, limits: outcome.result.limits, data: outcome.result.data, shown: call.shown } : failedAs(outcome.error);
     d.write(file, `${JSON.stringify(saved)}\n`);
+    if (saved.failed) d.err(failedLine(`match ${call.pairId}`, saved.failed.status, saved.failed.words)); // CR-59
     budget.add(model.id, saved.usage.inputTokens + saved.usage.outputTokens);
     lastEnd = d.now();
     learn(saved);

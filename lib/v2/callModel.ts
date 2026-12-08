@@ -13,7 +13,8 @@ import { V2_SETTINGS, type V2Model } from "./models";
 export type Generated = { output: unknown; usage: { inputTokens?: number; outputTokens?: number }; response?: { headers?: Record<string, string> }; finishReason?: string };
 export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number }) => Promise<Generated>;
 export type Answered<T> = { data: T; usage: { inputTokens: number; outputTokens: number }; limits: Record<string, string>; seconds: number; repaired: boolean };
-export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean; dailyLimit?: boolean; serviceMessage?: string };
+export type FailureWords = { message?: string; provider?: string; providerMessage?: string }; // CR-59: filled only by the scripts (scripts/v2/failureWords.ts)
+export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean; dailyLimit?: boolean; serviceMessage?: string; failureWords?: FailureWords };
 
 const realGenerate: Generate = async ({ model, system, prompt, schema, maxOutputTokens }) =>
   generateText({
@@ -75,7 +76,9 @@ export async function callModel<T>(opts: { model: V2Model; system: string; promp
       // CR-46: a 429's own words (organisation id removed) go with the error, so the failed record can show what the service said about the limit
       const failed = toCallError(error);
       const said = serviceMessage(error);
-      throw said ? Object.assign(failed, { serviceMessage: said }) : failed;
+      // CR-59: words that the SCRIPTS' generate put on the error are passed on, for their local failed record. The app's generate never sets them.
+      const words = (error as { failureWords?: FailureWords } | null | undefined)?.failureWords;
+      throw Object.assign(failed, said ? { serviceMessage: said } : {}, words ? { failureWords: words } : {});
     }
   }
   throw new Error("unreachable");

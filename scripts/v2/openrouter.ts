@@ -2,6 +2,7 @@ import { createGroq } from "@ai-sdk/groq";
 import { generateText, Output } from "ai";
 import type { Generate } from "../../lib/v2/callModel";
 import { V2_SETTINGS } from "../../lib/v2/models";
+import { keepingWords } from "./failureWords";
 
 // CR-50 part C: OpenRouter as a second provider, FOR THE SCRIPTS ONLY (the app keeps Groq; the privacy inventory forbids an external address and any network entry in lib/ and app/,
 // tests/privacyInventory.test.ts I3, so this lives in scripts/). The same SDK provider speaks to OpenRouter's OpenAI-compatible endpoint (no new dependency); a fetch wrapper adds, to EVERY
@@ -28,7 +29,7 @@ export function openRouterFetch(inner: typeof fetch, extra: Record<string, unkno
 // The Generate of the scripts: a model with `provider: "openrouter"` goes to OpenRouter with the option in every request; any other goes to Groq, as lib/v2/callModel.ts does by itself.
 // `fetch` is for tests only (a stand-in that records the requests).
 export function makeGenerate(options: { fetch?: typeof fetch } = {}): Generate {
-  return async ({ model, system, prompt, schema, maxOutputTokens }) => {
+  return keepingWords(async ({ model, system, prompt, schema, maxOutputTokens }) => { // CR-59: a refusal's words are kept for the failed record
     const viaOpenRouter = model.provider === "openrouter";
     const provider = viaOpenRouter
       ? createGroq({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: OPENROUTER_URL, fetch: openRouterFetch(options.fetch ?? fetch, model.openrouterBody) })
@@ -44,5 +45,5 @@ export function makeGenerate(options: { fetch?: typeof fetch } = {}): Generate {
       ...(model.providerOptions && !viaOpenRouter ? { providerOptions: model.providerOptions } : {}),
       prompt,
     });
-  };
+  });
 }

@@ -39,5 +39,9 @@ export const cvReadSchemaE = z.strictObject({
 });
 export type CvReadE = z.infer<typeof cvReadSchemaE>;
 
+// CR-59 part C: the second of the two calls with which a script reads a CV from Claude (cvReadSchemaE as one shape was refused with status 400): only these three facts. The first call is cvReadSchema;
+// code merges the two answers and parses them with cvReadSchemaE.
+export const cvFactsSchemaE = z.strictObject({ place: cvReadSchemaE.shape.place, availability: cvReadSchemaE.shape.availability, permits: cvReadSchemaE.shape.permits });
+
 // the three facts of a CV reading the rule uses, and nothing else of it
 export const cvLogisticsOf = (read: CvReadE): CvLogistics => ({ place: read.place, availability: read.availability, permits: read.permits });

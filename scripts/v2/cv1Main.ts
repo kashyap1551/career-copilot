@@ -1,6 +1,7 @@
 import { DEMO_CV_LINES } from "../../lib/demo/data";
 import { waitForTokens } from "../../lib/engine/evalCvRun";
 import { Budget, estimateInput } from "../../lib/v2/budget";
+import type { FailureWords, ModelCallError } from "../../lib/v2/callModel";
 import { cvLogicalLines } from "../../lib/v2/cvLines";
 import { scoreCv1, MUST_BE_SKILLS, NOT_SKILLS, type Cv1Reading, type InventedRead } from "../../lib/v2/cv1";
 import type { V2Cv } from "../../lib/v2/cvProfile";
@@ -8,6 +9,7 @@ import type { LogicalLine } from "../../lib/v2/logicalLines";
 import { V2_OUT, V2_TASK_MODELS } from "../../lib/v2/models";
 import { CV_INSTRUCTIONS, cvPrompt, instructionsHash } from "../../lib/v2/prompts";
 import { readCvV2, type CvCall } from "../../lib/v2/readCvV2";
+import { failedLine } from "./failureWords";
 
 // CR-45 part 4.8: the logic of `npm run v2:cv1`, the live check CV-1 (docs/v2/CV-1-PLAN.md). Everything touched from outside is PASSED IN; the wiring is scripts/v2/cv1.ts
 // and no test imports it.
@@ -36,7 +38,7 @@ export type Cv1Deps = {
   err: (t: string) => void;
 };
 
-type Saved = { cv?: V2Cv; lines?: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; failed?: { status: number | undefined } };
+type Saved = { cv?: V2Cv; lines?: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; failed?: { status: number | undefined; words?: FailureWords } };
 
 export async function cv1Main(d: Cv1Deps): Promise<number> {
   const dry = d.args.includes("--dry");
@@ -103,15 +105,19 @@ export async function cv1Main(d: Cv1Deps): Promise<number> {
     // paced by Groq's own headers (the first live run asked three readings in 4 seconds and the last two were refused with 429)
     if (lastLimits) await d.sleep(Math.max(1500, waitForTokens(lastLimits, worst, 0)));
     let saved: Saved;
+    let refused: FailureWords | undefined; // CR-59: readCvV2 turns an error into the app's words, so the call's own are taken here first
+    const inner = d.call;
+    const call: typeof inner = inner && (async (a) => inner(a).catch((e: ModelCallError) => { refused = e.failureWords; throw e; }));
     try {
-      const r = await readCvV2(cv.texts, { call: d.call, now: d.now() });
+      const r = await readCvV2(cv.texts, { call, now: d.now() });
       saved = { cv: r.cv, lines: r.lines, tokens: r.tokens, seconds: r.seconds, repaired: r.repaired };
       lastLimits = r.limits;
     } catch (error) {
       const e = error as { status?: number };
-      saved = { tokens: 0, seconds: 0, repaired: false, failed: { status: e.status } };
+      saved = { tokens: 0, seconds: 0, repaired: false, failed: { status: e.status, ...(refused ? { words: refused } : {}) } };
     }
     d.write(file, `${JSON.stringify(saved)}\n`);
+    if (saved.failed) d.err(failedLine(`cv ${cv.id}`, saved.failed.status, saved.failed.words));
     budget.add(model.id, saved.tokens);
     got[cv.id] = saved;
   }

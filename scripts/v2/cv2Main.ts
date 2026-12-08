@@ -1,6 +1,6 @@
 import { DEMO_CV_LINES } from "../../lib/demo/data";
 import { Budget, estimateInput } from "../../lib/v2/budget";
-import type { Answered, ModelCallError } from "../../lib/v2/callModel";
+import type { Answered, FailureWords, ModelCallError } from "../../lib/v2/callModel";
 import { cvLogicalLines } from "../../lib/v2/cvLines";
 import { buildV2Cv, type V2Cv } from "../../lib/v2/cvProfile";
 import { MUST_BE_SKILLS, NOT_SKILLS, scoreCv1, type InventedRead } from "../../lib/v2/cv1";
@@ -11,6 +11,7 @@ import { cvPrompt } from "../../lib/v2/prompts";
 import { CV_INSTRUCTIONS_C, cvInstructionsHashC } from "../../lib/v2/promptsC";
 import { toLogical } from "../../lib/v2/readCvV2";
 import { cvReadSchemaC, type CvReadC } from "../../lib/v2/schemas";
+import { failedLine } from "./failureWords";
 
 // CR-45c part C.4: the logic of `npm run v2:cv2`, the second live check of the v2 CV reading (docs/v2/CV-2-PLAN.md). Everything touched from outside is PASSED IN; the wiring
 // is scripts/v2/cv2.ts and no test imports it.
@@ -42,11 +43,11 @@ export type Cv2Deps = {
   err: (t: string) => void;
 };
 
-type Saved = { read?: CvReadC; lines?: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; limits?: Record<string, string>; failed?: { status: number | undefined; type?: string; code?: string; retryAfterMs?: number; message?: string } };
+type Saved = { read?: CvReadC; lines?: LogicalLine[]; tokens: number; seconds: number; repaired: boolean; limits?: Record<string, string>; failed?: { status: number | undefined; type?: string; code?: string; retryAfterMs?: number; message?: string; words?: FailureWords } };
 type Got = Saved & { cv?: V2Cv };
 
 // CR-46: the failed record keeps the status, the service's type and code, the wait it named and its own words about the limit (organisation id removed); no CV text
-const failedRecord = (e: ModelCallError) => ({ status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}) });
+const failedRecord = (e: ModelCallError) => ({ status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}), ...(e.failureWords ? { words: e.failureWords } : {}) });
 
 export async function cv2Main(d: Cv2Deps): Promise<number> {
   const dry = d.args.includes("--dry");
@@ -146,6 +147,7 @@ export async function cv2Main(d: Cv2Deps): Promise<number> {
       throw error;
     }
     d.write(file, `${JSON.stringify(saved)}\n`);
+    if (saved.failed) d.err(failedLine(`cv ${cv.id}`, saved.failed.status, saved.failed.words)); // CR-59
     budget.add(model.id, saved.tokens);
     lastEnd = d.now();
     got[cv.id] = { ...saved, cv: saved.read ? buildV2Cv(saved.read, lines, new Date(d.now())) : undefined };

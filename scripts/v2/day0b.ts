@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomInt } from "node:crypto";
 import { callModel } from "../../lib/v2/callModel";
+import { makeGenerate } from "./openrouter";
 import { DAY0B_CONFIG, day0Main } from "./day0Main";
 
 // The command-line entry of `npm run v2:day0b` (CR-45b). The logic is scripts/v2/day0Main.ts with DAY0B_CONFIG, tested with a stand-in model. No test imports this file.
@@ -9,6 +10,7 @@ import { DAY0B_CONFIG, day0Main } from "./day0Main";
 // failed is asked); it is paced by the last 60 seconds' tokens and waits after a 429 that names a wait, up to 3 times for one call; a daily limit stops it cleanly (lib/v2/pacer.ts).
 
 const root = process.cwd();
+const generate = makeGenerate(); // CR-59: these models go to Groq as before; a refused call keeps the service's words
 
 day0Main(
   {
@@ -32,7 +34,7 @@ day0Main(
       const body = (await response.json()) as { data?: { id?: string }[] };
       return (body.data ?? []).map((m) => m.id ?? "");
     },
-    call: (a) => callModel(a),
+    call: (a) => callModel({ ...a, generate }),
     coin: () => randomInt(2) === 0,
     sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
     now: () => Date.now(),

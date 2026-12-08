@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { waitForTokens } from "../../lib/engine/evalCvRun";
 import { DailyLimitStop, fitOutput, lastLimitSeen, Pacer, pacedCall } from "../../lib/v2/pacer";
 import { Budget, estimateInput, MODEL_CAP, TOTAL_CAP } from "../../lib/v2/budget";
-import type { Answered, ModelCallError } from "../../lib/v2/callModel";
+import type { Answered, FailureWords, ModelCallError } from "../../lib/v2/callModel";
 import { checkAdRead, checkMatch, type CheckedRequirement, type CheckedResult } from "../../lib/v2/check";
 import { V2_MODELS, type V2Model } from "../../lib/v2/models";
 import { AD_INSTRUCTIONS, adPrompt, CV_INSTRUCTIONS, cvPrompt, instructionsHash, MATCH_INSTRUCTIONS, matchPrompt } from "../../lib/v2/prompts";
@@ -14,6 +14,7 @@ import type { AdLogistics } from "../../lib/v2/logisticsRule";
 import { cvLogisticsOf, type CvReadE } from "../../lib/v2/schemasE";
 import type { Label } from "../../lib/v2/day0c";
 import { prepare, type Prepared } from "./day0Prepare";
+import { failedLine } from "./failureWords";
 import { buildResults, tidy, type CallCost, type ModelResult, type WorstError } from "./day0Report";
 
 // CR-44 part E and F: the logic of `npm run v2:day0`. Everything touched from outside is PASSED IN (as in scripts/evalPackMain.ts); the real wiring is in
@@ -49,7 +50,7 @@ export type Day0Deps = {
   err: (t: string) => void;
 };
 
-export type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean; retryAfterMs?: number; message?: string } };
+export type Saved = { usage: { inputTokens: number; outputTokens: number }; seconds: number; repaired: boolean; limits: Record<string, string>; data?: unknown; failed?: { status: number | undefined; type?: string; code?: string; rejected?: number; limitNamed?: boolean; retryAfterMs?: number; message?: string; words?: FailureWords } };
 class StopRun extends Error {}
 const valueOf = (args: string[], flag: string): string | null => {
   const i = args.indexOf(flag);
@@ -234,7 +235,7 @@ export async function day0Main(d: Day0Deps, config: Day0Config = DAY0_CONFIG): P
 // ---- one model ----------------------------------------------------------------------------------------------------------------------------------------
 
 export type ModelRun = { ads: Record<string, Saved | null>; matches: Record<string, Saved | null>; cvs: Record<string, Saved | null>; costs: CallCost[] };
-export const costOf = (kind: "cv" | "ad" | "match", id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed), ...(s.failed.message ? { message: s.failed.message } : {}) } : {}) });
+export const costOf = (kind: CallCost["kind"], id: string, s: Saved): CallCost => ({ kind, id, tokens: s.usage.inputTokens + s.usage.outputTokens, seconds: s.seconds, repaired: s.repaired, failed: s.failed !== undefined, ...(s.failed ? { why: why(s.failed), ...(s.failed.message ? { message: s.failed.message } : {}) } : {}) });
 const emptyRun = (): ModelRun => ({ ads: {}, matches: {}, cvs: {}, costs: [] });
 
 function parseBlind(text: string | null): { A: string; B: string } | null {
@@ -291,7 +292,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
     const worst = inputEstimate + maxOut;
     if (!budget.allows(model.id, worst)) throw new StopRun(`the token cap would be passed before ${kind} ${id} (model ${label})`);
     let saved: Saved;
-    const failedAs = (e: ModelCallError & { usage?: { inputTokens: number; outputTokens: number } }): Saved => ({ usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}) } });
+    const failedAs = (e: ModelCallError & { usage?: { inputTokens: number; outputTokens: number } }): Saved => ({ usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}), ...(e.failureWords ? { words: e.failureWords } : {}) } });
     const ask = () => d.call({ model, system, prompt, schema, maxOutputTokens: maxOut });
     if (config.pacing === "window") {
       if (lastEnd !== 0 && d.now() - lastEnd < MIN_GAP_MS) await d.sleep(MIN_GAP_MS - (d.now() - lastEnd));
@@ -316,6 +317,7 @@ async function runModel(label: "A" | "B", model: V2Model, p: Prepared, d: Day0De
       }
     }
     d.write(file, `${JSON.stringify(saved)}\n`);
+    if (saved.failed) d.err(failedLine(`${kind} ${id}`, saved.failed.status, saved.failed.words)); // CR-59: the words stay in the local record and the terminal
     budget.add(model.id, saved.usage.inputTokens + saved.usage.outputTokens);
     lastEnd = d.now();
     learn(kind, saved);
@@ -369,7 +371,7 @@ export function loadRun(label: Label, p: Prepared, dir: string, read: (path: str
 // CR-52: `logisticsRule` (absent in every run before CR-52) puts lib/v2/logisticsRule.ts after the model too: each requirement of type logistics gets its status from the facts of the model's own ad
 // reading (field `logistics`) and CV reading (place, availability, permits) of lib/v2/schemasE.ts; the model gave no result for them.
 // CR-53: `qualityRule` (absent in every run before CR-53) sets every requirement of type quality to "can't tell" by code (lib/v2/qualityRule.ts); what the model cited stays as hints, never scored.
-export type ScoreRule = RuleOptions & { languageRule?: boolean; logisticsRule?: boolean; qualityRule?: boolean };
+export type ScoreRule = RuleOptions & { languageRule?: boolean; logisticsRule?: boolean; qualityRule?: boolean; cvCalls?: number }; // CR-59: how many calls read one CV (absent: 1)
 export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, rule?: ScoreRule): ModelResult {
   const adScores: AdScore[] = [];
   const pairScores: PairScore[] = [];
@@ -418,7 +420,7 @@ export function score(label: Label, p: Prepared, run: ModelRun, tokens: number, 
   }
   const failedCalls = run.costs.filter((c) => c.failed).length;
   // CR-46 part A: any failed or never-asked call makes the run incomplete; a pair with a missing reading or matching is "not run"
-  const planned = p.cvs.length + p.ads.length + p.pairs.length;
+  const planned = p.cvs.length * (rule?.cvCalls ?? 1) + p.ads.length + p.pairs.length;
   const notAsked = Math.max(0, planned - run.costs.length);
   const notRun = p.pairs.flatMap(({ pair, ad, cv }) => {
     const reason = !run.cvs[cv.id]?.data ? `the CV reading ${cv.id} did not answer` : !run.ads[ad.id]?.data ? `the ad reading ${ad.id} did not answer` : !run.matches[pair.id]?.data ? `the matching ${pair.id} did not answer` : null;

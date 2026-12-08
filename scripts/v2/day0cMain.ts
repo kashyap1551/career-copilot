@@ -22,6 +22,7 @@ import { AD_INSTRUCTIONS_B, instructionsHashB, MATCH_INSTRUCTIONS_B } from "../.
 import { adReadSchema, cvReadSchema, matchSchema, type AdRead } from "../../lib/v2/schemas";
 import { loadRun, savedOf, score, type ModelRun, type Saved } from "./day0Main";
 import { buildResults, type ModelResult } from "./day0Report";
+import { failedLine } from "./failureWords";
 import { prepare, type Prepared } from "./day0Prepare";
 
 // CR-50 part D: the logic of `npm run v2:day0c`, the last model test (docs/v2/DAY0C-PLAN.md). Everything touched from outside is PASSED IN (as in scripts/v2/day0Main.ts); the wiring is
@@ -34,6 +35,9 @@ import { prepare, type Prepared } from "./day0Prepare";
 // Money: a hard cap of $3 across all models, asked at each call's worst case (twice its input and output at the model's prices, for the repair) before the call. A 402 from OpenRouter stops the
 // run cleanly: "Stopped: OpenRouter credits", every answer so far saved, nothing scored from a half run. Pacing: lib/v2/pacer.ts, with OpenRouter at 60,000 tokens a minute unless its answer headers
 // name another limit. A call that no ZDR endpoint can serve fails; it is not asked again without the option (scripts/v2/openrouter.ts).
+
+// CR-59 part D: the answer shapes this script sends (the gate: tests/v2/answerShapes.test.ts)
+export const DAY0C_SHAPES = { cv: { name: "cvReadSchema", schema: cvReadSchema }, ad: { name: "adReadSchema", schema: adReadSchema }, match: { name: "matchSchema", schema: matchSchema } } as const;
 
 export const DAY0C_DIR = "local-data/v2-day0c";
 export const DAY0C_RESULTS = "docs/v2/DAY0C-RESULTS.md";
@@ -234,17 +238,18 @@ async function runModel(label: Label, m: Day0cModel, p: Prepared, d: Day0cDeps, 
     else {
       const e = outcome.error as ModelCallError & { usage?: { inputTokens: number; outputTokens: number } };
       if (e.status === 402) throw new StopRun(STOPPED_CREDITS); // credits or the key's limit: nothing of this call is saved, so the same command asks it again
-      saved = { usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}) } };
+      saved = { usage: e.usage ?? { inputTokens: 0, outputTokens: 0 }, seconds: 0, repaired: false, limits: {}, failed: { status: e.status, ...(e.type ? { type: e.type } : {}), ...(e.code ? { code: e.code } : {}), ...(e.rejected !== undefined ? { rejected: e.rejected } : {}), ...(e.limitNamed ? { limitNamed: true } : {}), ...(e.retryAfterMs !== undefined ? { retryAfterMs: e.retryAfterMs } : {}), ...(e.serviceMessage ? { message: e.serviceMessage } : {}), ...(e.failureWords ? { words: e.failureWords } : {}) } };
     }
     d.write(file, `${JSON.stringify(saved)}\n`);
+    if (saved.failed) d.err(failedLine(`${kind} ${id}`, saved.failed.status, saved.failed.words)); // CR-59
     cap.add(m, saved.usage.inputTokens, saved.usage.outputTokens);
     learn(kind, saved);
     record(kind, id, saved);
     return saved;
   }
 
-  for (const cv of p.cvs) run.cvs[cv.id] = await step("cv", cv.id, CV_INSTRUCTIONS, cvPrompt(cv.lines.lines), cvReadSchema);
-  for (const ad of p.ads) run.ads[ad.id] = await step("ad", ad.id, AD_INSTRUCTIONS_B, adPrompt(ad.text), adReadSchema);
+  for (const cv of p.cvs) run.cvs[cv.id] = await step("cv", cv.id, CV_INSTRUCTIONS, cvPrompt(cv.lines.lines), DAY0C_SHAPES.cv.schema);
+  for (const ad of p.ads) run.ads[ad.id] = await step("ad", ad.id, AD_INSTRUCTIONS_B, adPrompt(ad.text), DAY0C_SHAPES.ad.schema);
   for (const { pair, ad, cv } of p.pairs) {
     const read = run.ads[ad.id];
     if (!read?.data) {
@@ -252,7 +257,7 @@ async function runModel(label: Label, m: Day0cModel, p: Prepared, d: Day0cDeps, 
       continue;
     }
     const reqs = checkAdRead(read.data as AdRead, ad.text).filter((r) => r.inAd);
-    run.matches[pair.id] = await step("match", pair.id, MATCH_INSTRUCTIONS_B, matchPrompt(reqs, cv.lines.lines), matchSchema);
+    run.matches[pair.id] = await step("match", pair.id, MATCH_INSTRUCTIONS_B, matchPrompt(reqs, cv.lines.lines), DAY0C_SHAPES.match.schema);
   }
 }
 

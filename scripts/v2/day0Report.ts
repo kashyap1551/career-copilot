@@ -6,7 +6,7 @@ import { LEVELS } from "../../lib/v2/verdict";
 // AI's own quote and, for a refused citation, the one cited CV line; never a full ad and never more of a CV than the line in question.
 
 export type WorstError = { kind: string; pair: string; text: string };
-export type CallCost = { kind: "cv" | "ad" | "match"; id: string; tokens: number; seconds: number; repaired: boolean; failed: boolean; why?: string; message?: string };
+export type CallCost = { kind: "cv" | "cvfacts" | "ad" | "match"; id: string; tokens: number; seconds: number; repaired: boolean; failed: boolean; why?: string; message?: string };
 // CR-46 part A: a run in which any call failed (or was never asked) is not scored. A pair whose CV reading, ad reading or matching did not answer is "not run": never a verdict.
 export type Incomplete = { failed: number; asked: number; notAsked: number; calls: { call: string; why: string; message?: string }[]; notRun: { pair: string; why: string }[] };
 export type ModelResult = {
