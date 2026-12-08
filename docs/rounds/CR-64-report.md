@@ -17,6 +17,7 @@ Branch cr-64-job-box, cut from main 5a34a12.
 
 ## 4D
 - **Measured:** `npm run verify` exit 0: tsc OK, lint 0 errors 0 warnings, 330 test files, 4,391 passed, 2 skipped, build OK. `npm run e2e` exit 0: 12, 258 and 64 passed.
+- **Slow tests on a busy Mac:** two later `npm test` runs failed on time limits only (`closeSpelling` X5, then also a C3 test with a 5-second limit), at a load average of 17. A command of mine hid the first one's exit code, so the commits were pushed before I saw it. Once the Mac was calm `npm run verify` passed again; GitHub's `verify` and `e2e` passed on db660b4. No test was changed.
 - **Cut and why:** no wording, no switch, no setting, nothing on version 1's pages (the round's rule).
 - **Left for Deploy:** the reviewer's merge; then the link reads with the owner's access code, then one real check with the owner's go.
 
