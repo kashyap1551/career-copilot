@@ -5,7 +5,7 @@ import { skills } from "../vocab";
 // not turn that into "missing" (lib/v2/cantTellRule.ts). Pure: no AI, no network. The skill list is the app's vocabulary (lib/vocab), without the entries that are a manner of working rather than a thing to
 // look for. Written after one live result, so it is not measured: a word it misses keeps the AI's own "can't tell", which claims nothing about the person.
 
-export const VAGUE_REASON = "Too general to check against your CV: it names no skill, tool, language or document."; // DRAFT wording (docs/v2/DRAFT-SENTENCES.md)
+export const VAGUE_REASON = "Too general to check against your CV: it names no skill, tool, language or document."; // APPROVED by the owner 2026-12-09 (docs/v2/DRAFT-SENTENCES.md, L25)
 
 const MANNERS = new Set([
   "Communication", "Executive communication", "Cross-functional collaboration", "Facilitation", "Presentation skills", "Time management", "Prioritisation", "Problem solving",

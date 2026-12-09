@@ -149,33 +149,33 @@ From `lib/v2/live/wording.ts`.
 | L15 | Conditions of the job | the heading beside the requirements, shown only when the ad has such a condition | APPROVED 2026-12-08 |
 | L16 | These ask nothing of you, so they are not counted. | under that heading | APPROVED 2026-12-08 |
 
-## CR-67: the sections below the tool (DRAFT until the owner approves)
+## CR-67: the sections below the tool (approved by the owner 2026-12-09, CR-72)
 
 From `lib/v2/live/wording.ts` and, for L20, `fixtures/example-row.ts`. The sections' other words are already approved.
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L17 | Example: the job line and the CV line are made up. | over the example row, under "Proof, not a score" | DRAFT |
-| L18 | Your CV stays yours | the privacy section's heading | DRAFT |
-| L19 | Check your fit before you apply | the heading over the last "Check my fit" | DRAFT |
-| L20 | Weekly reporting in SQL / Wrote the weekly sales report for three shops in SQL | the two made-up lines of the example row | DRAFT |
+| L17 | Example: the job line and the CV line are made up. | over the example row, under "Proof, not a score" | APPROVED 2026-12-09 |
+| L18 | Your CV stays yours | the privacy section's heading | APPROVED 2026-12-09 |
+| L19 | Check your fit before you apply | the heading over the last "Check my fit" | APPROVED 2026-12-09 |
+| L20 | Weekly reporting in SQL / Wrote the weekly sales report for three shops in SQL | the two made-up lines of the example row | APPROVED 2026-12-09 |
 
-## CR-68: what the live check found (DRAFT until the owner approves)
+## CR-68: what the live check found (approved by the owner 2026-12-09, CR-72)
 
 From `lib/v2/live/wording.ts`, `lib/joblink/messages.ts` (L24) and `lib/v2/concreteRule.ts` (L25).
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L21 | This doesn't look like a job ad. Check the text in the box before you run the check. | above "Check my fit", when the text does not look like an ad | DRAFT |
-| L22 | No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements. | the result with no must-have, in place of the count sentence | DRAFT |
-| L23 | It is {n} characters over. | after "This ad is too long. The limit is 8,000 characters." | DRAFT |
-| L24 | To fit the limit, we left out: {about the company, benefits, equal-opportunity and legal text, scam warnings}. The requirements and tasks are kept. | after the "text we read from the link" note, only when something was left out | DRAFT |
-| L25 | Too general to check against your CV: it names no skill, tool, language or document. | the reason on a "Can't tell" row, labelled "Checked by code" | DRAFT |
+| L21 | This doesn't look like a job ad. Check the text in the box before you run the check. | above "Check my fit", when the text does not look like an ad | APPROVED 2026-12-09 |
+| L22 | No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements. | the result with no must-have, in place of the count sentence | APPROVED 2026-12-09 |
+| L23 | It is {n} characters over. | after "This ad is too long. The limit is 8,000 characters." | APPROVED 2026-12-09 |
+| L24 | To fit the limit, we left out: about the company, benefits, equal-opportunity and legal text, scam warnings. The requirements and tasks are kept. | after the "text we read from the link" note, only when something was left out; it names only what was left out | APPROVED 2026-12-09 |
+| L25 | Too general to check against your CV: it names no skill, tool, language or document. | the reason on a "Can't tell" row, labelled "Checked by code" | APPROVED 2026-12-09 |
 
-## CR-70: one more found while making the list (DRAFT until the owner approves)
+## CR-70: one more found while making the list (approved by the owner 2026-12-09, CR-72)
 
-All the sentences still waiting are in [../WORDS-TO-APPROVE.md](../WORDS-TO-APPROVE.md). From `lib/v2/live/wording.ts` (NOT_AVAILABLE, on the CR-54 row above).
+What still waits is in [../WORDS-TO-APPROVE.md](../WORDS-TO-APPROVE.md). From `lib/v2/live/wording.ts` (NOT_AVAILABLE, on the CR-54 row above).
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L26 | Not available. | step 2, only if the switch is turned off while version 2 is still open in a tab | DRAFT |
+| L26 | Not available. | step 2, only if the switch is turned off while version 2 is still open in a tab | APPROVED 2026-12-09 |

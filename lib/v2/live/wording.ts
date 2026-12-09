@@ -18,7 +18,7 @@ export const LIVE_CV_TOO_LONG = (chars: number) => `Too long: ${chars.toLocaleSt
 export const LIVE_AD_TOO_LONG = `This ad is too long. The limit is ${V2_MAX_AD_CHARS.toLocaleString("en-US")} characters.`;
 // CR-62 C: a CV file that is not counted (more than 20 pages, or far beyond the limit). Version 1's sentence for a file with version 2's number. DRAFT until the owner approves it.
 export const LIVE_CV_FILE_TOO_LONG = `This CV is too long. The limit is ${MAX_CV_PAGES} pages or ${V2_MAX_CV_CHARS.toLocaleString("en-US")} characters.`;
-// CR-68: what the live check of 2026-12-08 found. DRAFT until the owner approves them.
+// CR-68: what the live check of 2026-12-08 found. APPROVED by the owner 2026-12-09 (L21 to L23, CR-72).
 export const LIVE_AD_WARNING = "This doesn't look like a job ad. Check the text in the box before you run the check.";
 export const LIVE_NO_MUSTS = "No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements.";
 export const LIVE_AD_OVER = (over: number) => `It is ${over.toLocaleString("en-US")} ${over === 1 ? "character" : "characters"} over.`;
@@ -78,7 +78,7 @@ export const LIVE_CONDITIONS_TITLE = "Conditions of the job";
 export const LIVE_CONDITIONS_NOTE = "These ask nothing of you, so they are not counted.";
 
 // CR-67: the sections below the tool on "/". The file sentence is the approved one that stood in the page itself (docs/v2/GO-LIVE-WORDING.md), now also in "Your CV stays yours". The three sentences after
-// it are DRAFT until the owner approves them (docs/v2/DRAFT-SENTENCES.md, L17 to L19); so are the two made-up lines of the example (fixtures/example-row.ts, L20).
+// it were APPROVED by the owner on 2026-12-09 (docs/v2/DRAFT-SENTENCES.md, L17 to L19; CR-72), and so were the two made-up lines of the example (fixtures/example-row.ts, L20).
 export const LIVE_FILE_NOTE = `The file is read on your device. Your CV is not sent until you press “${LIVE_CHECK}”.`;
 export const LIVE_EXAMPLE_MARK = "Example: the job line and the CV line are made up.";
 export const LIVE_STAYS_TITLE = "Your CV stays yours";

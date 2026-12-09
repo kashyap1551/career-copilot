@@ -1,7 +1,7 @@
 import type { MatchAnswer } from "@/lib/v2/schemas";
 
 // CR-67 B1: the invented material of the example row on "/" ("Proof, not a score"). It describes no real person, employer or ad. `answer` has the shape of the AI's matching answer; code checks it as it
-// checks a real one (lib/v2/live/example.ts), and the page shows only what that check lets through. A visitor reads the two lines, so they are DRAFT until the owner approves them.
+// checks a real one (lib/v2/live/example.ts), and the page shows only what that check lets through. A visitor reads the two lines; the owner approved them on 2026-12-09 (docs/v2/DRAFT-SENTENCES.md, L20).
 export type Example = {
   requirement: { id: string; group: "must"; type: "tool"; quote: string; summary: string };
   lines: { id: string; text: string; from: number[] }[];
