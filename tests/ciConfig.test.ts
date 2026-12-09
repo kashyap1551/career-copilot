@@ -63,7 +63,7 @@ describe("AU-4: the browser job", () => {
     expect(job).toContain("needs: verify");
     expect(job).toContain("runs-on: ubuntu-latest");
     expect(job).toContain("timeout-minutes: 15");
-    const at = ["- uses: actions/checkout@v7", "- uses: actions/setup-node@v7", "node-version: 24", "cache: npm", "- run: npm ci", "- run: npx playwright install --with-deps chromium", "- run: npm run e2e"].map((x) => job.indexOf(x));
+    const at = ["- uses: actions/checkout@v7", "- uses: actions/setup-node@v7", "node-version: 24", "cache: npm", "- run: npm ci", "- run: npx playwright install --with-deps chromium", "- run: npm run e2e:main"].map((x) => job.indexOf(x));
     expect(at.every((i) => i >= 0), JSON.stringify(job)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
@@ -71,7 +71,7 @@ describe("AU-4: the browser job", () => {
   it("CI8: the screenshots and the report are kept for 7 days, also when a test failed", () => {
     const job = e2e();
     const upload = job.indexOf("- uses: actions/upload-artifact@v7");
-    expect(upload).toBeGreaterThan(job.indexOf("- run: npm run e2e"));
+    expect(upload).toBeGreaterThan(job.indexOf("- run: npm run e2e:main"));
     const after = job.slice(upload);
     for (const x of ["if: always()", "e2e/screenshots", "playwright-report", "retention-days: 7"]) expect(after, x).toContain(x);
   });
