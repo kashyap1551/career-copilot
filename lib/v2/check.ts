@@ -1,5 +1,5 @@
 import type { LogicalLine } from "./logicalLines";
-import { quoteInText } from "./quoteInText";
+import { quoteInText, quoteNearText } from "./quoteInText";
 import type { AdRead, CvRead, MatchAnswer } from "./schemas";
 import type { Status } from "./verdict";
 
@@ -20,6 +20,7 @@ export type CheckedResult = {
   status: Status; // after the check
   refused: "no-line" | "unknown-line" | "quote-not-in-line" | null;
   lines: string[];
+  typo?: string; // CR-75: the CV's own words, when the AI's quote was matched to them despite a small misspelling (only then is the field there)
 };
 
 // Every requirement gets one result. A met or partly without a real line, or whose quote is not in the cited lines, is refused and becomes "unconfirmed".
@@ -36,8 +37,13 @@ export function checkMatch(answer: MatchAnswer, requirementIds: string[], lines:
     const refuse = (why: NonNullable<CheckedResult["refused"]>): CheckedResult => ({ requirement: id, asked: r.status, status: "unconfirmed", refused: why, lines: cited });
     if (cited.length === 0) return refuse("no-line");
     if (cited.some((l) => !byId.has(l))) return refuse("unknown-line");
-    if (r.quote === null || !quoteInText(r.quote, cited.map((l) => byId.get(l)!).join(" "))) return refuse("quote-not-in-line");
-    return { requirement: id, asked: r.status, status: r.status, refused: null, lines: cited };
+    if (r.quote === null) return refuse("quote-not-in-line");
+    const text = cited.map((l) => byId.get(l)!).join(" ");
+    if (quoteInText(r.quote, text)) return { requirement: id, asked: r.status, status: r.status, refused: null, lines: cited };
+    // CR-75: not word for word: is it the line's own misspelling? What is then shown and counted is the CV's words, and the zero-tolerance check runs on THEM, so nothing is let in that is not in the line
+    const own = cited.map((l) => quoteNearText(r.quote!, byId.get(l)!)).find((span) => span !== null) ?? null;
+    if (own === null || !quoteInText(own, text)) return refuse("quote-not-in-line");
+    return { requirement: id, asked: r.status, status: r.status, refused: null, lines: cited, typo: own };
   });
 }
 

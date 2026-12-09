@@ -87,3 +87,7 @@ export const LIVE_LAST_TITLE = "Check your fit before you apply";
 // CR-74: what a failed check says when it was not a wrong answer of the AI. DRAFT until the owner approves it (docs/WORDS-TO-APPROVE.md, L40 and L41).
 export const LIVE_UNREACHED = "The AI service could not be reached. Please try again.";
 export const LIVE_INTERNAL = "Something went wrong on our side. Please try again.";
+
+// CR-75: when the AI matched a requirement to a CV line that has a small misspelling, the row says so, and the result counts them. DRAFT until the owner approves them (docs/WORDS-TO-APPROVE.md, L42 and L43).
+export const LIVE_TYPO_NOTE = (cvWords: string) => `Your CV spells this “${cvWords}”. Check the spelling before you send it.`;
+export const LIVE_TYPOS = (n: number) => `${n} possible ${n === 1 ? "typo" : "typos"} in your CV.`;

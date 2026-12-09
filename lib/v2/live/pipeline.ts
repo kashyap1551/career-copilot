@@ -37,9 +37,10 @@ export type LiveRow = {
   rule: Rule;
   lines: LiveLine[]; // the CV lines that show it (met or partly only)
   hints: LiveLine[]; // quality rows only: lines that may hint at it, never counted
+  typo?: string; // CR-75: the CV's own words, when the model's quote was matched to them despite a small misspelling in the CV (a met or partly row only; the field is there only then)
 };
 export type LiveReport = { title: string | null; company: string | null; verdict: Verdict; rows: LiveRow[]; dropped: number };
-export type LiveResult = { report: LiveReport; usage: { inputTokens: number; outputTokens: number }; costMicro: number | null; calls: number };
+export type LiveResult = { report: LiveReport; usage: { inputTokens: number; outputTokens: number }; costMicro: number | null; calls: number; typos?: Partial<Record<ReqType, number>> }; // typos (CR-75): how often the tolerant match fired, by kind of requirement; only there when it did
 
 const MAX_REASON = 300;
 
@@ -143,8 +144,11 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
       rule: r.rule,
       lines: unconfirmed ? [] : shown(r.lines),
       hints: shown(r.hints),
+      ...(r.typo !== undefined && r.rule === null && (r.status === "met" || r.status === "partly") ? { typo: r.typo } : {}),
     };
   });
+  const typos: Partial<Record<ReqType, number>> = {};
+  for (const row of rows) if (row.typo !== undefined) typos[row.type] = (typos[row.type] ?? 0) + 1;
 
   const calls = [first, facts, ad, match];
   const usage = {
@@ -163,5 +167,6 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     usage,
     costMicro: price ? usage.inputTokens * price.inPerM + usage.outputTokens * price.outPerM : null,
     calls: calls.length,
+    ...(Object.keys(typos).length > 0 ? { typos } : {}),
   };
 }

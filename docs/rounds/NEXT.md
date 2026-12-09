@@ -8,4 +8,4 @@
 
 **From now on, do not wait for GitHub's checks and do not poll GitHub's API.** It is rate-limited and shared by every builder on this network. Push and go straight on to the next round. Write "GitHub: left to the reviewer" in the report. The reviewer watches the checks and sends a fix round if one fails.
 
-Do the first one that is not done yet. When all are done, stop. The reviewer adds more here.
+Do the first one that is not done yet. **When all are done, do not stop yet:** run `sleep 600`, then read this file again, up to 12 times (two hours). The reviewer adds rounds here while you work. Stop only if nothing new has appeared after the 12th look.

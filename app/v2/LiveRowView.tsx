@@ -32,6 +32,7 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
             </ul>
           </div>
         )}
+        {row.typo !== undefined && <p className="muted small">{L.LIVE_TYPO_NOTE(row.typo)}</p>}
         {row.reason && (
           <p className="muted small">
             {row.reason}{" "}

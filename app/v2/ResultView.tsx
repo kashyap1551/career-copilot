@@ -45,6 +45,7 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
   // CR-68: with no must-have there is nothing to count: the page says so in words, and draws no empty list
   const counted = counts.total > 0;
   const listed = others.length > 0;
+  const typos = report.rows.filter((r) => r.typo !== undefined).length; // CR-75
   const job = [report.title, report.company].filter(Boolean).join(", ");
   return (
     <>
@@ -101,6 +102,7 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
                 <LiveRowView key={r.id} row={r} />
               ))}
             </ul>
+            {typos > 0 && <p className="muted small">{L.LIVE_TYPOS(typos)}</p>}
           </section>
         )}
         {aside && (

@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-09, CR-74)
+# Handoff (state on 2026-12-09, CR-75)
 
 ## Start here
 
@@ -7,7 +7,8 @@
 - **CR-72** (branch cr-72-approved, from cr-71-readme, pushed, not merged): the owner approved L17 to L26; no sentence on the site is waiting. Report: docs/rounds/CR-72-report.md.
 - **CR-73** (branch cr-73-demo, from cr-72-approved, pushed, not merged): `/demo` is version 2, a split view with ten invented ads already checked; no AI there. Code: app/v2/DemoSplit.tsx and lib/v2/demo/. Report: docs/rounds/CR-73-report.md.
 - **CR-74** (branch cr-74-qa-kit, from cr-73-demo, pushed, not merged): the QA kit (docs/qa-kit/, copied to .claude/skills and .claude/agents), the dead-click sweep (e2e/sweep.e2e.ts), the click-path audit, the silent-failure hunt and the polish check, with fixes. Report: docs/rounds/CR-74-report.md; findings: docs/rounds/CR-74-findings.md. origin/main now holds CR-71 and CR-72 (pull requests #24 and #25).
-- **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
+- **CR-75** (branch cr-75-typos, from cr-74-qa-kit, pushed, not merged): a small misspelling in the CV no longer loses a match: `quoteNearText` (lib/v2/quoteInText.ts) gives the CV's own words, the row shows them with a note (L42), the result counts them (L43); the demo stays word for word. Report: docs/rounds/CR-75-report.md.
+- **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
@@ -74,6 +75,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-75-typos (2026-12-09, CR-75): `npm run verify` green: 349 files, 4,561 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 233 passed (83 skipped: the sweep at light sizes only).
 - On cr-74-qa-kit (2026-12-09, CR-74): `npm run verify` green: 345 files, 4,515 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 229 passed (83 skipped: the sweep at light sizes only).
 - On cr-73-demo (2026-12-09, CR-73): `npm run verify` green: 342 files, 4,498 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 162 passed (2 skipped).
 - On cr-72-approved (2026-12-09, CR-72): `npm run verify` green: 341 files, 4,488 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 132 passed.

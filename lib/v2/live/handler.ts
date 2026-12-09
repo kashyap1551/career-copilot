@@ -53,7 +53,8 @@ export async function handleCheck(request: Request, d: HandlerDeps): Promise<Res
   try {
     const done = await runLiveCheck({ lines: parsed.data.lines, adText: parsed.data.adText }, { generate: d.generate, modelId: liveModelId(d.env), now: d.now(), onCall: (entry) => d.log(callLine(entry)) });
     const cost = done.costMicro === null ? "price unknown" : `about $${(done.costMicro / 1_000_000).toFixed(3)}`;
-    d.log(`v2 check: ${done.calls} calls, ${done.usage.inputTokens} tokens in, ${done.usage.outputTokens} out, ${cost}`);
+    const typoNote = done.typos ? `, typo matches: ${Object.entries(done.typos).map(([kind, n]) => `${kind} ${n}`).join(" ")}` : ""; // CR-75: counts by kind of requirement only, no text
+    d.log(`v2 check: ${done.calls} calls, ${done.usage.inputTokens} tokens in, ${done.usage.outputTokens} out, ${cost}${typoNote}`);
     return jsonNoStore({ report: done.report });
   } catch (error) {
     const failure = describeFailure(error); // CR-74: what it was, in the page and in the log

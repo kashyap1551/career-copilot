@@ -20,6 +20,8 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 | L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button |
 | L40 | The AI service could not be reached. Please try again. | step 2, when a check fails because the AI service was not reached (before, it said the AI answered in the wrong shape) |
 | L41 | Something went wrong on our side. Please try again. | step 2, when a check fails because of a mistake in the app itself |
+| L42 | Your CV spells this “Mircosoft Excel”. Check the spelling before you send it. | CR-75, a small note on a requirement row that was matched to a CV line with a misspelling; the words in the quotes are the CV's own (this one is a made-up example) |
+| L43 | 2 possible typos in your CV. | CR-75, under the list of requirements; “1 possible typo in your CV.” for one; not shown with none |
 
 The owner approved L17 to L26 as written on 2026-12-09.
 

@@ -8,7 +8,7 @@ import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording"
 import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
-import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport } from "./v2liveMaterial";
+import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
 
@@ -1168,4 +1168,22 @@ test("V2L-41: the demo's layout and contrast: the list, a result, and the invent
   await expect(page.getByRole("link", { name: D.DEMO2_OWN })).toHaveAttribute("href", "/");
   await expect(demoResult(page)).toContainText(D.DEMO2_ACCESS);
   expect(api.calls).toEqual([]);
+});
+
+// CR-75: a CV line with a misspelling ("Exel"): the requirement stays met, the row shows the CV's own spelling (never the AI's quote), a small note says so, and the requirements list ends with the count.
+test("V2L-42: a misspelling in the CV: the row stays met, shows the CV's spelling with the note, and the list counts it", async ({ page, api }) => {
+  const report = await typoReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toHaveText("Long shot");
+  const row = page.locator(".live-row", { hasText: "Excel and SQL" }).first();
+  await expect(row).toHaveAttribute("data-status", "met");
+  await expect(row).toContainText("Built weekly sales reports in Exel and SQL");
+  await expect(row).toContainText(L.LIVE_TYPO_NOTE("Exel and SQL"));
+  await expect(page.getByText("Your CV spells this")).toHaveCount(1); // only the one row has a note
+  await expect(page.getByText(L.LIVE_TYPOS(1))).toBeVisible();
+  expect(api.of("/api/v2/check")).toHaveLength(1);
 });
