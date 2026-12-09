@@ -12,7 +12,7 @@ const CARDS = ["met", "partly", "missing"] as const;
 const RADIUS = 38;
 const AROUND = 2 * Math.PI * RADIUS;
 
-// The ring is a drawing of the two numbers written in it; with no must-have it stays empty.
+// The ring is a drawing of the two numbers written in it. It is drawn only when there is a must-have to count (CR-70).
 function Ring({ met, total }: CardCounts) {
   return (
     <div className="fit-ring">
@@ -62,26 +62,29 @@ export default function ResultView({ report, onAgain, headlineRef }: { report: L
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
         </div>
-        <div className="figure-cards">
-          <div className="figure-card figure-fit" data-card="fit">
-            <Ring {...counts} />
-            <div className="min-w-0">
-              <p className="figure" data-testid="verdict-level">
-                {v.level}
-              </p>
-              <p className="figure-note">{L.LIVE_FIT_LABEL}</p>
+        {/* CR-70: with no must-have there is nothing to count, so no card of zeros: the sentence above says it */}
+        {counted && (
+          <div className="figure-cards">
+            <div className="figure-card figure-fit" data-card="fit">
+              <Ring {...counts} />
+              <div className="min-w-0">
+                <p className="figure" data-testid="verdict-level">
+                  {v.level}
+                </p>
+                <p className="figure-note">{L.LIVE_FIT_LABEL}</p>
+              </div>
             </div>
+            {CARDS.map((k) => (
+              <div key={k} className="figure-card" data-card={k}>
+                <span className="tile" data-tone={k}>
+                  <Icon name={k} />
+                </span>
+                <p className="figure" data-figure>{`${counts[k]} ${L.LIVE_CARD_WORD[k]}`}</p>
+                <p className="figure-note">{L.LIVE_CARD_NOTE[k]}</p>
+              </div>
+            ))}
           </div>
-          {CARDS.map((k) => (
-            <div key={k} className="figure-card" data-card={k}>
-              <span className="tile" data-tone={k}>
-                <Icon name={k} />
-              </span>
-              <p className="figure" data-figure>{`${counts[k]} ${L.LIVE_CARD_WORD[k]}`}</p>
-              <p className="figure-note">{L.LIVE_CARD_NOTE[k]}</p>
-            </div>
-          ))}
-        </div>
+        )}
       </section>
       <div className={aside && listed ? "result-columns result-columns-side" : "result-columns"}>
         {listed && (

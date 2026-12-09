@@ -738,6 +738,7 @@ test("V2L-28: a result with no must-have says so, with no empty list", async ({ 
   await check(page);
   await expect(page.getByText(L.LIVE_NO_MUSTS)).toBeVisible();
   await expect(page.getByText("Of 0 must-have")).toHaveCount(0);
+  await expect(page.locator("[data-card]")).toHaveCount(0); // CR-70 B2: no zero cards
   await expect(page.getByRole("heading", { name: L.LIVE_REQUIREMENTS_TITLE })).toHaveCount(0);
   await goodLayout(page, "v2live-no-musts");
   await noSeriousFindings(page);
@@ -951,3 +952,33 @@ test("V2L-32: the shape of '/', a result and /privacy, as a screen reader meets 
   `);
 });
 
+// CR-70 B1: on a slow connection the page is on screen before its code has arrived. What is typed then must still be there when the code takes over. Here every script is held back until the CV is typed.
+// By hand: only the CV box is in the page at that moment; the ad box and the access code box come later, from the code itself, so nothing can be typed in them too early.
+test("V2L-33: a CV typed before the page has loaded is kept; so are the ad and the access code typed after", async ({ page, api, guard }) => {
+  guard.expectStatus(401, 1);
+  api.answer("/api/v2/check", () => ({ status: 401, json: { error: NEED_CODE_MESSAGE } }));
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/_next/**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const box = page.getByLabel("Your CV text (what was read from the file, or paste it here)");
+  await box.fill(LIVE_CV);
+  await expect(page.getByRole("button", { name: L.LIVE_NEXT_AD })).toBeDisabled(); // the code is not there yet
+  await expect(page.locator("#job-text")).toHaveCount(0);
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+
+  release();
+  await expect(page.getByRole("button", { name: L.LIVE_NEXT_AD })).toBeEnabled();
+  await expect(box).toHaveValue(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.getByLabel(ACCESS_LABEL).fill("an-invented-code");
+  await expect(page.getByLabel(ACCESS_LABEL)).toHaveValue("an-invented-code");
+  await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue(LIVE_AD);
+  expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
+});

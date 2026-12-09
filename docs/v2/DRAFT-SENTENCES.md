@@ -171,3 +171,11 @@ From `lib/v2/live/wording.ts`, `lib/joblink/messages.ts` (L24) and `lib/v2/concr
 | L23 | It is {n} characters over. | after "This ad is too long. The limit is 8,000 characters." | DRAFT |
 | L24 | To fit the limit, we left out: {about the company, benefits, equal-opportunity and legal text, scam warnings}. The requirements and tasks are kept. | after the "text we read from the link" note, only when something was left out | DRAFT |
 | L25 | Too general to check against your CV: it names no skill, tool, language or document. | the reason on a "Can't tell" row, labelled "Checked by code" | DRAFT |
+
+## CR-70: one more found while making the list (DRAFT until the owner approves)
+
+All the sentences still waiting are in [../WORDS-TO-APPROVE.md](../WORDS-TO-APPROVE.md). From `lib/v2/live/wording.ts` (NOT_AVAILABLE, on the CR-54 row above).
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L26 | Not available. | step 2, only if the switch is turned off while version 2 is still open in a tab | DRAFT |
