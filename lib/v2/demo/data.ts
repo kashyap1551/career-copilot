@@ -1,6 +1,6 @@
 // CR-73: the invented material of the version 2 demo: for each of ten made-up ads, its words and a prepared reading and matching, written by hand from the made-up CV of lib/demo/data.ts. The person, the
 // CV, the companies and the ads describe nobody and nothing real. Nothing here is a result: statuses, verdicts and counts are decided by the live check's own code (lib/v2/demo/results.ts).
-// Every sentence a visitor reads here is DRAFT until the owner approves it (docs/v2/DEMO-WORDS.md).
+// Every sentence a visitor reads here is APPROVED by the owner 2026-12-09, from the approval sheet (CR-84) (docs/v2/DEMO-WORDS.md, L39); a new or changed one needs his approval again.
 
 import type { AdLogistics } from "@/lib/v2/logisticsRule";
 
