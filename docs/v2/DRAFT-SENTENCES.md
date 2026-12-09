@@ -179,3 +179,20 @@ What still waits is in [../WORDS-TO-APPROVE.md](../WORDS-TO-APPROVE.md). From `l
 | No | Words | Where | State |
 |---|---|---|---|
 | L26 | Not available. | step 2, only if the switch is turned off while version 2 is still open in a tab | APPROVED 2026-12-09 |
+
+## CR-73: the version 2 demo (DRAFT until the owner approves)
+
+From `lib/v2/demo/wording.ts`. The invented words of the ten results are in [DEMO-WORDS.md](DEMO-WORDS.md).
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L29 | Ten job ads, already checked | `/demo`, its heading | DRAFT |
+| L30 | These results were prepared in advance and are part of this page. No AI is used here. Code checked every proof line and counted each verdict. | `/demo`, under the heading | DRAFT |
+| L31 | How to use the demo | read aloud only: the name of the three steps | DRAFT |
+| L32 | Pick a job ad. / See where you stand. / Read the proof under each requirement. | `/demo`, the three steps | DRAFT |
+| L33 | The invented CV, line by line | `/demo`, the line that opens the CV | DRAFT |
+| L34 | The ten ads | read aloud only: the heading of the list | DRAFT |
+| L35 | {n} of {m} must-haves met | `/demo`, on each ad in the list | DRAFT |
+| L36 | Back to the ads | `/demo` on a phone, at the top of a result | DRAFT |
+| L37 | Check your own CV | `/demo`, the button at the end of a result | DRAFT |
+| L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button | DRAFT |

@@ -2,16 +2,29 @@
 
 Every sentence a visitor can see that is still DRAFT, and new words of the repository's documents. To approve one, say its number; to change one, say its number and the new words. All other sentences of version 2 are approved ([v2/GO-LIVE-WORDING.md](v2/GO-LIVE-WORDING.md), [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md)).
 
-`{n}` stands for a number. A test (`tests/wordsToApprove.test.ts`) fails if a sentence of version 2 is neither approved on record nor listed here.
+`{n}` and `{m}` stand for numbers. A test (`tests/wordsToApprove.test.ts`) fails if a sentence of version 2 is neither approved on record nor listed here.
 
 | No | Words, exactly | Where it shows |
 |---|---|---|
+| L29 | Ten job ads, already checked | `/demo`, its heading |
+| L30 | These results were prepared in advance and are part of this page. No AI is used here. Code checked every proof line and counted each verdict. | `/demo`, under the heading |
+| L31 | How to use the demo | read aloud only: the name of the three steps |
+| L32 | Pick a job ad. | `/demo`, the three steps |
+| L32 | See where you stand. | `/demo`, the three steps |
+| L32 | Read the proof under each requirement. | `/demo`, the three steps |
+| L33 | The invented CV, line by line | `/demo`, the line that opens the CV |
+| L34 | The ten ads | read aloud only: the heading of the list |
+| L35 | {n} of {m} must-haves met | `/demo`, on each ad in the list |
+| L36 | Back to the ads | `/demo` on a phone, at the top of a result |
+| L37 | Check your own CV | `/demo`, the button at the end of a result |
+| L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button |
 
-No sentence of the site is waiting: the owner approved L17 to L26 as written on 2026-12-09.
+The owner approved L17 to L26 as written on 2026-12-09.
 
-## Also waiting: words in the repository's documents
+## Also waiting: longer texts
 
-Added in CR-71. They show on GitHub, not on the site.
+L27 and L28 were added in CR-71 and show on GitHub, not on the site.
 
 - **L27**, at the top of [CASE-STUDY.md](CASE-STUDY.md): "This tells the story of version 1; the story of version 2, which is live now, is coming."
 - **L28**, the new words of [README.md](../README.md), with its picture descriptions. Not part of it, because already approved: the Live line, the demo line, "The business side" and the first three paragraphs under "Privacy".
+- **L39**, the invented words of the demo's ten results: [v2/DEMO-WORDS.md](v2/DEMO-WORDS.md). Added in CR-73.

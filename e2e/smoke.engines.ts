@@ -2,6 +2,7 @@ import { HEADING_DEMO, HEADING_LEAVES } from "../lib/privacy/messages";
 import * as L from "../lib/v2/live/wording";
 import { LIVE_AD, LIVE_CV, liveReport } from "./v2liveMaterial";
 import { expect, goodLayout, test } from "./support";
+import { DEMO2_CV, DEMO2_TITLE } from "../lib/v2/demo/wording";
 
 // CR-69 C: the main pages on Safari's engine (WebKit) and on Firefox (playwright.engines.config.ts): "/", the steps up to a result with a fake answer, /privacy and /demo, and on WebKit one phone size.
 // Not the whole suite: chromium runs that. Each page must draw with no error in the console and keep the layout rules of the other browser tests. No AI and no network: every /api call is answered here.
@@ -43,7 +44,11 @@ test("EN-3: /privacy draws, from the first heading to the last", async ({ page, 
 
 test("EN-4: /demo draws with its invented CV", async ({ page, api }) => {
   await page.goto("/demo");
-  await expect(page.getByRole("heading", { name: "The invented CV" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: DEMO2_TITLE })).toBeVisible();
+  await expect(page.getByText(DEMO2_CV)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.locator("button.demo-row").nth(4).click(); // CR-73: a click shows that ad's result, on this engine too
+  await expect(page.locator("#verdict-headline")).toBeInViewport({ ratio: 1 });
   await goodLayout(page, "engines-demo");
   expect(api.calls).toEqual([]);
 });
