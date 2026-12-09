@@ -52,3 +52,18 @@ test("the result on a phone", async ({ page, api }) => {
   await check(page, api);
   await picture(page, "v2-phone");
 });
+
+// CR-77: the one picture of the README: the demo (ten invented ads, already checked) at 1280 by 1150, the first ad open. A JPEG, so that it stays well under 300 KB. Nothing is typed and nothing is sent.
+test("the demo, its first ad open", async ({ page, api }) => {
+  await page.setViewportSize({ width: 1280, height: 1150 }); // tall enough for the counts and the first requirements with their CV lines
+  await page.goto("/demo");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("button.demo-row")).toHaveCount(10);
+  await page.locator("button.demo-row").first().click();
+  await expect(page.locator("#verdict-headline")).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  mkdirSync(DIR, { recursive: true });
+  await page.screenshot({ path: join(DIR, "demo.jpg"), type: "jpeg", quality: 82 });
+  expect(api.calls).toEqual([]);
+});

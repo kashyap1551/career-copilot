@@ -30,5 +30,5 @@ The owner approved L17 to L26 as written on 2026-12-09.
 L27 and L28 were added in CR-71 and show on GitHub, not on the site.
 
 - **L27**, at the top of [CASE-STUDY.md](CASE-STUDY.md): "This tells the story of version 1; the story of version 2, which is live now, is coming."
-- **L28**, the new words of [README.md](../README.md), with its picture descriptions. Not part of it, because already approved: the Live line, the demo line, "The business side" and the first three paragraphs under "Privacy".
+- **L28**, the new words of [README.md](../README.md), with its picture description. Rewritten in CR-77: the new sentences are word for word in [rounds/CR-77-report.md](rounds/CR-77-report.md). Not part of it, because already approved: the Live line, the demo line, "The business side" and the first three paragraphs under "Privacy".
 - **L39**, the invented words of the demo's ten results: [v2/DEMO-WORDS.md](v2/DEMO-WORDS.md). Added in CR-73.
