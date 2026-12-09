@@ -14,6 +14,7 @@ import { QUALITY_REASON } from "@/lib/v2/qualityRule";
 // CR-70 C: docs/WORDS-TO-APPROVE.md holds every sentence a visitor can see that the owner has not approved. The rule here does not trust a "DRAFT" comment in the code: every sentence of version 2's wording
 // files must be EITHER on record as approved (docs/v2/GO-LIVE-WORDING.md or DRAFT-SENTENCES.md) OR on the list. So a new or changed sentence fails this test until it is listed. A sentence typed straight
 // into a page is not in these files; the stored words of the pages (e2e/text-baseline.json) catch that.
+// CR-72: the owner approved L17 to L26, so the list's table may be empty; a sentence made from a number or a list may be on record or on the list, like every other.
 
 const rows = (file: string) =>
   readFileSync(file, "utf8")
@@ -62,12 +63,12 @@ describe("CR-70 C: the words still to approve, in one list", () => {
   });
   it("A2: so is every sentence made from a number or a list", () => {
     expect(functions.filter((f) => !APPROVED_MADE.includes(f) && !(f in MADE))).toEqual([]);
-    for (const [name, words] of Object.entries(MADE)) expect(listed.has(words), name).toBe(true);
+    for (const [name, words] of Object.entries(MADE)) expect(listed.has(words) || approved.has(words), name).toBe(true);
     expect(L.LIVE_AD_OVER(7)).toBe(MADE.LIVE_AD_OVER.replace("{n}", "7"));
     expect(J.LINK_LEFT_OUT(["company", "benefits", "legal", "scam"])).toBe(MADE.LINK_LEFT_OUT);
   });
   it("A3: nothing on the list is approved already, and all of it is still in the code, word for word", () => {
-    expect(waiting.length).toBeGreaterThan(0);
+    expect(rows("docs/WORDS-TO-APPROVE.md")[0]).toEqual(["No", "Words, exactly", "Where it shows"]); // the table is still there to be read
     expect(waiting.filter((w) => approved.has(w.words))).toEqual([]);
     const inCode = new Set([...fixed, ...Object.values(MADE)]);
     expect(waiting.filter((w) => !inCode.has(w.words))).toEqual([]);
@@ -76,5 +77,23 @@ describe("CR-70 C: the words still to approve, in one list", () => {
     expect(waiting.filter((w) => !w.where)).toEqual([]);
     const draft = rows("docs/v2/DRAFT-SENTENCES.md").filter((c) => /^L\d+$/.test(c[0]) && c.at(-1) === "DRAFT").map((c) => c[0]);
     expect([...new Set(waiting.map((w) => w.no))]).toEqual(draft);
+  });
+  // typed from docs/WORDS-TO-APPROVE.md as it stood when the owner approved it (2026-12-09, CR-72)
+  it("A5: L17 to L26 are on record as approved on 2026-12-09, as written, and off the list", () => {
+    const words: [string, string][] = [
+      ["L17", "Example: the job line and the CV line are made up."],
+      ["L18", "Your CV stays yours"],
+      ["L19", "Check your fit before you apply"],
+      ["L20", "Weekly reporting in SQL / Wrote the weekly sales report for three shops in SQL"],
+      ["L21", "This doesn't look like a job ad. Check the text in the box before you run the check."],
+      ["L22", "No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements."],
+      ["L23", "It is {n} characters over."],
+      ["L24", "To fit the limit, we left out: about the company, benefits, equal-opportunity and legal text, scam warnings. The requirements and tasks are kept."],
+      ["L25", "Too general to check against your CV: it names no skill, tool, language or document."],
+      ["L26", "Not available."],
+    ];
+    const record = rows("docs/v2/DRAFT-SENTENCES.md").filter((c) => /^L(1[7-9]|2[0-6])$/.test(c[0]));
+    expect(record.map((c) => [c[0], c[1], c.at(-1)])).toEqual(words.map(([no, said]) => [no, said, "APPROVED 2026-12-09"]));
+    expect(waiting.filter((w) => words.some(([no]) => no === w.no))).toEqual([]);
   });
 });

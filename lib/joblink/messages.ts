@@ -23,7 +23,7 @@ export const LINK_TEXT_READ = "This is the text we read from the link. Check it 
 export const LINK_READ_PRIVACY = "If you paste a link, our server opens that page to read the ad. It does not store the link or the page. The job site sees our server's request, not your address.";
 export const LINK_NEEDS_READING = "That is a link. Press “Read this link” first, to see the text we read from it.";
 
-// CR-68: an ad over the limit came back shorter. DRAFT wording.
+// CR-68: an ad over the limit came back shorter. APPROVED by the owner 2026-12-09 (docs/v2/DRAFT-SENTENCES.md, L24).
 const LEFT_OUT_NAMES: Record<LeftOut, string> = { company: "about the company", benefits: "benefits", legal: "equal-opportunity and legal text", scam: "scam warnings" };
 export const LINK_LEFT_OUT = (kinds: readonly LeftOut[]) => `To fit the limit, we left out: ${kinds.map((k) => LEFT_OUT_NAMES[k]).join(", ")}. The requirements and tasks are kept.`;
 
