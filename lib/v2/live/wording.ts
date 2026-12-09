@@ -42,6 +42,8 @@ export const LIVE_AD_PROBLEM = "Paste the job ad first.";
 export const LIVE_VERDICT_TITLE = "Where you stand";
 export const LIVE_VERDICT_LINE = (v: { mustMet: number; mustPartly: number; mustJudged: number; mustTotal: number }) =>
   `Of ${v.mustTotal} must-have ${v.mustTotal === 1 ? "requirement" : "requirements"}: ${v.mustMet} met, ${v.mustPartly} partly, ${v.mustJudged - v.mustMet - v.mustPartly} missing; ${v.mustTotal - v.mustJudged} could not be judged.`;
+// CR-81: the one fact of the old sentence "Of 4 must-have requirements: 3 met, ...; 1 could not be judged." that no card shows. DRAFT (L45).
+export const LIVE_UNJUDGED = (n: number) => `${n} must-${n === 1 ? "have" : "haves"} could not be judged.`;
 export const LIVE_BLOCKER = "A must-have language or logistics requirement is missing.";
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
 export const LIVE_GROUPS = { must: "Must-have", nice: "Nice to have", task: "Task" } as const;

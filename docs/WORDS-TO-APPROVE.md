@@ -22,6 +22,8 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 | L41 | Something went wrong on our side. Please try again. | step 2, when a check fails because of a mistake in the app itself |
 | L42 | Your CV spells this “Mircosoft Excel”. Check the spelling before you send it. | CR-75, a small note on a requirement row that was matched to a CV line with a misspelling; the words in the quotes are the CV's own (this one is a made-up example) |
 | L43 | 2 possible typos in your CV. | CR-75, under the list of requirements; “1 possible typo in your CV.” for one; not shown with none |
+| L45 | 1 must-have could not be judged. | CR-81, under the result's heading, only when a must-have could not be judged; “3 must-haves could not be judged.” for more; the old sentence “Of 4 must-have requirements: 3 met, 1 partly, 0 missing; 0 could not be judged.” is no longer shown |
+| L46 | 3 of 4 must-haves met, 1 partly | CR-81, each line of the demo's list: after “3 of 4 must-haves met” come “, 1 partly”, “, 1 missing” and “, 1 could not be judged”, each only when above 0 |
 
 The owner approved L17 to L26 as written on 2026-12-09.
 

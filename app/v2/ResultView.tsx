@@ -64,7 +64,8 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
               {headlineOf(report)}
             </Headline>
             <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
-            {counted ? <p className="muted small">{L.LIVE_VERDICT_LINE(v)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
+            {/* CR-81: the heading and the cards already say the counts; only what could not be judged has no card */}
+            {counted ? v.mustTotal - v.mustJudged > 0 && <p className="muted small">{L.LIVE_UNJUDGED(v.mustTotal - v.mustJudged)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
             {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
@@ -127,19 +128,8 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
                 <ul className="flex flex-col gap-3">
                   {qualities.map((q) => (
                     <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
+                      {/* CR-81 (5): no "lines that may hint at it": the model picks them and no code can check the link between a line and a trait, so a weak guess was shown as a hint. The data stays in the report (q.hints). */}
                       <p className="font-medium">{q.quote}</p>
-                      {q.hints.length > 0 && (
-                        <>
-                          <p className="muted small">{L.LIVE_HINTS}</p>
-                          <ul className="flex flex-col gap-1">
-                            {q.hints.map((h) => (
-                              <li key={h.id} className="small">
-                                <span className="muted">{h.id}:</span> {h.text}
-                              </li>
-                            ))}
-                          </ul>
-                        </>
-                      )}
                     </li>
                   ))}
                 </ul>

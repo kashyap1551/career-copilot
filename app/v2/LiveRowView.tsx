@@ -1,5 +1,6 @@
 import type { LiveRow } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
+import { saysNothingNew } from "@/lib/v2/live/saysNothingNew";
 import Icon, { type IconName } from "./Icons";
 
 // CR-54 part C: one requirement of the v2 report. CR-55 part C: the reason carries a small label, so a reader can tell the words the AI wrote ("Written by AI") from the words code wrote ("Checked by code").
@@ -9,6 +10,8 @@ import Icon, { type IconName } from "./Icons";
 const ICON: Record<LiveRow["status"], IconName> = { met: "met", partly: "partly", missing: "missing", cant_tell: "unsure", unconfirmed: "unsure" };
 
 export default function LiveRowView({ row }: { row: LiveRow }) {
+  // CR-81 (1): a reason written by the AI or by a person (the demo's prepared ones carry no label) is not shown when it only repeats the CV line shown above it (lib/v2/live/saysNothingNew.ts); a reason code wrote always stays
+  const reason = row.reason && !(row.reasonBy !== "code" && saysNothingNew(row.reason, row.lines)) ? row.reason : "";
   return (
     <li className="live-row" data-status={row.status}>
       <span className="tile tile-small" data-tone={row.status}>
@@ -33,9 +36,9 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
           </div>
         )}
         {row.typo !== undefined && <p className="muted small">{L.LIVE_TYPO_NOTE(row.typo)}</p>}
-        {row.reason && (
+        {reason && (
           <p className="muted small">
-            {row.reason}{" "}
+            {reason}{" "}
             {row.reasonBy && (
               <span className="by-label" data-by={row.reasonBy}>
                 {row.reasonBy === "ai" ? L.LIVE_BY_AI : L.LIVE_BY_RULE}

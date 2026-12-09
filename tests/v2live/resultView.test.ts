@@ -46,7 +46,7 @@ describe("CR-65 B3: the figures", () => {
   });
   it("RV5: each requirement keeps its CV line as proof, and the approved sentences stay", async () => {
     const report = await liveReport();
-    has(draw(report), "L3:", "Built weekly sales reports in Excel and SQL", L.LIVE_CITED, L.LIVE_VERDICT_LINE(report.verdict), L.LIVE_BLOCKER, L.LIVE_DROPPED(1), L.LIVE_REQUIREMENTS_TITLE, L.LIVE_QUALITIES_TITLE, L.LIVE_AGAIN);
+    has(draw(report), "L3:", "Built weekly sales reports in Excel and SQL", L.LIVE_CITED, L.LIVE_BLOCKER, L.LIVE_DROPPED(1), L.LIVE_REQUIREMENTS_TITLE, L.LIVE_QUALITIES_TITLE, L.LIVE_AGAIN);
   });
 });
 

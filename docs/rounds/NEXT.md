@@ -10,6 +10,7 @@
 8. `docs/rounds/CR-78.md`. Skip it if `docs/rounds/CR-78-report.md` exists.
 9. `docs/rounds/CR-79.md`. Skip it if `docs/rounds/CR-79-report.md` exists.
 10. `docs/rounds/CR-80.md`. Skip it if `docs/rounds/CR-80-report.md` exists.
+11. `docs/rounds/CR-81.md`. Skip it if `docs/rounds/CR-81-report.md` exists.
 
 **From now on, do not wait for GitHub's checks and do not poll GitHub's API.** It is rate-limited and shared by every builder on this network. Push and go straight on to the next round. Write "GitHub: left to the reviewer" in the report. The reviewer watches the checks and sends a fix round if one fails.
 

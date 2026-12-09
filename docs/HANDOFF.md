@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-09, CR-80)
+# Handoff (state on 2026-12-09, CR-81)
 
 ## Start here
 
@@ -13,7 +13,8 @@
 - **CR-78** (branch cr-78-deploy-main-only, from main after CR-77 was merged, pushed, not merged): only `main` deploys on Vercel (`vercel.json`); a branch has no preview. For a manual check use `npm run dev`, or the live site after the merge. The old MANUAL-CHECK-*.md files that say "open the preview" are records of checks already run. Report: docs/rounds/CR-78-report.md.
 - **CR-79** (branch cr-79-live-check, from main after CR-78, pushed, not merged): the live site walked read-only (`npm run live:walk`, screenshots in private/live-check/, git-ignored): clean, except nothing was shared well when a link is pasted into a chat; fixed (tags and a 1200 by 630 picture); the demo's own tab title is a proposal for the owner (stored words). After the merge and deploy, `npm run smoke:live` should say SHIP (it says SHIP WITH FIXES until then, on the sharing check only). Report: docs/rounds/CR-79-report.md.
 - **CR-80** (branch cr-80-demo-titles, from main after CR-79 was merged, pushed, not merged): the demo's tab title and chat preview are its own words (lib/shell/demoTitles.ts): /demo and /demo?ad=N, and /demo/applications; stored words of those two screens recorded again (4 entries: title and description, desktop and phone). Report: docs/rounds/CR-80-report.md.
-- **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
+- **CR-81** (branch cr-81-reviewer-walk, from cr-80-demo-titles, pushed, not merged): the reviewer's six findings from walking the live site: a proof line is not said twice (lib/v2/live/saysNothingNew.ts), the result is not stated three times, the demo's list says why two "3 of 4" differ, the demo page scrolls like any page, no "lines that may hint at it", the first screen of "/" is less empty. New words L45 and L46 are DRAFT. Report: docs/rounds/CR-81-report.md.
+- **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
@@ -80,6 +81,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-81-reviewer-walk (2026-12-09, CR-81): `npm run verify` green: 356 files, 4,599 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 271 passed (85 skipped: the sweep at light sizes only).
 - On cr-79-live-check (2026-12-09, CR-79): `npm run verify` green: 354 files, 4,585 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 253 passed (83 skipped: the sweep at light sizes only). `npm run smoke:live`: SHIP WITH FIXES on the live site, on the new sharing check only (expected until this is merged and deployed).
 - On cr-78-deploy-main-only (2026-12-09, CR-78): `npm run verify` green: 353 files, 4,581 passed, 2 skipped; build OK. `npm run e2e` not run (a Vercel setting only).
 - On cr-77-readme (2026-12-09, CR-77): `npm run verify` green: 352 files, 4,579 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 233 passed (83 skipped).

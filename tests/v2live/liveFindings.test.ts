@@ -58,7 +58,8 @@ describe("CR-68 B2: no must-haves", () => {
   it("LF7: with must-haves, the result is as before", async () => {
     const out = await page();
     expect(text(out)).not.toContain(L.LIVE_NO_MUSTS);
-    expect(text(out)).toContain("Of 4 must-have requirements");
+    expect(text(out)).toContain("You meet 2 of 4 must-have requirements"); // CR-81: the "Of 4 must-have requirements: ..." sentence is gone; the heading and the cards say it
+    expect(text(out)).not.toContain("Of 4 must-have requirements");
   });
   it("LF8: the words (DRAFT)", () => {
     expect(L.LIVE_NO_MUSTS).toBe("No must-have requirements were found in this text, so there is nothing to count. Check that it is the job ad, with its requirements.");

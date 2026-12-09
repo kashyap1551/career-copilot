@@ -44,6 +44,8 @@ const MADE: Record<string, string> = {
   DEMO2_MUSTS: "{n} of {m} must-haves met", // CR-73
   LIVE_TYPO_NOTE: "Your CV spells this “Mircosoft Excel”. Check the spelling before you send it.", // CR-75 (forced by A2: a new made sentence needs its example)
   LIVE_TYPOS: "2 possible typos in your CV.", // CR-75
+  LIVE_UNJUDGED: "1 must-have could not be judged.", // CR-81
+  DEMO2_LINE: "3 of 4 must-haves met, 1 partly", // CR-81
 };
 const APPROVED_MADE = ["LIVE_CV_TOO_LONG", "LIVE_VERDICT_LINE", "LIVE_DROPPED", "LIVE_HEADLINE"]; // GO-LIVE-WORDING.md and L3
 const NOT_WORDS = ["linkMessage"]; // picks one of the sentences above
@@ -73,6 +75,8 @@ describe("CR-70 C: the words still to approve, in one list", () => {
     expect(D.DEMO2_MUSTS(3, 4)).toBe(MADE.DEMO2_MUSTS.replace("{n}", "3").replace("{m}", "4"));
     expect(L.LIVE_TYPO_NOTE("Mircosoft Excel")).toBe(MADE.LIVE_TYPO_NOTE);
     expect(L.LIVE_TYPOS(2)).toBe(MADE.LIVE_TYPOS);
+    expect(L.LIVE_UNJUDGED(1)).toBe(MADE.LIVE_UNJUDGED);
+    expect(D.DEMO2_LINE({ mustMet: 3, mustPartly: 1, mustJudged: 4, mustTotal: 4 })).toBe(MADE.DEMO2_LINE);
   });
   it("A3: nothing on the list is approved already, and all of it is still in the code, word for word", () => {
     expect(rows("docs/WORDS-TO-APPROVE.md")[0]).toEqual(["No", "Words, exactly", "Where it shows"]); // the table is still there to be read

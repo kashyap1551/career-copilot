@@ -7,6 +7,11 @@ export const DEMO2_GUIDE = ["Pick a job ad.", "See where you stand.", "Read the 
 export const DEMO2_CV = "The invented CV, line by line";
 export const DEMO2_LIST = "The ten ads";
 export const DEMO2_MUSTS = (met: number, total: number) => `${met} of ${total} must-haves met`;
+// CR-81: the list line says why two "3 of 4" differ: what is partly, missing and not judged follows, each only when above 0. DRAFT (L46).
+export const DEMO2_LINE = (v: { mustMet: number; mustPartly: number; mustJudged: number; mustTotal: number }) =>
+  [DEMO2_MUSTS(v.mustMet, v.mustTotal), v.mustPartly > 0 && `${v.mustPartly} partly`, v.mustJudged - v.mustMet - v.mustPartly > 0 && `${v.mustJudged - v.mustMet - v.mustPartly} missing`, v.mustTotal - v.mustJudged > 0 && `${v.mustTotal - v.mustJudged} could not be judged`]
+    .filter(Boolean)
+    .join(", ");
 export const DEMO2_BACK = "Back to the ads";
 export const DEMO2_RESULT = "The result";
 export const DEMO2_OWN = "Check your own CV";

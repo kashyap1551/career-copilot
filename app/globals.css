@@ -1451,13 +1451,14 @@
     isolation: isolate;
     width: 100%;
     overflow: hidden;
-    padding: 7.5rem 1rem 3rem;
+    padding: 7.5rem 1rem 1.5rem;
     background: var(--site-ground);
   }
 
+  /* CR-81: the band ends close under the two buttons, so the first step is on the first screen of a laptop (it had a third of the screen empty below them) */
   @media (min-width: 48rem) {
     .v2-hero {
-      padding-block: 8.5rem 4rem;
+      padding-block: 7rem 1.5rem;
     }
   }
 
@@ -1585,20 +1586,27 @@
   /* the band fades into the canvas; no word stands on the fade */
   .v2-fade {
     width: 100%;
-    height: 9rem;
+    height: 5rem;
     background: linear-gradient(180deg, var(--site-ground), var(--fade-deep) 18%, var(--fade-mid) 44%, var(--fade-low) 70%, transparent);
   }
 
   @media (max-width: 40rem) {
     .v2-fade {
-      height: 6rem;
+      height: 4rem;
     }
   }
 
   /* CR-67: the sections below the tool: the page turns to night again, through the same fade, and stays dark to the end of the footer. Dark in light and dark. */
   .v2-fade-in {
+    height: 9rem;
     margin-top: 1.5rem;
     transform: scaleY(-1);
+  }
+
+  @media (max-width: 40rem) {
+    .v2-fade-in {
+      height: 6rem;
+    }
   }
 
   .v2-night,
@@ -2373,7 +2381,8 @@
     }
   }
 
-  /* CR-73: the demo as a split view. Under 1024px: the list fills the screen, a result is a panel over everything. From 1024px: two panes side by side, each scrolling on its own, the page itself still. */
+  /* CR-73: the demo as a split view. Under 1024px: the list fills the screen, a result is a panel over everything. From 1024px: two columns side by side. CR-81: the page scrolls, as everywhere else (the panes used to scroll on their own,
+     inside a screen-high box), so the wheel moves what the visitor is looking at. */
   .demo-split {
     display: flex;
     width: 100%;
@@ -2545,15 +2554,6 @@
   }
 
   @media (min-width: 1024px) {
-    body:has(.demo-split) {
-      height: 100dvh;
-    }
-
-    .demo-split {
-      min-height: 0;
-      flex: 1 1 0;
-    }
-
     .demo-guide {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: 2rem;
@@ -2561,17 +2561,14 @@
 
     .demo-panes {
       display: grid;
-      min-height: 0;
-      flex: 1;
+      align-items: start;
       grid-template-columns: 22.5rem minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
       gap: 1rem;
     }
 
-    .demo-side,
+    /* a click on an ad scrolls the page to the top of its result, below the banner that stays at the top */
     .demo-result {
-      min-height: 0;
-      overflow-y: auto;
+      scroll-margin-top: 4.5rem;
     }
 
     .demo-result.app-main {
@@ -2585,6 +2582,14 @@
 
     .demo-back {
       display: none;
+    }
+  }
+
+  /* CR-81: the list stays in view beside a long result only where the whole list fits the screen; on a laptop it scrolls away with the page, so no column has a scrollbar of its own */
+  @media (min-width: 1024px) and (min-height: 62rem) {
+    .demo-side {
+      position: sticky;
+      top: 4.5rem;
     }
   }
 
