@@ -83,3 +83,7 @@ export const LIVE_FILE_NOTE = `The file is read on your device. Your CV is not s
 export const LIVE_EXAMPLE_MARK = "Example: the job line and the CV line are made up.";
 export const LIVE_STAYS_TITLE = "Your CV stays yours";
 export const LIVE_LAST_TITLE = "Check your fit before you apply";
+
+// CR-74: what a failed check says when it was not a wrong answer of the AI. DRAFT until the owner approves it (docs/WORDS-TO-APPROVE.md, L40 and L41).
+export const LIVE_UNREACHED = "The AI service could not be reached. Please try again.";
+export const LIVE_INTERNAL = "Something went wrong on our side. Please try again.";

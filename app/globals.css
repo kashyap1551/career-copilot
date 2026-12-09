@@ -2587,6 +2587,30 @@
       display: none;
     }
   }
+
+  /* CR-74 (docs/qa-kit/ui-polish-check.md): short titles break evenly; numbers that change keep the width of their digits; a control gives under the finger. */
+  .title,
+  .section-title,
+  .demo-title {
+    text-wrap: balance;
+  }
+
+  .fit-ring span,
+  .demo-row .small,
+  .btn {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .demo-row:active,
+    .topbar-link:active,
+    .icon-button:active,
+    a.side-item:active,
+    button.side-item:active,
+    .segmented button:active:not([aria-pressed="true"]) {
+      transform: scale(0.98);
+    }
+  }
 }
 
 @keyframes v2-rise {

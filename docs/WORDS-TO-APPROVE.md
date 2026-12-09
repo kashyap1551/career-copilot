@@ -18,6 +18,8 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 | L36 | Back to the ads | `/demo` on a phone, at the top of a result |
 | L37 | Check your own CV | `/demo`, the button at the end of a result |
 | L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button |
+| L40 | The AI service could not be reached. Please try again. | step 2, when a check fails because the AI service was not reached (before, it said the AI answered in the wrong shape) |
+| L41 | Something went wrong on our side. Please try again. | step 2, when a check fails because of a mistake in the app itself |
 
 The owner approved L17 to L26 as written on 2026-12-09.
 

@@ -196,3 +196,12 @@ From `lib/v2/demo/wording.ts`. The invented words of the ten results are in [DEM
 | L36 | Back to the ads | `/demo` on a phone, at the top of a result | DRAFT |
 | L37 | Check your own CV | `/demo`, the button at the end of a result | DRAFT |
 | L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button | DRAFT |
+
+## CR-74: what a failed check says
+
+From `lib/v2/live/wording.ts`. Before, a check that failed with no status said "The AI answered, but not in the expected shape" whatever had gone wrong.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L40 | The AI service could not be reached. Please try again. | step 2, when the AI service was not reached | DRAFT |
+| L41 | Something went wrong on our side. Please try again. | step 2, when the app itself made a mistake | DRAFT |

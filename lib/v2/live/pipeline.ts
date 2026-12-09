@@ -1,7 +1,7 @@
 import { NoObjectGeneratedError } from "ai";
 import type { z } from "zod";
 import { estimateInput } from "../budget";
-import { callModel, type Answered, type Generate, type ModelCallError } from "../callModel";
+import { callModel, SHAPE_MESSAGE, type Answered, type Generate, type ModelCallError } from "../callModel";
 import { checkAdRead } from "../check";
 import { checkMatchWithRule, readRequirementId, type Rule } from "../cantTellRule";
 import type { LogicalLine } from "../logicalLines";
@@ -83,6 +83,8 @@ function meteredCalls(deps: LiveDeps) {
       deps.onCall?.({ step, model: deps.modelId, promptHash, ok, status, ms: clock() - started, tokensIn, tokensOut, repaired: requests > 1, checkTokens: total });
     try {
       const answered = await callModel({ model: { id: deps.modelId }, system, prompt, schema, maxOutputTokens: LIVE_OUT[step], generate: capped });
+      // CR-74 (SILENT-3): the answer is checked against its shape HERE, not left to the package: a malformed answer that got past it would be read by code that trusts it, and fail later as a mistake of ours
+      if (!schema.safeParse(answered.data).success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined });
       report(true, null);
       return answered;
     } catch (error) {
@@ -100,7 +102,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
   const first = await ask("cv", CV_INSTRUCTIONS_F, cvText, cvReadSchema);
   const facts = await ask("cvfacts", CV_INSTRUCTIONS_F, cvText, cvFactsSchemaE);
   const merged = cvReadSchemaE.safeParse({ ...first.data, ...facts.data });
-  if (!merged.success) throw Object.assign(new Error("The two answers do not make one CV reading."), { status: undefined }); // the existing "not in the expected shape"
+  if (!merged.success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined }); // the two answers do not make one CV reading: the existing "not in the expected shape"
   const cv = merged.data;
   const ad = await ask("ad", AD_INSTRUCTIONS_F, adPrompt(input.adText), adReadSchemaE);
   const checked = checkAdRead(ad.data, input.adText);

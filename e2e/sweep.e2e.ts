@@ -1,6 +1,9 @@
 import type { Browser, Page, TestInfo } from "@playwright/test";
 import { NEED_CODE_MESSAGE, USE_CODE_LABEL, ACCESS_LABEL } from "../lib/ai/accessMessages";
+import { LINK_BLOCKED, LINK_READ_BUTTON, LINK_TEXT_READ } from "../lib/joblink/messages";
+import { TOP_DEMO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
+import { V2_BACK } from "../lib/v2/wording";
 import { LIVE_AD, LIVE_CV, liveReport } from "./v2liveMaterial";
 import { expect, FakeApi, Guard, test } from "./support";
 
@@ -259,3 +262,144 @@ for (const state of STATES.filter((s) => ["front page", "the job ad step", "the 
     expect([...new Set(unseen)], "controls with no visible focus").toEqual([]);
   });
 }
+
+// CR-74 D: the click-path audit's findings (docs/rounds/CR-74-report.md, CLICK-PATH-n). Each starts with the button at the BOTTOM of the screen, as a visitor who has just scrolled to it has it.
+const press = async (page: Page, name: string) => {
+  const button = page.getByRole("button", { name, exact: true });
+  await button.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await button.click();
+};
+const ticked = async (page: Page) => {
+  await toAd(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+};
+const once = (info: TestInfo) => test.skip(info.project.name.endsWith("-dark"), "once at each screen size");
+const LINK = "https://careers.example.org/jobs/line-cook";
+const WHOLE = { ratio: 0.99 }; // all of it, give or take a fraction of a pixel at the edge
+
+test("CP-1: a check that is refused says so where the visitor is looking", async ({ page, api, guard }, info) => {
+  once(info);
+  guard.expectStatus(429, 2);
+  api.answer("/api/v2/check", () => ({ status: 429, json: { error: L.DAILY_CAP_REACHED } }));
+  await ticked(page);
+  await press(page, L.LIVE_CHECK);
+  const said = page.getByRole("alert").filter({ hasText: L.DAILY_CAP_REACHED });
+  await expect(said).toBeInViewport(WHOLE);
+  await press(page, L.LIVE_CHECK); // and the second time too
+  await expect(said).toBeInViewport(WHOLE);
+});
+
+test("CP-2: being asked for the access code is seen, with its box", async ({ page, api, guard }, info) => {
+  once(info);
+  guard.expectStatus(401, 1);
+  api.answer("/api/v2/check", () => ({ status: 401, json: { error: "x" } }));
+  await ticked(page);
+  await press(page, L.LIVE_CHECK);
+  await expect(page.getByRole("alert").filter({ hasText: NEED_CODE_MESSAGE })).toBeInViewport(WHOLE);
+  await expect(page.getByLabel(ACCESS_LABEL)).toBeInViewport(WHOLE);
+});
+
+test("CP-3: a link that cannot be read says so where the visitor is looking", async ({ page, api, guard }, info) => {
+  once(info);
+  guard.expectStatus(422, 1);
+  api.answer("/api/link", () => ({ status: 422, json: { error: LINK_BLOCKED } }));
+  await toAd(page, LINK);
+  await press(page, LINK_READ_BUTTON);
+  await expect(page.getByRole("alert").filter({ hasText: LINK_BLOCKED })).toBeInViewport(WHOLE);
+});
+
+test("CP-4: a link read that answers late does not write over what was typed meanwhile", async ({ page }, info) => {
+  once(info);
+  let answer = () => {};
+  const waited = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/api/link", async (route) => {
+    await waited;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ text: LIVE_AD, via: "page" }) });
+  });
+  await toAd(page, LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill("The ad I pasted myself while waiting.");
+  const arrived = page.waitForResponse("**/api/link");
+  answer();
+  await arrived;
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue("The ad I pasted myself while waiting.");
+  await expect(page.getByText(LINK_TEXT_READ)).toHaveCount(0);
+});
+
+test("CP-5: 'Check another ad' leaves no note about the link read before", async ({ page, api }, info) => {
+  once(info);
+  const report = await liveReport();
+  api.answer("/api/link", () => ({ json: { text: LIVE_AD, via: "page" } }));
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await toAd(page, LINK);
+  await page.getByRole("button", { name: LINK_READ_BUTTON, exact: true }).click();
+  await expect(page.getByText(LINK_TEXT_READ)).toBeVisible();
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.getByRole("button", { name: L.LIVE_AGAIN }).click();
+  await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue("");
+  await expect(page.getByText(LINK_TEXT_READ)).toHaveCount(0);
+});
+
+test("CP-6: each step of the way to a result shows its own heading, with a long CV", async ({ page, api }, info) => {
+  once(info);
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await at("/")(page);
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(Array.from({ length: 60 }, (_, i) => `Invented line ${i + 1} of a long CV`).join("\n"));
+  await press(page, L.LIVE_NEXT_AD);
+  await expect(page.getByRole("heading", { name: "The job ad" })).toBeInViewport(WHOLE);
+  await press(page, V2_BACK);
+  await expect(page.getByRole("heading", { name: "Your CV", exact: true })).toBeInViewport(WHOLE);
+  await press(page, L.LIVE_NEXT_AD);
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await press(page, L.LIVE_CHECK);
+  await expect(page.locator("#verdict-headline")).toBeInViewport(WHOLE);
+  await expect(page.getByTestId("verdict-level")).toBeInViewport(WHOLE);
+});
+
+// CR-74 G: time to the first meaningful result, from the front page. Counted: clicks (a paste or a typed word is not a click, and is said apart) and seconds on the page. The AI is a stand-in, so the seconds of the
+// real check are the page's own; a real check adds the AI's time (SET-2's timings: 20 to 150 seconds), which no test here can measure.
+test("TV-1: from the front page to the first result: the demo, and the check of the visitor's own CV", async ({ page, api }, info) => {
+  once(info);
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  const phone = info.project.name === "phone";
+  const out: string[] = [];
+
+  // 1. the demo: "Try the demo", then (on a phone) the tap on an ad; on a computer the first result is there on arrival
+  let clicks = 0;
+  const started = Date.now();
+  await page.goto("/");
+  await page.getByRole("link", { name: TOP_DEMO, exact: true }).first().click();
+  clicks += 1;
+  if (phone) {
+    await page.locator(".demo-row").first().click();
+    clicks += 1;
+  }
+  await expect(page.locator("#verdict-headline")).toBeInViewport(WHOLE);
+  const demoSeconds = (Date.now() - started) / 1000;
+  out.push(`time-to-first-value | ${info.project.name} | the demo | ${clicks} clicks | ${demoSeconds.toFixed(1)} s`);
+  expect(clicks).toBeLessThanOrEqual(2);
+
+  // 2. the visitor's own CV: paste the CV, "Next: the job ad", paste the ad, tick, "Check my fit" (the result is the stand-in's)
+  clicks = 0;
+  const began = Date.now();
+  await page.goto("/");
+  await settled(page);
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  clicks += 1;
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  clicks += 1;
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  clicks += 1;
+  await expect(page.locator("#verdict-headline")).toBeInViewport(WHOLE);
+  const ownSeconds = (Date.now() - began) / 1000;
+  out.push(`time-to-first-value | ${info.project.name} | own CV, 2 pastes | ${clicks} clicks | ${ownSeconds.toFixed(1)} s, AI stood in for`);
+  expect(clicks).toBeLessThanOrEqual(3);
+  for (const line of out) console.log(line);
+});

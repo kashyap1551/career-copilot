@@ -7,7 +7,7 @@ import type { Generate } from "../callModel";
 import { callLine } from "./callLog";
 import { dailyCheckCap, liveEnabled, liveModelId, V2_MAX_AD_CHARS, V2_MAX_CV_CHARS, type Env } from "./config";
 import type { DailyCap } from "./dailyCap";
-import { liveFailure, TokenCapStop } from "./errors";
+import { describeFailure } from "./errors";
 import { runLiveCheck } from "./pipeline";
 import { DAILY_CAP_REACHED, LIVE_AD_TOO_LONG, LIVE_CV_TOO_LONG, MISSING_SETTINGS, NOT_AVAILABLE } from "./wording";
 
@@ -56,11 +56,8 @@ export async function handleCheck(request: Request, d: HandlerDeps): Promise<Res
     d.log(`v2 check: ${done.calls} calls, ${done.usage.inputTokens} tokens in, ${done.usage.outputTokens} out, ${cost}`);
     return jsonNoStore({ report: done.report });
   } catch (error) {
-    const status = (error as { status?: unknown } | null)?.status;
-    d.log(
-      error instanceof TokenCapStop ? "v2 check: stopped at the token cap" : typeof status === "number" ? `v2 check: AI service error, status ${status}` : "v2 check: the answer was not in the expected shape",
-    );
-    const failure = liveFailure(error);
+    const failure = describeFailure(error); // CR-74: what it was, in the page and in the log
+    d.log(failure.log);
     return jsonNoStore({ error: failure.message }, { status: failure.status });
   }
 }

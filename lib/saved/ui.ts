@@ -4,12 +4,13 @@ import type { Skill } from "../engine/types";
 import { skills as liveVocabulary } from "../vocab";
 import { openMessage, savedMessage, type OpenKind } from "./messages";
 import { summarizeProfile } from "./profile";
-import type { loadProfile } from "./saved";
+import type { listJobs, loadProfile } from "./saved";
 import type { FailureReason, SavedJob } from "./types";
 
 // Every decision of the profile controls on the page, as plain functions (6.1 part 3b). The components only wire them.
 
 type Loaded = Awaited<ReturnType<typeof loadProfile>>;
+type Listed = Awaited<ReturnType<typeof listJobs>>;
 
 export type ProfileOfferState =
   | { kind: "nothing" } // nothing saved: the page looks as it does today
@@ -43,6 +44,18 @@ export function profileOfferState(loaded: Loaded, vocabulary: Skill[] = liveVoca
 // Are the Save controls shown? Only when the stamps could be computed AND the browser database could be read.
 export function savingAvailable(stamps: { ok: boolean }, offer: ProfileOfferState): boolean {
   return stamps.ok && offer.kind !== "unavailable";
+}
+
+// CR-74 (SILENT-2): what the page is once the profile and the list of saved ads have been READ. A list that could not be read is not an empty list: the board would say there are no saved ads about ads
+// that may well be there. It is "not available", with the sentence the page already uses for a database it cannot read (as a profile that cannot be read is).
+export function readyAfterLoad(loaded: Loaded, listed: Listed, vocabulary: Skill[] = liveVocabulary) {
+  const offer: ProfileOfferState = listed.ok ? profileOfferState(loaded, vocabulary) : { kind: "unavailable", message: savedMessage("unavailable") };
+  return {
+    offer,
+    record: loaded.ok && listed.ok ? loaded.saved : null,
+    available: savingAvailable({ ok: true }, offer),
+    ads: listed.ok ? { list: listed.jobs, corrupted: listed.corrupted, newer: listed.newer } : { list: [], corrupted: 0, newer: 0 },
+  };
 }
 
 // The key of the profile on the page: what saving it would store (the skills with their cited lines, the constraints, the
