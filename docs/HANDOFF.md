@@ -7,6 +7,7 @@
 - **CR-72** (branch cr-72-approved, from cr-71-readme, pushed, not merged): the owner approved L17 to L26; no sentence on the site is waiting. Report: docs/rounds/CR-72-report.md.
 - **CR-73** (branch cr-73-demo, from cr-72-approved, pushed, not merged): `/demo` is version 2, a split view with ten invented ads already checked; no AI there. Code: app/v2/DemoSplit.tsx and lib/v2/demo/. Report: docs/rounds/CR-73-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words) and the demo's words L29 to L39, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
+- **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 

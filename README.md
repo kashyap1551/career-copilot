@@ -85,4 +85,8 @@ Open http://localhost:3000/demo: the demo needs no keys (without `V2_ENABLED` it
 - [Sprint plan](docs/SPRINT.md) and [handoff](docs/HANDOFF.md): what is built and what is left
 - [Browser tests](docs/E2E.md) and [the pictures](docs/img/)
 
+## Credits
+
+The three checklists in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa). ECC itself is not installed.
+
 Built with Next.js, TypeScript, the AI SDK, OpenRouter (version 2) and Groq (version 1), Zod, Vitest, Playwright and Vercel. Directed by a product management student, built with Claude Code.
