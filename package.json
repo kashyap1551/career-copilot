@@ -15,6 +15,7 @@
     "smoke:live": "playwright test -c playwright.live.config.ts",
     "live:walk": "tsx scripts/liveWalk.ts",
     "e2e:engines": "playwright test -c playwright.engines.config.ts",
+    "approve-sheet": "tsx scripts/approveSheet.ts",
     "e2e:install": "playwright install chromium",
     "e2e:sheets": "tsx e2e/contactSheet.ts",
     "e2e:crops": "playwright test -c playwright.crops.config.ts",
