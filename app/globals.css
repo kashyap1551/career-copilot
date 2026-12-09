@@ -352,6 +352,11 @@
     opacity: 0.55;
   }
 
+  /* CR-74: what is already chosen does not look clickable */
+  button[aria-pressed="true"] {
+    cursor: default;
+  }
+
   /* a tick box and its words are one touch area, 44px high on a phone */
   @media (max-width: 40rem), (pointer: coarse) {
     label:has(> input[type="checkbox"]) {
@@ -587,6 +592,16 @@
     background: var(--accent-tint);
   }
 
+  /* CR-74: the page you are on is marked, and is not a link */
+  .topbar-link[aria-current="page"] {
+    box-shadow: inset 0 -2px 0 currentColor;
+    border-radius: 0;
+  }
+
+  .topbar-link[aria-current="page"]:hover {
+    background: none;
+  }
+
   /* Light, Dark, System: one pill, the chosen one filled */
   .segmented {
     display: inline-flex;
@@ -634,8 +649,10 @@
     opacity: 0;
   }
 
+  /* CR-74: at least 40 by 40 px */
   .segmented button {
-    min-height: 2.25rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
     padding-inline: 0.75rem;
     border-radius: 999px;
     color: var(--muted);

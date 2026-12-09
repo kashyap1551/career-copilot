@@ -8,7 +8,7 @@ const PORT = 3102;
 
 export default defineConfig({
   ...base,
-  testMatch: "v2live.e2e.ts",
+  testMatch: ["v2live.e2e.ts", "sweep.e2e.ts"], // CR-74: the dead-click sweep walks the switched-on site too
   testIgnore: [],
   projects: base.projects?.map((project) => ({ ...project, testIgnore: [] })), // the dark projects of the main run ignore look.e2e.ts and this file: here they run this file
   reporter: [["list"], ["html", { outputFolder: "playwright-report/v2live", open: "never" }], ...onGitHub],

@@ -190,7 +190,7 @@ export default function V2Live() {
   const notice = (
     <div className="notice muted small">
       <p>{L.LIVE_INFO}</p>
-      <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
+      <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link inline-block py-2.5">
         {LINK_PRIVACY_NOTICE}
       </Link>
     </div>

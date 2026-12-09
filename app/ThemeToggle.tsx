@@ -18,7 +18,7 @@ export default function ThemeToggle() {
     <>
       <div role="group" className="segmented">
         {CHOICES.map(([value, word]) => (
-          <button key={value} type="button" aria-pressed={chosen === value} onClick={() => chooseTheme(value)}>
+          <button key={value} type="button" aria-pressed={chosen === value} data-qa-skip={chosen === value ? "already the chosen one, and marked so" : undefined} onClick={() => chooseTheme(value)}>
             {word}
           </button>
         ))}
@@ -28,7 +28,7 @@ export default function ThemeToggle() {
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
         </svg>
-        <select aria-label={THEME_NAME} value={chosen} onChange={(e) => chooseTheme(e.target.value as ThemeChoice)}>
+        <select data-qa-skip="the browser's own choice list, which opens outside the page" aria-label={THEME_NAME} value={chosen} onChange={(e) => chooseTheme(e.target.value as ThemeChoice)}>
           {CHOICES.map(([value, word]) => (
             <option key={value} value={value}>
               {word}
