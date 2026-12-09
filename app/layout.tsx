@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { withShare } from "@/lib/shell/share";
 import { THEME_BEFORE_PAINT } from "./theme";
 import SiteFooter from "./SiteFooter";
 import TopBar from "./TopBar";
 
-export const metadata: Metadata = {
-  title: "Career Co-pilot",
-  description: "Paste a job ad and see where you stand, requirement by requirement.",
-};
+// CR-79: the same title and description as before, now also for a link pasted into a chat (the tags and the picture: lib/shell/share.ts)
+export const metadata: Metadata = withShare({ title: "Career Co-pilot", description: "Paste a job ad and see where you stand, requirement by requirement." });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
