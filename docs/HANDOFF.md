@@ -1,23 +1,22 @@
-# Handoff (state on 2026-12-08, CR-69)
+# Handoff (state on 2026-12-09, CR-70)
 
 ## Start here
 
-- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). Branch cr-66-depth is pushed and the reviewer merges it. Cut from it in a chain, pushed, not merged: cr-67-sections, cr-68-live-findings, cr-69-browsers.
-- **Done:** CR-69 (P2 and a privacy link in "Your CV stays yours"; Safari and Firefox engines on GitHub, `npm run e2e:engines`; keyboard and screen-reader fixes). Before it, CR-68 (the reviewer's live check: not-a-job-ad warning, long and slow links, general requirements) and CR-67 (the sections below the tool). Reports in docs/rounds/. The reviewer's queue of rounds is docs/rounds/NEXT.md.
-- **CR-66 alone is red on GitHub** (a layout fault that only a wider font shows); cr-67-sections fixes it and holds all of CR-66, so merge them together.
-- **Next:** the reviewer reads the reports' "Decide before merging" and merges in order (CR-66 with CR-67, CR-68, CR-69); the owner approves or changes the DRAFT words (docs/v2/DRAFT-SENTENCES.md, L17 to L25). Go-live steps 4 and 5 do not wait for this.
+- **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). CR-66 to CR-69 are merged into main (the last, pull request #22).
+- **Done:** CR-70 on branch cr-70-finish, pushed, **not merged**: a CV typed before the page loads is kept; an empty result shows no zero cards; a preference is not a must-have (lib/v2/wishRule.ts); every sentence still to approve is in [WORDS-TO-APPROVE.md](WORDS-TO-APPROVE.md). Report: docs/rounds/CR-70-report.md. The reviewer's queue of rounds is docs/rounds/NEXT.md.
+- **This was the last build round** (the owner's deadline, DECISIONS CR-70 A2). **Left:** the reviewer merges CR-70; the owner approves or changes the words (L17 to L26) and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only, new in CR-70); one paid check on the Lever ad of 2026-12-08, where the Singapore line should now be a nice-to-have.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
-### Go-live steps left (steps 1 to 3 are done)
+### Go-live steps (1 to 4 are done)
 
-4. The reviewer checks live. Done: `/` shows version 2; `/privacy` shows the version 2 text; `/plans`, `/applications` and `/demo` say the new sentences; `/api/link` and `/api/v2/check` answer 401 without the access code. Left, with the owner's access code: a real Greenhouse link, a real Lever link, a refused site and a page that is not a job ad. No AI call yet.
-5. With the owner's go, one real check with the owner's CV and a public job ad; the reviewer reads the log lines in Vercel within the hour, including `repaired` and the cost.
+4. Done: the reviewer's live check of 2026-12-08 (DECISIONS, CR-68 A1): the link reads, a refused site, a page that is not a job ad, and two paid checks with an invented CV. Its five findings are fixed (CR-68, and the preference in CR-70).
+5. Left: one paid check after CR-70 is merged, on the Lever ad; the reviewer reads the log lines in Vercel within the hour, including `repaired` and the cost. A check with the owner's own CV is not on record.
 6. To go back at any time: remove `V2_ENABLED` in Vercel and deploy again.
 
 ## What is live
 
-- Main db47475 (the merge of PR #14, CR-41; no page changed). Before it, 4d2be05 (the merge of PR #13, CR-39 and CR-40) and e63cbf5 (the merge of PR #12, CR-36 and CR-37); e63cbf5 was checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed. On Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
+- Main 9651f86 (pull request #22, CR-68 and CR-69). Earlier: db47475 (the merge of PR #14, CR-41; no page changed), 4d2be05 (the merge of PR #13, CR-39 and CR-40) and e63cbf5 (the merge of PR #12, CR-36 and CR-37); e63cbf5 was checked live by the reviewer on 2026-12-05, about 12:50 Berlin time: the board, /plans and the demo board passed. On Vercel: https://career-copilot-theta-seven.vercel.app. Reading your own text needs an access code.
 - The demo with invented data, no code and no AI call: https://career-copilot-theta-seven.vercel.app/demo
 - Real CVs are let in (the owner's decision, CR-26). The reviewer's live check of the CV step passed on 2026-12-05 (docs/MANUAL-CHECK-9.3.md). No real CV goes into the repository.
 
@@ -71,6 +70,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-70-finish (2026-12-09, CR-70): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 341 files, 4,487 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 132 passed.
 - On cr-69-browsers (2026-12-08, CR-69): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 339 files, 4,471 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 128 passed. `npm run e2e:engines` green on GitHub (WebKit and Firefox, 12 tests); on this Mac WebKit only.
 - On cr-68-live-findings (2026-12-08, CR-68): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 339 files, 4,470 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 112 passed.
 - On cr-67-sections (2026-12-08, CR-67): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 336 files, 4,441 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 100 passed (CR-67b). GitHub's own run is the one that counts for layout: its font is wider than the Mac's.
