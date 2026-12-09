@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-09, CR-77)
+# Handoff (state on 2026-12-09, CR-78)
 
 ## Start here
 
@@ -10,6 +10,7 @@
 - **CR-75** (branch cr-75-typos, from cr-74-qa-kit, pushed, not merged): a small misspelling in the CV no longer loses a match: `quoteNearText` (lib/v2/quoteInText.ts) gives the CV's own words, the row shows them with a note (L42), the result counts them (L43); the demo stays word for word. Report: docs/rounds/CR-75-report.md.
 - **CR-76** (branch cr-76-ci-live, from cr-75-typos, pushed, not merged): the browser tests on GitHub are three parallel jobs (e2e, live, sweep); `npm run smoke:live` checks the live site read-only and gave **SHIP** (56 of 56 checks). Report: docs/rounds/CR-76-report.md.
 - **CR-77** (branch cr-77-readme, from cr-76-ci-live, pushed, not merged): a short README in the first person with one picture of the demo (49 lines); the long parts are in docs/HOW-IT-WORKS.md. Report: docs/rounds/CR-77-report.md.
+- **CR-78** (branch cr-78-deploy-main-only, from main after CR-77 was merged, pushed, not merged): only `main` deploys on Vercel (`vercel.json`); a branch has no preview. For a manual check use `npm run dev`, or the live site after the merge. The old MANUAL-CHECK-*.md files that say "open the preview" are records of checks already run. Report: docs/rounds/CR-78-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
@@ -77,6 +78,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-78-deploy-main-only (2026-12-09, CR-78): `npm run verify` green: 353 files, 4,581 passed, 2 skipped; build OK. `npm run e2e` not run (a Vercel setting only).
 - On cr-77-readme (2026-12-09, CR-77): `npm run verify` green: 352 files, 4,579 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 233 passed (83 skipped).
 - On cr-76-ci-live (2026-12-09, CR-76): `npm run verify` green: 351 files, 4,570 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 233 passed (83 skipped). `npm run smoke:live`: SHIP, 56 of 56.
 - On cr-75-typos (2026-12-09, CR-75): `npm run verify` green: 349 files, 4,561 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 233 passed (83 skipped: the sweep at light sizes only).
