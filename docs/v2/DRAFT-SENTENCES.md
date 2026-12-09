@@ -180,32 +180,43 @@ What still waits is in [../WORDS-TO-APPROVE.md](../WORDS-TO-APPROVE.md). From `l
 |---|---|---|---|
 | L26 | Not available. | step 2, only if the switch is turned off while version 2 is still open in a tab | APPROVED 2026-12-09 |
 
-## CR-73: the version 2 demo (DRAFT until the owner approves)
+## CR-73: the version 2 demo (approved by the owner 2026-12-09, from the approval sheet, CR-84)
 
 From `lib/v2/demo/wording.ts`. The invented words of the ten results are in [DEMO-WORDS.md](DEMO-WORDS.md).
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L29 | Ten job ads, already checked | `/demo`, its heading | DRAFT |
-| L30 | These results were prepared in advance and are part of this page. No AI is used here. Code checked every proof line and counted each verdict. | `/demo`, under the heading | DRAFT |
-| L31 | How to use the demo | read aloud only: the name of the three steps | DRAFT |
-| L32 | Pick a job ad. / See where you stand. / Read the proof under each requirement. | `/demo`, the three steps | DRAFT |
-| L33 | The invented CV, line by line | `/demo`, the line that opens the CV | DRAFT |
-| L34 | The ten ads | read aloud only: the heading of the list | DRAFT |
-| L35 | {n} of {m} must-haves met | `/demo`, on each ad in the list | DRAFT |
-| L36 | Back to the ads | `/demo` on a phone, at the top of a result | DRAFT |
-| L37 | Check your own CV | `/demo`, the button at the end of a result | DRAFT |
-| L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button | DRAFT |
+| L29 | Ten job ads, already checked | `/demo`, its heading | APPROVED 2026-12-09, owner, approval sheet |
+| L30 | These results were prepared in advance and are part of this page. No AI is used here. Code checked every proof line and counted each verdict. | `/demo`, under the heading | APPROVED 2026-12-09, owner, approval sheet |
+| L31 | How to use the demo | read aloud only: the name of the three steps | APPROVED 2026-12-09, owner, approval sheet |
+| L32 | Pick a job ad. / See where you stand. / Read the proof under each requirement. | `/demo`, the three steps | APPROVED 2026-12-09, owner, approval sheet |
+| L33 | The invented CV, line by line | `/demo`, the line that opens the CV | APPROVED 2026-12-09, owner, approval sheet |
+| L34 | The ten ads | read aloud only: the heading of the list | APPROVED 2026-12-09, owner, approval sheet |
+| L35 | {n} of {m} must-haves met | `/demo`, on each ad in the list | APPROVED 2026-12-09, owner, approval sheet |
+| L36 | Back to the ads | `/demo` on a phone, at the top of a result | APPROVED 2026-12-09, owner, approval sheet |
+| L37 | Check your own CV | `/demo`, the button at the end of a result | APPROVED 2026-12-09, owner, approval sheet |
+| L38 | Reading your own text needs an access code, given on request. | `/demo`, under that button | APPROVED 2026-12-09, owner, approval sheet |
 
-## CR-74: what a failed check says
+## CR-74 to CR-81: what a failed check says, the typo notes, the count lines (approved by the owner 2026-12-09, from the approval sheet, CR-84)
 
 From `lib/v2/live/wording.ts`. Before, a check that failed with no status said "The AI answered, but not in the expected shape" whatever had gone wrong.
 
 | No | Words | Where | State |
 |---|---|---|---|
-| L40 | The AI service could not be reached. Please try again. | step 2, when the AI service was not reached | DRAFT |
-| L41 | Something went wrong on our side. Please try again. | step 2, when the app itself made a mistake | DRAFT |
-| L42 | Your CV spells this “Mircosoft Excel”. Check the spelling before you send it. | CR-75, the note on a row matched to a CV line with a misspelling (the quoted words are the CV's own) | DRAFT |
-| L43 | 2 possible typos in your CV. | CR-75, under the requirements list (“1 possible typo in your CV.” for one) | DRAFT |
-| L45 | 1 must-have could not be judged. | CR-81, under the result's heading, only when a must-have could not be judged (“3 must-haves could not be judged.” for more) | DRAFT |
-| L46 | 3 of 4 must-haves met, 1 partly | CR-81, each line of the demo's list: “, 1 partly”, “, 1 missing”, “, 1 could not be judged” follow, each only when above 0 | DRAFT |
+| L40 | The AI service could not be reached. Please try again. | step 2, when the AI service was not reached | APPROVED 2026-12-09, owner, approval sheet |
+| L41 | Something went wrong on our side. Please try again. | step 2, when the app itself made a mistake | APPROVED 2026-12-09, owner, approval sheet |
+| L42 | Your CV spells this “Mircosoft Excel”. Check the spelling before you send it. | CR-75, the note on a row matched to a CV line with a misspelling (the quoted words are the CV's own) | APPROVED 2026-12-09, owner, approval sheet |
+| L43 | 2 possible typos in your CV. | CR-75, under the requirements list (“1 possible typo in your CV.” for one) | APPROVED 2026-12-09, owner, approval sheet |
+| L45 | 1 must-have could not be judged. | CR-81, under the result's heading, only when a must-have could not be judged (“3 must-haves could not be judged.” for more) | APPROVED 2026-12-09, owner, approval sheet |
+| L46 | 3 of 4 must-haves met, 1 partly | CR-81, each line of the demo's list: “, 1 partly”, “, 1 missing”, “, 1 could not be judged” follow, each only when above 0 | APPROVED 2026-12-09, owner, approval sheet |
+
+## CR-71 to CR-79: the longer texts (approved by the owner 2026-12-09, from the approval sheet, CR-84)
+
+They show on GitHub, in the demo's results and in the preview picture of a pasted link. What each one is stands in the round reports named in the row.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L27 | the line at the top of docs/CASE-STUDY.md: "This tells the story of version 1; the story of version 2, which is live now, is coming." | docs/CASE-STUDY.md (CR-71) | APPROVED 2026-12-09, owner, approval sheet |
+| L28 | the new words of README.md, with its picture description, as rewritten in CR-77 (word for word in docs/rounds/CR-77-report.md) | README.md (CR-71, CR-77) | APPROVED 2026-12-09, owner, approval sheet |
+| L39 | the invented words of the demo's ten results (docs/v2/DEMO-WORDS.md) | `/demo`, the ten results (CR-73) | APPROVED 2026-12-09, owner, approval sheet |
+| L44 | the description of the picture that shows when a link to the site is pasted into a chat (lib/shell/share.ts) | the preview of a pasted link (CR-79) | APPROVED 2026-12-09, owner, approval sheet |

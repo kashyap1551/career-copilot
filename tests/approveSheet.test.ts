@@ -69,8 +69,9 @@ describe("CR-83: the sheet", () => {
     expect(sentencesOf(html).filter((s) => approved.has(s.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'")))).toEqual([]);
   });
   it("AS5: where a sentence shows, the sentence before and after it stand beside it (by hand, from the order of the demo's own page)", async () => {
-    const list = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8");
-    const { items } = await buildSheet(list, { questions: "" });
+    // CR-84: the owner approved these rows, so the real list is empty now; the list as it stood on 2026-12-09, before he approved it, is kept as a file
+    const list = readFileSync("tests/support/words-to-approve-before-cr84.md", "utf8");
+    const { items } = await buildSheet(list, { approved: [], questions: "" }); // none of it is approved on record then
     const of = (no: string) => items.find((i) => i.no === no)!;
     expect(of("L29")).toMatchObject({ group: "The demo", before: "", after: "These results were prepared in advance and are part of this page. No AI is used here. Code checked every proof line and counted each verdict." });
     expect(of("L30")).toMatchObject({ before: "Ten job ads, already checked", after: "Pick a job ad." });

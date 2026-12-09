@@ -42,7 +42,7 @@ export const LIVE_AD_PROBLEM = "Paste the job ad first.";
 export const LIVE_VERDICT_TITLE = "Where you stand";
 export const LIVE_VERDICT_LINE = (v: { mustMet: number; mustPartly: number; mustJudged: number; mustTotal: number }) =>
   `Of ${v.mustTotal} must-have ${v.mustTotal === 1 ? "requirement" : "requirements"}: ${v.mustMet} met, ${v.mustPartly} partly, ${v.mustJudged - v.mustMet - v.mustPartly} missing; ${v.mustTotal - v.mustJudged} could not be judged.`;
-// CR-81: the one fact of the old sentence "Of 4 must-have requirements: 3 met, ...; 1 could not be judged." that no card shows. DRAFT (L45).
+// CR-81: the one fact of the old sentence "Of 4 must-have requirements: 3 met, ...; 1 could not be judged." that no card shows. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84) (L45).
 export const LIVE_UNJUDGED = (n: number) => `${n} must-${n === 1 ? "have" : "haves"} could not be judged.`;
 export const LIVE_BLOCKER = "A must-have language or logistics requirement is missing.";
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
@@ -86,10 +86,10 @@ export const LIVE_EXAMPLE_MARK = "Example: the job line and the CV line are made
 export const LIVE_STAYS_TITLE = "Your CV stays yours";
 export const LIVE_LAST_TITLE = "Check your fit before you apply";
 
-// CR-74: what a failed check says when it was not a wrong answer of the AI. DRAFT until the owner approves it (docs/WORDS-TO-APPROVE.md, L40 and L41).
+// CR-74: what a failed check says when it was not a wrong answer of the AI. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84), L40 and L41.
 export const LIVE_UNREACHED = "The AI service could not be reached. Please try again.";
 export const LIVE_INTERNAL = "Something went wrong on our side. Please try again.";
 
-// CR-75: when the AI matched a requirement to a CV line that has a small misspelling, the row says so, and the result counts them. DRAFT until the owner approves them (docs/WORDS-TO-APPROVE.md, L42 and L43).
+// CR-75: when the AI matched a requirement to a CV line that has a small misspelling, the row says so, and the result counts them. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84), L42 and L43.
 export const LIVE_TYPO_NOTE = (cvWords: string) => `Your CV spells this “${cvWords}”. Check the spelling before you send it.`;
 export const LIVE_TYPOS = (n: number) => `${n} possible ${n === 1 ? "typo" : "typos"} in your CV.`;

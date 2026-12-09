@@ -1,4 +1,4 @@
-# The demo's invented words (CR-73): all DRAFT
+# The demo's invented words (CR-73): approved by the owner 2026-12-09, from the approval sheet (CR-84; L39)
 
 What a visitor reads in the ten prepared results, beside the site's approved sentences: each requirement as the made-up ad words it, and the reason written for it by hand. The reasons code writes are approved already and are not listed. The ads, companies, person and CV are made up. `tests/demoV2.test.ts` fails if a shown word is not in this file.
 

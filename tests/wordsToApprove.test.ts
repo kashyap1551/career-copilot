@@ -107,4 +107,31 @@ describe("CR-70 C: the words still to approve, in one list", () => {
     expect(record.map((c) => [c[0], c[1], c.at(-1)])).toEqual(words.map(([no, said]) => [no, said, "APPROVED 2026-12-09"]));
     expect(waiting.filter((w) => words.some(([no]) => no === w.no))).toEqual([]);
   });
+
+  // CR-84: the owner's answers from the approval sheet (2026-12-09). Typed by hand from the round: L29 to L38, L40 to L43, L45, L46, and the four longer texts L27, L28, L39, L44 ("approved all for the rest").
+  it("A6: L27 to L46 are on record as approved by the owner on 2026-12-09, from the approval sheet, and off the list; no number is both DRAFT and approved", () => {
+    const numbers = [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46].map((n) => `L${n}`);
+    const record = rows("docs/v2/DRAFT-SENTENCES.md").filter((c) => /^L\d+$/.test(c[0]));
+    for (const no of numbers) {
+      const states = record.filter((c) => c[0] === no).map((c) => c.at(-1));
+      expect(states.length, no).toBeGreaterThan(0);
+      expect(states.every((s) => s === "APPROVED 2026-12-09, owner, approval sheet"), no).toBe(true);
+    }
+    expect(waiting.filter((w) => numbers.includes(w.no))).toEqual([]);
+    // the rule for every number, not only these: a number with one APPROVED row has no DRAFT row, and a number on the list is not approved on record
+    for (const no of new Set(record.map((c) => c[0]))) {
+      const states = record.filter((c) => c[0] === no).map((c) => c.at(-1)!);
+      expect(states.some((s) => s === "DRAFT") && states.some((s) => /^APPROVED/.test(s)), `${no} is both DRAFT and approved`).toBe(false);
+    }
+    for (const w of waiting) expect(record.filter((c) => c[0] === w.no && /^APPROVED/.test(c.at(-1)!)), `${w.no} is on the list and approved`).toEqual([]);
+  });
+  it("A7: no word file of the demo or the live result says DRAFT for the sentences the owner approved", () => {
+    for (const file of ["lib/v2/demo/wording.ts", "lib/v2/demo/data.ts", "lib/v2/live/wording.ts", "docs/v2/DEMO-WORDS.md"]) {
+      const text = readFileSync(file, "utf8");
+      const lines = text.split("\n").filter((l) => /\bDRAFT\b/.test(l) && /\bL(29|3\d|4[0-6])\b|docs\/v2\/DEMO-WORDS|all DRAFT/.test(l));
+      expect(lines, file).toEqual([]);
+    }
+    expect(readFileSync("lib/v2/demo/data.ts", "utf8")).not.toMatch(/DRAFT until the owner approves it \(docs\/v2\/DEMO-WORDS/);
+    expect(readFileSync("docs/v2/DEMO-WORDS.md", "utf8").split("\n")[0]).not.toMatch(/DRAFT/);
+  });
 });
