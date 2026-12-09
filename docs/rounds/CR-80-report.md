@@ -28,6 +28,10 @@ Branch cr-80-demo-titles, cut from main after CR-79 was merged (28579d0). GitHub
 
 - `npm run verify` green: 355 files, 4,589 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 265 passed (83 skipped: the sweep at light sizes only).
 
+## `npm run smoke:live` (once, after the push, 2026-12-09)
+
+SHIP: all 62 checks passed at both sizes. CR-79 is already deployed (its sharing check passes, picture loads). The demo's title there is still "Career Co-pilot", which is expected: CR-80 is not merged, and the check only asks that a title exists and matches the page's own tags.
+
 ## Closing
 
 - **Out of scope:** the home page's own title ("Career Co-pilot" with no suffix) and the privacy, plans and applications titles stay as they are; only the three demo pages in the order were changed. Version 1's demo keeps its home words (shown only with the switch off).
