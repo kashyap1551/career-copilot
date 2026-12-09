@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-09, CR-79)
+# Handoff (state on 2026-12-09, CR-80)
 
 ## Start here
 
@@ -12,6 +12,7 @@
 - **CR-77** (branch cr-77-readme, from cr-76-ci-live, pushed, not merged): a short README in the first person with one picture of the demo (49 lines); the long parts are in docs/HOW-IT-WORKS.md. Report: docs/rounds/CR-77-report.md.
 - **CR-78** (branch cr-78-deploy-main-only, from main after CR-77 was merged, pushed, not merged): only `main` deploys on Vercel (`vercel.json`); a branch has no preview. For a manual check use `npm run dev`, or the live site after the merge. The old MANUAL-CHECK-*.md files that say "open the preview" are records of checks already run. Report: docs/rounds/CR-78-report.md.
 - **CR-79** (branch cr-79-live-check, from main after CR-78, pushed, not merged): the live site walked read-only (`npm run live:walk`, screenshots in private/live-check/, git-ignored): clean, except nothing was shared well when a link is pasted into a chat; fixed (tags and a 1200 by 630 picture); the demo's own tab title is a proposal for the owner (stored words). After the merge and deploy, `npm run smoke:live` should say SHIP (it says SHIP WITH FIXES until then, on the sharing check only). Report: docs/rounds/CR-79-report.md.
+- **CR-80** (branch cr-80-demo-titles, from main after CR-79 was merged, pushed, not merged): the demo's tab title and chat preview are its own words (lib/shell/demoTitles.ts): /demo and /demo?ad=N, and /demo/applications; stored words of those two screens recorded again (4 entries: title and description, desktop and phone). Report: docs/rounds/CR-80-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
