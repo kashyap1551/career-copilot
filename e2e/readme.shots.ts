@@ -67,3 +67,16 @@ test("the demo, its first ad open", async ({ page, api }) => {
   await page.screenshot({ path: join(DIR, "demo.jpg"), type: "jpeg", quality: 82 });
   expect(api.calls).toEqual([]);
 });
+
+// CR-79: the picture a chat shows when the link is pasted (public/share.jpg, 1200 by 630): the demo with its first ad open, from the built site, invented data. Run once, look, commit.
+test("the sharing picture", async ({ page, api }) => {
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.goto("/demo");
+  await page.waitForLoadState("networkidle");
+  await page.locator("button.demo-row").first().click();
+  await expect(page.locator("#verdict-headline")).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.screenshot({ path: join("public", "share.jpg"), type: "jpeg", quality: 80 });
+  expect(api.calls).toEqual([]);
+});

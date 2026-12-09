@@ -113,6 +113,25 @@ for (const { name, path } of PAGES) {
       expect(bad.map((v) => v.id), `serious or critical: ${words(bad)}`).toEqual([]);
       return `${total} findings, none serious or critical`;
     });
+    // CR-79 B5: what a chat shows when the link is pasted: the page's title and description, repeated for Open Graph and Twitter, and a picture that loads
+    await c.run(`${name}: sharing tags and picture`, "fix", async () => {
+      const tag = (sel: string) => page.locator(sel).first().getAttribute("content", { timeout: 1500 }).catch(() => null);
+      const title = await page.title();
+      const description = await tag('meta[name="description"]');
+      const missing = [];
+      if (!title) missing.push("title");
+      if (!description) missing.push("description");
+      if ((await tag('meta[property="og:title"]')) !== title) missing.push("og:title");
+      if ((await tag('meta[property="og:description"]')) !== description) missing.push("og:description");
+      if ((await tag('meta[name="twitter:card"]')) !== "summary_large_image") missing.push("twitter:card");
+      const image = await tag('meta[property="og:image"]');
+      if (!image) missing.push("og:image");
+      expect(missing, "sharing tags that are missing or not the page's own").toEqual([]);
+      const answer = await context.request.get(image!);
+      expect(answer.status(), "the picture").toBe(200);
+      expect(answer.headers()["content-type"] ?? "").toContain("image/");
+      return `title “${title}”, picture ${new URL(image!).pathname} loads`;
+    });
     await c.run(`${name}: the visible words are the local build's`, "fix", async () => {
       const local = await context.newPage();
       await local.goto(`${LOCAL_URL}${path}`, { waitUntil: "load" });

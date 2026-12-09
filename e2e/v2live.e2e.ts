@@ -1187,3 +1187,32 @@ test("V2L-42: a misspelling in the CV: the row stays met, shows the CV's spellin
   await expect(page.getByText(L.LIVE_TYPOS(1))).toBeVisible();
   expect(api.of("/api/v2/check")).toHaveLength(1);
 });
+
+// CR-79 B5: what a chat shows when a link is pasted: on every page of the switched-on site the Open Graph and Twitter tags repeat that page's own title and description, and the preview picture is there and loads.
+for (const path of ["/", "/demo", "/privacy", "/plans", "/applications"]) {
+  test(`V2L-43: ${path}: the sharing tags are the page's own, and the preview picture loads`, async ({ page, api }) => {
+    await page.goto(path);
+    const tag = (sel: string) => page.locator(sel).first().getAttribute("content");
+    const title = await page.title();
+    expect(title.length).toBeGreaterThan(0);
+    const description = await tag('meta[name="description"]');
+    expect(description?.length ?? 0).toBeGreaterThan(10);
+    expect(await tag('meta[property="og:title"]')).toBe(title);
+    expect(await tag('meta[property="og:description"]')).toBe(description);
+    expect(await tag('meta[property="og:type"]')).toBe("website");
+    expect(await tag('meta[name="twitter:card"]')).toBe("summary_large_image");
+    expect(await tag('meta[name="twitter:title"]')).toBe(title);
+    for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      const image = await tag(sel);
+      expect(image, sel).toMatch(/^https?:\/\/[^/]+\/share\.jpg$/); // the address is Next's own: the production one on Vercel, this server here
+      // the file is served by this server under the same path (the address in the tag is the live one)
+      const answer = await page.request.get(new URL(image!).pathname);
+      expect(answer.status(), sel).toBe(200);
+      expect(answer.headers()["content-type"], sel).toContain("image/jpeg");
+    }
+    expect(await tag('meta[property="og:image:alt"]')).toBeTruthy();
+    expect(await tag('meta[property="og:image:width"]')).toBe("1200");
+    expect(await tag('meta[property="og:image:height"]')).toBe("630");
+    expect(api.calls).toEqual([]);
+  });
+}
