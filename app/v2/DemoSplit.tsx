@@ -64,7 +64,9 @@ export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: st
 
   // a result starts at its top and takes the focus; closing the panel gives the focus back to the same row
   useEffect(() => {
-    if (pane.current) pane.current.scrollTop = 0;
+    if (pane.current) pane.current.scrollTop = 0; // the panel of a phone scrolls by itself
+    // CR-81: beside the list the page scrolls: a result the visitor has scrolled past is brought back to the top of the screen
+    if (wide && moved.current && pane.current && pane.current.getBoundingClientRect().top < 72) pane.current.scrollIntoView({ block: "start" });
     if (!wide && named === null) {
       if (before.current !== null) rows.current[before.current - 1]?.focus();
     } else if (moved.current || !wide) {
@@ -146,7 +148,7 @@ export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: st
                   <span className="pill" data-tone={levelTone(c.verdict.level)}>
                     {c.verdict.level}
                   </span>
-                  <span className="small">{D.DEMO2_MUSTS(c.verdict.mustMet, c.verdict.mustTotal)}</span>
+                  <span className="small">{D.DEMO2_LINE(c.verdict)}</span>
                 </button>
               </li>
             ))}

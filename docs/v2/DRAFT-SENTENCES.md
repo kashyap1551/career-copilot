@@ -207,3 +207,5 @@ From `lib/v2/live/wording.ts`. Before, a check that failed with no status said "
 | L41 | Something went wrong on our side. Please try again. | step 2, when the app itself made a mistake | DRAFT |
 | L42 | Your CV spells this “Mircosoft Excel”. Check the spelling before you send it. | CR-75, the note on a row matched to a CV line with a misspelling (the quoted words are the CV's own) | DRAFT |
 | L43 | 2 possible typos in your CV. | CR-75, under the requirements list (“1 possible typo in your CV.” for one) | DRAFT |
+| L45 | 1 must-have could not be judged. | CR-81, under the result's heading, only when a must-have could not be judged (“3 must-haves could not be judged.” for more) | DRAFT |
+| L46 | 3 of 4 must-haves met, 1 partly | CR-81, each line of the demo's list: “, 1 partly”, “, 1 missing”, “, 1 could not be judged” follow, each only when above 0 | DRAFT |

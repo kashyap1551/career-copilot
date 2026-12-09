@@ -57,7 +57,9 @@ test("V2L-2: paste a CV and an ad, tick, 'Check my fit': one request, then the v
   expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
 
   // the counts, by hand: 4 must-haves, 2 met, 1 partly, 1 missing, none unjudged
-  await expect(page.getByText(L.LIVE_VERDICT_LINE({ mustMet: 2, mustPartly: 1, mustJudged: 4, mustTotal: 4 }))).toBeVisible();
+  // CR-81: the heading and the cards say them; the sentence that said them a third time is gone, and with none unjudged nothing is said of it
+  await expect(page.getByText(/Of \d+ must-have requirements?:/)).toHaveCount(0);
+  await expect(page.getByText("could not be judged")).toHaveCount(0);
   await expect(page.getByText(L.LIVE_BLOCKER)).toBeVisible();
   await expect(page.getByText(L.LIVE_DROPPED(1))).toBeVisible();
 
@@ -83,12 +85,12 @@ test("V2L-2: paste a CV and an ad, tick, 'Check my fit': one request, then the v
   await expect(hours).toHaveAttribute("data-status", "met");
   await expect(hours).toContainText("L5: Based in Berlin, available 10 to 40 hours a week");
 
-  // the quality is apart, never in the list of requirements, with the line that may hint at it
+  // the quality is apart, never in the list of requirements. CR-81: with no "lines that may hint at it", which no code can check
   const qualities = page.locator("#qualities");
   await expect(qualities.getByRole("heading", { name: L.LIVE_QUALITIES_TITLE })).toBeVisible();
   await expect(qualities).toContainText("A team player");
-  await expect(qualities).toContainText(L.LIVE_HINTS);
-  await expect(qualities).toContainText("L3: Built weekly sales reports in Excel and SQL");
+  await expect(qualities).not.toContainText(L.LIVE_HINTS);
+  await expect(qualities).not.toContainText("Built weekly sales reports in Excel and SQL");
   await expect(rows.filter({ hasText: "A team player" })).toHaveCount(0);
   await snap(page, info, "62-v2live-report");
   await scan(page, info, "62-v2live-report");
@@ -993,10 +995,10 @@ const jobOf = (n: number) => `${DEMO_ADS[n - 1].title}, ${DEMO_ADS[n - 1].compan
 async function shows(page: Page, n: number) {
   await expect(demoResult(page).locator(".app-top-job")).toHaveText(jobOf(n));
   await expect(headline(page)).toBeInViewport({ ratio: 1 });
-  // the result starts at its top; beside the list the page itself has not moved, and on a phone the panel is the screen (the list under it may have been scrolled to reach a row)
+  // the result starts at its top; on a phone the panel is the screen (the list under it may have been scrolled to reach a row). CR-81: beside the list the page scrolls, so it may have moved: the result's top is on the screen (V2L-45)
   expect(await demoResult(page).evaluate((el) => el.scrollTop)).toBe(0);
   if (isPhone(page)) await expect.poll(() => demoResult(page).evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
-  else expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  else expect(await demoResult(page).evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
 }
 
 async function openDemo(page: Page, path = "/demo") {
@@ -1235,3 +1237,40 @@ for (const [path, title, description] of [
     expect(api.calls).toEqual([]);
   });
 }
+
+// CR-81 (4): the demo is not a box with scrollbars of its own. Beside the list the page itself scrolls, so the wheel moves what the visitor is looking at; no pane of the demo is a scroller. On a phone the list is the page and a result is a panel over it (V2L-36), unchanged.
+test("V2L-45: beside the list the page scrolls, and no pane of the demo has a scrollbar of its own", async ({ page, api }) => {
+  test.skip(isPhone(page), "a phone has a list and a panel");
+  await openDemo(page, "/demo?ad=1");
+  const scrollers = await page.evaluate(() =>
+    [".demo-split", ".demo-head", ".demo-panes", ".demo-side", ".demo-result", ".demo-list", "body"]
+      .map((sel) => document.querySelector(sel))
+      .filter((el): el is Element => el !== null && ["auto", "scroll"].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1)
+      .map((el) => el.className || el.tagName),
+  );
+  expect(scrollers).toEqual([]);
+  // the page is taller than the screen (the result is long), and the wheel over the result moves the page
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
+  const box = (await demoResult(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, 400);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  // after the page has moved on, a click on another ad brings its result to the top of the screen
+  await expect(headline(page)).not.toBeInViewport();
+  await demoRow(page, 3).click();
+  await shows(page, 3);
+  expect(api.calls).toEqual([]);
+});
+
+// CR-81 (6): the first screen of "/" is not 40% empty under the two buttons: the dark band ends close under them and the first step is on the screen. Measured, at 1280 by 800 and 390 by 844, light and dark.
+test("V2L-46: the first screen of the home page: the steps start close under the two buttons", async ({ page, api }) => {
+  await page.goto("/");
+  await page.locator(".v2-hero").waitFor();
+  const at = await page.evaluate(() => {
+    const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+    return { buttons: top(".v2-hero-actions").bottom, steps: top("ol.steps").top, card: top("#cv h2").top, height: window.innerHeight };
+  });
+  expect(at.steps - at.buttons, `steps ${at.steps}, buttons ${at.buttons}`).toBeLessThanOrEqual(130);
+  expect(at.card, `card ${at.card}, screen ${at.height}`).toBeLessThanOrEqual(at.height * 0.85); // the first card's heading is on the first screen
+  expect(api.calls).toEqual([]);
+});
