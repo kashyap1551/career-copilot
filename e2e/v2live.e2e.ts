@@ -1,4 +1,6 @@
 import { DELETE_ALL_DONE } from "../app/deleteAll";
+import { DEMO_ADS } from "../lib/demo/data";
+import * as D from "../lib/v2/demo/wording";
 import { CLAIM_C1, HEADING_CONTROLS, HEADING_COOKIES, HEADING_DEMO, HEADING_LEAVES, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LINK_PRIVACY } from "../lib/privacy/messages";
 import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy/messagesV2";
 import { ACCESS_HEADER, ACCESS_LABEL, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
@@ -8,7 +10,7 @@ import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, goodLayout, halfEmptyText, scan, snap, test } from "./support";
+import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
 
 const noSeriousFindings = async (page: import("@playwright/test").Page) =>
   expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
@@ -359,17 +361,13 @@ test("V2L-13: /applications with nothing saved", async ({ page, api }, info) => 
   expect(api.calls).toEqual([]);
 });
 
-const LINKEDIN_ON = "It is off in the demo, which sends nothing.";
-
-test("V2L-14: /demo, a report in it, and the demo's board", async ({ page, api }, info) => {
+// CR-73: /demo is version 2's own demo now (the stored words 65 were recorded again for it); the demo's board is version 1's and is no longer linked from it.
+test("V2L-14: /demo as it opens, and version 1's demo board by its address", async ({ page, api }, info) => {
   await page.goto("/demo");
-  await expect(page.getByRole("button", { name: "Open" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: D.DEMO2_TITLE })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await snap(page, info, "65-v2live-demo");
-  await page.getByRole("listitem").filter({ hasText: "Dashboard Specialist" }).getByRole("button", { name: "Open" }).click();
-  await expect(page.getByText(LINKEDIN_ON, { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Applications", exact: true }).click();
-  await expect(page).toHaveURL(/\/demo\/applications$/);
+  await page.goto("/demo/applications");
   await expect(page.locator("li.board-row:visible")).toHaveCount(10);
   await page.waitForLoadState("networkidle");
   await snap(page, info, "66-v2live-demo-board");
@@ -380,7 +378,7 @@ test("V2L-15: the pages' own links keep the words of version 2, and a version 2 
   await page.goto("/");
   await page.locator(".topbar").getByRole("link", { name: "Try the demo", exact: true }).click();
   await expect(page).toHaveURL(/\/demo$/);
-  await expect(page.getByText("This demo shows an earlier version of the app.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: D.DEMO2_TITLE })).toBeVisible();
   for (const path of ["/plans", "/applications", "/demo/applications", "/demo"]) {
     await page.goto(`${path}/v2`);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
@@ -981,4 +979,193 @@ test("V2L-33: a CV typed before the page has loaded is kept; so are the ad and t
   await expect(page.getByLabel(ACCESS_LABEL)).toHaveValue("an-invented-code");
   await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue(LIVE_AD);
   expect(api.of("/api/v2/check")[0].body).toEqual({ lines: LIVE_LINES, adText: LIVE_AD });
+});
+
+// ---- CR-73: the demo as a split view. Written before the page was tried in a browser. 1280 by 800 (two panes) and 390 by 844 (a list, and a panel over it), light and dark. ----
+
+const isPhone = (page: Page) => page.viewportSize()!.width < 1024;
+const demoRow = (page: Page, n: number) => page.locator("button.demo-row").nth(n - 1);
+const demoResult = (page: Page) => page.locator("section.demo-result");
+const headline = (page: Page) => page.locator("#verdict-headline");
+const jobOf = (n: number) => `${DEMO_ADS[n - 1].title}, ${DEMO_ADS[n - 1].company}`;
+
+// the chosen ad's result is where the visitor is looking: its headline wholly on the screen, its job named, and nothing had to be scrolled
+async function shows(page: Page, n: number) {
+  await expect(demoResult(page).locator(".app-top-job")).toHaveText(jobOf(n));
+  await expect(headline(page)).toBeInViewport({ ratio: 1 });
+  // the result starts at its top; beside the list the page itself has not moved, and on a phone the panel is the screen (the list under it may have been scrolled to reach a row)
+  expect(await demoResult(page).evaluate((el) => el.scrollTop)).toBe(0);
+  if (isPhone(page)) await expect.poll(() => demoResult(page).evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
+  else expect(await page.evaluate(() => window.scrollY)).toBe(0);
+}
+
+async function openDemo(page: Page, path = "/demo") {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle"); // the page is listening
+}
+
+test("V2L-34: THE CORE: a click on each of the ten ads shows that ad's result on the screen, without scrolling", async ({ page, api }) => {
+  await openDemo(page);
+  await expect(page.locator("button.demo-row")).toHaveCount(10);
+  if (!isPhone(page)) await shows(page, 1); // beside the list the first one is there from the start
+  else await expect(demoResult(page)).toBeHidden();
+  for (let n = 1; n <= 10; n++) {
+    await demoRow(page, n).click();
+    await shows(page, n);
+    await expect(headline(page)).toBeFocused();
+    if (isPhone(page)) await page.getByRole("button", { name: D.DEMO2_BACK }).click();
+    else await expect(demoRow(page, n)).toHaveAttribute("aria-current", "true");
+  }
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-35: the address follows each click, Back returns to what was there, and a link opens its ad", async ({ page, api }) => {
+  await openDemo(page);
+  await demoRow(page, 2).click();
+  await expect(page).toHaveURL(/\/demo\?ad=2$/);
+  if (isPhone(page)) {
+    await page.goBack();
+    await expect(page).toHaveURL(/\/demo$/);
+    await expect(demoResult(page)).toBeHidden();
+    await demoRow(page, 5).click();
+    await expect(page).toHaveURL(/\/demo\?ad=5$/);
+  } else {
+    await demoRow(page, 5).click();
+    await expect(page).toHaveURL(/\/demo\?ad=5$/);
+    await shows(page, 5);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/demo\?ad=2$/);
+    await shows(page, 2);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/demo$/);
+    await shows(page, 1);
+  }
+  await openDemo(page, "/demo?ad=7");
+  await shows(page, 7);
+  await expect(page).toHaveURL(/\/demo\?ad=7$/);
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-36: on a phone the panel closes by its button, by Back and by Escape, and the focus is on the same row again", async ({ page, api }) => {
+  test.skip(!isPhone(page), "beside the list there is no panel");
+  await openDemo(page);
+  const closers = [() => page.getByRole("button", { name: D.DEMO2_BACK }).click(), () => page.goBack(), () => page.keyboard.press("Escape")];
+  for (const [i, close] of closers.entries()) {
+    const n = 4 + i * 2;
+    await demoRow(page, n).click();
+    await expect(page.getByRole("dialog", { name: D.DEMO2_RESULT })).toBeVisible();
+    await expect(demoRow(page, n)).toBeHidden(); // the list is out of reach under the panel
+    await close();
+    await expect(demoResult(page)).toBeHidden();
+    await expect(demoRow(page, n)).toBeFocused();
+    await expect(page).toHaveURL(/\/demo$/);
+  }
+  // opened by a link: there is no step back within the demo, so closing stays on the page
+  await openDemo(page, "/demo?ad=7");
+  await page.getByRole("button", { name: D.DEMO2_BACK }).click();
+  await expect(demoRow(page, 7)).toBeFocused();
+  await expect(page).toHaveURL(/\/demo$/);
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-37: the whole demo by keyboard: Tab to the list, the arrows, Enter, and Escape on a phone", async ({ page, api }) => {
+  await openDemo(page);
+  for (let i = 0; i < 8 && !(await demoRow(page, 1).evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await expect(demoRow(page, 1)).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowDown");
+  await expect(demoRow(page, 3)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await shows(page, 3);
+  await expect(headline(page)).toBeFocused();
+  if (isPhone(page)) {
+    await page.keyboard.press("Escape");
+    await expect(demoRow(page, 3)).toBeFocused();
+  } else {
+    await page.keyboard.press("Shift+Tab"); // back into the list, at its end
+    await expect(demoRow(page, 10)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
+    await shows(page, 9);
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: D.DEMO2_OWN })).toBeFocused();
+  }
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-38: the guide goes once a second ad has been opened", async ({ page, api }) => {
+  await openDemo(page);
+  const guide = page.getByRole("list", { name: D.DEMO2_GUIDE_NAME });
+  await expect(guide.getByRole("listitem")).toHaveText(D.DEMO2_GUIDE);
+  await demoRow(page, 2).click();
+  if (isPhone(page)) {
+    await page.getByRole("button", { name: D.DEMO2_BACK }).click();
+    await expect(guide).toBeVisible(); // one ad opened so far
+    await demoRow(page, 6).click();
+    await page.getByRole("button", { name: D.DEMO2_BACK }).click();
+  }
+  await expect(guide).toHaveCount(0); // beside the list the first ad was already open, so one click is the second
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-39: choosing ads and going back asks the server for nothing, and keeps nothing in the browser", async ({ page, context, api }) => {
+  await openDemo(page);
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+  await demoRow(page, 2).click();
+  if (isPhone(page)) await page.getByRole("button", { name: D.DEMO2_BACK }).click();
+  await demoRow(page, 8).click();
+  await page.goBack();
+  await page.waitForTimeout(500);
+  expect(asked).toEqual([]);
+  expect(await storageNames(page, context)).toEqual({ localStorage: [], sessionStorage: [], indexedDB: [], cookies: [] });
+  expect(api.calls).toEqual([]);
+});
+
+test("V2L-40: the change of ad fades in under 200 ms, and not at all for a visitor who asks for less motion", async ({ page, api }) => {
+  const motion = () =>
+    page.evaluate(() => {
+      const said = (selector: string) => {
+        const style = getComputedStyle(document.querySelector(selector)!);
+        return style.animationName === "none" ? 0 : parseFloat(style.animationDuration) * 1000;
+      };
+      return { fade: said(".demo-fade"), panel: said("section.demo-result") };
+    });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openDemo(page);
+  await demoRow(page, 2).click();
+  const moving = await motion();
+  expect(moving.fade).toBeGreaterThan(0);
+  expect(moving.fade).toBeLessThan(200);
+  expect(moving.panel).toBe(isPhone(page) ? 150 : 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await motion()).toEqual({ fade: 0, panel: 0 });
+  expect(api.calls).toEqual([]);
+});
+
+// CR73_SHOTS=1 writes the pictures to screenshots/cr-73/ (git ignores that folder). Contrast and layout are checked in light and dark.
+test("V2L-41: the demo's layout and contrast: the list, a result, and the invented CV", async ({ page, api }, info) => {
+  const shot = async (name: string) => {
+    if (process.env.CR73_SHOTS === "1") await page.screenshot({ path: `screenshots/cr-73/${name}-${info.project.name}.png` });
+  };
+  const check = async (state: string) => {
+    await goodLayout(page, state);
+    await noSeriousFindings(page);
+  };
+  await openDemo(page);
+  await check("the demo as it opens");
+  await shot(isPhone(page) ? "list" : "ad-1");
+  await page.locator(".demo-cv summary").click();
+  await expect(page.getByText("Wrote SQL queries to reconcile order data").first()).toBeInViewport();
+  await check("the invented CV open");
+  await page.locator(".demo-cv summary").click();
+  await demoRow(page, 5).click();
+  await shows(page, 5);
+  await check("the result of ad 5");
+  await shot(isPhone(page) ? "panel" : "ad-5");
+  await expect(page.getByRole("link", { name: D.DEMO2_OWN })).toHaveAttribute("href", "/");
+  await expect(demoResult(page)).toContainText(D.DEMO2_ACCESS);
+  expect(api.calls).toEqual([]);
 });

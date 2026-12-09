@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EXAMPLE } from "@/fixtures/example-row";
+import * as D from "@/lib/v2/demo/wording";
 import * as J from "@/lib/joblink/messages";
 import * as P from "@/lib/privacy/messagesV2";
 import { NOT_FOUND_ON_CV } from "@/lib/v2/cantTellRule";
@@ -40,6 +41,7 @@ const listed = new Set(waiting.map((w) => w.words));
 const MADE: Record<string, string> = {
   LIVE_AD_OVER: "It is {n} characters over.",
   LINK_LEFT_OUT: "To fit the limit, we left out: about the company, benefits, equal-opportunity and legal text, scam warnings. The requirements and tasks are kept.",
+  DEMO2_MUSTS: "{n} of {m} must-haves met", // CR-73
 };
 const APPROVED_MADE = ["LIVE_CV_TOO_LONG", "LIVE_VERDICT_LINE", "LIVE_DROPPED", "LIVE_HEADLINE"]; // GO-LIVE-WORDING.md and L3
 const NOT_WORDS = ["linkMessage"]; // picks one of the sentences above
@@ -47,7 +49,7 @@ const NOT_WORDS = ["linkMessage"]; // picks one of the sentences above
 const strings = (value: unknown): string[] =>
   typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
 
-const files = [L, J, P] as Record<string, unknown>[];
+const files = [L, J, P, D] as Record<string, unknown>[]; // CR-73: the demo's words too
 const fixed = [
   ...files.flatMap((m) => Object.entries(m).filter(([k]) => k !== "V2_WORDING_APPROVED_ON" && k !== "LIVE_CARD_WORD").flatMap(([, v]) => strings(v))),
   ...[NOT_FOUND_ON_CV, VAGUE_REASON, LANGUAGE_BELOW_REASON, CREDITS_USED_UP, HOURS_PARTLY_REASON, QUALITY_REASON],
@@ -66,6 +68,7 @@ describe("CR-70 C: the words still to approve, in one list", () => {
     for (const [name, words] of Object.entries(MADE)) expect(listed.has(words) || approved.has(words), name).toBe(true);
     expect(L.LIVE_AD_OVER(7)).toBe(MADE.LIVE_AD_OVER.replace("{n}", "7"));
     expect(J.LINK_LEFT_OUT(["company", "benefits", "legal", "scam"])).toBe(MADE.LINK_LEFT_OUT);
+    expect(D.DEMO2_MUSTS(3, 4)).toBe(MADE.DEMO2_MUSTS.replace("{n}", "3").replace("{m}", "4"));
   });
   it("A3: nothing on the list is approved already, and all of it is still in the code, word for word", () => {
     expect(rows("docs/WORDS-TO-APPROVE.md")[0]).toEqual(["No", "Words, exactly", "Where it shows"]); // the table is still there to be read

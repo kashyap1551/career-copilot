@@ -7,7 +7,7 @@ import { packAsText, type PackData } from "@/app/packText";
 import * as words from "@/lib/shell/packWording";
 import { answer, L3, point, question, REQUEST } from "./support/packWorld";
 
-// CR-35: the reviewer's two changes to the pack's words, and README.md's demo line. Every sentence below is typed by hand from the reviewer's wording
+// CR-35: the reviewer's two changes to the pack's words, and README.md's demo line (CR-73: the demo is version 2's and has no CV bullets or interview packs, so the line says "its results"; DRAFT). Every sentence below is typed by hand from the reviewer's wording
 // and docs/CR-32-CHANGED-SENTENCES.md section 3, for a count of 1 and of 2; none is read from the code.
 
 const ONE = [
@@ -74,9 +74,9 @@ describe("CR-35 the other words", () => {
   it("CL4: the pack that fails in code says it could not be made", () => {
     expect(words.PACK_FAILED).toBe("The interview pack could not be made.");
   });
-  it("CL5: README.md's demo line names the prepared interview packs, and is otherwise as it was", () => {
+  it("CL5: README.md's demo line says the results were prepared in advance, and is otherwise as it was", () => {
     expect(readFileSync("README.md", "utf8").split("\n")).toContain(
-      "- **Demo with invented data; its AI readings, CV bullets and interview packs were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo",
+      "- **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo",
     );
   });
 });

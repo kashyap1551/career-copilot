@@ -1,11 +1,12 @@
-# Handoff (state on 2026-12-09, CR-72)
+# Handoff (state on 2026-12-09, CR-73)
 
 ## Start here
 
 - **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). CR-66 to CR-69 are merged into main (the last, pull request #22).
 - **Done:** CR-70 is merged (pull request #23). CR-71 is on branch cr-71-readme, pushed, **not merged**: the README describes version 2 as live, with new pictures in docs/img/; the case study says it is version 1's. Report: docs/rounds/CR-71-report.md. The reviewer's queue of rounds is docs/rounds/NEXT.md.
 - **CR-72** (branch cr-72-approved, from cr-71-readme, pushed, not merged): the owner approved L17 to L26; no sentence on the site is waiting. Report: docs/rounds/CR-72-report.md.
-- **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line) and L28 (the README's new words), and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
+- **CR-73** (branch cr-73-demo, from cr-72-approved, pushed, not merged): `/demo` is version 2, a split view with ten invented ads already checked; no AI there. Code: app/v2/DemoSplit.tsx and lib/v2/demo/. Report: docs/rounds/CR-73-report.md.
+- **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words) and the demo's words L29 to L39, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
 - **Keep the defaults:** do not set `V2_MODEL`, `V2_DAILY_CHECK_CAP` or `LINK_READS_DAILY_CAP` in Vercel; the privacy sentences name them.
 
@@ -71,6 +72,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-73-demo (2026-12-09, CR-73): `npm run verify` green: 342 files, 4,498 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 162 passed (2 skipped).
 - On cr-72-approved (2026-12-09, CR-72): `npm run verify` green: 341 files, 4,488 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 132 passed.
 - On cr-71-readme (2026-12-09, CR-71): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 341 files, 4,487 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 132 passed. GitHub's checks are the reviewer's to watch since NEXT.md of 2026-12-09.
 - On cr-70-finish (2026-12-09, CR-70): `npm run verify` green: tsc OK; lint 0 errors, 0 warnings; tests: 341 files, 4,487 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 132 passed.

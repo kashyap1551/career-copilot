@@ -31,7 +31,11 @@ export const headlineOf = (report: LiveReport): string => {
   return counts.total > 0 ? L.LIVE_HEADLINE(counts.met, counts.total) : L.LIVE_VERDICT_TITLE;
 };
 
-export default function ResultView({ report, onAgain, headlineRef }: { report: LiveReport; onAgain: () => void; headlineRef?: (heading: HTMLElement | null) => void }) {
+// CR-73: the demo draws a result with this too: it has no "Check another ad" (no onAgain), and its headline is an h2 under the demo's own h1.
+type Props = { report: LiveReport; onAgain?: () => void; headlineRef?: (heading: HTMLElement | null) => void; headingLevel?: 1 | 2 };
+
+export default function ResultView({ report, onAgain, headlineRef, headingLevel = 1 }: Props) {
+  const Headline = headingLevel === 1 ? "h1" : "h2";
   const v = report.verdict;
   const counts = cardCounts(v);
   const qualities = report.rows.filter((r) => r.type === "quality");
@@ -46,16 +50,18 @@ export default function ResultView({ report, onAgain, headlineRef }: { report: L
     <>
       <div className="app-top">
         {job && <p className="app-top-job">{job}</p>}
-        <button className="btn btn-secondary" onClick={onAgain}>
-          {L.LIVE_AGAIN}
-        </button>
+        {onAgain && (
+          <button className="btn btn-secondary" onClick={onAgain}>
+            {L.LIVE_AGAIN}
+          </button>
+        )}
       </div>
       <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
         <div className="result-head">
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 id="verdict-headline" ref={headlineRef} tabIndex={-1} className="result-title">
+            <Headline id="verdict-headline" ref={headlineRef} tabIndex={-1} className="result-title">
               {headlineOf(report)}
-            </h1>
+            </Headline>
             <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
             {counted ? <p className="muted small">{L.LIVE_VERDICT_LINE(v)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
             {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}

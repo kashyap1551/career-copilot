@@ -1,0 +1,172 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import ResultView from "./ResultView";
+import * as D from "@/lib/v2/demo/wording";
+import { levelTone } from "@/lib/v2/live/cards";
+import type { LiveReport } from "@/lib/v2/live/pipeline";
+
+// CR-73: the version 2 demo as a split view: the ten checks on the left, the chosen one's whole result on the right, drawn by the live result's own components. Under 1024px the list fills the screen and a
+// result is a full-screen panel over it. A click always shows its result where the visitor is looking. Which ad is open is in the address (/demo?ad=3), so Back and a link work; the browser is only told,
+// nothing is requested, sent or kept.
+
+const ADDRESS = "demo:address"; // said after the address is changed here, which the browser does not announce
+const WIDE = "(min-width: 1024px)";
+
+function onAddress(tell: () => void) {
+  window.addEventListener("popstate", tell);
+  window.addEventListener(ADDRESS, tell);
+  return () => {
+    window.removeEventListener("popstate", tell);
+    window.removeEventListener(ADDRESS, tell);
+  };
+}
+function onWidth(tell: () => void) {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", tell);
+  return () => query.removeEventListener("change", tell);
+}
+function setAddress(how: "pushState" | "replaceState", url: string, pushedHere: boolean) {
+  window.history[how](pushedHere ? { demoAd: true } : null, "", url);
+  window.dispatchEvent(new Event(ADDRESS));
+}
+
+const adIn = (search: string, count: number): number | null => {
+  const n = Number(new URLSearchParams(search).get("ad"));
+  return Number.isInteger(n) && n >= 1 && n <= count ? n : null;
+};
+
+export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: string[] }) {
+  const search = useSyncExternalStore(onAddress, () => window.location.search, () => "");
+  const wide = useSyncExternalStore(onWidth, () => window.matchMedia(WIDE).matches, () => true);
+  const named = adIn(search, checks.length);
+  const selected = named ?? 1; // beside the list the first result is there from the start
+  const panel = !wide && named !== null;
+
+  const [seen, setSeen] = useState<number[]>([]); // the ads the visitor has had in front of them since their first click
+  const rows = useRef<(HTMLButtonElement | null)[]>([]);
+  const pane = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLElement | null>(null);
+  const holdHeading = useCallback((h: HTMLElement | null) => {
+    heading.current = h;
+  }, []);
+  const moved = useRef(false); // true once the visitor has chosen or gone back: at page load the focus stays where the browser put it
+  const before = useRef<number | null>(null);
+
+  useEffect(() => {
+    const goneBack = () => {
+      moved.current = true;
+    };
+    window.addEventListener("popstate", goneBack);
+    return () => window.removeEventListener("popstate", goneBack);
+  }, []);
+
+  // a result starts at its top and takes the focus; closing the panel gives the focus back to the same row
+  useEffect(() => {
+    if (pane.current) pane.current.scrollTop = 0;
+    if (!wide && named === null) {
+      if (before.current !== null) rows.current[before.current - 1]?.focus();
+    } else if (moved.current || !wide) {
+      heading.current?.focus({ preventScroll: true });
+    }
+    before.current = named;
+  }, [named, wide]);
+
+  function open(n: number) {
+    moved.current = true;
+    setSeen((s) => [...new Set([...s, ...(wide ? [selected] : []), n])]);
+    if (n === named) heading.current?.focus({ preventScroll: true });
+    else if (wide && n === selected) setAddress("replaceState", `?ad=${n}`, false); // already shown: the address only, no extra step back
+    else setAddress("pushState", `?ad=${n}`, true);
+  }
+
+  // the panel's button and Escape do what Back does; a link that opened the panel has no step to go back to here
+  const close = useCallback(() => {
+    if (window.history.state?.demoAd) window.history.back();
+    else setAddress("replaceState", window.location.pathname, false);
+  }, []);
+  useEffect(() => {
+    if (!panel) return;
+    const escape = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [panel, close]);
+
+  function onArrows(e: KeyboardEvent) {
+    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    const at = rows.current.indexOf(document.activeElement as HTMLButtonElement);
+    if (step === 0 || at < 0) return;
+    e.preventDefault();
+    rows.current[at + step]?.focus();
+  }
+
+  return (
+    <main className="demo-split">
+      <div className="demo-head">
+        <h1 className="demo-title">{D.DEMO2_TITLE}</h1>
+        <p className="muted small">{D.DEMO2_PREPARED}</p>
+        {seen.length < 2 && (
+          <ol className="demo-guide" aria-label={D.DEMO2_GUIDE_NAME}>
+            {D.DEMO2_GUIDE.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <div className="demo-panes">
+        <div className="demo-side">
+          <details className="demo-cv">
+            <summary>{D.DEMO2_CV}</summary>
+            <ul>
+              {cv.map((line, i) => (
+                <li key={line}>
+                  <span className="muted">L{i + 1}:</span> {line}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <h2 className="sr-only">{D.DEMO2_LIST}</h2>
+          <ul className="demo-list" onKeyDown={onArrows}>
+            {checks.map((c, i) => (
+              <li key={c.company}>
+                <button
+                  type="button"
+                  ref={(b) => {
+                    rows.current[i] = b;
+                  }}
+                  className="demo-row"
+                  aria-current={i + 1 === selected && (wide || named !== null) ? "true" : undefined}
+                  onClick={() => open(i + 1)}
+                >
+                  <span className="demo-row-job">{c.title}</span>
+                  <span className="muted small">{c.company}</span>
+                  <span className="pill" data-tone={levelTone(c.verdict.level)}>
+                    {c.verdict.level}
+                  </span>
+                  <span className="small">{D.DEMO2_MUSTS(c.verdict.mustMet, c.verdict.mustTotal)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <section ref={pane} className="demo-result app-main" aria-label={D.DEMO2_RESULT} data-open={panel} role={panel ? "dialog" : undefined} aria-modal={panel || undefined}>
+          <button type="button" className="btn btn-secondary demo-back" onClick={close}>
+            {D.DEMO2_BACK}
+          </button>
+          <div key={selected} className="demo-fade">
+            <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} />
+            <div className="card demo-own">
+              <Link href="/" prefetch={false} className="btn btn-primary">
+                {D.DEMO2_OWN}
+              </Link>
+              <p className="muted small">{D.DEMO2_ACCESS}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

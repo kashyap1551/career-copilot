@@ -2,12 +2,12 @@
 
 Add your CV and paste a job ad, or a link to it. You see where you stand, requirement by requirement, with lines from your own CV as proof. The AI reads and writes; plain code decides and counts.
 
-Version 2 is live: it checks your CV against one job ad at a time and does not save the result. The demo shows an earlier version of the app, with a skills roadmap, analytics, CV bullets, an interview pack and an applications board with LinkedIn people-search links (switched off in the demo).
+Version 2 is live: it checks your CV against one job ad at a time and does not save the result. The demo shows ten invented job ads, already checked. The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
 
 ![The first screen: the headline "See how well you fit a job before you apply", the "Check my fit" button and the three steps](docs/img/v2-first-screen.png)
 
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
-- **Demo with invented data; its AI readings, CV bullets and interview packs were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
+- **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 
 Access is on request: write to the owner with the "Send feedback" link at the foot of any page. The demo needs no code.
 
@@ -71,7 +71,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000/demo. The demo needs no keys. To run version 2's check, put `V2_ENABLED=true`, `OPENROUTER_API_KEY` and `ACCESS_CODE` (at least 16 characters) in `.env.local` and open http://localhost:3000; each check then costs money on your OpenRouter account. Without `V2_ENABLED`, the first page is version 1, which needs `GROQ_API_KEY`, `GROQ_MODEL` and `ACCESS_CODE`.
+Open http://localhost:3000/demo: the demo needs no keys (without `V2_ENABLED` it is version 1's demo). To run version 2's check, put `V2_ENABLED=true`, `OPENROUTER_API_KEY` and `ACCESS_CODE` (at least 16 characters) in `.env.local` and open http://localhost:3000; each check then costs money on your OpenRouter account. Without `V2_ENABLED`, the first page is version 1, which needs `GROQ_API_KEY`, `GROQ_MODEL` and `ACCESS_CODE`.
 
 ## Tests
 
