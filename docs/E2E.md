@@ -61,7 +61,7 @@ The report is short first: a spec that needs the full one presses "See full repo
 
 ## The README pictures (CR-13)
 
-`npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README from the demo, light, 1280 wide, into `docs/img/`. Not part of `npm run e2e`.
+`npm run readme:shots` (playwright.readme.config.ts, `e2e/readme.shots.ts`) takes the three pictures of the README into `docs/img/`, light: the first screen, a result and the result on a phone. CR-71: from the build with version 2 on, with an invented CV and ad and a stand-in for the AI. Not part of `npm run e2e`.
 
 ## The manual check of step 9.3, step by step (`docs/MANUAL-CHECK-9.3.md`)
 

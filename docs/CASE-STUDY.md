@@ -1,5 +1,7 @@
 # Career Co-pilot: case study
 
+*This tells the story of version 1; the story of version 2, which is live now, is coming.*
+
 Brought up to date on 2026-12-05 from the repository's own records. Square brackets name the record: HANDOFF, SPRINT, DECISIONS (by date), AMn = an amendment row in docs/PLAN-EVERY-CV.md.
 
 ## In short
