@@ -8,6 +8,7 @@ import type { LogicalLine } from "../logicalLines";
 import { adPrompt, cvPrompt } from "../prompts";
 import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, instructionsHashF, MATCH_INSTRUCTIONS_F, matchPromptF } from "../promptsF";
 import { toLogical } from "../readCvV2";
+import { groupByWish } from "../wishRule";
 import { cvReadSchema, matchSchema } from "../schemas";
 import { adReadSchemaE, cvFactsSchemaE, cvLogisticsOf, cvReadSchemaE } from "../schemasE";
 import { verdict, type Group, type ReqType, type Status, type Verdict } from "../verdict";
@@ -17,7 +18,7 @@ import { TokenCapStop } from "./errors";
 import { NO_ANSWER_REASON, UNCONFIRMED_REASON } from "./wording";
 
 // CR-54 part C: the v2 check as the app runs it: read the CV (CR-52's fields), read the ad, match, then CODE decides what it may: the answer is checked line by line (lib/v2/check.ts), languages
-// (CR-50), logistics (CR-52) and qualities (CR-53) are decided by code whatever the model said, and the verdict is counted by code (lib/v2/verdict.ts). The prompts are the owner-approved ones
+// (CR-50), logistics (CR-52) and qualities (CR-53) are decided by code whatever the model said, a wish is not a must-have (CR-70, lib/v2/wishRule.ts), and the verdict is counted by code (lib/v2/verdict.ts). The prompts are the owner-approved ones
 // of lib/v2/promptsF.ts. Nothing is stored and nothing is written to a log here.
 // CR-60: FOUR calls, in order: "cv" (cvReadSchema) and "cvfacts" (cvFactsSchemaE) read the CV with the same text, as SET-2 does since CR-59, because the one large shape was refused; code merges the two
 // and checks them with cvReadSchemaE. Then "ad" and "match". None repeated here (callModel's one repair of a wrongly shaped answer is the only second try). Before EVERY request, the repair too, the check
@@ -130,7 +131,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     const reasonBy = reason === "" ? null : byCode || unconfirmed || r.asked === "none" ? "code" : "ai";
     return {
       id: req.id,
-      group: req.group,
+      group: groupByWish(req.group, req.quote, input.adText), // CR-70: a line that says it is a wish is no must-have; the matching above was asked as before
       type: req.type,
       quote: req.quote,
       summary: req.summary,

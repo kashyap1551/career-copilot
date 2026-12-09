@@ -34,11 +34,15 @@ describe("CR-65 B3: the figures", () => {
     has(page, "You meet 1 of 3 must-have requirements", "1/3", "1 met", "0 partly", "2 missing");
     expect(page.join(" ")).not.toMatch(/\b2\/4\b|\b2 met\b/);
   });
-  it("RV4: with no must-have at all the headline makes no claim of meeting any", async () => {
+  // CR-70 B2: the round takes the zero cards away: with no must-have the page has its heading and its one sentence, and no card of any kind.
+  it("RV4: with no must-have at all there is no claim of meeting any and no zero card, only the sentence", async () => {
     const a = await liveReport();
-    const page = draw({ ...a, verdict: { ...a.verdict, mustTotal: 0, mustJudged: 0, mustMet: 0, mustPartly: 0 } });
-    has(page, L.LIVE_VERDICT_TITLE, "0/0", "0 met");
+    const report = { ...a, verdict: { ...a.verdict, mustTotal: 0, mustJudged: 0, mustMet: 0, mustPartly: 0 } };
+    const page = draw(report);
+    has(page, L.LIVE_VERDICT_TITLE, L.LIVE_NO_MUSTS);
     expect(page.join(" ")).not.toContain("You meet");
+    expect(page.join(" ")).not.toMatch(/0\/0|\b0 met\b|\b0 partly\b|\b0 missing\b|Must-haves met/);
+    expect(renderToStaticMarkup(createElement(ResultView, { report, onAgain: () => {} }))).not.toContain("data-card");
   });
   it("RV5: each requirement keeps its CV line as proof, and the approved sentences stay", async () => {
     const report = await liveReport();

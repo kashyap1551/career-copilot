@@ -116,6 +116,11 @@ export default function V2Live() {
     if (moved.current) heading?.focus({ preventScroll: true });
   }, []);
   const checkButton = useRef<HTMLButtonElement>(null);
+  // CR-70: on a slow connection the CV box is on screen before this code arrives. What was typed in it then is taken over the moment the code does (React would overwrite it at the next redraw). A ref, not an
+  // effect, for the reason above. The ad box and the access code box are drawn by this code, so nothing can be typed in them before it is there.
+  const keepTyped = useCallback((box: HTMLTextAreaElement | null) => {
+    if (box && box.value !== "") setCvText(box.value);
+  }, []);
   function goTo(to: number) {
     moved.current = true;
     setStep(to);
@@ -247,7 +252,7 @@ export default function V2Live() {
             <label htmlFor="cv-text" className="font-medium">
               Your CV text (what was read from the file, or paste it here)
             </label>
-            <textarea id="cv-text" value={cvText} onChange={(e) => setCvText(e.target.value)} placeholder="Your CV text appears here…" rows={8} className="cv-text w-full" />
+            <textarea ref={keepTyped} id="cv-text" value={cvText} onChange={(e) => setCvText(e.target.value)} placeholder="Your CV text appears here…" rows={8} className="cv-text w-full" />
             {lines.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="font-medium">
