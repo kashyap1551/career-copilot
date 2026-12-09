@@ -1216,3 +1216,22 @@ for (const path of ["/", "/demo", "/privacy", "/plans", "/applications"]) {
     expect(api.calls).toEqual([]);
   });
 }
+
+// CR-80: the demo's tab and chat preview say what the demo is, not what the home page says. The words are the pages' own: the heading and the first sentence under it.
+for (const [path, title, description] of [
+  ["/demo", "Ten job ads, already checked · Career Co-pilot", "These results were prepared in advance and are part of this page."],
+  ["/demo?ad=3", "Ten job ads, already checked · Career Co-pilot", "These results were prepared in advance and are part of this page."],
+  ["/demo/applications", "Applications · Career Co-pilot", "Invented statuses, dates and notes for the demo's ten ads."],
+] as const) {
+  test(`V2L-44: ${path}: the tab title and the chat preview are the page's own`, async ({ page, api }) => {
+    await page.goto(path);
+    const tag = (sel: string) => page.locator(sel).first().getAttribute("content");
+    expect(await page.title()).toBe(title);
+    expect(await tag('meta[name="description"]')).toBe(description);
+    expect(await tag('meta[property="og:title"]')).toBe(title);
+    expect(await tag('meta[property="og:description"]')).toBe(description);
+    expect(await tag('meta[name="twitter:title"]')).toBe(title);
+    expect(await page.title()).not.toBe("Career Co-pilot");
+    expect(api.calls).toEqual([]);
+  });
+}

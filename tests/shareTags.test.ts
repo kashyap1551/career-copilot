@@ -35,11 +35,10 @@ describe("CR-79: the sharing tags", () => {
     while (at < bytes.length && !(bytes[at] === 0xff && [0xc0, 0xc1, 0xc2].includes(bytes[at + 1]))) at += 2 + bytes.readUInt16BE(at + 2);
     expect([bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)], "width, height").toEqual([1200, 630]);
   });
-  it("SH4: the root layout shares the title (the demo takes it from there); the privacy, plans and applications pages do it in a layout beside them (their `metadata` is pinned by older tests)", () => {
+  it("SH4: the root layout shares the title (the demo takes its own since CR-80: tests/demoTitles.test.ts); the privacy, plans and applications pages do it in a layout beside them (their `metadata` is pinned by older tests)", () => {
     const code = (path: string) => readFileSync(path, "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
     expect(code("app/layout.tsx")).toContain("withShare(");
     expect(code("app/layout.tsx")).not.toContain("metadataBase");
-    expect(code("app/demo/v2/page.tsx")).not.toContain("metadata");
     for (const route of ["privacy", "plans", "applications"]) expect(code(`app/${route}/v2/layout.tsx`), route).toContain("sharing(");
   });
 });
