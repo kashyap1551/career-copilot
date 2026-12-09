@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-09, CR-81)
+# Handoff (state on 2026-12-09, CR-82)
 
 ## Start here
 
@@ -14,6 +14,7 @@
 - **CR-79** (branch cr-79-live-check, from main after CR-78, pushed, not merged): the live site walked read-only (`npm run live:walk`, screenshots in private/live-check/, git-ignored): clean, except nothing was shared well when a link is pasted into a chat; fixed (tags and a 1200 by 630 picture); the demo's own tab title is a proposal for the owner (stored words). After the merge and deploy, `npm run smoke:live` should say SHIP (it says SHIP WITH FIXES until then, on the sharing check only). Report: docs/rounds/CR-79-report.md.
 - **CR-80** (branch cr-80-demo-titles, from main after CR-79 was merged, pushed, not merged): the demo's tab title and chat preview are its own words (lib/shell/demoTitles.ts): /demo and /demo?ad=N, and /demo/applications; stored words of those two screens recorded again (4 entries: title and description, desktop and phone). Report: docs/rounds/CR-80-report.md.
 - **CR-81** (branch cr-81-reviewer-walk, from cr-80-demo-titles, pushed, not merged): the reviewer's six findings from walking the live site: a proof line is not said twice (lib/v2/live/saysNothingNew.ts), the result is not stated three times, the demo's list says why two "3 of 4" differ, the demo page scrolls like any page, no "lines that may hint at it", the first screen of "/" is less empty. New words L45 and L46 are DRAFT. Report: docs/rounds/CR-81-report.md.
+- **CR-82** (branch cr-82-case-study-site, from cr-81-reviewer-walk, pushed, not merged): a short case study for the owner's site, 650 to 850 words with five questions for him, written to `private/CASE-STUDY-SITE.md` (git ignores it; not committed). It waits for his approval. Report: docs/rounds/CR-82-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
