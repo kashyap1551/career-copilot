@@ -25,7 +25,7 @@ export const RULE_TYPES: readonly ReqType[] = ["tool", "experience", "education"
 // "condition" (CR-66): a condition of the job that asks nothing of the person: listed apart, never counted.
 export type Rule = "not-found" | "vague" | "cited-kept" | "language-level" | "logistics" | "quality" | "condition" | null;
 // hints: only on a quality row decided by code (CR-53): the lines the model cited that exist, shown apart and never scored
-export type RuledResult = CheckedResult & { rule: Rule; reason: string | null; hints?: string[] };
+export type RuledResult = CheckedResult & { rule: Rule; reason: string | null; hints?: string[]; typo?: string };
 
 const ID_AT_START = /^\s*(R\d+)(?=$|[\s:.,;)\]\-[])/;
 export function readRequirementId(field: string): string {

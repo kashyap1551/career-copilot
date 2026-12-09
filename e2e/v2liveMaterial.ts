@@ -36,3 +36,10 @@ export const conditionReport = () =>
 
 // CR-68: an ad the reading found no requirement in
 export const noMustReport = () => liveReport({ ad: { ...AD_READ, requirements: [] }, match: { results: [] } });
+
+// CR-75: the same check with a misspelling in the CV line L3 ("Exel"): R1 stays met, matched to the CV's own words, and carries the typo
+export const typoLines = CV_LINES.map((l, i) => (i === 2 ? "Built weekly sales reports in Exel and SQL" : l));
+export async function typoReport() {
+  const { generate } = standIn();
+  return (await runLiveCheck({ lines: typoLines, adText: AD_TEXT }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
+}

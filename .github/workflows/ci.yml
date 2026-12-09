@@ -29,7 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
-  # The whole page in a real browser (chromium), desktop and phone size, with every AI answer faked by the test.
+  # The whole page in a real browser (chromium), desktop and phone size, with every AI answer faked by the test. CR-76: three jobs side by side (one job of all of it went past its time limit once the dead-click
+  # sweep was added): the main run, the live-switch run with the demo-bullets run, and the sweep. Together they run every test `npm run e2e` runs; none is skipped (tests/ciSplit.test.ts).
   e2e:
     needs: verify
     runs-on: ubuntu-latest
@@ -42,7 +43,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npm run e2e:main
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -50,6 +51,48 @@ jobs:
           path: |
             e2e/screenshots
             playwright-report
+          retention-days: 7
+
+  live:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:live
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: live
+          path: |
+            e2e/screenshots
+            playwright-report
+          retention-days: 7
+
+  sweep:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:sweep
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sweep
+          path: playwright-report
           retention-days: 7
 
   # CR-69: the main pages on Safari's engine (webkit) and on Firefox. Its own job: the two browsers are downloaded first, and each job has its own time limit.

@@ -138,7 +138,7 @@ export default function ApplicationsBoard({ rows, readOnly = false, onSave, onDe
         <>
           <div role="group" aria-label={words.FILTER_LABEL} className="flex flex-wrap gap-2">
             {(["all", ...STATUSES] as const).map((f) => (
-              <button key={f} type="button" className={filter === f ? "btn btn-primary" : "btn btn-secondary"} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              <button key={f} type="button" className={filter === f ? "btn btn-primary" : "btn btn-secondary"} aria-pressed={filter === f} data-qa-skip={filter === f ? "already the chosen filter, and marked so" : undefined} onClick={() => setFilter(f)}>
                 {words.filterWords(f === "all" ? words.FILTER_ALL : words.STATUS_WORDS[f], counts[f])}
               </button>
             ))}

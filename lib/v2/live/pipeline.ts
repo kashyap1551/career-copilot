@@ -1,7 +1,7 @@
 import { NoObjectGeneratedError } from "ai";
 import type { z } from "zod";
 import { estimateInput } from "../budget";
-import { callModel, type Answered, type Generate, type ModelCallError } from "../callModel";
+import { callModel, SHAPE_MESSAGE, type Answered, type Generate, type ModelCallError } from "../callModel";
 import { checkAdRead } from "../check";
 import { checkMatchWithRule, readRequirementId, type Rule } from "../cantTellRule";
 import type { LogicalLine } from "../logicalLines";
@@ -37,9 +37,10 @@ export type LiveRow = {
   rule: Rule;
   lines: LiveLine[]; // the CV lines that show it (met or partly only)
   hints: LiveLine[]; // quality rows only: lines that may hint at it, never counted
+  typo?: string; // CR-75: the CV's own words, when the model's quote was matched to them despite a small misspelling in the CV (a met or partly row only; the field is there only then)
 };
 export type LiveReport = { title: string | null; company: string | null; verdict: Verdict; rows: LiveRow[]; dropped: number };
-export type LiveResult = { report: LiveReport; usage: { inputTokens: number; outputTokens: number }; costMicro: number | null; calls: number };
+export type LiveResult = { report: LiveReport; usage: { inputTokens: number; outputTokens: number }; costMicro: number | null; calls: number; typos?: Partial<Record<ReqType, number>> }; // typos (CR-75): how often the tolerant match fired, by kind of requirement; only there when it did
 
 const MAX_REASON = 300;
 
@@ -83,6 +84,8 @@ function meteredCalls(deps: LiveDeps) {
       deps.onCall?.({ step, model: deps.modelId, promptHash, ok, status, ms: clock() - started, tokensIn, tokensOut, repaired: requests > 1, checkTokens: total });
     try {
       const answered = await callModel({ model: { id: deps.modelId }, system, prompt, schema, maxOutputTokens: LIVE_OUT[step], generate: capped });
+      // CR-74 (SILENT-3): the answer is checked against its shape HERE, not left to the package: a malformed answer that got past it would be read by code that trusts it, and fail later as a mistake of ours
+      if (!schema.safeParse(answered.data).success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined });
       report(true, null);
       return answered;
     } catch (error) {
@@ -100,7 +103,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
   const first = await ask("cv", CV_INSTRUCTIONS_F, cvText, cvReadSchema);
   const facts = await ask("cvfacts", CV_INSTRUCTIONS_F, cvText, cvFactsSchemaE);
   const merged = cvReadSchemaE.safeParse({ ...first.data, ...facts.data });
-  if (!merged.success) throw Object.assign(new Error("The two answers do not make one CV reading."), { status: undefined }); // the existing "not in the expected shape"
+  if (!merged.success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined }); // the two answers do not make one CV reading: the existing "not in the expected shape"
   const cv = merged.data;
   const ad = await ask("ad", AD_INSTRUCTIONS_F, adPrompt(input.adText), adReadSchemaE);
   const checked = checkAdRead(ad.data, input.adText);
@@ -141,8 +144,11 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
       rule: r.rule,
       lines: unconfirmed ? [] : shown(r.lines),
       hints: shown(r.hints),
+      ...(r.typo !== undefined && r.rule === null && (r.status === "met" || r.status === "partly") ? { typo: r.typo } : {}),
     };
   });
+  const typos: Partial<Record<ReqType, number>> = {};
+  for (const row of rows) if (row.typo !== undefined) typos[row.type] = (typos[row.type] ?? 0) + 1;
 
   const calls = [first, facts, ad, match];
   const usage = {
@@ -161,5 +167,6 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     usage,
     costMicro: price ? usage.inputTokens * price.inPerM + usage.outputTokens * price.outPerM : null,
     calls: calls.length,
+    ...(Object.keys(typos).length > 0 ? { typos } : {}),
   };
 }

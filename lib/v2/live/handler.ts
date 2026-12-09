@@ -7,7 +7,7 @@ import type { Generate } from "../callModel";
 import { callLine } from "./callLog";
 import { dailyCheckCap, liveEnabled, liveModelId, V2_MAX_AD_CHARS, V2_MAX_CV_CHARS, type Env } from "./config";
 import type { DailyCap } from "./dailyCap";
-import { liveFailure, TokenCapStop } from "./errors";
+import { describeFailure } from "./errors";
 import { runLiveCheck } from "./pipeline";
 import { DAILY_CAP_REACHED, LIVE_AD_TOO_LONG, LIVE_CV_TOO_LONG, MISSING_SETTINGS, NOT_AVAILABLE } from "./wording";
 
@@ -53,14 +53,12 @@ export async function handleCheck(request: Request, d: HandlerDeps): Promise<Res
   try {
     const done = await runLiveCheck({ lines: parsed.data.lines, adText: parsed.data.adText }, { generate: d.generate, modelId: liveModelId(d.env), now: d.now(), onCall: (entry) => d.log(callLine(entry)) });
     const cost = done.costMicro === null ? "price unknown" : `about $${(done.costMicro / 1_000_000).toFixed(3)}`;
-    d.log(`v2 check: ${done.calls} calls, ${done.usage.inputTokens} tokens in, ${done.usage.outputTokens} out, ${cost}`);
+    const typoNote = done.typos ? `, typo matches: ${Object.entries(done.typos).map(([kind, n]) => `${kind} ${n}`).join(" ")}` : ""; // CR-75: counts by kind of requirement only, no text
+    d.log(`v2 check: ${done.calls} calls, ${done.usage.inputTokens} tokens in, ${done.usage.outputTokens} out, ${cost}${typoNote}`);
     return jsonNoStore({ report: done.report });
   } catch (error) {
-    const status = (error as { status?: unknown } | null)?.status;
-    d.log(
-      error instanceof TokenCapStop ? "v2 check: stopped at the token cap" : typeof status === "number" ? `v2 check: AI service error, status ${status}` : "v2 check: the answer was not in the expected shape",
-    );
-    const failure = liveFailure(error);
+    const failure = describeFailure(error); // CR-74: what it was, in the page and in the log
+    d.log(failure.log);
     return jsonNoStore({ error: failure.message }, { status: failure.status });
   }
 }

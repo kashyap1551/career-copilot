@@ -16,6 +16,10 @@ export type Answered<T> = { data: T; usage: { inputTokens: number; outputTokens:
 export type FailureWords = { message?: string; provider?: string; providerMessage?: string }; // CR-59: filled only by the scripts (scripts/v2/failureWords.ts)
 export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean; dailyLimit?: boolean; serviceMessage?: string; failureWords?: FailureWords };
 
+// CR-74: the messages of the two errors this file throws, named once, so that the live check can tell them apart from a mistake of its own
+export const SHAPE_MESSAGE = "The answer was not in the expected shape.";
+export const SERVICE_MESSAGE = "The AI service call failed.";
+
 const realGenerate: Generate = async ({ model, system, prompt, schema, maxOutputTokens }) =>
   generateText({
     model: createGroq({ apiKey: process.env.GROQ_API_KEY })(model.id),
@@ -37,7 +41,7 @@ export function toCallError(raw: unknown): ModelCallError {
   const wait = retryAfterMs(raw);
   // CR-45b: also the service's error type and code (short plain identifiers), the length of a rejected output, and whether its message named the output limit. Never its words.
   const info = found?.info;
-  return Object.assign(new Error("The AI service call failed."), {
+  return Object.assign(new Error(SERVICE_MESSAGE), {
     status: info?.status,
     ...(wait !== null ? { retryAfterMs: wait } : {}),
     ...(info?.type ? { type: info.type } : {}),
@@ -71,7 +75,7 @@ export async function callModel<T>(opts: { model: V2Model; system: string; promp
           prompt = opts.prompt + REPAIR(error.text ?? "");
           continue;
         }
-        throw Object.assign(new Error("The answer was not in the expected shape."), { status: undefined, usage: { inputTokens, outputTokens } });
+        throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined, usage: { inputTokens, outputTokens } });
       }
       // CR-46: a 429's own words (organisation id removed) go with the error, so the failed record can show what the service said about the limit
       const failed = toCallError(error);

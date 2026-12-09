@@ -116,6 +116,23 @@ export default function V2Live() {
     if (moved.current) heading?.focus({ preventScroll: true });
   }, []);
   const checkButton = useRef<HTMLButtonElement>(null);
+  // CR-74: the owner's rule: a click shows its result where the visitor is looking. A new step starts where it can be read (the CV box, or the top of the page for the ad); what a check or a link read says back
+  // (a refusal, or the access code box) is brought into view.
+  const arrive = useCallback((heading: HTMLElement | null) => {
+    if (!moved.current || !heading) return;
+    heading.focus({ preventScroll: true });
+    const section = heading.closest("section");
+    if (section?.id === "cv") section.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
+  }, []);
+  const answer = useRef<HTMLDivElement>(null);
+  const showAnswer = () => answer.current?.scrollIntoView({ block: "nearest" });
+  // CR-74: what is in the ad box NOW, for an answer that comes late: it may not write over what was typed meanwhile
+  const adNow = useRef("");
+  function writeAd(text: string) {
+    adNow.current = text;
+    setAdText(text);
+  }
   // CR-70: on a slow connection the CV box is on screen before this code arrives. What was typed in it then is taken over the moment the code does (React would overwrite it at the next redraw). A ref, not an
   // effect, for the reason above. The ad box and the access code box are drawn by this code, so nothing can be typed in them before it is there.
   const keepTyped = useCallback((box: HTMLTextAreaElement | null) => {
@@ -135,26 +152,32 @@ export default function V2Live() {
   // CR-65: from the result back to the start of a check ("New check": the CV stays in its box) or to the ad ("Check another ad").
   function leaveResult(to: 0 | 1) {
     setReport(null);
-    setAdText("");
+    writeAd("");
+    setLinkNote(null); // CR-74: nothing said about the last ad stays by the empty box
+    setError(null);
+    setTickNeeded(false);
     goTo(to);
     window.scrollTo(0, 0);
   }
 
   // CR-56: the one click that reads a link. No tick is needed and no AI is called: nothing but the link goes to our server, and the text read comes back into the box.
   async function readTheLink() {
+    const asked = adNow.current;
     setLinkLoading(true);
     setError(null);
     setLinkNote(null);
-    const out = await readLinkText(adText, "check");
+    const out = await readLinkText(asked, "check");
     setLinkLoading(false);
+    if (adNow.current !== asked) return; // CR-74: the box was changed while the link was read: what is in it is the visitor's
     // CR-69: "Read this link" goes away or was disabled, so the box takes the focus: its text is what to check now, or where to paste instead
-    if (out.kind !== "access" && document.activeElement === document.body) document.getElementById("job-text")?.focus();
+    if (out.kind !== "access" && document.activeElement === document.body) document.getElementById("job-text")?.focus({ preventScroll: true });
     if (out.kind === "text") {
-      setAdText(out.text);
+      writeAd(out.text);
       setLinkNote(out.leftOut ? `${LINK_TEXT_READ} ${LINK_LEFT_OUT(out.leftOut)}` : LINK_TEXT_READ);
-    } else if (out.kind === "problem") {
-      setError(out.message);
+      return;
     }
+    flushSync(() => setError(out.kind === "problem" ? out.message : null));
+    showAnswer();
   }
 
   async function check() {
@@ -182,6 +205,7 @@ export default function V2Live() {
       } finally {
         flushSync(() => setChecking(false)); // the button is usable again before it takes the focus back
         if (document.activeElement === document.body) checkButton.current?.focus({ preventScroll: true });
+        showAnswer();
       }
     });
     setTickNeeded(!gated.sent);
@@ -190,7 +214,7 @@ export default function V2Live() {
   const notice = (
     <div className="notice muted small">
       <p>{L.LIVE_INFO}</p>
-      <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link">
+      <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link inline-block py-2.5">
         {LINK_PRIVACY_NOTICE}
       </Link>
     </div>
@@ -228,7 +252,7 @@ export default function V2Live() {
       <div className={result ? "app-main" : "page"}>
         {step === 0 && (
           <section id="cv" className="card flex flex-col gap-3">
-            <h2 ref={takeFocus} tabIndex={-1} className="section-title">
+            <h2 ref={arrive} tabIndex={-1} className="section-title">
               Your CV
             </h2>
             <p className="font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
@@ -255,7 +279,7 @@ export default function V2Live() {
             <textarea ref={keepTyped} id="cv-text" value={cvText} onChange={(e) => setCvText(e.target.value)} placeholder="Your CV text appears here…" rows={8} className="cv-text w-full" />
             {lines.length > 0 && (
               <div className="flex flex-col gap-2">
-                <p className="font-medium">
+                <p className="font-medium tabular-nums">
                   What will be sent ({lines.length} lines, {sentChars.toLocaleString("en-US")} characters)
                 </p>
                 <pre tabIndex={0} className="code-box max-h-48 overflow-auto">
@@ -274,7 +298,7 @@ export default function V2Live() {
 
         {step === 1 && (
           <section id="job" className="card flex flex-col gap-3">
-            <h2 ref={takeFocus} tabIndex={-1} className="section-title">
+            <h2 ref={arrive} tabIndex={-1} className="section-title">
               The job ad
             </h2>
             <label htmlFor="job-text" className="font-medium">
@@ -284,7 +308,7 @@ export default function V2Live() {
               id="job-text"
               value={adText}
               onChange={(e) => {
-                setAdText(e.target.value);
+                writeAd(e.target.value);
                 setLinkNote(null);
               }}
               placeholder={LINK_AD_PLACEHOLDER}
@@ -330,12 +354,14 @@ export default function V2Live() {
                 </span>
               )}
             </div>
-            <AccessBox source="check" />
-            {error && (
-              <p role="alert" className="callout callout-error">
-                {error}
-              </p>
-            )}
+            <div ref={answer} className="flex flex-col gap-3 empty:hidden">
+              <AccessBox source="check" />
+              {error && (
+                <p role="alert" className="callout callout-error">
+                  {error}
+                </p>
+              )}
+            </div>
           </section>
         )}
 

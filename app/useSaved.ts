@@ -5,7 +5,7 @@ import { currentStamps } from "@/lib/saved/currentStamps";
 import { createIdbStore } from "@/lib/saved/idbStore";
 import { savedMessage } from "@/lib/saved/messages";
 import { listJobs, loadProfile, type SavedContext } from "@/lib/saved/saved";
-import { profileOfferState, savingAvailable, type ProfileOfferState, type StatusLine } from "@/lib/saved/ui";
+import { readyAfterLoad, type ProfileOfferState, type StatusLine } from "@/lib/saved/ui";
 import type { SavedJob, SavedProfile } from "@/lib/saved/types";
 import { withTimeout } from "@/lib/saved/withTimeout";
 
@@ -50,15 +50,7 @@ export function useSaved() {
       const loaded = await loadProfile(ctx); // a READ
       const listed = await listJobs(ctx); // a READ
       if (!alive) return;
-      const offer = profileOfferState(loaded);
-      setState({
-        phase: "ready",
-        ctx,
-        offer,
-        record: loaded.ok ? loaded.saved : null,
-        available: savingAvailable({ ok: true }, offer),
-        ads: listed.ok ? { list: listed.jobs, corrupted: listed.corrupted, newer: listed.newer } : NO_ADS,
-      });
+      setState({ phase: "ready", ctx, ...readyAfterLoad(loaded, listed) }); // CR-74: a list that could not be read is "not available", not an empty list
     })();
     return () => {
       alive = false;

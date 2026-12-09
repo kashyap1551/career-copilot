@@ -42,7 +42,8 @@ const prepared = (ad: DemoV2Ad): Generate => async ({ system, schema }) => {
 };
 
 function gate(ad: DemoV2Ad, report: LiveReport): void {
-  const bad = report.rows.filter((r) => r.status === "unconfirmed" || ((r.status === "met" || r.status === "partly") && r.lines.length === 0)).map((r) => r.quote);
+  // CR-75: the live check forgives a misspelling in a CV line (row.typo); a prepared result never does: its quote must be in the line word for word
+  const bad = report.rows.filter((r) => r.status === "unconfirmed" || r.typo !== undefined || ((r.status === "met" || r.status === "partly") && r.lines.length === 0)).map((r) => r.quote);
   if (report.dropped > 0 || bad.length > 0) throw new Error(`The demo's result for ${ad.title} is not proven (${report.dropped} requirements not in the ad; ${bad.join(", ") || "none"} without proof).`);
 }
 
