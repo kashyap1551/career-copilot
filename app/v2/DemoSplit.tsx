@@ -78,8 +78,11 @@ export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: st
   function open(n: number) {
     moved.current = true;
     setSeen((s) => [...new Set([...s, ...(wide ? [selected] : []), n])]);
-    if (n === named) heading.current?.focus({ preventScroll: true });
-    else if (wide && n === selected) setAddress("replaceState", `?ad=${n}`, false); // already shown: the address only, no extra step back
+    if (n === named) {
+      // CR-86: the open ad again changes no address, so the effect above does not run: its result is brought back to the top here
+      if (wide && pane.current && pane.current.getBoundingClientRect().top < 72) pane.current.scrollIntoView({ block: "start" });
+      heading.current?.focus({ preventScroll: true });
+    } else if (wide && n === selected) setAddress("replaceState", `?ad=${n}`, false); // already shown: the address only, no extra step back
     else setAddress("pushState", `?ad=${n}`, true);
   }
 
