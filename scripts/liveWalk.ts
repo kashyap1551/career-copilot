@@ -10,7 +10,9 @@ import { controls, sight, type Control } from "./liveWalk/probe";
 // What it records, at 1280 by 800 and at 390 by 844: status, load time, console errors and warnings, failed requests, sideways scroll, controls under 40 by 40 px, clicks that show nothing, the sharing tags, the links.
 
 const LIVE = process.env.LIVE_URL ?? "https://career-copilot-theta-seven.vercel.app";
-const OUT = "private/live-check";
+// CR-86: `LIVE_SCHEME=dark npm run live:walk` walks the same way with a dark system, into its own folder
+const SCHEME = process.env.LIVE_SCHEME === "dark" ? "dark" : "light";
+const OUT = SCHEME === "dark" ? "private/live-check-dark" : "private/live-check";
 const SIZES = [
   { name: "desktop", viewport: { width: 1280, height: 800 }, touch: false },
   { name: "phone", viewport: { width: 390, height: 844 }, touch: true },
@@ -29,7 +31,7 @@ const say = (line: string) => {
 };
 
 async function guarded(browser: Browser, size: (typeof SIZES)[number]): Promise<{ context: BrowserContext; refused: string[] }> {
-  const context = await browser.newContext({ viewport: size.viewport, hasTouch: size.touch, isMobile: size.touch, baseURL: LIVE, reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: size.viewport, hasTouch: size.touch, isMobile: size.touch, baseURL: LIVE, reducedMotion: "reduce", colorScheme: SCHEME });
   const refused: string[] = [];
   await context.addInitScript("window.__name = (f) => f;"); // tsx names the functions it compiles; the page has no such helper
   await context.route("**/*", (route) => {

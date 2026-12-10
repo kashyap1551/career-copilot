@@ -1262,6 +1262,19 @@ test("V2L-45: beside the list the page scrolls, and no pane of the demo has a sc
   expect(api.calls).toEqual([]);
 });
 
+// CR-86: found on the live site on launch day: scrolled down the list, a click on the ad that is already open did nothing a visitor could see (the focus moved to a heading above the screen). Written before the fix.
+test("V2L-47: beside the list, a click on the ad that is already open brings its result back into view", async ({ page, api }) => {
+  test.skip(isPhone(page), "on a phone the open result covers the list");
+  await openDemo(page, "/demo?ad=10");
+  await demoRow(page, 10).evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(headline(page)).not.toBeInViewport();
+  await demoRow(page, 10).click();
+  await shows(page, 10);
+  await expect(headline(page)).toBeFocused();
+  await expect(page).toHaveURL(/\/demo\?ad=10$/);
+  expect(api.calls).toEqual([]);
+});
+
 // CR-81 (6): the first screen of "/" is not 40% empty under the two buttons: the dark band ends close under them and the first step is on the screen. Measured, at 1280 by 800 and 390 by 844, light and dark.
 test("V2L-46: the first screen of the home page: the steps start close under the two buttons", async ({ page, api }) => {
   await page.goto("/");
