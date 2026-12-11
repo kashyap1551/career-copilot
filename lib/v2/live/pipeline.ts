@@ -1,5 +1,6 @@
 import { NoObjectGeneratedError } from "ai";
 import type { z } from "zod";
+import { costMicro as stepCost } from "../ai/steps";
 import { estimateInput } from "../budget";
 import { callModel, SHAPE_MESSAGE, type Answered, type Generate, type ModelCallError } from "../callModel";
 import { checkAdRead } from "../check";
@@ -44,7 +45,8 @@ export type LiveResult = { report: LiveReport; usage: { inputTokens: number; out
 
 const MAX_REASON = 300;
 
-export type LiveDeps = { generate: Generate; modelId: string; now?: Date; onCall?: (entry: CallLog) => void; clock?: () => number };
+// CR-87: `modelFor` gives each step its own model (the Anthropic provider, lib/v2/ai/steps.ts). Without it every step uses `modelId`, as before.
+export type LiveDeps = { generate: Generate; modelId: string; modelFor?: (step: CallStep) => string; now?: Date; onCall?: (entry: CallLog) => void; clock?: () => number };
 
 // The calls of ONE check: they share one total of tokens, and none is made that could pass the cap.
 function meteredCalls(deps: LiveDeps) {
@@ -53,6 +55,7 @@ function meteredCalls(deps: LiveDeps) {
   let total = 0;
   return async function ask<T>(step: CallStep, system: string, prompt: string, schema: z.ZodType<T>): Promise<Answered<T>> {
     const started = clock();
+    const modelId = deps.modelFor?.(step) ?? deps.modelId;
     let requests = 0;
     let tokensIn = 0;
     let tokensOut = 0;
@@ -72,7 +75,7 @@ function meteredCalls(deps: LiveDeps) {
       }
       requests += 1;
       try {
-        const answer = await deps.generate(args);
+        const answer = await deps.generate({ ...args, step });
         spend(answer.usage, worst);
         return answer;
       } catch (error) {
@@ -81,9 +84,9 @@ function meteredCalls(deps: LiveDeps) {
       }
     };
     const report = (ok: boolean, status: number | null) =>
-      deps.onCall?.({ step, model: deps.modelId, promptHash, ok, status, ms: clock() - started, tokensIn, tokensOut, repaired: requests > 1, checkTokens: total });
+      deps.onCall?.({ step, model: modelId, promptHash, ok, status, ms: clock() - started, tokensIn, tokensOut, repaired: requests > 1, checkTokens: total });
     try {
-      const answered = await callModel({ model: { id: deps.modelId }, system, prompt, schema, maxOutputTokens: LIVE_OUT[step], generate: capped });
+      const answered = await callModel({ model: { id: modelId }, system, prompt, schema, maxOutputTokens: LIVE_OUT[step], generate: capped });
       // CR-74 (SILENT-3): the answer is checked against its shape HERE, not left to the package: a malformed answer that got past it would be read by code that trusts it, and fail later as a mistake of ours
       if (!schema.safeParse(answered.data).success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined });
       report(true, null);
@@ -156,6 +159,8 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     outputTokens: calls.reduce((n, c) => n + c.usage.outputTokens, 0),
   };
   const price = deps.modelId === LIVE_DEFAULT_MODEL ? LIVE_PRICES[LIVE_DEFAULT_MODEL] : undefined;
+  const steps: CallStep[] = ["cv", "cvfacts", "ad", "match"]; // the order of `calls`
+  const perStep = deps.modelFor ? calls.map((c, i) => stepCost(deps.modelFor!(steps[i]), c.usage.inputTokens, c.usage.outputTokens)) : null;
   return {
     report: {
       title: ad.data.title,
@@ -165,7 +170,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
       dropped: checked.length - inAd.length,
     },
     usage,
-    costMicro: price ? usage.inputTokens * price.inPerM + usage.outputTokens * price.outPerM : null,
+    costMicro: perStep ? (perStep.every((c) => c !== null) ? perStep.reduce<number>((n, c) => n + c!, 0) : null) : price ? usage.inputTokens * price.inPerM + usage.outputTokens * price.outPerM : null,
     calls: calls.length,
     ...(Object.keys(typos).length > 0 ? { typos } : {}),
   };

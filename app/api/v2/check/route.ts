@@ -1,4 +1,5 @@
 import { checkAccess } from "@/lib/ai/accessCode";
+import { generateFor } from "@/lib/v2/ai/liveGenerate";
 import { dailyCap } from "@/lib/v2/live/dailyCap";
 import { handleCheck } from "@/lib/v2/live/handler";
 import { makeLiveGenerate } from "@/lib/v2/live/openrouterModel";
@@ -12,7 +13,7 @@ export const maxDuration = 240;
 export async function POST(request: Request) {
   return handleCheck(request, {
     env: process.env,
-    generate: makeLiveGenerate(),
+    generate: generateFor(() => makeLiveGenerate()), // CR-87: OpenRouter, or Anthropic when AI_PROVIDER says so
     cap: dailyCap,
     access: (req) => checkAccess(req),
     log: (line) => console.log(line),

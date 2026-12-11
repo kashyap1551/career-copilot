@@ -50,6 +50,7 @@
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.83",
+    "@anthropic-ai/sdk": "^1.20.0",
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "ai": "^7.0.172",
     "mammoth": "^1.13.0",

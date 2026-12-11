@@ -11,7 +11,8 @@ import { V2_SETTINGS, type V2Model } from "./models";
 // SCRIPTS ONLY: this is the one file of lib/v2 that talks to the AI service.
 
 export type Generated = { output: unknown; usage: { inputTokens?: number; outputTokens?: number }; response?: { headers?: Record<string, string> }; finishReason?: string };
-export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number }) => Promise<Generated>;
+// CR-87: `step` is which AI step this is; the Anthropic adapter picks its effort by it (lib/v2/ai/steps.ts). The others do not read it.
+export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number; step?: "cv" | "cvfacts" | "ad" | "match" | "skillMap" | "gapPlan" }) => Promise<Generated>;
 export type Answered<T> = { data: T; usage: { inputTokens: number; outputTokens: number }; limits: Record<string, string>; seconds: number; repaired: boolean };
 export type FailureWords = { message?: string; provider?: string; providerMessage?: string }; // CR-59: filled only by the scripts (scripts/v2/failureWords.ts)
 export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean; dailyLimit?: boolean; serviceMessage?: string; failureWords?: FailureWords };

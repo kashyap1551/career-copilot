@@ -296,9 +296,9 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(at("address: found[0].address")).toBeGreaterThan(at("transport.request({"));
   });
 
-  it("I6: the 9 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {
+  it("I6: the 10 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {
     const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "@openrouter/ai-sdk-provider", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "@anthropic-ai/sdk", "@openrouter/ai-sdk-provider", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
     const banned = /analytics|insights|posthog|plausible|gtag|mixpanel|amplitude|sentry|datadog|umami|hotjar|fullstory|segment/i;
     const names = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)];
     expect(names.filter((n) => banned.test(n))).toEqual([]);
