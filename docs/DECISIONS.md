@@ -475,3 +475,4 @@ One line per decision: date, decision, reason.
 - 2026-12-11, CR-87: Phase B reuses Set 2's saved CV readings and re-runs only ad reading and matching (what the round names), so the models are compared on the same CV input and it costs less.
 - 2026-12-11, CR-87: the market view's browser tests are their own command (`npm run e2e:market`) because a test pins the `e2e` command; GitHub does not run them yet.
 - 2026-12-11, CR-87 (the owner's answers): the two tests that list every place the app sends or stores data now include the market view (the owner's yes). Phase B runs with the owner's own CV included (`CR87_OWNER_CV=send`), knowing Anthropic keeps a batch for 29 days; it starts only when the owner says "go CR-87-B".
+- 2026-12-11, CR-87: the owner approved the two new AI instructions (P1 skill names, P2 gap advice, hash c60801269e) for the Phase B run and said "go CR-87-B"; the owner types the run.

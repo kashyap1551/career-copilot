@@ -1,4 +1,4 @@
-# CR-87 report (2026-12-11): Market view, Phase A. No AI call. Not merged.
+# CR-87 report (2026-12-11): Market view. Phase A done; Phase B partly done. Not merged.
 
 Branch cr-87-market-view, from main. GitHub: left to the reviewer.
 
@@ -21,12 +21,14 @@ Branch cr-87-market-view, from main. GitHub: left to the reviewer.
 1. The owner approves the words in docs/market/WORDS-TO-APPROVE.md; the privacy words go on the privacy page; only then `MARKET_ENABLED`.
 2. Moving to Anthropic also needs new words: today's promise Zero Data Retention, which the Anthropic API cannot be asked for per request.
 
-## Phase B (not started): it waits for "go CR-87-B"
+## Phase B: where it stopped (2026-12-11, 11:44)
 
-1. Open `private/market-labels.html`, name the skill of 50 requirements, and save the download as `private/market-labels.json`. Without it the skill-name check is not run.
-2. Approve the two new AI instructions (P1 and P2 in the words file).
-3. Type "go CR-87-B" in the chat, then in the terminal: `CR87_B_GO=yes CR87_OWNER_CV=send npm run market:phase-b`
+**Done** (run by the owner after "go CR-87-B"; P1 and P2 approved): 24 ad readings and 48 matchings by Haiku 5.5 and Sonnet 5.5, and 3 gap plans. 75 answers saved, none failed. **Cost: $0.348.**
 
-- **Asked:** 24 ad readings and 48 matchings (Haiku 5.5 and Sonnet 5.5), the skill names, 3 gap plans. **Cost:** about $0.50, at most $1.07; it stops before $3. The owner's CV is in 12 of the 24 pairs; Anthropic keeps a batch for 29 days.
-- Today's live model is already Sonnet 5.5 (through OpenRouter); its saved Set 2 results cost nothing to score again. The open question is Haiku against Sonnet. Batches say nothing about speed.
-- Then the owner reads `private/cr87-gap-plans.md` (bar: no invented experience), and a model is recommended for each step.
+**Not done:** the skill-name check (bar B2), because `private/market-labels.json` was not there; reading the Set 2 scores (in `private/cr87-phase-b.md`); the owner's reading of the gap plans (`private/cr87-gap-plans.md`, bar B3); the model recommendation. The production model and `AI_PROVIDER` are unchanged.
+
+**Batches running: none.** All three are collected: `msgbatch_011qhzbLazrbrDojUdKeiRx3` (ad readings), `msgbatch_01DM38YKqgkdVFLsMVnH5JRr` (matchings), `msgbatch_01G5kJHqNVraCVNtRTKCdBZM` (gap plans).
+
+**The exact next step:** open `private/market-labels.html` in the same browser, press "Download my labels", then run:
+`mv ~/Downloads/market-labels.json private/ && CR87_B_GO=yes CR87_OWNER_CV=send npm run market:phase-b`
+It asks only for the skill names (under 1 cent). Then tell Claude Code, which reads the results and recommends a model for each step.

@@ -106,7 +106,7 @@ The invented CV, the 8 invented ads and the demo's hand-written advice are also 
 
 ## 2. The two new instructions to the AI (hash c60801269e)
 
-No existing instruction changed. These two must be approved before the Phase B run.
+No existing instruction changed. **The owner approved both on 2026-12-11 for the Phase B run.** Showing them to visitors is a later decision.
 
 ### P1. Naming the skill of a requirement
 
