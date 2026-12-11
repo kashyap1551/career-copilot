@@ -35,6 +35,8 @@
     "v2:match1": "tsx scripts/v2/match1.ts",
     "v2:day0c": "tsx scripts/v2/day0c.ts",
     "v2:set2": "tsx scripts/v2/set2.ts",
+    "market:label-sheet": "tsx scripts/market/labelSheet.ts",
+    "market:phase-b": "tsx scripts/market/phaseB.ts",
     "v2:set2:add-ad": "tsx scripts/v2/set2AddAd.ts",
     "v2:set2:key": "tsx scripts/v2/set2Key.ts",
     "capture-names": "tsx scripts/captureNames.ts",

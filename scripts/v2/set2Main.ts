@@ -44,7 +44,7 @@ export const SET2_SHAPES = {
 export const MERGE_NOT_VALID = "merge_not_valid";
 const MIN_GAP_MS = 1500;
 export const STOPPED_CREDITS = "Stopped: OpenRouter credits";
-const RULE = { cantTell: true, readIds: true, languageRule: true, logisticsRule: true, qualityRule: true, cvCalls: 2 } as const; // CR-53: qualities are decided by code too
+export const RULE = { cantTell: true, readIds: true, languageRule: true, logisticsRule: true, qualityRule: true, cvCalls: 2 } as const; // CR-53: qualities are decided by code too
 const LABEL = "B" as const;
 
 export type Set2Deps = {
