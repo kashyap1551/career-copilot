@@ -12,6 +12,7 @@
     "e2e:main": "playwright test",
     "e2e:live": "playwright test -c playwright.demo-bullets.config.ts && playwright test -c playwright.v2live.config.ts v2live.e2e.ts",
     "e2e:sweep": "playwright test -c playwright.v2live.config.ts sweep.e2e.ts",
+    "e2e:market": "playwright test -c playwright.market.config.ts",
     "smoke:live": "playwright test -c playwright.live.config.ts",
     "live:walk": "tsx scripts/liveWalk.ts",
     "e2e:engines": "playwright test -c playwright.engines.config.ts",

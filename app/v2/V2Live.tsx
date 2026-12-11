@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import AccessBox from "../AccessBox";
+import AddToMarket from "./market/AddToMarket";
 import Hero from "./Hero";
 import ResultNav from "./ResultNav";
 import ResultView, { headlineOf } from "./ResultView";
@@ -366,6 +367,8 @@ export default function V2Live() {
         )}
 
         {result && <ResultView report={result} onAgain={() => leaveResult(1)} headlineRef={takeFocus} />}
+        {/* CR-87: nothing unless the market view is switched on */}
+        {result && <AddToMarket report={result} lines={lines} />}
 
         <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
         <SavedStatus saved={saved} currentKey={null} />

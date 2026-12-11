@@ -71,11 +71,12 @@ describe("CR-60 B the gate for the app", () => {
     expect(shapes.map((s) => shapeProblems(countJsonSchema(s)))).toEqual([[], [], [], []]);
     expect(shapes.map((s) => countJsonSchema(s)).map((c) => [c.eitherOr, c.optional, c.fields])).toEqual([[4, 0, 22], [11, 0, 18], [14, 0, 22], [1, 0, 6]]);
   });
-  it("D5b the v2 check is the only code of the app that sends to OpenRouter, so these are all the shapes the app sends to Claude", () => {
+  // CR-87 (the owner's yes, 2026-12-11): the market view's two routes can send too; their two answer shapes are held to the same limits in tests/market (mapping M8, gap G3)
+  it("D5b the v2 check and the market view's two routes are the only code of the app that sends to OpenRouter, so no other shape reaches Claude", () => {
     const users = fs.readdirSync("lib/v2/live").filter((f) => /makeLiveGenerate|openrouterModel"/.test(fs.readFileSync(`lib/v2/live/${f}`, "utf8")) && f !== "openrouterModel.ts");
     expect(users).toEqual([]);
     const routes = fs.readdirSync("app/api", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts") && /openrouterModel/.test(fs.readFileSync(`app/api/${f}`, "utf8")));
-    expect(routes).toEqual(["v2/check/route.ts"]);
+    expect(routes.sort()).toEqual(["v2/check/route.ts", "v2/market/gap/route.ts", "v2/market/skills/route.ts"]);
   });
 });
 
