@@ -1,0 +1,84 @@
+// CR-87: what the market view keeps, in the visitor's own browser and nowhere else, and how it changes. Pure: it reads and writes nothing itself.
+
+import { z } from "zod";
+import { REQ_TYPES } from "../schemas";
+import { MARKET_MAX_ADS } from "./config";
+import type { GapItem } from "./gapCheck";
+import type { MarketAd } from "./types";
+
+export type MarketPlan = { items: GapItem[]; rejected: number };
+export type MarketNote = { about: string; text: string; at: string }; // a "this is wrong" note: about an ad's id, or an ad's id and a requirement's
+export type MarketData = { version: 1; cvKey: string; cvLines: string[]; ads: MarketAd[]; plans: Record<string, MarketPlan>; notes: MarketNote[] };
+
+const MAX_NOTE = 500;
+
+// a short fingerprint of the CV's lines, to tell whether an ad was checked with the same CV. Not a secret and not security: the CV itself is saved beside it.
+export function cvKeyOf(lines: string[]): string {
+  let hash = 0x811c9dc5;
+  for (const ch of lines.join("\n")) hash = Math.imul(hash ^ ch.codePointAt(0)!, 0x01000193) >>> 0;
+  return `${lines.length}-${hash.toString(16)}`;
+}
+
+const sameAd = (a: MarketAd, b: MarketAd) => a.title === b.title && a.company === b.company && a.rows.map((r) => r.quote).join("\n") === b.rows.map((r) => r.quote).join("\n");
+
+export function addAd(data: MarketData | null, cvLines: string[], ad: MarketAd): { ok: true; data: MarketData } | { ok: false; why: "otherCv" | "full" } {
+  const cvKey = cvKeyOf(cvLines);
+  const base: MarketData = data ?? { version: 1, cvKey, cvLines, ads: [], plans: {}, notes: [] };
+  if (base.ads.length > 0 && base.cvKey !== cvKey) return { ok: false, why: "otherCv" };
+  const replaced = base.ads.filter((a) => sameAd(a, ad)).map((a) => a.id);
+  const kept = base.ads.filter((a) => !replaced.includes(a.id));
+  if (kept.length >= MARKET_MAX_ADS) return { ok: false, why: "full" };
+  return { ok: true, data: { ...base, cvKey, cvLines, ads: [...kept, ad], plans: without(base.plans, replaced) } };
+}
+
+const without = <T>(map: Record<string, T>, keys: string[]): Record<string, T> => Object.fromEntries(Object.entries(map).filter(([k]) => !keys.includes(k)));
+
+export const removeAd = (data: MarketData, id: string): MarketData => ({ ...data, ads: data.ads.filter((a) => a.id !== id), plans: without(data.plans, [id]) });
+export const setPlan = (data: MarketData, adId: string, plan: MarketPlan): MarketData => ({ ...data, plans: { ...data.plans, [adId]: plan } });
+export function addNote(data: MarketData, about: string, text: string, at: string): MarketData {
+  const tidy = text.trim().slice(0, MAX_NOTE);
+  return tidy === "" ? data : { ...data, notes: [...data.notes, { about, text: tidy, at }] };
+}
+
+const line = z.object({ id: z.string(), text: z.string() });
+const row = z.object({
+  id: z.string(),
+  group: z.enum(["must", "nice", "task"]),
+  type: z.enum(REQ_TYPES),
+  quote: z.string(),
+  summary: z.string(),
+  status: z.enum(["met", "partly", "missing", "cant_tell", "unconfirmed"]),
+  condition: z.boolean(),
+  lines: z.array(line),
+  skill: z.string().nullable(),
+});
+const gapItem = z.object({
+  id: z.string(),
+  status: z.enum(["missing", "partly"]),
+  quote: z.string(),
+  summary: z.string(),
+  answered: z.boolean(),
+  closest: line.nullable(),
+  say: z.array(z.string()),
+  project: z.object({ title: z.string(), steps: z.array(z.string()), weeks: z.enum(["1", "2"]) }).nullable(),
+  leftOut: z.array(z.enum(["closest", "notYet", "plan", "project"])),
+});
+const marketSchema = z.object({
+  version: z.literal(1),
+  cvKey: z.string(),
+  cvLines: z.array(z.string()),
+  ads: z.array(z.object({ id: z.string(), title: z.string().nullable(), company: z.string().nullable(), checkedAt: z.string(), rows: z.array(row) })),
+  plans: z.record(z.string(), z.object({ items: z.array(gapItem), rejected: z.number() })),
+  notes: z.array(z.object({ about: z.string(), text: z.string(), at: z.string() })),
+});
+
+// what is in the browser, read. Something that is there but cannot be read is said to be so, never taken for nothing: the next save would write over it.
+export function parseMarket(text: string | null): { data: MarketData | null; unreadable: boolean } {
+  if (text === null) return { data: null, unreadable: false };
+  try {
+    const parsed = marketSchema.safeParse(JSON.parse(text));
+    return parsed.success ? { data: parsed.data, unreadable: false } : { data: null, unreadable: true };
+  } catch {
+    return { data: null, unreadable: true };
+  }
+}
