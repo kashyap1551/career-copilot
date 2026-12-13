@@ -62,6 +62,7 @@ const gapItem = z.object({
   say: z.array(z.string()),
   project: z.object({ title: z.string(), steps: z.array(z.string()), weeks: z.enum(["1", "2"]) }).nullable(),
   leftOut: z.array(z.enum(["closest", "notYet", "plan", "project"])),
+  years: z.enum(["only", "some"]).optional(),
 });
 const marketSchema = z.object({
   version: z.literal(1),

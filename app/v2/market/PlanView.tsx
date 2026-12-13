@@ -20,6 +20,7 @@ export default function PlanView({ plan, label, under }: { plan: MarketPlan; lab
             <>
               <p className="small font-medium">{W.MARKET_CLOSEST}</p>
               {item.closest ? <blockquote className="small border-l-2 border-[var(--accent)] pl-3">“{item.closest.text}”</blockquote> : <p className="muted small">{W.MARKET_NO_CLOSEST}</p>}
+              {item.years && <p className="muted small">{item.years === "only" ? W.MARKET_YEARS_ONLY : W.MARKET_YEARS_SOME}</p>}
               {item.project && (
                 <>
                   <p className="small font-medium">{W.MARKET_PROJECT(item.project.weeks)}</p>

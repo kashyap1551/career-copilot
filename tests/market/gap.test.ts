@@ -1,7 +1,8 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { describe, expect, it } from "vitest";
-import { GAP_INSTRUCTIONS, gapPrompt, gapSchema, gapTargets, type GapAnswer, type GapTarget } from "@/lib/v2/market/gap";
+import { asksForTime, GAP_INSTRUCTIONS, gapPrompt, gapSchema, gapTargets, type GapAnswer, type GapTarget } from "@/lib/v2/market/gap";
 import { checkGapPlan } from "@/lib/v2/market/gapCheck";
+import { addAd, parseMarket, setPlan } from "@/lib/v2/market/saved";
 import type { MarketRow } from "@/lib/v2/market/types";
 import { countJsonSchema, shapeProblems } from "@/scripts/v2/answerShapes";
 
@@ -19,6 +20,7 @@ const row = (id: string, over: Partial<MarketRow> = {}): MarketRow => ({ id, gro
 const PROJECT = { title: "A small sales report", steps: ["Download an open sales dataset.", "Build one report in Power BI.", "Write a short note on what it shows."], weeks: "2" as const };
 const item = (over: Partial<GapAnswer["items"][number]> = {}): GapAnswer["items"][number] => ({
   requirement: "R1",
+  heading: "Power BI reports", // CR-88
   closest: { line: "L3", quote: "monthly dashboards in Tableau" },
   project: PROJECT,
   notYet: "built a report in Power BI",
@@ -175,5 +177,86 @@ describe("CR-87 G: the answer as a whole", () => {
     expect(items.map((i) => [i.id, i.answered])).toEqual([["R1", true], ["R2", false]]);
     expect(items[0].say).toHaveLength(3);
     expect(items[1]).toMatchObject({ closest: null, project: null, say: [], leftOut: [] });
+  });
+});
+
+// CR-88: a plan must be about the requirement itself, and its heading is in the site's language, not the ad's. Worked by hand before the code. Invented requirements.
+
+const need = (summary: string, quote = summary): GapTarget => ({ id: "R1", status: "missing", quote, summary });
+const forTarget = (target: GapTarget, over: Partial<GapAnswer["items"][number]> = {}) => checkGapPlan({ items: [item(over)] }, [target], LINES);
+const NO_LENGTH = "My CV does not show the length of time this asks for.";
+
+describe("CR-88 Y: a requirement that asks for a length of time", () => {
+  it.each([
+    "At least 4 years of work experience",
+    "4+ years overall experience",
+    "2-4 years of relevant professional experience",
+    "Several years of experience in a similar role",
+    "4+ Jahre Berufserfahrung",
+    "Mehrjährige Berufserfahrung",
+  ])("Y1: only a length of time: %s", (words) => {
+    expect(asksForTime(need(words))).toBe("only");
+  });
+  it.each(["2+ years building billing systems", "one year of experience in bookkeeping", "Mindestens 3 Jahre Erfahrung im Einkauf"])("Y2: a length of time in something: %s", (words) => {
+    expect(asksForTime(need(words))).toBe("some");
+  });
+  it("Y3: the ad's own words can name the subject the summary left out", () => {
+    expect(asksForTime(need("4+ years experience", "4+ years of experience in freight forwarding"))).toBe("some");
+  });
+  it.each(["Power BI reports", "Own the 5-year roadmap", "Work with teams in different countries"])("Y4: no length of time: %s", (words) => {
+    expect(asksForTime(need(words))).toBeNull();
+  });
+  it("Y5: only a length of time: no project is shown, and code writes the honest sentence instead of the model's", () => {
+    const { items, rejected } = forTarget(need("4+ years overall experience"));
+    expect(items[0]).toMatchObject({ years: "only", project: null, leftOut: [] });
+    expect(items[0].say).toEqual(["My CV says: “Built monthly dashboards in Tableau”.", NO_LENGTH]);
+    expect(rejected).toBe(0);
+    expect(forTarget(need("4+ years overall experience"), { closest: null, project: null }).items[0].say).toEqual([NO_LENGTH]);
+  });
+  it("Y6: a length of time in something: the project and the sentences stay, and the item says years cannot be added", () => {
+    const { items } = forTarget(need("2+ years building billing systems"), { notYet: "built a billing system", plan: "build a small billing system on invented orders" });
+    expect(items[0]).toMatchObject({ years: "some", project: PROJECT });
+    expect(items[0].say).toHaveLength(3);
+  });
+  it("Y7: any other requirement is as before; a model that offers no project is not counted against it", () => {
+    expect(check().items[0].years).toBeUndefined();
+    const none = check({ project: null });
+    expect(none.items[0]).toMatchObject({ project: null, leftOut: [] });
+    expect(none.rejected).toBe(0);
+  });
+  it("Y8: the request says which requirements ask for a length of time only", () => {
+    const prompt = gapPrompt([need("4+ years overall experience"), { ...need("2+ years building billing systems"), id: "R2" }], LINES);
+    expect(prompt).toContain("R1 (not met; a length of time only): 4+ years overall experience");
+    expect(prompt).toContain("R2 (not met): 2+ years building billing systems");
+    expect(GAP_INSTRUCTIONS).toContain('"a length of time only"');
+    expect(GAP_INSTRUCTIONS).toMatch(/cannot make up years/i);
+    expect(gapSchema.safeParse({ items: [item({ project: null })] }).success).toBe(true);
+  });
+  it("Y9: what the item says about years is kept in the browser", () => {
+    const rows = [row("R1", { summary: "4+ years overall experience", quote: "4+ years overall experience" })];
+    const added = addAd(null, ["a line"], { id: "job-1", title: null, company: null, checkedAt: "2026-12-13T00:00:00Z", rows });
+    if (!added.ok) throw new Error("not added");
+    const saved = setPlan(added.data, "job-1", checkGapPlan({ items: [item()] }, gapTargets(rows), LINES));
+    expect(parseMarket(JSON.stringify(saved)).data?.plans["job-1"].items[0].years).toBe("only");
+  });
+});
+
+describe("CR-88 H: the heading", () => {
+  const GERMAN = need("Studium der Logistik oder ähnlich");
+  it("H1: the heading shown is the answer's, in English, not the ad's words", () => {
+    expect(forTarget(GERMAN, { heading: "A degree in logistics or similar." }).items[0].summary).toBe("A degree in logistics or similar");
+    expect(GAP_INSTRUCTIONS).toMatch(/- heading: .*in English/);
+    expect(GAP_INSTRUCTIONS).toMatch(/Write in English/);
+  });
+  it.each(["", "   ", "Your degree in logistics", "A degree I do not have", "A degree you already have", "5 years of logistics", "two\nlines", "x".repeat(101)])(
+    "H2: a heading that may not be shown leaves the check's own words: %s",
+    (heading) => {
+      const got = forTarget(GERMAN, { heading, notYet: "studied logistics", plan: "take a short logistics course" });
+      expect(got.items[0].summary).toBe(GERMAN.summary);
+      expect(got.rejected).toBe(0);
+    },
+  );
+  it("H3: a number the requirement has may stand in the heading", () => {
+    expect(forTarget(need("4+ Jahre Berufserfahrung"), { heading: "4+ years of work experience" }).items[0].summary).toBe("4+ years of work experience");
   });
 });

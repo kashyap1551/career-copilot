@@ -58,7 +58,7 @@ export async function buildDemoMarket(): Promise<{ cvLines: string[]; ads: Marke
     const answer = {
       items: targets.map((t) => {
         const skill = rows.find((r) => r.id === t.id)!.skill!;
-        return { requirement: t.id, ...DEMO_MARKET_ADVICE[skill] };
+        return { requirement: t.id, heading: t.summary, ...DEMO_MARKET_ADVICE[skill] };
       }),
     };
     const plan = checkGapPlan(answer, targets, lines);

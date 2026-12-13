@@ -22,6 +22,7 @@ const GAP_ANSWER = {
   items: [
     {
       requirement: "R2",
+      heading: "Power BI reports", // CR-88
       closest: { line: "L2", quote: "dashboards in Tableau" },
       project: { title: "A small sales report", steps: ["Build one report in Power BI."], weeks: "1" },
       notYet: "built a report in Power BI",
