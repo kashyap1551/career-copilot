@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-11, CR-87)
+# Handoff (state on 2026-12-13, CR-88)
 
 ## Start here
 
@@ -17,6 +17,7 @@
 - **CR-82** (branch cr-82-case-study-site, from cr-81-reviewer-walk, pushed, not merged): a short case study for the owner's site, 650 to 850 words with five questions for him, written to `private/CASE-STUDY-SITE.md` (git ignores it; not committed). It waits for his approval. Report: docs/rounds/CR-82-report.md.
 - **CR-83** (branch cr-83-approve-sheet, from cr-82-case-study-site, pushed, not merged): `npm run approve-sheet` writes `private/approve.html`, the owner's approval sheet for the DRAFT words (20 rows now) and, at the end, the questions of `private/CASE-STUDY-SITE.md`. Code: scripts/approveSheet.ts and scripts/approveSheet/ (client.js, screens.ts); test: tests/approveSheet.test.ts. Report: docs/rounds/CR-83-report.md.
 - **CR-87** (branch cr-87-market-view, from main, **not merged**): the Market view (several ads against one CV, counted by code, saved only in the browser; switched off) and a switch to call Claude directly (`AI_PROVIDER`, default unchanged). The owner allowed the two inventory tests to list it (2026-12-11). Words to approve: docs/market/WORDS-TO-APPROVE.md. Phase B is done ($0.348): skill names 29 of 50 (bar missed), gap plans passed; keep the current setup. Report: docs/rounds/CR-87-report.md.
+- **CR-88** (same branch, so one pull request with CR-87): the skill-name check's new rule (29 of 50 old, 39 new; bar 45 not met), gap plans that speak to their own requirement with English headings, two focus fixes, a top-bar link, and the final words to approve (docs/market/WORDS-TO-APPROVE.md, new instruction P2 included). **Left:** `CR88_GAP_GO=yes npm run market:gap-rerun` after "go CR-88-B"; the reviewer approves the words and opens the pull request. Report: docs/rounds/CR-88-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.

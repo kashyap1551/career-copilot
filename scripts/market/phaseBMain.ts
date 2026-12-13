@@ -70,11 +70,11 @@ type State = { sent: Sent[]; spentMicro: number };
 const usd = (micro: number) => `$${(micro / 1_000_000).toFixed(3)}`;
 const half = (micro: number | null) => Math.ceil((micro ?? 0) / 2); // the batch price
 const worstOf = (j: Job) => half(costMicro(j.model, estimateInput(j.system.length + j.prompt.length) + SCHEMA_ALLOWANCE, j.maxOutputTokens));
-const savedAt = (d: PhaseBDeps, file: string): Saved | null => {
+const savedAt = (d: Pick<PhaseBDeps, "read">, file: string): Saved | null => {
   const text = d.read(file);
   return text === null ? null : (JSON.parse(text) as Saved);
 };
-const answerAt = (d: PhaseBDeps, file: string): unknown => {
+const answerAt = (d: Pick<PhaseBDeps, "read">, file: string): unknown => {
   const s = savedAt(d, file);
   return s && !s.failed ? s.data : undefined;
 };
@@ -117,10 +117,10 @@ function mappingJobs(d: PhaseBDeps): Job[] {
   return jobs;
 }
 
-type GapCase = { pair: string; title: string; cv: { id: string; text: string }[]; targets: GapTarget[] };
+export type GapCase = { pair: string; title: string; cv: { id: string; text: string }[]; targets: GapTarget[] };
 
 // the first 3 pairs of an invented CV, each of another ad, where Sonnet's reading and matching leave a must-have open; the rows are made by the check's own code from those saved answers
-async function gapCases(d: PhaseBDeps, p: Prepared, ownerCvs: Set<string>): Promise<GapCase[]> {
+export async function gapCases(d: Pick<PhaseBDeps, "read">, p: Prepared, ownerCvs: Set<string>): Promise<GapCase[]> {
   const cases: GapCase[] = [];
   const ads = new Set<string>();
   for (const { pair, ad, cv } of p.pairs) {

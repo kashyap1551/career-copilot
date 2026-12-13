@@ -38,6 +38,8 @@
     "v2:set2": "tsx scripts/v2/set2.ts",
     "market:label-sheet": "tsx scripts/market/labelSheet.ts",
     "market:phase-b": "tsx scripts/market/phaseB.ts",
+    "market:rescore": "tsx scripts/market/rescore.ts",
+    "market:gap-rerun": "tsx scripts/market/gapRerun.ts",
     "v2:set2:add-ad": "tsx scripts/v2/set2AddAd.ts",
     "v2:set2:key": "tsx scripts/v2/set2Key.ts",
     "capture-names": "tsx scripts/captureNames.ts",
