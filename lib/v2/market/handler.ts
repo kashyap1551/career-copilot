@@ -53,7 +53,7 @@ async function bodyOf(request: Request): Promise<unknown> {
 const charsOf = (texts: unknown[]) => texts.reduce<number>((n, t) => n + (typeof t === "string" ? t.length : 0), 0);
 
 // one call, repaired once if its shape is wrong (callModel), and one line in the log
-async function ask<T>(d: MarketDeps, step: "skillMap" | "gapPlan", system: string, prompt: string, schema: z.ZodType<T>): Promise<T> {
+export async function ask<T>(d: MarketDeps, step: "skillMap" | "gapPlan" | "interviewPrep", system: string, prompt: string, schema: z.ZodType<T>): Promise<T> {
   const clock = d.clock ?? Date.now;
   const started = clock();
   const model = modelFor(step, d.env);

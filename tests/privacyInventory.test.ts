@@ -151,9 +151,9 @@ const perFile = (lines: Line[]): Record<string, number> => {
 const where = (lines: Line[]) => lines.map((l) => `${l.file}:${l.no}: ${l.text}`);
 
 describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () => {
-  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/link, /api/pack, /api/read, /api/v2/check, /api/v2/cv, /api/v2/market/gap and /api/v2/market/skills", () => {
+  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/link, /api/pack, /api/read, /api/v2/check, /api/v2/cv, /api/v2/interview, /api/v2/market/gap and /api/v2/market/skills", () => {
     const routes = walk("app/api").filter((f) => f.endsWith("/route.ts") || f.endsWith("/route.tsx"));
-    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/link/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts", "app/api/v2/market/gap/route.ts", "app/api/v2/market/skills/route.ts"]); // CR-87 (the owner's yes, 2026-12-11): the market view's two requests, behind MARKET_ENABLED (off: 404); CR-56: the job link reader (behind the access code, no AI); CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
+    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/link/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts", "app/api/v2/interview/route.ts", "app/api/v2/market/gap/route.ts", "app/api/v2/market/skills/route.ts"]); // CR-90 (the owner's yes, 2026-12-13): interview prep's request, behind INTERVIEW_ENABLED (off: 404); CR-87 (the owner's yes, 2026-12-11): the market view's two requests, behind MARKET_ENABLED (off: 404); CR-56: the job link reader (behind the access code, no AI); CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
   });
 
   it("I1b: nothing under lib/saved can send a request", () => {
@@ -227,7 +227,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(pdf.split("useWasm: false").length - 1).toBe(1);
   });
 
-  it("I4: console is used in exactly 12 places, each with a fixed text", () => {
+  it("I4: console is used in exactly 13 places, each with a fixed text", () => {
     const found = matching(codeLines(allSource()), /\bconsole\./)
       .map((l) => ({ file: l.file, text: l.text }))
       .sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
@@ -238,6 +238,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       { file: "app/api/pack/route.ts", text: 'console.error("pack: unexpected error in route");' },
       { file: "app/api/read/route.ts", text: 'console.error("read: unexpected error in route");' },
       { file: "app/api/v2/check/route.ts", text: "log: (line) => console.log(line)," }, // CR-54: ONE line a check (calls, tokens, an estimate in dollars, or the status of a failed call), built in lib/v2/live/handler.ts: never a word of the CV or the ad
+      { file: "app/api/v2/interview/route.ts", text: "log: (line) => console.log(line)," }, // CR-90 (the owner's yes): the same line
       { file: "app/api/v2/market/gap/route.ts", text: "log: (line) => console.log(line)," }, // CR-87: ONE line an AI call (step, model, tokens, cost, time), built field by field in lib/v2/ai/aiLog.ts: never a word of the CV or the ad
       { file: "app/api/v2/market/skills/route.ts", text: "log: (line) => console.log(line)," }, // CR-87: the same line
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}${why}`);" }, // CR-33: for the pack, the service's error type and code
@@ -246,7 +247,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: unexpected error`);" },
     ].sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
     expect(found).toEqual(expected);
-    expect(found.length).toBe(12);
+    expect(found.length).toBe(13);
   });
 
   it("I5: browser storage is touched in exactly the known places, and there are no cookies", () => {

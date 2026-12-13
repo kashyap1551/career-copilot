@@ -2,6 +2,7 @@
 //   cv, cvfacts, ad, match   the four calls of the check (lib/v2/live/pipeline.ts)
 //   skillMap                 Market view: one standard skill name for each requirement (lib/market/mapping.ts)
 //   gapPlan                  Market view: advice for the must-haves not fully met (lib/market/gap.ts)
+//   interviewPrep            Interview prep: 8 likely questions with outlines from the CV's lines (lib/v2/interview/plan.ts, CR-90)
 // Which service answers is the setting AI_PROVIDER (lib/v2/ai/provider.ts). The default is OpenRouter, and through OpenRouter every step uses the one live model (V2_MODEL, default Claude Sonnet 5.5),
 // because that is the only model whose OpenRouter endpoints are pinned (lib/v2/live/config.ts). The `anthropic` column is used only when AI_PROVIDER is "anthropic".
 // maxTokens is sent on every call. The four check steps keep the output limits measured for them (LIVE_OUT).
@@ -14,7 +15,7 @@ export const HAIKU = "claude-haiku-5-5";
 export const SONNET = "claude-sonnet-5-5";
 export type AnthropicModelId = typeof HAIKU | typeof SONNET;
 
-export const AI_STEPS = ["cv", "cvfacts", "ad", "match", "skillMap", "gapPlan"] as const;
+export const AI_STEPS = ["cv", "cvfacts", "ad", "match", "skillMap", "gapPlan", "interviewPrep"] as const;
 export type AiStep = (typeof AI_STEPS)[number];
 
 export type StepConfig = { anthropic: { model: AnthropicModelId; effort: "low" | "medium" | "high" }; maxTokens: number };
@@ -26,6 +27,7 @@ export const STEP_CONFIG: Record<AiStep, StepConfig> = {
   match: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: LIVE_OUT.match }, // the fit check
   skillMap: { anthropic: { model: HAIKU, effort: "low" }, maxTokens: 2000 }, // mapping
   gapPlan: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 4000 }, // the gap plan
+  interviewPrep: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 3500 }, // interview prep
 };
 
 // US dollars per million tokens, in and out. Anthropic's price page, read 2026-12-11 (the same as the round gave). Haiku's is the price for prompts up to 100,000 tokens; every prompt here is under that

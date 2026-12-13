@@ -1,31 +1,37 @@
 "use client";
 
-// CR-87: the market view of the ads this browser has saved. The figures are counted here, by code. The only request is the advice for one ad's gaps, after the tick, when its button is pressed.
+// CR-87: the market view of the ads this browser has saved. The figures are counted here, by code. The only requests are the advice for one ad's gaps and, with its switch on (CR-90), the interview
+// questions for one ad, each after the tick, when its button is pressed.
 
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import AccessBox from "../../AccessBox";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../../consent";
 import { LINK_PRIVACY } from "@/lib/privacy/messages";
+import { interviewTargets } from "@/lib/v2/interview/plan";
+import * as IW from "@/lib/v2/interview/wording";
 import { LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
 import { gapTargets } from "@/lib/v2/market/gap";
-import { addNote, parseMarket, removeAd, setPlan, type MarketData, type MarketPlan } from "@/lib/v2/market/saved";
+import { addNote, parseMarket, removeAd, setInterview, setPlan, type MarketData, type MarketInterview, type MarketPlan } from "@/lib/v2/market/saved";
 import type { MarketAd } from "@/lib/v2/market/types";
 import * as W from "@/lib/v2/market/wording";
 import { askMarket } from "./askMarket";
 import { forgetMarket, marketServerSnapshot, marketSnapshot, marketWipes, saveMarket, subscribeMarket } from "./browserStore";
+import { focusIfLost } from "./focusIfLost";
+import InterviewView from "./InterviewView";
 import MarketDashboard, { adName } from "./MarketDashboard";
 import PlanView from "./PlanView";
 import WrongNote from "./WrongNote";
 
-export default function MarketView() {
+export default function MarketView({ interview = false }: { interview?: boolean }) {
   const raw = useSyncExternalStore(subscribeMarket, marketSnapshot, marketServerSnapshot);
   const { data, unreadable } = useMemo(() => parseMarket(raw ?? null), [raw]);
   const acknowledged = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
   const [busy, setBusy] = useState<string | null>(null);
-  const [asked, setAsked] = useState<string | null>(null); // the ad whose button was pressed last: the access code box opens there
-  const [problem, setProblem] = useState<{ ad: string; message: string } | null>(null);
+  const [asked, setAsked] = useState<string | null>(null); // the button pressed last (ad and what): the access code box and a failure appear beside it
+  const [problem, setProblem] = useState<{ at: string; message: string } | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [prepared, setPrepared] = useState<string | null>(null); // the ad whose questions have just come: the keyboard goes to them
 
   // every change starts from what is saved NOW, not from what was on screen when a request left
   function change(next: (now: MarketData) => MarketData): boolean {
@@ -33,23 +39,51 @@ export default function MarketView() {
     return now ? saveMarket(next(now)) : false;
   }
 
-  async function advise(ad: MarketAd, cvLines: string[]) {
-    setAsked(ad.id);
+  // one request about one saved ad, after the tick; what comes back is saved with the ad, unless it was removed or everything was cleared while it was asked
+  async function request<T>(ad: MarketAd, what: "gap" | "interview", body: object, keep: (now: MarketData, got: T) => MarketData, unusable?: (got: T) => string | null) {
+    const at = `${ad.id} ${what}`;
+    if (busy !== null) return;
+    setAsked(at);
     const gated = await sendIfAcknowledged(async () => {
-      setBusy(ad.id);
+      setBusy(at);
       setProblem(null);
       const wipes = marketWipes();
-      const got = await askMarket<MarketPlan>("gap", { lines: cvLines, targets: gapTargets(ad.rows) });
+      const got = await askMarket<T>(what, body);
       setBusy(null);
       if (wipes !== marketWipes()) return; // cleared while it was asked
       if (!got.ok) {
-        if (got.message) setProblem({ ad: ad.id, message: got.message });
+        if (got.message) setProblem({ at, message: got.message });
+        // the access code box opens under the button that was pressed, which can be below the fold: bring it onto the screen, once it is drawn
+        else requestAnimationFrame(() => document.getElementById("access-code-check")?.scrollIntoView({ block: "nearest" }));
         return;
       }
-      if (!change((now) => (now.ads.some((a) => a.id === ad.id) ? setPlan(now, ad.id, { items: got.data.items, rejected: got.data.rejected }) : now))) setProblem({ ad: ad.id, message: W.MARKET_NOT_SAVED });
+      const refused = unusable?.(got.data);
+      if (refused) return setProblem({ at, message: refused }); // nothing is saved, so the button stays
+      if (!change((now) => (now.ads.some((a) => a.id === ad.id) ? keep(now, got.data) : now))) setProblem({ at, message: W.MARKET_NOT_SAVED });
+      else if (what === "interview") setPrepared(ad.id);
     });
-    if (!gated.sent) setProblem({ ad: ad.id, message: LIVE_TICK_NEEDED });
+    if (!gated.sent) setProblem({ at, message: LIVE_TICK_NEEDED });
   }
+
+  const advise = (ad: MarketAd, cvLines: string[]) =>
+    request<MarketPlan>(ad, "gap", { lines: cvLines, targets: gapTargets(ad.rows) }, (now, got) => setPlan(now, ad.id, { items: got.items, rejected: got.rejected }));
+  const prepare = (ad: MarketAd, cvLines: string[]) =>
+    request<MarketInterview>(ad, "interview", { title: ad.title?.slice(0, 300) ?? null, lines: cvLines, targets: interviewTargets(ad.rows).map((t) => ({ ...t, quote: t.quote.slice(0, 1000), summary: t.summary.slice(0, 1000) })) }, (now, got) =>
+      setInterview(now, ad.id, { items: got.items, asked: got.asked, dropped: got.dropped, rejected: got.rejected }),
+      (got) => (got.items.length === 0 ? IW.INTERVIEW_NONE : null),
+    );
+
+  // what happened to a press, beside the button that was pressed
+  const after = (at: string) => (
+    <>
+      {problem?.at === at && (
+        <p role="alert" className="callout callout-error">
+          {problem.message}
+        </p>
+      )}
+      {asked === at && <AccessBox source="check" />}
+    </>
+  );
 
   const note = (about: string, text: string) => change((now) => addNote(now, about, text, new Date().toISOString()));
   const ads = data?.ads ?? [];
@@ -103,15 +137,31 @@ export default function MarketView() {
                       <p className="muted small">{W.MARKET_NO_GAPS}</p>
                     ) : (
                       <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => advise(ad, data.cvLines)}>
-                        {busy === ad.id ? W.MARKET_GAP_BUSY : W.MARKET_GAP_BUTTON}
+                        {busy === `${ad.id} gap` ? W.MARKET_GAP_BUSY : W.MARKET_GAP_BUTTON}
                       </button>
                     )}
-                    {problem?.ad === ad.id && (
-                      <p role="alert" className="callout callout-error">
-                        {problem.message}
-                      </p>
+                    {after(`${ad.id} gap`)}
+                    {interview && (
+                      <section aria-label={IW.INTERVIEW_TITLE} className="flex w-full flex-col items-start gap-3 border-t border-[var(--border-subtle)] pt-3">
+                        <h3 className="font-medium" tabIndex={-1} ref={prepared === ad.id ? focusIfLost : undefined}>
+                          {IW.INTERVIEW_TITLE}
+                        </h3>
+                        {data.interviews?.[ad.id] ? (
+                          <InterviewView prep={data.interviews[ad.id]} label={IW.INTERVIEW_LABEL} under={(q) => <WrongNote about={`${ad.id} ${q}`} notes={data.notes} onSave={note} />} />
+                        ) : interviewTargets(ad.rows).length === 0 ? (
+                          <p className="muted small">{IW.INTERVIEW_NOTHING}</p>
+                        ) : (
+                          <>
+                            <p className="muted small">{IW.INTERVIEW_SENDS}</p>
+                            {/* stays enabled while it waits, so that it keeps the keyboard's place */}
+                            <button type="button" className="btn btn-primary" aria-disabled={busy !== null} onClick={() => prepare(ad, data.cvLines)}>
+                              {busy === `${ad.id} interview` ? IW.INTERVIEW_BUSY : IW.INTERVIEW_BUTTON}
+                            </button>
+                          </>
+                        )}
+                        {after(`${ad.id} interview`)}
+                      </section>
                     )}
-                    {asked === ad.id && <AccessBox source="check" />}
                     <WrongNote about={ad.id} notes={data.notes} onSave={note} />
                     <button type="button" className="link small py-2" onClick={() => change((now) => removeAd(now, ad.id))}>
                       {W.MARKET_REMOVE}

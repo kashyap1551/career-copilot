@@ -76,7 +76,8 @@ describe("CR-60 B the gate for the app", () => {
     const users = fs.readdirSync("lib/v2/live").filter((f) => /makeLiveGenerate|openrouterModel"/.test(fs.readFileSync(`lib/v2/live/${f}`, "utf8")) && f !== "openrouterModel.ts");
     expect(users).toEqual([]);
     const routes = fs.readdirSync("app/api", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts") && /openrouterModel/.test(fs.readFileSync(`app/api/${f}`, "utf8")));
-    expect(routes.sort()).toEqual(["v2/check/route.ts", "v2/market/gap/route.ts", "v2/market/skills/route.ts"]);
+    // CR-90 (the owner's yes, 2026-12-13): interview prep's route too; its answer shape is held to the same limits in tests/interview (plan G1)
+    expect(routes.sort()).toEqual(["v2/check/route.ts", "v2/interview/route.ts", "v2/market/gap/route.ts", "v2/market/skills/route.ts"]);
   });
 });
 

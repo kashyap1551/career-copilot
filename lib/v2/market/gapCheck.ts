@@ -35,9 +35,9 @@ const IMPLIES_PART =
 const ABOUT_YOUR_PAST =
   /\b(already|previously|you've|you have|you know|you (used|built|worked|led|managed|created|wrote|did|ran|designed|made|learned|learnt|know)|your (experience|background|skills?|expertise|knowledge|previous|past|current|existing|work (at|with|on|in))|(as|like|since|because) you|(has|have) experience)\b/i;
 
-const plain = (s: string) => s.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
-const wordsOf = (s: string) => s.match(/[\p{L}\p{N}+#]+/gu) ?? [];
-const firstPerson = (s: string) => FIRST_PERSON.test(s) || FIRST_PERSON_US.test(s);
+export const plain = (s: string) => s.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+export const wordsOf = (s: string) => s.match(/[\p{L}\p{N}+#]+/gu) ?? [];
+export const firstPerson = (s: string) => FIRST_PERSON.test(s) || FIRST_PERSON_US.test(s);
 
 // the model's words after a stem, tidied; null if they may not be shown
 function fragment(raw: string, kind: "notYet" | "plan", known: Set<string>): string | null {

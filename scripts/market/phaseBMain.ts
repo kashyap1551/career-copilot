@@ -119,25 +119,32 @@ function mappingJobs(d: PhaseBDeps): Job[] {
 
 export type GapCase = { pair: string; title: string; cv: { id: string; text: string }[]; targets: GapTarget[] };
 
+// the check's own report of one saved pair, made from the saved readings and Sonnet's saved matching; null when one is not on this computer. CR-90 makes its pairs with it too.
+export async function savedReport(d: Pick<PhaseBDeps, "read">, { pair, ad, cv }: Pick<Prepared["pairs"][number], "pair" | "ad" | "cv">) {
+  const reading = answerAt(d, armFile("sonnet", "ad", ad.id));
+  const matching = answerAt(d, armFile("sonnet", "match", pair.id));
+  const cvFirst = answerAt(d, `${SET2_DIR}/B/cv-${cv.id}.json`) ?? { location: null, languages: [], education: [], experience: [], projects: [], skills: [] };
+  const cvFacts = answerAt(d, `${SET2_DIR}/B/cvfacts-${cv.id}.json`) ?? { place: null, availability: [], permits: [] };
+  if (!reading || !matching) return null;
+  const { report } = await runLiveCheck(
+    { lines: cv.lines.lines.map((l) => l.text), adText: ad.text },
+    {
+      modelId: "saved",
+      clock: () => 0,
+      generate: async ({ system, schema }) => ({ output: system === CV_INSTRUCTIONS_F ? (schema === cvFactsSchemaE ? cvFacts : cvFirst) : system === AD_INSTRUCTIONS_F ? reading : matching, usage: { inputTokens: 0, outputTokens: 0 } }),
+    },
+  );
+  return report;
+}
+
 // the first 3 pairs of an invented CV, each of another ad, where Sonnet's reading and matching leave a must-have open; the rows are made by the check's own code from those saved answers
 export async function gapCases(d: Pick<PhaseBDeps, "read">, p: Prepared, ownerCvs: Set<string>): Promise<GapCase[]> {
   const cases: GapCase[] = [];
   const ads = new Set<string>();
   for (const { pair, ad, cv } of p.pairs) {
     if (cases.length >= GAP_PAIRS || ownerCvs.has(cv.id) || ads.has(ad.id)) continue;
-    const reading = answerAt(d, armFile("sonnet", "ad", ad.id));
-    const matching = answerAt(d, armFile("sonnet", "match", pair.id));
-    const cvFirst = answerAt(d, `${SET2_DIR}/B/cv-${cv.id}.json`) ?? { location: null, languages: [], education: [], experience: [], projects: [], skills: [] };
-    const cvFacts = answerAt(d, `${SET2_DIR}/B/cvfacts-${cv.id}.json`) ?? { place: null, availability: [], permits: [] };
-    if (!reading || !matching) continue;
-    const { report } = await runLiveCheck(
-      { lines: cv.lines.lines.map((l) => l.text), adText: ad.text },
-      {
-        modelId: "saved",
-        clock: () => 0,
-        generate: async ({ system, schema }) => ({ output: system === CV_INSTRUCTIONS_F ? (schema === cvFactsSchemaE ? cvFacts : cvFirst) : system === AD_INSTRUCTIONS_F ? reading : matching, usage: { inputTokens: 0, outputTokens: 0 } }),
-      },
-    );
+    const report = await savedReport(d, { pair, ad, cv });
+    if (!report) continue;
     const targets = gapTargets(rowsOfReport(report));
     if (targets.length === 0) continue;
     ads.add(ad.id);

@@ -1,0 +1,66 @@
+// CR-90: the logic of the interview request (the route only wires it). The doors, in the check's order: the switches, the kill switch, the access code, the key, the body (looked at before anything is
+// spent), the daily cap, then ONE call, made and logged as the market view makes its calls. Nothing is stored.
+
+import { z } from "zod";
+import { aiPaused, PAUSED_MESSAGE, PAUSED_STATUS } from "../../ai/enabled";
+import { jsonNoStore } from "../../ai/noStore";
+import { readCvRequestSchema } from "../../schemas/cv";
+import { aiProvider, hasKey } from "../ai/provider";
+import { ANTHROPIC_KEY_MISSING } from "../ai/providerWording";
+import { V2_MAX_CV_CHARS } from "../live/config";
+import { describeFailure } from "../live/errors";
+import { LIVE_CV_TOO_LONG, MISSING_SETTINGS, NOT_AVAILABLE } from "../live/wording";
+import { MAX_REQUIREMENT_CHARS } from "../market/config";
+import { ask, type MarketDeps } from "../market/handler";
+import { MARKET_REQUIREMENTS_TOO_LONG } from "../market/wording";
+import { toLogical } from "../readCvV2";
+import { checkInterview } from "./check";
+import { interviewDailyCap, interviewEnabled } from "./config";
+import { INTERVIEW_INSTRUCTIONS, interviewPrompt, interviewSchema, planSlots, QUESTIONS } from "./plan";
+import { INTERVIEW_DAILY_CAP_REACHED, INTERVIEW_INVALID } from "./wording";
+
+const words = z.string().max(1_000);
+const body = z.strictObject({
+  title: z.string().max(300).nullable(),
+  lines: readCvRequestSchema.shape.lines,
+  targets: z
+    .array(z.strictObject({ id: z.string().regex(/^[A-Za-z0-9_-]{1,12}$/), group: z.enum(["must", "nice", "task"]), status: z.enum(["met", "partly", "missing"]), quote: words.min(1), summary: words }))
+    .min(1)
+    .max(QUESTIONS),
+});
+
+const refuse = (error: string, status: number) => jsonNoStore({ error }, { status });
+const charsOf = (texts: unknown[]) => texts.reduce<number>((n, t) => n + (typeof t === "string" ? t.length : 0), 0);
+
+export async function handleInterview(request: Request, d: MarketDeps): Promise<Response> {
+  if (!interviewEnabled(d.env)) return refuse(NOT_AVAILABLE, 404);
+  if (aiPaused()) return refuse(PAUSED_MESSAGE, PAUSED_STATUS);
+  const denied = d.access(request);
+  if (denied) return denied;
+  if (!hasKey(d.env)) return refuse(aiProvider(d.env) === "anthropic" ? ANTHROPIC_KEY_MISSING : MISSING_SETTINGS, 500);
+
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    raw = undefined;
+  }
+  const sent = (raw as { lines?: unknown } | null | undefined)?.lines;
+  if (Array.isArray(sent) && charsOf(sent) > V2_MAX_CV_CHARS) return refuse(LIVE_CV_TOO_LONG(charsOf(sent)), 413);
+  const parsed = body.safeParse(raw);
+  if (!parsed.success) return refuse(INTERVIEW_INVALID, 400);
+  const { title, targets } = parsed.data;
+  if (charsOf(targets.flatMap((t) => [t.quote, t.summary])) > MAX_REQUIREMENT_CHARS) return refuse(MARKET_REQUIREMENTS_TOO_LONG, 413);
+  const lines = toLogical(parsed.data.lines).map((l) => ({ id: l.id, text: l.text }));
+  const slots = planSlots(targets);
+
+  if (!d.cap.take(interviewDailyCap(d.env)).ok) return refuse(INTERVIEW_DAILY_CAP_REACHED, 429);
+  try {
+    const said = await ask(d, "interviewPrep", INTERVIEW_INSTRUCTIONS, interviewPrompt(title, slots, lines), interviewSchema);
+    return jsonNoStore(checkInterview(said, slots, lines, title));
+  } catch (error) {
+    const failure = describeFailure(error);
+    d.log(failure.log.replace(/^v2 check:/, "interview:"));
+    return refuse(failure.message, failure.status);
+  }
+}
