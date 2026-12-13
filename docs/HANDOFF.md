@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-13, CR-89)
+# Handoff (state on 2026-12-13, CR-90)
 
 ## Start here
 
@@ -19,6 +19,7 @@
 - **CR-87** (branch cr-87-market-view, from main, **not merged**): the Market view (several ads against one CV, counted by code, saved only in the browser; switched off) and a switch to call Claude directly (`AI_PROVIDER`, default unchanged). The owner allowed the two inventory tests to list it (2026-12-11). Words to approve: docs/market/WORDS-TO-APPROVE.md. Phase B is done ($0.348): skill names 29 of 50 (bar missed), gap plans passed; keep the current setup. Report: docs/rounds/CR-87-report.md.
 - **CR-88** (same branch, so one pull request with CR-87): the skill-name check's new rule (29 of 50 old, 39 new; bar 45 not met), gap plans that speak to their own requirement with English headings, two focus fixes, a top-bar link, and the final words to approve (docs/market/WORDS-TO-APPROVE.md, new instruction P2 included). **Left:** `CR88_GAP_GO=yes npm run market:gap-rerun` after "go CR-88-B"; the reviewer approves the words and opens the pull request. Report: docs/rounds/CR-88-report.md.
 - **CR-89** (branch cr-89-ats-check, from cr-87-market-view, **not merged**): "CV file check" at /v2/ats: a PDF is read in the browser, shows the text as software sees it and seven checks, no AI. Behind `ATS_ENABLED` (off), no link to it yet. Words and privacy lines to approve: docs/ats/WORDS-TO-APPROVE.md. Code: lib/v2/ats/, app/v2/ats/; invented PDFs in fixtures/ats/ (`npm run ats:fixtures`); browser test `npm run e2e:ats`. Report: docs/rounds/CR-89-report.md.
+- **CR-90** (branch cr-90-interview-prep, from cr-89-ats-check, **not merged**): interview prep from a saved ad: 8 likely questions with outlines on the CV's own lines, in the Market view; demo /v2/interview/demo. Behind `INTERVIEW_ENABLED` (off; needs `MARKET_ENABLED`). Words, the new AI instruction and privacy lines to approve: docs/interview/WORDS-TO-APPROVE.md. Phase B not run: `npm run interview:phase-b` after "go CR-90-B". Code: lib/v2/interview/; browser test `npm run e2e:interview`. Report: docs/rounds/CR-90-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
@@ -86,6 +87,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-13, CR-90): `npm run verify` green: 376 files, 4,875 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-83-approve-sheet (2026-12-09, CR-83): `npm run verify` green: 357 files, 4,611 passed, 2 skipped; build OK. `npm run e2e` not run (no page or style changed).
 - On cr-81-reviewer-walk (2026-12-09, CR-81): `npm run verify` green: 356 files, 4,599 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 271 passed (85 skipped: the sweep at light sizes only).
 - On cr-79-live-check (2026-12-09, CR-79): `npm run verify` green: 354 files, 4,585 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 253 passed (83 skipped: the sweep at light sizes only). `npm run smoke:live`: SHIP WITH FIXES on the live site, on the new sharing check only (expected until this is merged and deployed).
