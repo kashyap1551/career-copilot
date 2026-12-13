@@ -14,6 +14,7 @@ import { addAd, parseMarket } from "@/lib/v2/market/saved";
 import { rowsOfReport, type MarketAd } from "@/lib/v2/market/types";
 import * as W from "@/lib/v2/market/wording";
 import { askMarket } from "./askMarket";
+import { focusIfLost } from "./focusIfLost";
 import { marketSnapshot, marketWipes, saveMarket } from "./browserStore";
 import { useMarketOn } from "./MarketSwitch";
 
@@ -32,6 +33,7 @@ export default function AddToMarket({ report, lines }: { report: LiveReport; lin
   }
 
   async function add() {
+    if (state === "busy") return; // the button stays enabled while it waits, so that it keeps the keyboard's place (CR-88)
     setProblem(null);
     const rows = rowsOfReport(report);
     const ad: MarketAd = { id: `job-${Date.now().toString(36)}`, title: report.title, company: report.company, checkedAt: new Date().toISOString(), rows };
@@ -69,14 +71,14 @@ export default function AddToMarket({ report, lines }: { report: LiveReport; lin
       {state === "added" ? (
         <p role="status">
           {W.MARKET_ADDED}{" "}
-          <Link href="/v2/market" prefetch={false} className="link">
+          <Link href="/v2/market" prefetch={false} className="link" ref={focusIfLost}>
             {W.MARKET_SEE}
           </Link>
         </p>
       ) : (
         <>
           <p className="muted small">{W.MARKET_ADD_SENDS}</p>
-          <button type="button" className="btn btn-secondary" disabled={state === "busy"} onClick={add}>
+          <button type="button" className="btn btn-secondary" aria-disabled={state === "busy"} onClick={add}>
             {state === "busy" ? W.MARKET_ADDING : W.MARKET_ADD}
           </button>
         </>

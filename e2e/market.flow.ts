@@ -139,3 +139,39 @@ test("MK-6: a note the browser will not save is said so, and the words stay in t
   await expect(page.getByText(W.MARKET_NOT_SAVED)).toBeVisible();
   await expect(page.getByLabel(W.MARKET_WRONG_LABEL)).toHaveValue("An invented note.");
 });
+
+test("MK-7 (CR-88): with the keyboard, the focus is not lost after 'Add to Market view' or 'This is wrong', and the top bar leads to the market view", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  await page.goto("/v2");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toBeVisible();
+  await page.getByRole("button", { name: W.MARKET_ADD }).press("Enter");
+  await expect(page.getByRole("link", { name: W.MARKET_SEE })).toBeFocused();
+
+  await page.getByRole("link", { name: W.MARKET_SEE }).press("Enter");
+  await page.locator("summary").first().click();
+  const wrong = page.getByRole("button", { name: W.MARKET_WRONG });
+  await wrong.press("Enter");
+  await expect(page.getByLabel(W.MARKET_WRONG_LABEL)).toBeFocused();
+  await page.keyboard.type("An invented note.");
+  await page.getByRole("button", { name: W.MARKET_WRONG_SAVE }).press("Enter");
+  await expect(wrong).toBeFocused();
+
+  // the bar has room for it on a wide screen only, as for "Applications"
+  const bar = page.locator(".topbar");
+  if ((page.viewportSize()?.width ?? 0) > 720) {
+    await expect(bar.locator('[aria-current="page"]')).toHaveText(W.MARKET_TITLE);
+    await page.goto("/privacy");
+    await bar.getByRole("link", { name: W.MARKET_TITLE }).click();
+    await expect(page.getByRole("heading", { name: W.MARKET_TITLE, level: 1 })).toBeVisible();
+    await goodLayout(page, "94-market-topbar");
+  } else {
+    await expect(bar.getByText(W.MARKET_TITLE)).toBeHidden();
+  }
+});

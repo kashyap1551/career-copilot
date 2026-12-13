@@ -207,7 +207,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
       "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
       "app/PackView.tsx": ["/privacy"], // CR-32: the notice link at the interview pack button
-      "app/TopBar.tsx": ["/applications", "/demo", "/privacy"], // ST-8; CR-36: the board
+      "app/TopBar.tsx": ["/applications", "/demo", "/privacy", "/v2/market"], // ST-8; CR-36: the board; CR-88: the market view, only with its switch on
       "app/applications/page.tsx": ["/"], // CR-36: back to the app
       "app/demo/page.tsx": ["/demo/applications"], // CR-36: the demo's board
       "app/demo/applications/page.tsx": ["/demo"],

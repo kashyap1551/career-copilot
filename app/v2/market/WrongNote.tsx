@@ -5,6 +5,7 @@
 import { useState } from "react";
 import type { MarketNote } from "@/lib/v2/market/saved";
 import * as W from "@/lib/v2/market/wording";
+import { focusIfLost } from "./focusIfLost";
 
 export default function WrongNote({ about, notes, onSave }: { about: string; notes: MarketNote[]; onSave: (about: string, text: string) => boolean }) {
   const [open, setOpen] = useState(false);
@@ -22,6 +23,7 @@ export default function WrongNote({ about, notes, onSave }: { about: string; not
       {!open ? (
         <button
           type="button"
+          ref={saved ? focusIfLost : undefined}
           className="link small py-2"
           onClick={() => {
             setOpen(true);
@@ -34,7 +36,7 @@ export default function WrongNote({ about, notes, onSave }: { about: string; not
         <div className="flex w-full flex-col items-start gap-2">
           <label className="small flex w-full flex-col gap-1">
             {W.MARKET_WRONG_LABEL}
-            <textarea value={text} maxLength={500} rows={3} className="w-full" onChange={(e) => setText(e.target.value)} />
+            <textarea ref={focusIfLost} value={text} maxLength={500} rows={3} className="w-full" onChange={(e) => setText(e.target.value)} />
           </label>
           <button
             type="button"

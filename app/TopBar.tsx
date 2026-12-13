@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LINK_PRIVACY } from "@/lib/privacy/messages";
 import { LINK_APPLICATIONS } from "@/lib/shell/boardWording";
 import { TOP_DEMO } from "@/lib/shell/wording";
+import { MARKET_TITLE } from "@/lib/v2/market/wording";
 import BrandMark from "./BrandMark";
 import { showsTopBar } from "./shell";
 import ThemeToggle from "./ThemeToggle";
@@ -14,7 +15,8 @@ import ThemeToggle from "./ThemeToggle";
 // of the page, so no other page is fetched in the background.
 // CR-74: the link to the page you are on is not a link: a click on it showed nothing. A page of the switched-on site is built as "/privacy/v2" and shown as "/privacy" (proxy.ts), so the end is cut off:
 // the server and the browser then agree.
-export default function TopBar() {
+// CR-88: the market view, only where it is switched on (app/layout.tsx); like "Applications", it has room on a wide screen only.
+export default function TopBar({ market = false }: { market?: boolean }) {
   const pathname = usePathname();
   const here = pathname.replace(/\/v2$/, "");
   if (!showsTopBar(pathname)) return null;
@@ -35,6 +37,16 @@ export default function TopBar() {
               {LINK_APPLICATIONS}
             </Link>
           )}
+          {market &&
+            (here === "/v2/market" ? (
+              <span aria-current="page" className="topbar-link topbar-link-wide">
+                {MARKET_TITLE}
+              </span>
+            ) : (
+              <Link href="/v2/market" prefetch={false} className="topbar-link topbar-link-wide">
+                {MARKET_TITLE}
+              </Link>
+            ))}
           <Link href="/demo" prefetch={false} className="topbar-link">
             {TOP_DEMO}
           </Link>
