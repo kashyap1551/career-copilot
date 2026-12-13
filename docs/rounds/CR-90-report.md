@@ -30,13 +30,17 @@ Run by Claude Code because you asked it to, once, for this command (CLAUDE.md sa
 | Pass bar (DECISIONS) | Result |
 |---|---|
 | I1: 0 outline lines without a CV line | **Met:** 0 of 56, counted again apart from the checker |
-| I2: every question tied to a requirement of that ad, and reads as about it | Tied: 22 of 22 (code assigns it). **The reading is the reviewer's, not done** |
-| I3: 0 questions or hints claiming what the CV does not show | **The reviewer's, not done** |
+| I2: every question tied to a requirement of that ad, and reads as about it | Tied: 22 of 22 (code assigns it). **Met** (reviewer, blind: yes for 22 of 22) |
+| I3: 0 questions or hints claiming what the CV does not show | **Not met** (reviewer, blind: 8 of 22 claim more than the CV shows) |
 | I4: at least 6 of 8 questions shown for each pair | **Met:** 7, 7 and 8 (22 of 24) |
 
 The checker also left out 2 points.
 
 **To rate blind:** private/cr90-rating-sheet.md, on this computer only (it holds the ads' words). It has the CVs, the 22 questions and their points as the screen would show them, and empty boxes; no counts, no model name, no mark of what was removed. Claude Code did not read the answers and gives no view on I2 or I3. private/cr90-interview.md is the run's own page: not for a blind rating.
+
+## After the rating (the reviewer, an AI model, not the owner)
+
+I3 is not met, so the switch stays off. CR-91 is the fix: docs/rounds/CR-91-report.md.
 
 ## For you
 

@@ -1,0 +1,75 @@
+// CR-91: may a hint be shown beside its CV line? THE RULE: a hint may only ask to describe what its line says. Pure code, no AI.
+//  - A plain hint: every word of it is on the line, or is one of the few ASKING words below, which ask and tell nothing. So "how", "why", "who", "turned into" or "solo" pass only if the line says them.
+//    A word about people, teams, users, feedback, requirements, choices or working alone may also come from the requirement the question is about (the round's rule); no other word may.
+//    No first person, no "you" or "your". A name or a number is a word like any other, so it must be on the line.
+//  - Beyond the line, one shape only, a reflection: "If asked <how, why, who, what, about …> …, say <how, what …> you would …". It claims nothing about the past: no "you" before "you would", and after
+//    it no word that looks back. A name or number in it must be on the line or in the requirement.
+// Words are compared by their stem (plural, -ed and -ing taken off, a few irregular past forms), so "written" matches "Wrote".
+// Still a set of rules, not a proof: words that are all on the line can be put in an order that says more than the line does.
+
+import { firstPerson, plain, wordsOf } from "../market/gapCheck";
+
+const MAX_SAY = 200;
+
+const SECOND_PERSON = /\b(you|your|yours|yourself|you've|you're|you'd|you'll)\b/i;
+
+const ASKING = `a about an and are as at be briefly clearly consisted cover covered describe did do does done each exactly example explain first for give in include involve involved is it its line list mean mention
+name of on one or outline out part plainly point s say state talk task tell that the them then these they this those through to walk was were what which work`;
+
+// the words of CR-91's rule: these, and these alone, may also come from the requirement
+const FROM_REQUIREMENT_TOO = `people person colleague manager stakeholder client customer partner developer designer supervisor staff member department group someone everyone others team user feedback requirement need
+choice choose chose chosen decide decided decision solo alone`;
+
+const IRREGULAR: Record<string, string> = {
+  wrote: "write", written: "write", built: "build", ran: "run", led: "lead", kept: "keep", made: "make", held: "hold", took: "take", taken: "take", gave: "give", given: "give", found: "find", sent: "send",
+  drew: "draw", drawn: "draw", taught: "teach", sold: "sell", bought: "buy", chose: "choose", chosen: "choose", brought: "bring", spoke: "speak", spoken: "speak", grew: "grow", grown: "grow",
+};
+
+export function stem(word: string): string {
+  let w = word.toLowerCase();
+  w = IRREGULAR[w] ?? w;
+  if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
+  else if (/(sses|xes|ches|shes)$/.test(w)) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  const cut = w.length >= 5 && w.endsWith("ing") ? w.slice(0, -3) : w.length >= 4 && w.endsWith("ed") && !w.endsWith("eed") ? w.slice(0, -2) : null;
+  if (cut && /[aeiouy]/.test(cut)) w = cut.length > 3 && /([^aeioulsz])\1$/.test(cut) ? cut.slice(0, -1) : cut; // "planned" is "plan"; "called" stays "call"
+  return w.length >= 3 && w.endsWith("e") ? w.slice(0, -1) : w;
+}
+
+const stems = (text: string) => wordsOf(text).map(stem);
+const ASKS = new Set(stems(ASKING));
+const ALSO = new Set(stems(FROM_REQUIREMENT_TOO));
+
+const REFLECTION = /^If asked (?:about|how|why|who|whom|what|which|whether|where|when) ([^,.;:?!]+), say (?:how|what|which|who|where|whether|when) you would ([^,.;:?!]+)$/i;
+// after "you would": words that look back, or that bring a second statement in
+const LOOKS_BACK = /\b(again|already|previously|before|did|was|were|had|have|has|because|since|that|as|you|your)\b/i;
+
+// a capitalised word or a number that is not among the known words. A capitalised ordinary word that opens a sentence is not a name.
+export function bringsIn(text: string, known: Set<string>): boolean {
+  for (const sentence of text.split(/(?<=[.?!:])\s+/)) {
+    for (const [i, word] of wordsOf(sentence).entries()) {
+      if (word === "I" || (i === 0 && /^\p{Lu}\p{Ll}*$/u.test(word))) continue;
+      if ((/^\p{Lu}/u.test(word) || /\d/.test(word)) && !known.has(word.toLowerCase())) return true;
+    }
+  }
+  return false;
+}
+
+const lowerWords = (text: string) => wordsOf(text).map((w) => w.toLowerCase());
+
+// the hint tidied, or null when it may not be shown (an empty one included)
+export function hintOf(raw: string, line: string, requirement: string): string | null {
+  if (/[\r\n]/.test(raw.trim())) return null;
+  const text = plain(raw).replace(/\.+$/, "").trim();
+  if (text === "" || text.length > MAX_SAY || firstPerson(text)) return null;
+
+  const reflection = REFLECTION.exec(text);
+  if (reflection && !SECOND_PERSON.test(reflection[1]) && !LOOKS_BACK.test(reflection[2])) {
+    return bringsIn(text, new Set(lowerWords(`${line} ${requirement}`))) ? null : text;
+  }
+
+  if (SECOND_PERSON.test(text)) return null; // a name or a number that is not on the line is caught below, as any other word is
+  const said = new Set(stems(line));
+  const wanted = new Set(stems(requirement));
+  return stems(text).every((w) => said.has(w) || ASKS.has(w) || (ALSO.has(w) && wanted.has(w))) ? text : null;
+}

@@ -5,7 +5,7 @@ import { INTERVIEW_INSTRUCTIONS } from "@/lib/v2/interview/plan";
 import { APPROVED_INTERVIEW_HASH, phaseBMain, type PhaseBDeps } from "@/scripts/interview/phaseBMain";
 import type { Prepared } from "@/scripts/v2/day0Prepare";
 
-// CR-90 Phase B, with a stand-in for the AI and files in memory. No network, no settings file. An invented set: 2 ads, 2 invented CVs, 2 pairs, each with one must-have the CV does not show.
+// CR-90 Phase B, run again as CR-91 (its own command name, folder and pages), with a stand-in for the AI and files in memory. No network, no settings file. An invented set: 2 ads, 2 invented CVs, 2 pairs, each with one must-have the CV does not show.
 
 const lines = (...texts: string[]) => ({ lines: texts.map((text, i) => ({ id: `L${i + 1}`, text })) });
 const AD = (id: string) => ({ id, text: "4+ years of work experience is needed.", key: { requirements: [] } });
@@ -53,7 +53,7 @@ function world(env: Record<string, string>, args: string[] = [], over: Partial<P
   };
   return { deps, files, asked, out: () => out.join(""), envLoads: () => envLoads };
 }
-const GO = { CR90_INTERVIEW_GO: "yes", OPENROUTER_API_KEY: "invented" };
+const GO = { CR91_INTERVIEW_GO: "yes", OPENROUTER_API_KEY: "invented" };
 
 describe("CR-90 B: the run the owner types", () => {
   it("R1: a dry run says which pairs, what they ask and the most it costs, and sends and loads nothing", async () => {
@@ -64,8 +64,8 @@ describe("CR-90 B: the run the owner types", () => {
     expect(w.out()).toContain("Dry run: no AI call");
     expect([w.asked.length, w.envLoads()]).toEqual([0, 0]);
   });
-  it("R2: without the owner's yes nothing is sent", async () => {
-    const w = world({ OPENROUTER_API_KEY: "invented" });
+  it("R2: without the owner's yes nothing is sent, and CR-90's yes is not this run's", async () => {
+    const w = world({ OPENROUTER_API_KEY: "invented", CR90_INTERVIEW_GO: "yes" });
     expect(await phaseBMain(w.deps)).toBe(1);
     expect([w.asked.length, w.envLoads()]).toEqual([0, 0]);
   });
@@ -75,10 +75,32 @@ describe("CR-90 B: the run the owner types", () => {
     expect(w.asked.map((a) => [a.step, a.model])).toEqual([["interviewPrep", "anthropic/claude-sonnet-5.5"], ["interviewPrep", "anthropic/claude-sonnet-5.5"]]);
     expect(w.out()).toContain("Spent: $0.014 of the $0.15 cap. 2 of 2 pairs");
     expect(w.out()).toContain("Questions shown: 2 of 16. Outline lines: 2, without a CV line: 0. Points left out by the checker: 0.");
-    expect(w.files.get("private/cr90-interview.md")).toContain("How would you gain more time in the work?");
+    expect(w.files.get("private/cr91-interview.md")).toContain("How would you gain more time in the work?");
     // run again: nothing is asked twice
     expect(await phaseBMain(w.deps)).toBe(0);
     expect(w.asked).toHaveLength(2);
+  });
+  it("R7: the sheet to rate blind has the questions and points as the screen shows them, empty boxes, and nothing about the run or the checker", async () => {
+    const two = {
+      items: [
+        {
+          slot: "Q1",
+          question: "How would you gain more time in the work?",
+          outline: [
+            { line: "L1", quote: "SQL queries", say: "Describe the SQL queries written" },
+            { line: "L1", quote: "analyst", say: "INVENTEDDROPPED the users asked for them" },
+          ],
+        },
+      ],
+    };
+    const w = world(GO, [], { generate: () => async () => ({ output: two, usage: { inputTokens: 1000, outputTokens: 500 } }) });
+    expect(await phaseBMain(w.deps)).toBe(0);
+    expect([...w.files.keys()].filter((k) => k.startsWith("local-data/cr90"))).toEqual([]);
+    const sheet = w.files.get("private/cr91-rating-sheet.md")!;
+    for (const shown of ["How would you gain more time in the work?", "Describe the SQL queries written", "INVENTEDLINE analyst who wrote SQL queries", "4+ years of work experience", "A. About the requirement shown under it?", "B. Claims something the CV does not show?"]) {
+      expect(sheet).toContain(shown);
+    }
+    expect(sheet).not.toMatch(/INVENTEDDROPPED|left out|did not pass|checker|sonnet|\$|hash|\[x\]/i);
   });
   it("R4: the run stops before the cap", async () => {
     const w = world(GO, [], { capUsd: 0.001 });

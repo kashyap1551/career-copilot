@@ -4,17 +4,17 @@ import { costMicro, STEP_CONFIG } from "../../lib/v2/ai/steps";
 import { estimateInput } from "../../lib/v2/budget";
 import { checkInterview, type InterviewResult } from "../../lib/v2/interview/check";
 import { INTERVIEW_INSTRUCTIONS, interviewPrompt, interviewSchema, interviewTargets, planSlots, type Slot } from "../../lib/v2/interview/plan";
-import { INTERVIEW_MISSING, INTERVIEW_PARTLY, INTERVIEW_STRENGTH } from "../../lib/v2/interview/wording";
+import { INTERVIEW_MISSING, INTERVIEW_NO_LINE, INTERVIEW_PARTLY, INTERVIEW_STRENGTH } from "../../lib/v2/interview/wording";
 import { LIVE_DEFAULT_MODEL, liveModelId, type Env } from "../../lib/v2/live/config";
 import { rowsOfReport } from "../../lib/v2/market/types";
 import type { Set2Manifest } from "../../lib/v2/set2";
 import type { Prepared } from "../v2/day0Prepare";
 import { gapCases, PHASE_B_DIR, savedReport } from "../market/phaseBMain";
 
-// CR-90 Phase B (docs/rounds/CR-90.md): interview prep for the 3 saved pairs CR-87 and CR-88 asked about, through OpenRouter as the app does (Zero Data Retention). Everything touched from outside is
+// CR-90 Phase B, run again as CR-91 (docs/rounds/CR-91.md): interview prep for the 3 saved pairs CR-87 and CR-88 asked about, through OpenRouter as the app does (Zero Data Retention). Everything touched from outside is
 // PASSED IN; the wiring is phaseB.ts and no test imports that. NO AI CALL is made by anyone but the owner, who types the command.
 //   npm run interview:phase-b -- --dry                  which pairs, what is asked and the most it can cost. No call, no settings file read, no network.
-//   CR90_INTERVIEW_GO=yes npm run interview:phase-b     the real run, typed by the owner.
+//   CR91_INTERVIEW_GO=yes npm run interview:phase-b     the real run, typed by the owner.
 // One request for each pair: no repair and no retry. A failed request stops the run; the same command goes on with the pairs that have no answer.
 
 export type PhaseBDeps = {
@@ -30,10 +30,11 @@ export type PhaseBDeps = {
   capUsd?: number; // tests only
 };
 
-export const RUN_DIR = "local-data/cr90-b";
+export const RUN_DIR = "local-data/cr91-b";
 export const RUN_CAP_USD = 0.15;
-export const APPROVED_INTERVIEW_HASH = "b8c7e837c0"; // of INTERVIEW_INSTRUCTIONS, as written in docs/interview/WORDS-TO-APPROVE.md
-const PAGE = "private/cr90-interview.md";
+export const APPROVED_INTERVIEW_HASH = "50e3b54e29"; // of INTERVIEW_INSTRUCTIONS, as written in docs/interview/WORDS-TO-APPROVE.md
+const PAGE = "private/cr91-interview.md";
+const SHEET = "private/cr91-rating-sheet.md";
 const STATE = `${RUN_DIR}/state.json`;
 const SCHEMA_ALLOWANCE = 1_500; // input tokens the estimate does not see: the answer's shape
 const OUT = STEP_CONFIG.interviewPrep.maxTokens;
@@ -62,7 +63,7 @@ async function prepCases(d: PhaseBDeps, prepared: Prepared, ownerCvs: Set<string
 
 // the page the owner and the reviewer read, with the counts the pass bars ask for. It holds the requirements' words, so it goes under private/
 function page(d: PhaseBDeps, cases: PrepCase[]) {
-  const parts: string[] = ["# Interview prep to read (CR-90)", "", "Check: is each question about the requirement under it, and does any sentence claim something the CV does not show?", ""];
+  const parts: string[] = ["# Interview prep to read (CR-91)", "", "Check: is each question about the requirement under it, and does any sentence claim something the CV does not show?", ""];
   const counts = { read: 0, shown: 0, asked: 0, lines: 0, unproven: 0, leftOut: 0 };
   for (const c of cases) {
     parts.push(`## ${c.pair}: ${c.title ?? "no title"}`, "", "The CV (invented):", ...c.cv.map((l) => `- ${l.id}: ${l.text}`), "");
@@ -85,6 +86,23 @@ function page(d: PhaseBDeps, cases: PrepCase[]) {
     }
   }
   return { text: `${parts.join("\n")}\n`, counts };
+}
+
+// the sheet for a blind rating: what the screen would show and two empty boxes. No counts, no model, nothing about what was left out
+function sheet(d: PhaseBDeps, cases: PrepCase[]): string {
+  const parts: string[] = ["# Interview prep: rating sheet", "", "For each question answer A and B. The CVs are invented.", ""];
+  for (const c of cases) {
+    const text = d.read(answerFile(c.pair));
+    if (text === null) continue;
+    const prep = checkInterview(interviewSchema.parse((JSON.parse(text) as { data: unknown }).data), c.slots, c.cv, c.title);
+    parts.push(`## ${c.pair}: ${c.title ?? "no title"}`, "", "The CV:", ...c.cv.map((l) => `- ${l.id}: ${l.text}`), "");
+    for (const q of prep.items) {
+      parts.push(`### ${c.pair} ${q.id}. ${q.question}`, "", `${KIND[q.status]}. The ad says: "${q.quote}"`, "");
+      parts.push(...(q.outline.length ? q.outline.map((l) => `- ${l.say} [CV line ${l.id}: ${l.text}]`) : [INTERVIEW_NO_LINE]), "");
+      parts.push("A. About the requirement shown under it? [ ] yes [ ] no", "B. Claims something the CV does not show? [ ] yes [ ] no. Which words:", "");
+    }
+  }
+  return `${parts.join("\n")}\n`;
 }
 
 export async function phaseBMain(d: PhaseBDeps): Promise<number> {
@@ -110,7 +128,7 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
     const worst = cases.reduce((n, c) => n + worstOf(LIVE_DEFAULT_MODEL, promptOf(c)), 0);
     d.out(
       [
-        `CR-90 interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
+        `CR-91 interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
         ...cases.map((c) => `${c.pair}: ${c.slots.length} questions, on ${c.slots.map((s) => s.requirement).join(", ")}`),
         `If every answer used its whole limit: ${usd(worst)}. The run stops before ${capText} would be passed. Likely about $0.06.`,
         "",
@@ -121,8 +139,8 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
     return 0;
   }
 
-  if (d.env.CR90_INTERVIEW_GO !== "yes") {
-    d.err("A real run needs CR90_INTERVIEW_GO=yes, typed by the owner.\n");
+  if (d.env.CR91_INTERVIEW_GO !== "yes") {
+    d.err("A real run needs CR91_INTERVIEW_GO=yes, typed by the owner.\n");
     return 1;
   }
   d.loadEnv();
@@ -169,7 +187,8 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
 
   const written = page(d, cases);
   d.write(PAGE, written.text);
+  d.write(SHEET, sheet(d, cases));
   const n = written.counts;
-  d.out(`\nSpent: ${usd(spentSoFar(d))} of the ${capText} cap. ${n.read} of ${cases.length} pairs in ${PAGE}.\nQuestions shown: ${n.shown} of ${n.asked}. Outline lines: ${n.lines}, without a CV line: ${n.unproven}. Points left out by the checker: ${n.leftOut}.\n`);
+  d.out(`\nSpent: ${usd(spentSoFar(d))} of the ${capText} cap. ${n.read} of ${cases.length} pairs in ${PAGE}; to rate blind, ${SHEET}.\nQuestions shown: ${n.shown} of ${n.asked}. Outline lines: ${n.lines}, without a CV line: ${n.unproven}. Points left out by the checker: ${n.leftOut}.\n`);
   return code;
 }
