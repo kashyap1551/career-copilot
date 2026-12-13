@@ -86,6 +86,9 @@ test("IV-2: from a saved ad: press once, get the questions, note one as wrong, r
   await page.locator("summary").first().click();
   await expect(page.getByTestId("interview-questions").getByText(`${M.MARKET_NOTE}: An invented note.`)).toBeVisible();
   expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check", "/api/v2/market/skills", "/api/v2/interview"]);
+  await page.getByRole("button", { name: M.MARKET_CLEAR }).click();
+  await expect(page.getByText(W.INTERVIEW_CLEAR_ASK)).toBeVisible();
+  await page.getByRole("button", { name: M.MARKET_CLEAR_NO }).click();
   await page.getByRole("button", { name: M.MARKET_REMOVE }).click();
   expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem("career-copilot.market")!).interviews)).toEqual({});
 });

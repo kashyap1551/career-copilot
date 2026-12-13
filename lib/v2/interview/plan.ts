@@ -1,6 +1,6 @@
 // CR-90: interview prep: which requirements the 8 questions are about (CODE decides, from the statuses the check already gave), what is sent and the shape of the answer. What comes back is checked by
 // check.ts before anyone sees it. Pure code.
-// The instructions below are NEW AI text. NOT approved yet: docs/interview/WORDS-TO-APPROVE.md.
+// The instructions below were approved by the REVIEWER, not the owner, on 2026-12-14 (docs/interview/WORDS-TO-APPROVE.md, P3).
 
 import { z } from "zod";
 import type { LiveLine } from "../live/pipeline";

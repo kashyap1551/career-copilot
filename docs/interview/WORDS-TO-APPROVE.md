@@ -1,5 +1,7 @@
 # Interview prep: the words to approve (CR-90)
 
+**Approved by the reviewer (not the owner), at the owner's request, on 2026-12-14: sections 1 to 4 as written.**
+
 Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
 
 ## 1. Sentences on the screen
@@ -100,7 +102,7 @@ A new paragraph in the Market view section (docs/market/WORDS-TO-APPROVE.md, sec
 | PI2 | The questions are kept in your browser with the ad, and go when you remove the ad or clear Market view. None of it is saved on our server. | `lib/v2/market/saved.ts` |
 | PI3 | Each time, our server logs the same one short line as for Market view. Each running copy answers at most 40 interview prep requests a day. | `lib/v2/ai/aiLog.ts`, `lib/v2/interview/cap.ts`, `lib/v2/interview/config.ts` |
 
-One sentence already on the screen becomes incomplete with the switch on. It is not changed; this is a proposal:
+One sentence already on the screen becomes incomplete with the switch on. Approved, and said only when interview prep is on:
 
 | No | Today | Proposed |
 |---|---|---|

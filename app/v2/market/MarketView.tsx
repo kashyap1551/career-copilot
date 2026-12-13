@@ -180,7 +180,7 @@ export default function MarketView({ interview = false }: { interview?: boolean 
             </div>
           ) : (
             <div className="card flex flex-col gap-3">
-              <p>{W.MARKET_CLEAR_ASK}</p>
+              <p>{interview ? IW.INTERVIEW_CLEAR_ASK : W.MARKET_CLEAR_ASK}</p>
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"

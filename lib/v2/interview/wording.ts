@@ -1,4 +1,5 @@
-// CR-90: what interview prep says. EVERY SENTENCE HERE IS DRAFT until the owner approves it (docs/interview/WORDS-TO-APPROVE.md), except INTERVIEW_OWN_WORDS, which is the owner's own sentence from the round.
+// CR-90: what interview prep says. Approved by the REVIEWER, not the owner, on 2026-12-14 (docs/interview/WORDS-TO-APPROVE.md); INTERVIEW_OWN_WORDS is the owner's own sentence from the round. A changed or
+// new sentence is DRAFT until approved.
 
 export const INTERVIEW_DAILY_CAP_REACHED = "The daily limit of interview prep requests for this site is reached. Try again tomorrow.";
 export const INTERVIEW_INVALID = "Interview prep could not read that request.";
@@ -16,6 +17,7 @@ export const INTERVIEW_STRENGTH = "Your CV shows this";
 export const INTERVIEW_PARTLY = "Your CV shows this only in part";
 export const INTERVIEW_MISSING = "Your CV does not show this";
 export const INTERVIEW_ASKS = "The ad says";
+export const INTERVIEW_CLEAR_ASK = "Remove every ad, all advice, interview questions and your notes from this browser?"; // R3: said for "Clear Market view" when interview prep is on
 export const INTERVIEW_LINE = (id: string) => `CV line ${id.replace(/^L/, "")}`;
 export const INTERVIEW_NO_LINE = "No line of your CV is shown for this one.";
 export const INTERVIEW_DROPPED = (n: number, of: number) => `${n} of ${of} questions did not pass the check and ${n === 1 ? "is" : "are"} not shown.`;
