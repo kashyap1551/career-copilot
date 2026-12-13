@@ -488,3 +488,9 @@ One line per decision: date, decision, reason.
 - 2026-12-13, CR-88: the top-bar link to Market view is drawn only with the switch on, read when the site is built, and like "Applications" only where the bar is wide. tests/privacyInventory.test.ts lists the link, and two tests' sample answers gained the new heading field.
 - 2026-12-13, CR-88: Phase B asks each of CR-87's three pairs once, through OpenRouter as the app does, with no repair and no retry, and stops before $0.10.
 - 2026-12-13, CR-88: the changed gap instruction (P2, hash 773bc0cd3a) is approved for the Phase B run by the reviewer, who read it at the owner's request; it is the reviewer's approval, not the owner's. The owner said "go CR-88-B" and types the run.
+- 2026-12-13, CR-89: the CV file check is a page of its own (/v2/ats) behind `ATS_ENABLED`, off by default, because its words and privacy lines are drafts (docs/ats/WORDS-TO-APPROVE.md). Nothing leaves the browser and nothing is stored, so no data goes anywhere new.
+- 2026-12-13, CR-89: no page links to it yet: a new link changes a list pinned in tests/privacyInventory.test.ts, which this round did not list. Reason: the rule against editing unlisted tests.
+- 2026-12-13, CR-89: the file is read with the same reader as the CV step (pdf.js, already installed), so "what the software sees" is also what our own check would read. It is one reader among many, and the page says so.
+- 2026-12-13, CR-89: seven results in words (passed, look at this, problem, not checked) and counts of them; no score and no percentage.
+- 2026-12-13, CR-89: the name is taken to be the largest text of page 1, else the first line that can be one, and the page shows which words it took. Reason: code cannot know a name, so the person has to see it.
+- 2026-12-13, CR-89: an icon or two that read as unknown signs is "look at this"; five or more is a problem. A list's bullet sign at the start of a line is not counted.

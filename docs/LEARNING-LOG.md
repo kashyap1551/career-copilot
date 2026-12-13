@@ -42,3 +42,4 @@ One line per step: what you learned, in your own words. This becomes the case st
 | 2026-11-26 | EC-8 | Rows that a person types (years, language level) are not rows a CV check can answer. Listing them apart, in no number, keeps the score about what the check can do. |
 | 2026-11-26 | EC-8 | A pacing rule must count what the provider counts. Reading only the last answer's header let a seventh call hit a 429; a rolling 60-second window that counts the larger of the estimate and the real tokens is the fix. |
 | 2026-11-26 | EC-8 | Fix a wrong hand count before running it against the code, and say so: my own expectation for one pacing test was off by 10,000 ms; I corrected it first and the code then agreed. |
+| 2026-12-13 | CR-89 | Test files made by our own little PDF writer passed at once; a PDF printed by a real program (Chrome) found a false alarm: a city at the right of each job line was read as a second column. Try a detector on files you did not build for it. |
