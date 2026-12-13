@@ -137,9 +137,9 @@ The list:
 SQL, Python, R, Excel, Power BI, Tableau, Looker, Google Analytics, dbt, Snowflake, BigQuery, Airflow, Spark, JavaScript, TypeScript, Java, C#, C++, React, Node.js, HTML and CSS, Git, Docker, Kubernetes, Linux, AWS, Azure, Google Cloud, Jira, Confluence, Figma, Notion, Salesforce, HubSpot, SAP, Microsoft Office, PowerPoint, Google Workspace, Data analysis, Data visualisation, Reporting, Statistics, A/B testing, Machine learning, Data engineering, Software development, API integration, Software testing, Product management, Product discovery, Roadmap planning, User research, UX design, Agile, Scrum, Project management, Stakeholder management, Requirements analysis, Process improvement, Documentation, Presenting, Customer service, Sales, Account management, Marketing, Content writing, SEO, Social media, Budgeting, Financial analysis, Accounting, Forecasting, People management, Recruiting, Operations, Supply chain, Quality assurance, University degree, Master's degree, Vocational training, English, German, French, Spanish, Italian, Dutch, Polish, Portuguese
 ```
 
-### P2. Advice for the gaps (changed in CR-88, hash 773bc0cd3a, **not yet approved**)
+### P2. Advice for the gaps (changed in CR-88, hash 773bc0cd3a)
 
-The CR-87 text was approved on 2026-12-11; this one is not. Typing the CR-88 Phase B command approves it for that run.
+The owner approved the CR-87 text on 2026-12-11. **This text was approved by the reviewer on 2026-12-13, for the CR-88 Phase B run; the owner has not read or approved it.** Showing it to visitors is a later decision.
 
 ```text
 You write advice for a job seeker about requirements their CV does not fully meet.

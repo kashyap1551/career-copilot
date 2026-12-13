@@ -1,5 +1,5 @@
 // CR-87: the gap plan: which requirements are asked about, what is sent and the shape of the answer. What comes back is checked by gapCheck.ts before anyone sees it. Pure code.
-// The instructions below are DRAFT again since CR-88 changed them: not yet approved by the owner (docs/market/WORDS-TO-APPROVE.md).
+// CR-88 changed the instructions below. Approved by the REVIEWER, not the owner, on 2026-12-13, for the CR-88 Phase B run (docs/market/WORDS-TO-APPROVE.md).
 
 import { z } from "zod";
 import type { LiveLine } from "../live/pipeline";

@@ -10,7 +10,7 @@ Branch cr-87-market-view, so one pull request with CR-87. No AI call was made. G
    - Of the 11 misses, 4 are "no skill" where the owner named one, 1 is a broader name, 6 are a different skill. See them with `npm run market:rescore`.
 2. **Gap plans:** a requirement that asks only for years now gets no project and an honest sentence; one that names a subject too says a project cannot add years. Headings are asked for in English.
    - **My reading of "the visitor's language":** the site has no language choice, so it is English. A language switch would be a new feature.
-   - The instruction to the AI (P2) changed and is **not yet approved**.
+   - The instruction to the AI (P2) changed. **The reviewer read and approved it for the Phase B run (2026-12-13), at the owner's request; the owner did not approve it.** The owner said "go CR-88-B" the same day.
 3. **Small fixes:** the keyboard focus stays after "Add to Market view" and "This is wrong"; the top bar links to Market view (only with the switch on). On a phone-width screen the link is hidden, as "Applications" is.
 4. **Words:** docs/market/WORDS-TO-APPROVE.md is final copy. Turning the Market view on would make **two sentences already on the privacy page untrue** (R1, R2). Nothing is on the page yet; the switch stays off.
 5. **Checks:** verify green (types, lint, 4,785 tests, build); `npm run e2e` 543 passed (87 skipped by design); `npm run e2e:market` 28 passed. Each new rule was broken once on purpose and a test turned red.
