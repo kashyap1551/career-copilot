@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 //   at most 120 lines (about one and a half screens); the name; one plain sentence; the links; ONE picture (a still under 300 KB, with alt text); How it works; What I'm proud of; Built with; Run it locally (3 or 4 commands in one code block);
 //   Status and limits; a footer line. No marketing words, no emoji headings, no badges, no table of contents. Every link resolves. What was cut lives in docs/HOW-IT-WORKS.md.
 // Two old tests keep their owner-approved sentences in place (the Live line, the demo line, "The business side"), so those stay and are part of the order below.
+// SHOWCASE-1 (the owner's round and yes, 2026-12-14): a "What is new in this version" section after the first picture, and exactly TWO pictures, the showcase ones, each under 1 MB (they are PNGs at twice the screen's size).
 
 const readme = readFileSync("README.md", "utf8");
 const lines = readme.split("\n");
@@ -22,7 +23,7 @@ describe("CR-77: the README's style", () => {
     expect(lines.filter((l) => l.trim() !== "").at(-1)).toBe("Built by Chinmay Kashyap as a product portfolio project, with Claude Code as the builder.");
   });
   it("RS3: the sections, in the order of the style (the business side stays, for its own test)", () => {
-    expect(headings).toEqual(["## How it works", "## What I'm proud of", "## Built with", "## Run it locally", "## Status and limits", "## The business side"]);
+    expect(headings).toEqual(["## What is new in this version", "## How it works", "## What I'm proud of", "## Built with", "## Run it locally", "## Status and limits", "## The business side"]);
   });
   it("RS4: every link resolves: a relative one to a file that exists, an absolute one to one of ours", () => {
     const targets = [...readme.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]).concat([...readme.matchAll(/(?<![(\w])https?:\/\/[^\s)`]+/g)].map((m) => m[0].replace(/[.,;:]+$/, "")));
@@ -33,15 +34,15 @@ describe("CR-77: the README's style", () => {
     }
     for (const live of ["https://career-copilot-theta-seven.vercel.app", "https://career-copilot-theta-seven.vercel.app/demo", "https://career-copilot-theta-seven.vercel.app/plans"]) expect(readme, live).toContain(live);
   });
-  it("RS5: exactly one picture, with alt text, that exists and is a still under 300 KB", () => {
+  it("RS5: exactly the two showcase pictures, with alt text, that exist and are stills under 1 MB", () => {
     const pictures = [...readme.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)];
-    expect(pictures).toHaveLength(1);
+    expect(pictures.map((m) => m[2])).toEqual(["docs/pictures/showcase/desktop-hero.png", "docs/pictures/showcase/desktop-new.png"]);
     expect(readme).not.toMatch(/<img\b/i);
-    const [, alt, path] = pictures[0];
-    expect(alt.trim().length).toBeGreaterThan(20);
-    expect(existsSync(path)).toBe(true);
-    expect(statSync(path).size).toBeLessThan(300 * 1024);
-    expect(path).toMatch(/\.(png|jpe?g)$/);
+    for (const [, alt, path] of pictures) {
+      expect(alt.trim().length).toBeGreaterThan(20);
+      expect(existsSync(path)).toBe(true);
+      expect(statSync(path).size).toBeLessThan(1024 * 1024);
+    }
   });
   it("RS6: the tone: no marketing words, no emoji, no badges, no table of contents, no list of files", () => {
     expect(readme).not.toMatch(/revolutionary|seamless|powerful|cutting[- ]edge|game[- ]chang|blazing|supercharge|unlock/i);

@@ -1,12 +1,25 @@
 # Career Co-pilot
 
-You have a CV and a job ad. This shows where you stand, requirement by requirement, with a line from your own CV as proof for every "Met". The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
+You have a CV and a job ad. This shows where you stand, requirement by requirement, with a line from your own CV as proof for every "Met".
 
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 - **Case study:** [the story of version 1](docs/CASE-STUDY.md)
 
-![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/img/demo.jpg)
+![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/pictures/showcase/desktop-hero.png)
+
+The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
+
+## What is new in this version
+
+All four are built and **switched off**: the live site and its demo do not show them yet.
+
+- **Market view** (switched off): the job ads you save, counted against one CV. Which skills they ask for, which you meet, and which would open the most ads. Kept in your browser. Its skill naming did not reach the bar I set.
+- **Gap plans** (switched off): for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it.
+- **Interview prep** (switched off): eight likely questions for a saved ad, with points that quote your own CV. Not ready: in a test, some hints claimed more than the CV line says.
+- **CV file check** (switched off): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI.
+
+![The Market view on invented data: a table of the skills eight invented job ads ask for, how many ads ask for each, and in how many the invented CV meets it](docs/pictures/showcase/desktop-new.png)
 
 ## How it works
 
