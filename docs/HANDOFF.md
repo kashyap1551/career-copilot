@@ -1,5 +1,12 @@
 # Handoff (state on 2026-12-14, CR-91)
 
+## Next session
+
+- Branch: cr-90-interview-prep (no pull request yet, nothing merged; it also carries CR-87 to CR-89).
+- Last commit: 102f3b0 (CR-91 Phase A), followed only by this note.
+- Done: CR-90 with its Phase B and rating, SHOWCASE-1 (0e30530), CR-91 Phase A. Verify and all browser tests green on 2026-12-14.
+- Waiting, in order: "go CR-91-B", then the reviewer's blind rating of private/cr91-rating-sheet.md, then the pull request. SHOWCASE-1 needs nothing more.
+
 ## Start here
 
 - **Version 2 is live** since 2026-12-08 (`V2_ENABLED=true` in Vercel). CR-66 to CR-69 are merged into main (the last, pull request #22).
