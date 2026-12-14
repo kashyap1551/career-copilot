@@ -1,11 +1,12 @@
-# Handoff (state on 2026-12-14, CR-94)
+# Handoff (state on 2026-12-15, CR-95)
 
 ## Next session
 
 - Branch: cr-90-interview-prep (no pull request yet, nothing merged; switches off).
-- Last commit: f86954d (CR-94), followed only by this note. Run `npm run e2e`, `e2e:market`, `e2e:ats`, `e2e:interview` first: not finished for CR-94.
+- Browser tests are finished and green for this branch (CR-95): see Gates.
+- How to switch each feature on, and what is missing before each: [SWITCH-ON.md](SWITCH-ON.md).
 - Waiting: the reviewer's blind rating of private/cr94-rating-sheet.md (I2, I3), then the pull request.
-- Before a switch goes on: interview prep's instruction and demo hints are still DRAFT; a changed switch needs a new deployment.
+- Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
 
 ## Start here
 
@@ -24,7 +25,7 @@
 - **CR-82** (branch cr-82-case-study-site, from cr-81-reviewer-walk, pushed, not merged): a short case study for the owner's site, 650 to 850 words with five questions for him, written to `private/CASE-STUDY-SITE.md` (git ignores it; not committed). It waits for his approval. Report: docs/rounds/CR-82-report.md.
 - **CR-83** (branch cr-83-approve-sheet, from cr-82-case-study-site, pushed, not merged): `npm run approve-sheet` writes `private/approve.html`, the owner's approval sheet for the DRAFT words (20 rows now) and, at the end, the questions of `private/CASE-STUDY-SITE.md`. Code: scripts/approveSheet.ts and scripts/approveSheet/ (client.js, screens.ts); test: tests/approveSheet.test.ts. Report: docs/rounds/CR-83-report.md.
 - **CR-87** (branch cr-87-market-view, from main, **not merged**): the Market view (several ads against one CV, counted by code, saved only in the browser; switched off) and a switch to call Claude directly (`AI_PROVIDER`, default unchanged). The owner allowed the two inventory tests to list it (2026-12-11). Words to approve: docs/market/WORDS-TO-APPROVE.md. Phase B is done ($0.348): skill names 29 of 50 (bar missed), gap plans passed; keep the current setup. Report: docs/rounds/CR-87-report.md.
-- **CR-88** (same branch, so one pull request with CR-87): the skill-name check's new rule (29 of 50 old, 39 new; bar 45 not met), gap plans that speak to their own requirement with English headings, two focus fixes, a top-bar link, and the final words to approve (docs/market/WORDS-TO-APPROVE.md, new instruction P2 included). **Left:** `CR88_GAP_GO=yes npm run market:gap-rerun` after "go CR-88-B"; the reviewer approves the words and opens the pull request. Report: docs/rounds/CR-88-report.md.
+- **CR-88** (same branch, so one pull request with CR-87): the skill-name check's new rule (29 of 50 old, 39 new; bar 45 not met), gap plans that speak to their own requirement with English headings, two focus fixes, a top-bar link, and the final words to approve (docs/market/WORDS-TO-APPROVE.md, new instruction P2 included). The gap rerun was run ($0.039, saved in local-data/cr88-b); no reading of its plans is on record. **Left:** the reviewer approves the words and opens the pull request. Report: docs/rounds/CR-88-report.md.
 - **CR-89** (branch cr-89-ats-check, from cr-87-market-view, **not merged**): "CV file check" at /v2/ats: a PDF is read in the browser, shows the text as software sees it and seven checks, no AI. Behind `ATS_ENABLED` (off), no link to it yet. Words and privacy lines to approve: docs/ats/WORDS-TO-APPROVE.md. Code: lib/v2/ats/, app/v2/ats/; invented PDFs in fixtures/ats/ (`npm run ats:fixtures`); browser test `npm run e2e:ats`. Report: docs/rounds/CR-89-report.md.
 - **CR-90** (branch cr-90-interview-prep, from cr-89-ats-check, **not merged**): interview prep from a saved ad: 8 likely questions with outlines on the CV's own lines, in the Market view; demo /v2/interview/demo. Behind `INTERVIEW_ENABLED` (off; needs `MARKET_ENABLED`). Words, the instruction and the privacy lines: approved by the reviewer (2026-12-14). Phase B run ($0.057): bars I1, I2 and I4 met; I3 not met (the reviewer's blind rating). Code: lib/v2/interview/; browser test `npm run e2e:interview`. Report: docs/rounds/CR-90-report.md.
 - **CR-91** (same branch): a hint may only say what its CV line says; a point without one is dropped. Instruction and demo hints DRAFT. Phase B run ($0.102): I1, I4 and I5 met, the new check dropped 2 of 47 points. **Left:** the reviewer rates private/cr91-rating-sheet.md (I2, I3); the instruction and demo hints are still DRAFT; one answer came close to the output limit (3,371 of 3,500). Report: docs/rounds/CR-91-report.md.
@@ -99,6 +100,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-15, CR-95): `npm run verify` green; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20. These finish CR-94's browser tests.
 - On cr-90-interview-prep (2026-12-14, CR-94): `npm run verify` green: 380 files, 4,964 passed, 2 skipped; build OK. Browser tests **not finished** (stopped when the owner left): the first two parts of `e2e` passed (12 and 258); the third, `e2e:market`, `e2e:ats` and `e2e:interview` were not run to the end.
 - On cr-90-interview-prep (2026-12-14, CR-93): `npm run verify` green: 379 files, 4,958 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-14, CR-92): `npm run verify` green: 378 files, 4,933 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
