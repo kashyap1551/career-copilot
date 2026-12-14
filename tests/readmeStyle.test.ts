@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 //   Status and limits; a footer line. No marketing words, no emoji headings, no badges, no table of contents. Every link resolves. What was cut lives in docs/HOW-IT-WORKS.md.
 // Two old tests keep their owner-approved sentences in place (the Live line, the demo line, "The business side"), so those stay and are part of the order below.
 // SHOWCASE-1 (the owner's round and yes, 2026-12-14): a "What is new in this version" section after the first picture, and exactly TWO pictures, the showcase ones, each under 1 MB (they are PNGs at twice the screen's size).
+// The reviewer's round of 2026-12-14: a third picture, the framed mockup, first (a JPEG the reviewer placed there, under 200 KB).
 
 const readme = readFileSync("README.md", "utf8");
 const lines = readme.split("\n");
@@ -34,9 +35,10 @@ describe("CR-77: the README's style", () => {
     }
     for (const live of ["https://career-copilot-theta-seven.vercel.app", "https://career-copilot-theta-seven.vercel.app/demo", "https://career-copilot-theta-seven.vercel.app/plans"]) expect(readme, live).toContain(live);
   });
-  it("RS5: exactly the two showcase pictures, with alt text, that exist and are stills under 1 MB", () => {
+  it("RS5: exactly the mockup and the two showcase pictures, with alt text, that exist and are stills under 1 MB (the mockup under 200 KB)", () => {
     const pictures = [...readme.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)];
-    expect(pictures.map((m) => m[2])).toEqual(["docs/pictures/showcase/desktop-hero.png", "docs/pictures/showcase/desktop-new.png"]);
+    expect(pictures.map((m) => m[2])).toEqual(["docs/pictures/showcase/mockup.jpg", "docs/pictures/showcase/desktop-hero.png", "docs/pictures/showcase/desktop-new.png"]);
+    expect(statSync("docs/pictures/showcase/mockup.jpg").size).toBeLessThan(200 * 1024);
     expect(readme).not.toMatch(/<img\b/i);
     for (const [, alt, path] of pictures) {
       expect(alt.trim().length).toBeGreaterThan(20);

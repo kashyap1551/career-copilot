@@ -2,6 +2,8 @@
 
 You have a CV and a job ad. This shows where you stand, requirement by requirement, with a line from your own CV as proof for every "Met".
 
+![Career Co-pilot: the new version on a laptop and a phone (real screens, invented data)](docs/pictures/showcase/mockup.jpg)
+
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 - **Case study:** [the story of version 1](docs/CASE-STUDY.md)
