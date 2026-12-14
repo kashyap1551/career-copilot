@@ -1,4 +1,4 @@
-# CR-91 report (2026-12-14): hints that only say what the line says. Phase A done. No paid AI call. Not merged.
+# CR-91 report (2026-12-14): hints that only say what the line says. Phases A and B done ($0.102). Not merged.
 
 Branch cr-90-interview-prep. The rating of CR-90 is recorded as the reviewer's (an AI model, not the owner): I2 met, I3 not met.
 
@@ -29,7 +29,20 @@ A narrower check (only the people, teams, users and choices words) would keep 38
 - Words that are all on the line can be put in an order that says more than the line does.
 - The same 3 pairs will be run, and the instruction quotes their mistakes: a pass does not show it holds for other CVs.
 
-## Phase B, only after "go CR-91-B"
+## Phase B (run on the owner's "go CR-91-B")
 
-3 requests, same pairs, at most $0.126 if every answer used its limit; the run stops before $0.15. Bars in DECISIONS: I1 to I4, plus at least half of the shown questions keeping a point.
-`npm run interview:phase-b -- --dry`, then `CR91_INTERVIEW_GO=yes npm run interview:phase-b`. The sheet for the reviewer is private/cr91-rating-sheet.md.
+The owner told Claude Code to run it (again a one-time exception). 3 requests, same pairs, $0.102 of the $0.15 cap. The instruction used (50e3b54e29) is still DRAFT.
+
+| Pair | Questions shown | Points written | Dropped by the new check | Shown questions with a point |
+|---|---|---|---|---|
+| S02 | 8 of 8 | 13 | 0 | 5 of 8 |
+| S06 | 8 of 8 | 19 | 0 | 7 of 8 |
+| S08 | 7 of 8 | 15 | 2 | 7 of 7 |
+
+- I1 met: 0 of 45 outline lines without a CV line.
+- I4 met: at least 6 of 8 shown for each pair.
+- I5 met: 19 of 23 shown questions keep a point. The other 4 are about something the CV does not show.
+- I2 and I3: not judged. The reviewer rates private/cr91-rating-sheet.md. Claude Code did not read the answers.
+- The sheet was rewritten by a one-off script into CR-90's shape, numbered in a row so no gap shows a dropped question. A rerun of the command would write the script's own shape again.
+
+**Watch:** cost was $0.102 against $0.057 in CR-90, because the answers are about twice as long. S06 used 3,371 of its 3,500 output tokens; a slightly longer answer would be cut off and fail.

@@ -3,9 +3,9 @@
 ## Next session
 
 - Branch: cr-90-interview-prep (no pull request yet, nothing merged; it also carries CR-87 to CR-89).
-- Last commit: 102f3b0 (CR-91 Phase A), followed only by this note.
-- Done: CR-90 with its Phase B and rating, SHOWCASE-1 (0e30530), CR-91 Phase A. Verify and all browser tests green on 2026-12-14.
-- Waiting, in order: "go CR-91-B", then the reviewer's blind rating of private/cr91-rating-sheet.md, then the pull request. SHOWCASE-1 needs nothing more.
+- Last commit: CR-91 Phase B results (documents only); code is as of 102f3b0 (CR-91 Phase A).
+- Done: CR-90 with its Phase B and rating, SHOWCASE-1 (0e30530), CR-91 Phase A and Phase B ($0.102). Browser tests green on 2026-12-14 (Phase A).
+- Waiting, in order: the reviewer's blind rating of private/cr91-rating-sheet.md (I2, I3), then the pull request. SHOWCASE-1 needs nothing more.
 
 ## Start here
 
@@ -27,7 +27,7 @@
 - **CR-88** (same branch, so one pull request with CR-87): the skill-name check's new rule (29 of 50 old, 39 new; bar 45 not met), gap plans that speak to their own requirement with English headings, two focus fixes, a top-bar link, and the final words to approve (docs/market/WORDS-TO-APPROVE.md, new instruction P2 included). **Left:** `CR88_GAP_GO=yes npm run market:gap-rerun` after "go CR-88-B"; the reviewer approves the words and opens the pull request. Report: docs/rounds/CR-88-report.md.
 - **CR-89** (branch cr-89-ats-check, from cr-87-market-view, **not merged**): "CV file check" at /v2/ats: a PDF is read in the browser, shows the text as software sees it and seven checks, no AI. Behind `ATS_ENABLED` (off), no link to it yet. Words and privacy lines to approve: docs/ats/WORDS-TO-APPROVE.md. Code: lib/v2/ats/, app/v2/ats/; invented PDFs in fixtures/ats/ (`npm run ats:fixtures`); browser test `npm run e2e:ats`. Report: docs/rounds/CR-89-report.md.
 - **CR-90** (branch cr-90-interview-prep, from cr-89-ats-check, **not merged**): interview prep from a saved ad: 8 likely questions with outlines on the CV's own lines, in the Market view; demo /v2/interview/demo. Behind `INTERVIEW_ENABLED` (off; needs `MARKET_ENABLED`). Words, the instruction and the privacy lines: approved by the reviewer (2026-12-14). Phase B run ($0.057): bars I1, I2 and I4 met; I3 not met (the reviewer's blind rating). Code: lib/v2/interview/; browser test `npm run e2e:interview`. Report: docs/rounds/CR-90-report.md.
-- **CR-91** (same branch): a hint may only say what its CV line says; a point without one is dropped. Instruction and demo hints DRAFT. **Left:** Phase B after "go CR-91-B" (`CR91_INTERVIEW_GO=yes npm run interview:phase-b`), then the reviewer rates private/cr91-rating-sheet.md. On CR-90's old answers the new check keeps 0 of 63 points, so the run has to show the model follows the new instruction. Report: docs/rounds/CR-91-report.md.
+- **CR-91** (same branch): a hint may only say what its CV line says; a point without one is dropped. Instruction and demo hints DRAFT. Phase B run ($0.102): I1, I4 and I5 met, the new check dropped 2 of 47 points. **Left:** the reviewer rates private/cr91-rating-sheet.md (I2, I3); the instruction and demo hints are still DRAFT; one answer came close to the output limit (3,371 of 3,500). Report: docs/rounds/CR-91-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
