@@ -2,10 +2,10 @@
 
 ## Next session
 
-- Branch: cr-90-interview-prep (no pull request yet, nothing merged; it also carries CR-87 to CR-89).
-- Last work: CR-94 (privacy lines on the page behind their switches; a paid run with the CR-93 instruction, $0.108). Pushed.
-- Waiting, in order: the reviewer's blind rating of private/cr94-rating-sheet.md (I2, I3), then the pull request.
-- Before a switch goes on: interview prep's instruction and demo hints are still DRAFT; switching on needs a new deployment (the privacy page reads the switches at build).
+- Branch: cr-90-interview-prep (no pull request yet, nothing merged; switches off).
+- Last commit: f86954d (CR-94), followed only by this note. Run `npm run e2e`, `e2e:market`, `e2e:ats`, `e2e:interview` first: not finished for CR-94.
+- Waiting: the reviewer's blind rating of private/cr94-rating-sheet.md (I2, I3), then the pull request.
+- Before a switch goes on: interview prep's instruction and demo hints are still DRAFT; a changed switch needs a new deployment.
 
 ## Start here
 
