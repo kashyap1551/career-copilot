@@ -24,7 +24,7 @@ Never cut: every outline line is a line of the CV, checked by code; the label on
 
 ## Phase B (only after "go CR-90-B")
 
-Three saved pairs: the ones the gap plans were asked about in CR-87 and CR-88 (invented CVs). One request each to Claude Sonnet 5.5 through OpenRouter, the model the app uses. No repair, no retry. The most it can cost is $0.124; the command stops before $0.15.
+Three saved pairs: the ones the gap plans were asked about in CR-87 and CR-88 (invented CVs). One request each to Claude Sonnet 5.5 through OpenRouter, the model the app uses. No repair, no retry. The most it can cost is $0.124; the command stops before $0.15. (CR-92 raised the output limit to 6,000 tokens: one call can now cost up to about $0.08, and the app refuses one over $0.10.)
 
 ```
 npm run interview:phase-b -- --dry

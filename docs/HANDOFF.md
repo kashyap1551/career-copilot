@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-14, CR-91)
+# Handoff (state on 2026-12-14, CR-92)
 
 ## Next session
 
@@ -28,6 +28,7 @@
 - **CR-89** (branch cr-89-ats-check, from cr-87-market-view, **not merged**): "CV file check" at /v2/ats: a PDF is read in the browser, shows the text as software sees it and seven checks, no AI. Behind `ATS_ENABLED` (off), no link to it yet. Words and privacy lines to approve: docs/ats/WORDS-TO-APPROVE.md. Code: lib/v2/ats/, app/v2/ats/; invented PDFs in fixtures/ats/ (`npm run ats:fixtures`); browser test `npm run e2e:ats`. Report: docs/rounds/CR-89-report.md.
 - **CR-90** (branch cr-90-interview-prep, from cr-89-ats-check, **not merged**): interview prep from a saved ad: 8 likely questions with outlines on the CV's own lines, in the Market view; demo /v2/interview/demo. Behind `INTERVIEW_ENABLED` (off; needs `MARKET_ENABLED`). Words, the instruction and the privacy lines: approved by the reviewer (2026-12-14). Phase B run ($0.057): bars I1, I2 and I4 met; I3 not met (the reviewer's blind rating). Code: lib/v2/interview/; browser test `npm run e2e:interview`. Report: docs/rounds/CR-90-report.md.
 - **CR-91** (same branch): a hint may only say what its CV line says; a point without one is dropped. Instruction and demo hints DRAFT. Phase B run ($0.102): I1, I4 and I5 met, the new check dropped 2 of 47 points. **Left:** the reviewer rates private/cr91-rating-sheet.md (I2, I3); the instruction and demo hints are still DRAFT; one answer came close to the output limit (3,371 of 3,500). Report: docs/rounds/CR-91-report.md.
+- **CR-92** (same branch): interview prep may write 6,000 tokens (was 3,500); one call may cost at most $0.10 (`INTERVIEW_MAX_USD`), daily cap still 40; an answer cut off at the limit shows its own sentence, never a question. Two new sentences DRAFT (I21, I22). The other AI steps treat a cut-off the old way. Report: docs/rounds/CR-92-report.md.
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
@@ -95,6 +96,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-14, CR-92): `npm run verify` green: 378 files, 4,933 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-13, CR-90): `npm run verify` green: 376 files, 4,875 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-83-approve-sheet (2026-12-09, CR-83): `npm run verify` green: 357 files, 4,611 passed, 2 skipped; build OK. `npm run e2e` not run (no page or style changed).
 - On cr-81-reviewer-walk (2026-12-09, CR-81): `npm run verify` green: 356 files, 4,599 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 271 passed (85 skipped: the sweep at light sizes only).

@@ -27,7 +27,7 @@ export const STEP_CONFIG: Record<AiStep, StepConfig> = {
   match: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: LIVE_OUT.match }, // the fit check
   skillMap: { anthropic: { model: HAIKU, effort: "low" }, maxTokens: 2000 }, // mapping
   gapPlan: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 4000 }, // the gap plan
-  interviewPrep: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 3500 }, // interview prep
+  interviewPrep: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 6000 }, // interview prep; CR-92: was 3,500, and one answer of CR-91 used 3,371
 };
 
 // US dollars per million tokens, in and out. Anthropic's price page, read 2026-12-11 (the same as the round gave). Haiku's is the price for prompts up to 100,000 tokens; every prompt here is under that

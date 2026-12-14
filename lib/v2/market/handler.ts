@@ -52,7 +52,7 @@ async function bodyOf(request: Request): Promise<unknown> {
 
 const charsOf = (texts: unknown[]) => texts.reduce<number>((n, t) => n + (typeof t === "string" ? t.length : 0), 0);
 
-// one call, repaired once if its shape is wrong (callModel), and one line in the log
+// one call, repaired once if its shape is wrong (callModel), and one line in the log. CR-92: an interview answer cut off at its limit is a failure at once
 export async function ask<T>(d: MarketDeps, step: "skillMap" | "gapPlan" | "interviewPrep", system: string, prompt: string, schema: z.ZodType<T>): Promise<T> {
   const clock = d.clock ?? Date.now;
   const started = clock();
@@ -61,7 +61,7 @@ export async function ask<T>(d: MarketDeps, step: "skillMap" | "gapPlan" | "inte
   const line = (ok: boolean, status: number | null) =>
     d.log(aiCallLine({ step, promptVersion: createHash("sha256").update(system).digest("hex").slice(0, 10), model, ok, status, ...used, ms: clock() - started }));
   try {
-    const answered = await callModel({ model: { id: model }, system, prompt, schema, maxOutputTokens: STEP_CONFIG[step].maxTokens, generate: (args) => d.generate({ ...args, step }) });
+    const answered = await callModel({ model: { id: model }, system, prompt, schema, maxOutputTokens: STEP_CONFIG[step].maxTokens, failWhenCut: step === "interviewPrep", generate: (args) => d.generate({ ...args, step }) });
     Object.assign(used, answered.usage);
     const checked = schema.safeParse(answered.data);
     if (!checked.success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined });

@@ -57,7 +57,7 @@ describe("CR-90: POST /api/v2/interview", () => {
     expect(out.items).toHaveLength(1);
     expect(out.items[0].outline).toEqual([{ id: "L1", text: "INVENTEDLINE wrote SQL queries", say: "Describe what they were for" }]);
     expect([out.asked, out.dropped, out.rejected]).toEqual([8, 7, 0]);
-    expect(w.asked.map((a) => [a.step, a.model.id, a.maxOutputTokens])).toEqual([["interviewPrep", "anthropic/claude-sonnet-5.5", 3500]]);
+    expect(w.asked.map((a) => [a.step, a.model.id, a.maxOutputTokens])).toEqual([["interviewPrep", "anthropic/claude-sonnet-5.5", 6000]]);
     expect(w.logs).toHaveLength(1);
     expect(w.logs[0]).not.toContain("INVENTED");
     expect(JSON.parse(w.logs[0])).toMatchObject({ event: "ai-call", step: "interviewPrep", ok: true, inputTokens: 1000, outputTokens: 500, costUsd: 0.007 });

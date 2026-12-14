@@ -3,6 +3,8 @@
 
 export const INTERVIEW_DAILY_CAP_REACHED = "The daily limit of interview prep requests for this site is reached. Try again tomorrow.";
 export const INTERVIEW_INVALID = "Interview prep could not read that request.";
+export const INTERVIEW_CUT_OFF = "The answer was too long and was cut off, so no question is shown. You can try again."; // DRAFT (CR-92)
+export const INTERVIEW_TOO_COSTLY = "This ad and CV are too large for interview prep, so nothing was sent."; // DRAFT (CR-92)
 
 export const INTERVIEW_TITLE = "Interview prep";
 export const INTERVIEW_SENDS = "Preparing sends your CV lines, the ad's title and the requirements it asks about to the AI.";

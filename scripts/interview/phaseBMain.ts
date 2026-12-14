@@ -130,7 +130,7 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
       [
         `CR-91 interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
         ...cases.map((c) => `${c.pair}: ${c.slots.length} questions, on ${c.slots.map((s) => s.requirement).join(", ")}`),
-        `If every answer used its whole limit: ${usd(worst)}. The run stops before ${capText} would be passed. Likely about $0.06.`,
+        `If every answer used its whole limit: ${usd(worst)}. The run stops before ${capText} would be passed. CR-91's run cost $0.102.`,
         "",
         "Dry run: no AI call, no settings file read, no network.",
         "",

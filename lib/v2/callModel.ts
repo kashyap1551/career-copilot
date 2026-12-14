@@ -20,6 +20,7 @@ export type ModelCallError = Error & { status: number | undefined; retryAfterMs?
 // CR-74: the messages of the two errors this file throws, named once, so that the live check can tell them apart from a mistake of its own
 export const SHAPE_MESSAGE = "The answer was not in the expected shape.";
 export const SERVICE_MESSAGE = "The AI service call failed.";
+export const CUT_MESSAGE = "The answer was cut off at the output limit."; // CR-92: only with failWhenCut
 
 const realGenerate: Generate = async ({ model, system, prompt, schema, maxOutputTokens }) =>
   generateText({
@@ -53,7 +54,7 @@ export function toCallError(raw: unknown): ModelCallError {
   });
 }
 
-export async function callModel<T>(opts: { model: V2Model; system: string; prompt: string; schema: z.ZodType<T>; maxOutputTokens: number; generate?: Generate; now?: () => number }): Promise<Answered<T>> {
+export async function callModel<T>(opts: { model: V2Model; system: string; prompt: string; schema: z.ZodType<T>; maxOutputTokens: number; generate?: Generate; now?: () => number; failWhenCut?: boolean }): Promise<Answered<T>> {
   const generate = opts.generate ?? realGenerate;
   const now = opts.now ?? Date.now;
   const started = now();
@@ -61,16 +62,21 @@ export async function callModel<T>(opts: { model: V2Model; system: string; promp
   let outputTokens = 0;
   let repaired = false;
   let prompt = opts.prompt;
+  // CR-92: an answer stopped at the output limit is not used, even when it reads as whole, and is not asked for again: the same limit would be paid twice
+  const cutOff = () => Object.assign(new Error(CUT_MESSAGE), { status: undefined, usage: { inputTokens, outputTokens } });
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await generate({ model: opts.model, system: opts.system, prompt, schema: opts.schema, maxOutputTokens: opts.maxOutputTokens });
       inputTokens += r.usage.inputTokens ?? 0;
       outputTokens += r.usage.outputTokens ?? 0;
+      if (opts.failWhenCut && r.finishReason === "length") throw cutOff(); // asked before r.output, which throws when there is no text
       return { data: r.output as T, usage: { inputTokens, outputTokens }, limits: pickRateLimitHeaders(r.response?.headers), seconds: Math.round((now() - started) / 100) / 10, repaired };
     } catch (error) {
+      if ((error as { message?: unknown } | null)?.message === CUT_MESSAGE) throw error;
       if (NoObjectGeneratedError.isInstance(error)) {
         inputTokens += error.usage?.inputTokens ?? 0;
         outputTokens += error.usage?.outputTokens ?? 0;
+        if (opts.failWhenCut && error.finishReason === "length") throw cutOff();
         if (attempt === 0) {
           repaired = true;
           prompt = opts.prompt + REPAIR(error.text ?? "");

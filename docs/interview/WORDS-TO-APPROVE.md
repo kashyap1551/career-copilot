@@ -2,6 +2,7 @@
 
 **Approved by the reviewer (not the owner), at the owner's request, on 2026-12-14: section 1, the questions in section 2, and section 4.**
 **DRAFT since CR-91 (not approved): the hints in section 2 and the instruction in section 3.**
+**DRAFT since CR-92 (not approved): I21 and I22 in section 1.**
 
 Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
 
@@ -29,6 +30,8 @@ Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, 
 | I18 | A demo: the person, the CV and the job ads are invented. No AI is used on this page. | the demo |
 | I19 | The daily limit of interview prep requests for this site is reached. Try again tomorrow. | the day’s cap |
 | I20 | Interview prep could not read that request. | a request the server cannot read |
+| I21 | The answer was too long and was cut off, so no question is shown. You can try again. | DRAFT: the AI stopped at its output limit |
+| I22 | This ad and CV are too large for interview prep, so nothing was sent. | DRAFT: a request over the cost cap (not reachable with today’s limits and price) |
 
 ## 2. The demo's questions and hints (written by hand, `lib/v2/interview/demo/data.ts`)
 
