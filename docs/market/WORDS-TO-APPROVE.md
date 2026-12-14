@@ -2,7 +2,7 @@
 
 For the reviewer, to approve in the pull request. Nothing here is on the live site: the Market view is behind `MARKET_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
 
-**What approving covers:** section 1 (the screen), section 2 (the changed instruction P2) and section 3 (the privacy page). Section 3 is not on the page yet: after approval it goes on the page, with its sources in `lib/privacy/facts.ts`, and only then may the switch go on.
+**What approving covers:** section 1 (the screen), section 2 (the changed instruction P2) and section 3 (the privacy page). Section 3 is on the page since CR-94, with its sources in `lib/privacy/facts.ts`, and is shown only with the switch on.
 
 **Changed since CR-87:** M23, M27 and M49 say more exactly what the code does; M64 to M66 are new; P2 is rewritten; section 3 is written as page copy and adds two sentences that would otherwise become untrue (R1, R2).
 
@@ -164,6 +164,8 @@ Rules:
 ```
 
 ## 3. The privacy page
+
+**On the page since CR-94** (2026-12-14): the owner's instruction of that round calls these approved. No earlier record of their approval exists.
 
 These are for the page `/privacy` shows with version 2 on, and only when the Market view is on too.
 

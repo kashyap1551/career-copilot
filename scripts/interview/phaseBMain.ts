@@ -11,10 +11,10 @@ import type { Set2Manifest } from "../../lib/v2/set2";
 import type { Prepared } from "../v2/day0Prepare";
 import { gapCases, PHASE_B_DIR, savedReport } from "../market/phaseBMain";
 
-// CR-90 Phase B, run again as CR-91 (docs/rounds/CR-91.md): interview prep for the 3 saved pairs CR-87 and CR-88 asked about, through OpenRouter as the app does (Zero Data Retention). Everything touched from outside is
+// CR-90 Phase B, run again as CR-91 and, with CR-93's instruction, as CR-94 (docs/rounds/CR-94.md): interview prep for the 3 saved pairs CR-87 and CR-88 asked about, through OpenRouter as the app does (Zero Data Retention). Everything touched from outside is
 // PASSED IN; the wiring is phaseB.ts and no test imports that. NO AI CALL is made by anyone but the owner, who types the command.
 //   npm run interview:phase-b -- --dry                  which pairs, what is asked and the most it can cost. No call, no settings file read, no network.
-//   CR91_INTERVIEW_GO=yes npm run interview:phase-b     the real run, typed by the owner.
+//   CR94_INTERVIEW_GO=yes npm run interview:phase-b     the real run, typed by the owner.
 // One request for each pair: no repair and no retry. A failed request stops the run; the same command goes on with the pairs that have no answer.
 
 export type PhaseBDeps = {
@@ -30,11 +30,11 @@ export type PhaseBDeps = {
   capUsd?: number; // tests only
 };
 
-export const RUN_DIR = "local-data/cr91-b";
+export const RUN_DIR = "local-data/cr94-b";
 export const RUN_CAP_USD = 0.15;
 export const APPROVED_INTERVIEW_HASH = "2a7cc0affc"; // of INTERVIEW_INSTRUCTIONS, as written in docs/interview/WORDS-TO-APPROVE.md
-const PAGE = "private/cr91-interview.md";
-const SHEET = "private/cr91-rating-sheet.md";
+const PAGE = "private/cr94-interview.md";
+const SHEET = "private/cr94-rating-sheet.md";
 const STATE = `${RUN_DIR}/state.json`;
 const SCHEMA_ALLOWANCE = 1_500; // input tokens the estimate does not see: the answer's shape
 const OUT = STEP_CONFIG.interviewPrep.maxTokens;
@@ -63,7 +63,7 @@ async function prepCases(d: PhaseBDeps, prepared: Prepared, ownerCvs: Set<string
 
 // the page the owner and the reviewer read, with the counts the pass bars ask for. It holds the requirements' words, so it goes under private/
 function page(d: PhaseBDeps, cases: PrepCase[]) {
-  const parts: string[] = ["# Interview prep to read (CR-91)", "", "Check: is each question about the requirement under it, and does any sentence claim something the CV does not show?", ""];
+  const parts: string[] = ["# Interview prep to read (CR-94)", "", "Check: is each question about the requirement under it, and does any sentence claim something the CV does not show?", ""];
   const counts = { read: 0, shown: 0, asked: 0, lines: 0, unproven: 0, leftOut: 0 };
   for (const c of cases) {
     parts.push(`## ${c.pair}: ${c.title ?? "no title"}`, "", "The CV (invented):", ...c.cv.map((l) => `- ${l.id}: ${l.text}`), "");
@@ -128,7 +128,7 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
     const worst = cases.reduce((n, c) => n + worstOf(LIVE_DEFAULT_MODEL, promptOf(c)), 0);
     d.out(
       [
-        `CR-91 interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
+        `CR-94 interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
         ...cases.map((c) => `${c.pair}: ${c.slots.length} questions, on ${c.slots.map((s) => s.requirement).join(", ")}`),
         `If every answer used its whole limit: ${usd(worst)}. The run stops before ${capText} would be passed. CR-91's run cost $0.102.`,
         "",
@@ -139,8 +139,8 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
     return 0;
   }
 
-  if (d.env.CR91_INTERVIEW_GO !== "yes") {
-    d.err("A real run needs CR91_INTERVIEW_GO=yes, typed by the owner.\n");
+  if (d.env.CR94_INTERVIEW_GO !== "yes") {
+    d.err("A real run needs CR94_INTERVIEW_GO=yes, typed by the owner.\n");
     return 1;
   }
   d.loadEnv();

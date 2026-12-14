@@ -1,7 +1,7 @@
 // CR-87: the market view's switch and limits. Pure. Read when called, never at load.
 //   MARKET_ENABLED    "true" turns the market view on, and only when V2_ENABLED is on too. Unset: the pages and the two requests do not exist, and nothing the live site does changes.
 //   MARKET_DAILY_CAP  the most market requests a server instance answers a day; default 60 (a brake, as V2_DAILY_CHECK_CAP is).
-// BEFORE the owner turns it on: the privacy page does not mention it yet. The new words are drafted in docs/market/WORDS-TO-APPROVE.md.
+// The privacy page says what it sends and keeps once the switch is on (CR-94, lib/privacy/messagesMarket.ts).
 
 import { liveEnabled, type Env } from "../live/config";
 

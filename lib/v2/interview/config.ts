@@ -3,7 +3,7 @@
 //                        do not exist, and no button is drawn.
 //   INTERVIEW_DAILY_CAP  the most interview requests a server instance answers a day; default 40 (a brake, as MARKET_DAILY_CAP is).
 //   INTERVIEW_MAX_USD    CR-92: the most one call to the AI may cost, counted before it is sent (cost.ts); default 0.10. A request makes a second call only when the first answer had the wrong shape.
-// BEFORE the owner turns it on: the privacy page does not mention it yet. The new words are drafted in docs/interview/WORDS-TO-APPROVE.md.
+// The privacy page says what it sends and keeps once the switch is on (CR-94, lib/privacy/messagesMarket.ts).
 
 import type { Env } from "../live/config";
 import { marketEnabled } from "../market/config";

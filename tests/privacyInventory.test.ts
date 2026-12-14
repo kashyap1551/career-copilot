@@ -259,7 +259,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     const idb = matching(code, /indexedDB/);
     expect(perFile(idb), where(idb).join("\n")).toEqual({ "lib/saved/idbStore.ts": 1 });
     const local = matching(code, /localStorage/); // ST-8: the theme choice, and the sentence of the privacy page about it
-    expect(perFile(local), where(local).join("\n")).toEqual({ "app/theme.ts": 2, "app/v2/market/browserStore.ts": 1, "lib/privacy/messages.ts": 1 }); // CR-87
+    expect(perFile(local), where(local).join("\n")).toEqual({ "app/theme.ts": 2, "app/v2/market/browserStore.ts": 1, "lib/privacy/messages.ts": 1, "lib/privacy/messagesMarket.ts": 1 }); // CR-87; CR-94 (the owner's yes, 2026-12-14): the privacy page's sentence PM1 names it
     for (const re of [/document\.cookie/, /cookies\(/, /Set-Cookie/, /set-cookie/]) {
       expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
     }
