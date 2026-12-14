@@ -1,11 +1,11 @@
-# Handoff (state on 2026-12-14, CR-92)
+# Handoff (state on 2026-12-14, CR-93)
 
 ## Next session
 
 - Branch: cr-90-interview-prep (no pull request yet, nothing merged; it also carries CR-87 to CR-89).
-- Last commit: CR-91 Phase B results (documents only); code is as of 102f3b0 (CR-91 Phase A).
-- Done: CR-90 with its Phase B and rating, SHOWCASE-1 (0e30530), CR-91 Phase A and Phase B ($0.102). Browser tests green on 2026-12-14 (Phase A).
-- Waiting, in order: the reviewer's blind rating of private/cr91-rating-sheet.md (I2, I3), then the pull request. SHOWCASE-1 needs nothing more.
+- Last work: CR-92, the README's framed mockup, CR-93. All pushed.
+- The reviewer rated CR-91-B: I2 and I3 met, so every bar of that run is met.
+- Waiting: the pull request. Interview prep's instruction and demo hints are still DRAFT, and the CR-93 instruction has not been run (a paid run needs the owner's go).
 
 ## Start here
 
@@ -29,6 +29,8 @@
 - **CR-90** (branch cr-90-interview-prep, from cr-89-ats-check, **not merged**): interview prep from a saved ad: 8 likely questions with outlines on the CV's own lines, in the Market view; demo /v2/interview/demo. Behind `INTERVIEW_ENABLED` (off; needs `MARKET_ENABLED`). Words, the instruction and the privacy lines: approved by the reviewer (2026-12-14). Phase B run ($0.057): bars I1, I2 and I4 met; I3 not met (the reviewer's blind rating). Code: lib/v2/interview/; browser test `npm run e2e:interview`. Report: docs/rounds/CR-90-report.md.
 - **CR-91** (same branch): a hint may only say what its CV line says; a point without one is dropped. Instruction and demo hints DRAFT. Phase B run ($0.102): I1, I4 and I5 met, the new check dropped 2 of 47 points. **Left:** the reviewer rates private/cr91-rating-sheet.md (I2, I3); the instruction and demo hints are still DRAFT; one answer came close to the output limit (3,371 of 3,500). Report: docs/rounds/CR-91-report.md.
 - **CR-92** (same branch): interview prep may write 6,000 tokens (was 3,500); one call may cost at most $0.10 (`INTERVIEW_MAX_USD`), daily cap still 40; an answer cut off at the limit shows its own sentence, never a question. Two new sentences DRAFT (I21, I22). The other AI steps treat a cut-off the old way. Report: docs/rounds/CR-92-report.md.
+- **CR-93** (same branch): the reviewer rated CR-91-B (I2 and I3 met). Hints that began "Describe wrote" are repaired to "Describe writing" (15 of 45 on the saved answers); the instruction changed (DRAFT, 2a7cc0affc, not run). Report: docs/rounds/CR-93-report.md.
+- **The README** keeps interview prep "Not ready" until it is switched on (the reviewer, 2026-12-14). The framed mockup at its top was replaced by the reviewer's corrected one ("CV file check").
 - **Left:** the reviewer merges; the owner approves or changes L27 (the case study's top line), L28 (the README's new words, the credits line too), the demo's words L29 to L39 and the two failure words L40 and L41, the two typo words L42 and L43, the two new result words L45 and L46, and looks at the demo on a phone and a computer, and the case study draft (private/CASE-STUDY-DRAFT.md, on the owner's computer only). Kept for later, not built: a misspelled skill in a CV (DECISIONS, CR-71 A3).
 - **Before every push that touches the interface** (CR-74), follow docs/qa-kit/click-path-audit.md for the pages you changed.
 - **A local build can be stale** (seen in CR-69 with the style sheet): if a change to `app/globals.css` seems to do nothing, delete `.next` and build again.
@@ -96,6 +98,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-14, CR-93): `npm run verify` green: 379 files, 4,958 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-14, CR-92): `npm run verify` green: 378 files, 4,933 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-13, CR-90): `npm run verify` green: 376 files, 4,875 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-83-approve-sheet (2026-12-09, CR-83): `npm run verify` green: 357 files, 4,611 passed, 2 skipped; build OK. `npm run e2e` not run (no page or style changed).

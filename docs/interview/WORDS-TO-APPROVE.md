@@ -74,9 +74,9 @@ Hints (DRAFT, CR-91):
 - H18. Describe the monthly dashboards built in Tableau
 - H19. If asked about one more chart, say how you would decide
 
-## 3. P3, the AI instruction, DRAFT since CR-91 (needed before “go CR-91-B”)
+## 3. P3, the AI instruction, DRAFT since CR-91, changed by CR-93
 
-The run refuses to start if this text has changed (hash `50e3b54e29`). The CR-90 text (`b8c7e837c0`) is in git.
+The run refuses to start if this text has changed (hash `2a7cc0affc`). CR-91’s run used `50e3b54e29`; that text and CR-90’s (`b8c7e837c0`) are in git. No run has used this one.
 
 ```
 You help a job seeker prepare for a job interview.
@@ -91,6 +91,8 @@ For each slot answer:
 The hint may only ask to describe what its line says. It must not state how, why, with whom, by whom, or what came of it, unless the line says so.
 Write it in one of two ways, and no other:
 1. "Describe …", "Explain …", "Say …" or "Name …", followed by words taken from that line. Use no other noun, verb or adjective.
+   After "Describe", write a noun phrase, never a past-tense verb: "Describe the SQL queries on the sales database", not "Describe wrote SQL queries on the sales database".
+   A "Name …" hint must not only repeat the line or a list in it: pick what the requirement asks for and say why it matters for the requirement, in at most 12 words, using only the words of the line and "for", "in", "to", "of", "and", "this one". For example, from a line about a booking app built for a Python course project: "Name the booking app, for the Python course project".
 2. For anything beyond the line, a reflection in exactly this shape: "If asked how the order was decided, say how you would decide".
 
 Do not write hints like these. Each says more than its CV line does:

@@ -8,6 +8,7 @@
 // Still a set of rules, not a proof: words that are all on the line can be put in an order that says more than the line does.
 
 import { firstPerson, plain, wordsOf } from "../market/gapCheck";
+import { readsWell } from "./readsWell";
 
 const MAX_SAY = 200;
 
@@ -22,13 +23,13 @@ choice choose chose chosen decide decided decision solo alone`;
 
 const IRREGULAR: Record<string, string> = {
   wrote: "write", written: "write", built: "build", ran: "run", led: "lead", kept: "keep", made: "make", held: "hold", took: "take", taken: "take", gave: "give", given: "give", found: "find", sent: "send",
-  drew: "draw", drawn: "draw", taught: "teach", sold: "sell", bought: "buy", chose: "choose", chosen: "choose", brought: "bring", spoke: "speak", spoken: "speak", grew: "grow", grown: "grow",
+  drew: "draw", drawn: "draw", taught: "teach", sold: "sell", bought: "buy", chose: "choose", chosen: "choose", brought: "bring", spoke: "speak", spoken: "speak", grew: "grow", grown: "grow", won: "win",
 };
 
 export function stem(word: string): string {
   let w = word.toLowerCase();
   w = IRREGULAR[w] ?? w;
-  if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
+  if (w.length > 4 && /ie[sd]$/.test(w)) w = `${w.slice(0, -3)}y`; // CR-93: "tidied" is "tidy", as "tidies" is
   else if (/(sses|xes|ches|shes)$/.test(w)) w = w.slice(0, -2);
   else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
   const cut = w.length >= 5 && w.endsWith("ing") ? w.slice(0, -3) : w.length >= 4 && w.endsWith("ed") && !w.endsWith("eed") ? w.slice(0, -2) : null;
@@ -57,11 +58,11 @@ export function bringsIn(text: string, known: Set<string>): boolean {
 
 const lowerWords = (text: string) => wordsOf(text).map((w) => w.toLowerCase());
 
-// the hint tidied, or null when it may not be shown (an empty one included)
+// the hint tidied, its "Describe wrote" repaired (CR-93, readsWell.ts), or null when it may not be shown (an empty one included)
 export function hintOf(raw: string, line: string, requirement: string): string | null {
   if (/[\r\n]/.test(raw.trim())) return null;
-  const text = plain(raw).replace(/\.+$/, "").trim();
-  if (text === "" || text.length > MAX_SAY || firstPerson(text)) return null;
+  const text = readsWell(plain(raw).replace(/\.+$/, "").trim(), line);
+  if (text === null || text === "" || text.length > MAX_SAY || firstPerson(text)) return null;
 
   const reflection = REFLECTION.exec(text);
   if (reflection && !SECOND_PERSON.test(reflection[1]) && !LOOKS_BACK.test(reflection[2])) {

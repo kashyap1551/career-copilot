@@ -29,6 +29,8 @@ A narrower check (only the people, teams, users and choices words) would keep 38
 - Words that are all on the line can be put in an order that says more than the line does.
 - The same 3 pairs will be run, and the instruction quotes their mistakes: a pass does not show it holds for other CVs.
 
+**Rated since:** the reviewer (an AI model, not the owner) found A yes 23 of 23 and B no 23 of 23, so I2 and I3 are met (CR-93).
+
 ## Phase B (run on the owner's "go CR-91-B")
 
 The owner told Claude Code to run it (again a one-time exception). 3 requests, same pairs, $0.102 of the $0.15 cap. The instruction used (50e3b54e29) is still DRAFT.

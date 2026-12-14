@@ -32,7 +32,7 @@ export type PhaseBDeps = {
 
 export const RUN_DIR = "local-data/cr91-b";
 export const RUN_CAP_USD = 0.15;
-export const APPROVED_INTERVIEW_HASH = "50e3b54e29"; // of INTERVIEW_INSTRUCTIONS, as written in docs/interview/WORDS-TO-APPROVE.md
+export const APPROVED_INTERVIEW_HASH = "2a7cc0affc"; // of INTERVIEW_INSTRUCTIONS, as written in docs/interview/WORDS-TO-APPROVE.md
 const PAGE = "private/cr91-interview.md";
 const SHEET = "private/cr91-rating-sheet.md";
 const STATE = `${RUN_DIR}/state.json`;

@@ -1,6 +1,6 @@
 // CR-90: interview prep: which requirements the 8 questions are about (CODE decides, from the statuses the check already gave), what is sent and the shape of the answer. What comes back is checked by
 // check.ts before anyone sees it. Pure code.
-// The instructions below are DRAFT: CR-91 changed them after the reviewer's blind rating of CR-90 (docs/interview/WORDS-TO-APPROVE.md, P3).
+// The instructions below are DRAFT: CR-91 changed them after the reviewer's blind rating of CR-90, CR-93 after the one of CR-91 (docs/interview/WORDS-TO-APPROVE.md, P3).
 
 import { z } from "zod";
 import type { LiveLine } from "../live/pipeline";
@@ -52,6 +52,8 @@ For each slot answer:
 The hint may only ask to describe what its line says. It must not state how, why, with whom, by whom, or what came of it, unless the line says so.
 Write it in one of two ways, and no other:
 1. "Describe …", "Explain …", "Say …" or "Name …", followed by words taken from that line. Use no other noun, verb or adjective.
+   After "Describe", write a noun phrase, never a past-tense verb: "Describe the SQL queries on the sales database", not "Describe wrote SQL queries on the sales database".
+   A "Name …" hint must not only repeat the line or a list in it: pick what the requirement asks for and say why it matters for the requirement, in at most 12 words, using only the words of the line and "for", "in", "to", "of", "and", "this one". For example, from a line about a booking app built for a Python course project: "Name the booking app, for the Python course project".
 2. For anything beyond the line, a reflection in exactly this shape: "If asked how the order was decided, say how you would decide".
 
 Do not write hints like these. Each says more than its CV line does:
