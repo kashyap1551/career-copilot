@@ -1,18 +1,28 @@
 # Switching on the new features
 
-For the owner. Written 2026-12-15 (CR-95). Every switch is off, and nothing below has been done.
+For the owner. Written 2026-12-15 (CR-95), reordered in CR-103. Every switch is off, and nothing below has been done. The work is merged into `main` (pull request #36), and the live site was checked with every switch off: `npm run smoke:live` said **SHIP**, 62 of 62 ([rounds/CR-103.md](rounds/CR-103.md)).
 
-There are four switches now (CR-101). **Three work on one checked ad and need nothing else** (`GAPS_ENABLED`, `INTERVIEW_ENABLED`, `ATS_ENABLED`). **The fourth, the Market view (`MARKET_ENABLED`), stays off:** it was built and tested twice, failed its skill-names bar both times, and is not being shipped (section 4). Do them one at a time, in the order below, and check each before the next. Each needs only `V2_ENABLED`.
+There are four switches (CR-101). **Three work on one checked ad and need nothing else** (`ATS_ENABLED`, `INTERVIEW_ENABLED`, `GAPS_ENABLED`). **The fourth, the Market view (`MARKET_ENABLED`), stays off:** it was built and tested twice, failed its skill-names bar both times, and is not being shipped (section 4). Do the three one at a time, in the order below, and check each before the next.
 
-## How to set a variable in Vercel
+**The words come first.** [SWITCH-ON-WORDS.md](SWITCH-ON-WORDS.md) numbers every DRAFT sentence the three switches show (S1 to S130, with where each shows, the privacy lines and the two AI instructions). The reviewer approves them. A switch is set only after its numbers are approved, because a switch makes its sentences visible and its privacy lines appear on `/privacy` at the next deployment.
 
-1. The project, then **Settings**, then **Environment Variables**.
-2. Add the name and the value exactly as written here. Choose **Production** only. Save.
-3. **Deployments**, the newest Production one, the **⋯** menu, **Redeploy**. A variable does nothing until a new deployment.
+## The variables, in the order to switch them on
 
-## 0. First, with every switch still off
+Each is a Vercel environment variable, **Production only**. The value is exactly `true` (capital letters and spaces around it do no harm; anything else leaves the switch off). Each works only while `V2_ENABLED` is `true`, which it already is.
 
-Only `main` deploys, so the work has to be merged into `main` (the reviewer's pull request) before any switch can do anything.
+| Step | Name | Value | What it adds | Approve first (numbers in SWITCH-ON-WORDS.md) | Cost |
+|---|---|---|---|---|---|
+| 1 | `ATS_ENABLED` | `true` | the page `/v2/ats` and a link to it under a result; a "CV file check" section on `/privacy` | S27 to S89, S127, S128 | none: no AI, the file stays in the browser |
+| 2 | `INTERVIEW_ENABLED` | `true` | "Interview prep" under a result; the example page `/v2/interview/demo`; its sentences on `/privacy` | S1, S22, S23, S26, S90 to S119, S120, S122 to S124, S126, and S130 (the instruction, approved already) | about 4 cents for each set of questions |
+| 3 | `GAPS_ENABLED` | `true` | "Advice for the gaps" under a result; its sentences on `/privacy` | S1 to S21, S24 to S26, S120, S121, S123 to S125, S129 | a few cents for each piece of advice |
+
+Why this order: the file check uses no AI and sends nothing, so it is the safest first. Interview prep is next: its last run passed a blind rating (21 of 21 questions on topic) and its AI instruction is approved (S130). Advice comes last: its instruction was approved only for a test run (S129) and it has the most DRAFT sentences.
+
+**For each step:** add the variable (Settings, **Environment Variables**, name and value as in the table, Production only, save), then **Deployments**, the newest Production one, the **⋯** menu, **Redeploy**. A variable does nothing until the new deployment, and `/privacy` and the top bar change only then. Then do that step's checks below. To undo it, delete the variable and redeploy.
+
+**Never set `MARKET_ENABLED`.** The Market view's words are not in the list and it is not ready.
+
+## 0. First: what must already be true
 
 **These should be set already** (version 2 is live with them). Look, do not change:
 
@@ -22,63 +32,15 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 | `OPENROUTER_API_KEY` | your key |
 | `ACCESS_CODE` | your code |
 
-**Leave these unset.** The privacy page names the model and the daily limits, so a changed value would make it wrong: `AI_PROVIDER`, `V2_MODEL`, `V2_DAILY_CHECK_CAP`, `MARKET_DAILY_CAP`, `INTERVIEW_DAILY_CAP`, `INTERVIEW_MAX_USD`, `LINK_READS_DAILY_CAP`.
+**Leave these unset.** The privacy page names the model and the daily limits, so a changed value would make it wrong: `AI_PROVIDER`, `V2_MODEL`, `V2_DAILY_CHECK_CAP`, `MARKET_DAILY_CAP` (advice shares it; the page says 60), `INTERVIEW_DAILY_CAP` (the page says 40), `INTERVIEW_MAX_USD`, `LINK_READS_DAILY_CAP`.
 
-**Check on the live site after the merge** (free; have `main` checked out on your computer):
+**Also check at OpenRouter** that the live key has credit left, before step 2.
 
-- `npm run smoke:live` says **SHIP**.
-- These four addresses say the page is not found: `/v2/market`, `/v2/market/demo`, `/v2/interview/demo`, `/v2/ats`.
-- `/privacy` has no "Market view" section.
+**Already checked (CR-103, 2026-12-15, main at e5fce84, every switch off):** `npm run smoke:live` says **SHIP** (62 of 62). `/v2/market`, `/v2/market/demo`, `/v2/ats` and `/v2/interview/demo` show "404 This page could not be found." (the web address answers with status 200 for these four, because the page has started to load when it decides; a person sees "not found"). `/privacy` has no "Market view" section.
 
-**Also check at OpenRouter** that the live key has credit left.
+## 1. CV file check (step 1: `ATS_ENABLED` = `true`)
 
-## 1. Advice for the gaps, under a result (own switch)
-
-**Before you switch it on:**
-
-- **Still DRAFT:** the heading and one sentence on the screen (U1, U2) and the privacy words AS-H, AS1, AS3 to AS6 ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), section "CR-101"). Approve or change them first: they are on `/privacy` the moment the switch is on.
-- The advice itself is the Market view's gap advice, with the same AI instruction and the same code checks. Its test cost $0.039 for three plans.
-
-**Set:** `GAPS_ENABLED` = `true`, then redeploy. `MARKET_ENABLED` stays unset.
-
-**Check, free:**
-
-- `/privacy`: a section "Advice and interview questions under a result", before "The limits of a check". No "Market view" section.
-
-**Check, costs a few cents** (invented CV):
-
-- Check a job ad. Under the result: a tick with the privacy link, the line "This is shown only on this page…", and "Advice for the gaps" with the button "Get advice for the gaps". (With every must-have met, it says no must-have is missing.)
-- Press it. Read every sentence: none may claim experience the CV does not show.
-- Reload: the advice is gone. Nothing was saved.
-
-## 2. Interview prep, under a result (own switch)
-
-**Before you switch it on:**
-
-- **The last run passed its blind rating** (the reviewer, an AI): 21 of 21 questions on topic, none claiming more than the CV shows. The reviewer also approved the AI instruction. It is unchanged.
-- **Still DRAFT:** the demo's hints, I21 and I22 ([interview/WORDS-TO-APPROVE.md](interview/WORDS-TO-APPROVE.md)), and the privacy words AS-H, AS2 to AS5 and AS7 ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), section "CR-101").
-
-**Set:** `INTERVIEW_ENABLED` = `true`, then redeploy. It no longer needs `MARKET_ENABLED`.
-
-**Check, free:**
-
-- `/v2/interview/demo`: three invented ads with 8 questions each. No page links to it; type the address.
-- `/privacy`: the same new section, with the interview sentences.
-
-**Check, costs about 4 cents** (invented CV):
-
-- Check a job ad. Under the result, "Interview prep" and "Prepare for the interview". Up to 8 questions appear, each point under a numbered line of your CV.
-- Read each hint beside its line. It must not say more than the line.
-- Reload: the questions are gone. Nothing was saved.
-
-## 3. CV file check (own switch, no AI)
-
-**Before you switch it on:**
-
-1. Approve or change its words, A1 to A63 ([ats/WORDS-TO-APPROVE.md](ats/WORDS-TO-APPROVE.md)) and AT1, AT2 ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), section "CR-101"). AT1 and AT2 are now on `/privacy`, behind this switch.
-2. The result of a check now links to it (the words "CV file check"), only while the switch is on.
-
-**Set:** `ATS_ENABLED` = `true`, then redeploy.
+**Before you set it:** the reviewer has approved S27 to S89, S127 and S128.
 
 **Check, free** (no AI):
 
@@ -86,6 +48,39 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 - Choose your own CV. Read "What the software sees". The file stays in your browser.
 - `/privacy`: a "CV file check" section.
 - After a check, the link "CV file check" under the result opens `/v2/ats`.
+- `/v2/interview/demo` and `/v2/market`: still not found.
+- `ATS_ENABLED=true npm run smoke:live` says **SHIP**. (Without the variable in front it reports different words, because your computer's copy has the switch off.)
+
+## 2. Interview prep, under a result (step 2: `INTERVIEW_ENABLED` = `true`)
+
+**Before you set it:** the reviewer has approved S1, S22, S23, S26, S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) is approved and unchanged.
+
+**Check, free:**
+
+- `/v2/interview/demo`: three invented ads with 8 questions each. No page links to it; type the address.
+- `/privacy`: a section "Advice and interview questions under a result", before "The limits of a check", with the interview sentences. No "Market view" section.
+
+**Check, costs about 4 cents** (invented CV; you type the access code):
+
+- Check a job ad. Under the result: a tick with the privacy link, the line "This is shown only on this page…", "Interview prep" and "Prepare for the interview". Up to 8 questions appear, each point under a numbered line of your CV.
+- Read each hint beside its line. It must not say more than the line.
+- Reload: the questions are gone. Nothing was saved.
+- Vercel **Logs**: one short line for each AI step, with no words from the CV or the ad.
+
+## 3. Advice for the gaps, under a result (step 3: `GAPS_ENABLED` = `true`)
+
+**Before you set it:** the reviewer has approved S1 to S21, S24 to S26, S120, S121, S123 to S125 and the instruction S129 for live use. Also decide S24 to S26 (they say "Market view" to a visitor who is not in it, see SWITCH-ON-WORDS.md, section 4).
+
+**Check, free:**
+
+- `/privacy`: the same section, now with the advice sentences too.
+
+**Check, costs a few cents** (invented CV; you type the access code):
+
+- Check a job ad. Under the result: "Advice for the gaps" with the button "Get advice for the gaps". (With every must-have met, it says no must-have is missing.)
+- Press it. Read every sentence: none may claim experience the CV does not show. The test cost $0.039 for three plans.
+- Reload: the advice is gone. Nothing was saved.
+- Vercel **Logs**: one short line for each AI step, with no words from the CV or the ad.
 
 ## 4. Market view: stays off
 

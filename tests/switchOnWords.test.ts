@@ -93,4 +93,27 @@ describe("CR-103: the words of the three switches", () => {
     for (const name of ["GAPS_ENABLED", "INTERVIEW_ENABLED", "ATS_ENABLED"]) expect(doc).toContain(name);
     expect(doc).not.toMatch(/MARKET_ENABLED=/);
   });
+  it("SW8: the guide's list of numbers to approve for each switch is exactly the rows of the words file that name that switch", () => {
+    const guide = readFileSync("docs/SWITCH-ON.md", "utf8");
+    const where = new Map<number, string>();
+    for (const line of doc.split("\n")) {
+      const cells = line.split(" | ");
+      const m = /^\| S(\d+)$/.exec(cells[0]);
+      if (m && cells.length >= 4) where.set(Number(m[1]), cells[2]);
+    }
+    for (const m of doc.matchAll(/^\*\*S(\d+)\. .*?\((\w+_ENABLED)\)/gm)) where.set(Number(m[1]), m[2]);
+    expect(where.size).toBeGreaterThan(100);
+    const expand = (list: string) =>
+      [...list.matchAll(/S(\d+)(?: to S(\d+))?/g)].flatMap((m) => {
+        const a = Number(m[1]);
+        return Array.from({ length: Number(m[2] ?? m[1]) - a + 1 }, (_, i) => a + i);
+      });
+    for (const name of ["ATS_ENABLED", "INTERVIEW_ENABLED", "GAPS_ENABLED"]) {
+      const row = guide.split("\n").find((l) => l.startsWith("|") && l.includes(`\`${name}\``) && l.includes(" S"));
+      expect(row, name).toBeDefined();
+      const listed = expand(row!.split("|")[5]).sort((a, b) => a - b);
+      const named = [...where].filter(([, w]) => w.includes(name)).map(([n]) => n).sort((a, b) => a - b);
+      expect(listed, name).toEqual(named);
+    }
+  });
 });
