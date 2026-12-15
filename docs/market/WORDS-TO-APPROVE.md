@@ -17,8 +17,8 @@ For the reviewer, to approve in the pull request. Nothing here is on the live si
 | M3 | Counted from the 8 job ads you added. It is not a picture of the whole job market. | above the figures (the number changes) |
 | M4 | No ads yet. Check a job ad, then press “Add to Market view” on its result. | when nothing was added |
 | M5 | Check a job ad | button, when nothing was added |
-| M6 | What this browser saved for Market view cannot be read. Clear it to start again. | when the saved data is damaged |
-| M7 | This browser would not save it. Private browsing or a full storage can do that. | when the browser refuses to save |
+| M6 | Your saved Market view cannot be read. Clear it to start again. | when the saved data is damaged |
+| M7 | Your browser did not save it. This can happen in private browsing or when storage is full. | when the browser refuses to save |
 | M8 | Could not reach the server. Check your connection and try again. | when the server cannot be reached |
 
 ### The dashboard
@@ -26,29 +26,29 @@ For the reviewer, to approve in the pull request. Nothing here is on the live si
 | No | Words | Where |
 |---|---|---|
 | M9 | Skills the ads ask for | first card |
-| M10 | Grey: how many ads ask (darker: as a must-have). Green: in how many you meet it (lighter: partly). | under that heading |
+| M10 | Grey bar: ads that ask for the skill, darker for a must-have. Green bar: ads where you meet it, lighter for partly. | under that heading |
 | M11 | Ads that ask for it | column name |
 | M12 | You meet it | column name |
-| M13 | 5 of 8 (3 must-have, 2 nice-to-have) | one skill’s count of ads |
-| M14 | in 2 of 5, partly in 1, can’t tell in 1 | one skill’s count of met (“partly” and “can’t tell” only when above 0) |
+| M13 | 5 of 8 ads (3 as a must-have, 2 as a nice-to-have) | one skill’s count of ads (one ad: “1 of 1 ad”) |
+| M14 | in 2 of 5 ads, partly in 1, can’t tell in 1 | one skill’s count of met (“partly” and “can’t tell” only when above 0) |
 | M15 | Where you fit best | second card |
-| M16 | meets 3 of 4 judged must-haves | after each ad and its verdict |
-| M17 | Skills that would open the most ads | third card |
-| M18 | An ad is open to you when its fit is Good or Strong. This counts the ads that are not open now and would be if you met the skill. | under that heading |
-| M19 | would open 2 more ads | after a skill (one: “would open 1 more ad”) |
-| M20 | No single skill would open another ad. | when no skill would open an ad |
-| M21 | A job ad without a title | name of an ad without a title |
+| M16 | 3 of 4 must-haves met, 1 could not be judged | after each ad and its verdict (one: “1 of 1 must-have met”; with none judged: “no must-have could be judged”; with none in the ad: “no must-haves in this ad”) |
+| M17 | Skills that would make the most ads a good fit | third card |
+| M18 | This counts ads that are not a Good or Strong fit now, but would be if you met the skill. | under that heading |
+| M19 | would make 2 more ads a good fit | after a skill (one: “would make 1 more ad a good fit”) |
+| M20 | No single skill would make another ad a good fit. | when no skill would open an ad |
+| M21 | Untitled job ad | name of an ad without a title |
 
 ### Each ad and its advice
 
 | No | Words | Where |
 |---|---|---|
 | M22 | Your ads | heading of the list of ads |
-| M23 | Getting advice sends your CV lines and the must-haves you do not fully meet to the AI. | under that heading, before the tick |
+| M23 | Getting advice sends the AI your CV lines and the must-haves you do not fully meet. | under that heading, before the tick |
 | M24 | No must-have is missing or only partly met. | an ad with no gap |
 | M25 | Get advice for the gaps | button |
 | M26 | Writing advice… | the button while it waits |
-| M27 | Advice, written by AI. Code removes parts that seem to claim experience your CV does not show, and can miss some. Read it before you repeat it. | on top of every advice |
+| M27 | Advice, written by AI. Code removes parts that seem to claim experience your CV does not show, but it can miss some. Read it before you repeat it. | on top of every advice |
 | M28 | partly met | beside a requirement |
 | M29 | missing | beside a requirement |
 | M30 | The closest thing on your CV | over the quoted CV line |
@@ -72,7 +72,7 @@ For the reviewer, to approve in the pull request. Nothing here is on the live si
 |---|---|---|
 | M64 | My CV does not show the length of time this asks for. | under “How to talk about it”, written by code, when the requirement asks only for time |
 | M65 | A project cannot add years of work, so none is suggested here. Be open about how long you have worked. | in place of the project, for the same requirement |
-| M66 | A project cannot add years. It can show the kind of work; be open about how long you have worked. | over the project, when the requirement asks for time in a subject |
+| M66 | A project cannot add years, but it can show the kind of work. Be open about how long you have worked. | over the project, when the requirement asks for time in a subject |
 
 ### “This is wrong”
 
@@ -88,13 +88,13 @@ For the reviewer, to approve in the pull request. Nothing here is on the live si
 
 | No | Words | Where |
 |---|---|---|
-| M49 | Compare this ad with others. Adding it sends its requirement lines to the AI, to name the skills; the result and your CV lines are saved only in this browser. | over the button |
+| M49 | Compare this ad with others. Adding it sends its requirement lines to the AI, which names the skills. The result and your CV lines are saved only in this browser. | over the button |
 | M50 | Add to Market view | button |
 | M51 | Adding… | the button while it waits |
 | M52 | Added to Market view. | after it worked |
 | M53 | See Market view | link |
-| M54 | Market view holds ads checked with another CV. Clear it first. | when the saved ads belong to another CV |
-| M55 | Market view holds 30 ads. Remove one first. | when 30 ads are saved |
+| M54 | Market view holds ads checked with another CV. Clear Market view first. | when the saved ads belong to another CV |
+| M55 | Market view is full at 30 ads. Remove one first. | when 30 ads are saved |
 
 ### When something is refused
 
@@ -112,9 +112,34 @@ For the reviewer, to approve in the pull request. Nothing here is on the live si
 | M60 | A demo: the person, the CV and the 8 job ads are invented. No AI is used on this page. | top of the demo |
 | M61 | The invented CV | opens the invented CV |
 | M62 | The ads | heading of the list of ads |
-| M63 | Advice. In this demo it was written by hand, not by AI. | on top of the demo’s advice |
+| M63 | Advice written by hand for this demo, not by AI. | on top of the demo’s advice |
 
 The invented CV, the 8 invented ads and the demo's hand-written advice are also new text; they are in `lib/v2/market/demo/data.ts`.
+
+## CR-97: rewritten on 2026-12-15, old and new side by side (DRAFT)
+
+For the reviewer. The tables in section 1 already hold the new words. The other sentences were read and kept: plain already, or said the same way as an approved sentence elsewhere (M57 and M58 match I19 and I20).
+
+| No | Old | New | Why |
+|---|---|---|---|
+| M6 | What this browser saved for Market view cannot be read. Clear it to start again. | Your saved Market view cannot be read. Clear it to start again. | plainer |
+| M7 | This browser would not save it. Private browsing or a full storage can do that. | Your browser did not save it. This can happen in private browsing or when storage is full. | plainer |
+| M10 | Grey: how many ads ask (darker: as a must-have). Green: in how many you meet it (lighter: partly). | Grey bar: ads that ask for the skill, darker for a must-have. Green bar: ads where you meet it, lighter for partly. | brackets gone; says what a bar is |
+| M13 | 5 of 8 (3 must-have, 2 nice-to-have) | 5 of 8 ads (3 as a must-have, 2 as a nice-to-have) | numbers with their noun |
+| M14 | in 2 of 5, partly in 1, can’t tell in 1 | in 2 of 5 ads, partly in 1, can’t tell in 1 | numbers with their noun |
+| M16 | meets 3 of 4 judged must-haves | 3 of 4 must-haves met, 1 could not be judged | “judged” jargon; same shape as the check’s own line; never “0 of 0” |
+| M17 | Skills that would open the most ads | Skills that would make the most ads a good fit | “open” was our own word |
+| M18 | An ad is open to you when its fit is Good or Strong. This counts the ads that are not open now and would be if you met the skill. | This counts ads that are not a Good or Strong fit now, but would be if you met the skill. | “open to you” was our own word |
+| M19 | would open 2 more ads | would make 2 more ads a good fit | follows M17 |
+| M20 | No single skill would open another ad. | No single skill would make another ad a good fit. | follows M17 |
+| M21 | A job ad without a title | Untitled job ad | shorter |
+| M23 | Getting advice sends your CV lines and the must-haves you do not fully meet to the AI. | Getting advice sends the AI your CV lines and the must-haves you do not fully meet. | “meet to the AI” read wrong |
+| M27 | Advice, written by AI. Code removes parts that seem to claim experience your CV does not show, and can miss some. Read it before you repeat it. | Advice, written by AI. Code removes parts that seem to claim experience your CV does not show, but it can miss some. Read it before you repeat it. | “it” says who can miss |
+| M49 | Compare this ad with others. Adding it sends its requirement lines to the AI, to name the skills; the result and your CV lines are saved only in this browser. | Compare this ad with others. Adding it sends its requirement lines to the AI, which names the skills. The result and your CV lines are saved only in this browser. | one long sentence split |
+| M54 | Market view holds ads checked with another CV. Clear it first. | Market view holds ads checked with another CV. Clear Market view first. | “it” could mean the CV |
+| M55 | Market view holds 30 ads. Remove one first. | Market view is full at 30 ads. Remove one first. | says it is the limit |
+| M63 | Advice. In this demo it was written by hand, not by AI. | Advice written by hand for this demo, not by AI. | one sentence |
+| M66 | A project cannot add years. It can show the kind of work; be open about how long you have worked. | A project cannot add years, but it can show the kind of work. Be open about how long you have worked. | semicolon gone |
 
 ## 2. The instructions to the AI
 

@@ -32,7 +32,9 @@ Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, 
 | I19 | The daily limit of interview prep requests for this site is reached. Try again tomorrow. | the day’s cap |
 | I20 | Interview prep could not read that request. | a request the server cannot read |
 | I21 | The answer was too long and was cut off, so no question is shown. You can try again. | DRAFT: the AI stopped at its output limit |
-| I22 | This ad and CV are too large for interview prep, so nothing was sent. | DRAFT: a request over the cost cap (not reachable with today’s limits and price) |
+| I22 | This ad and CV are too long for interview prep, so nothing was sent. | DRAFT: a request over the cost cap (not reachable with today’s limits and price) |
+
+**CR-97 (2026-12-15), old and new (DRAFT):** I22 was “This ad and CV are too large for interview prep, so nothing was sent.” and is “This ad and CV are too long for interview prep, so nothing was sent.” (“long” is what a reader can change). I21 was read and kept: two short sentences, and it matches I5.
 
 ## 2. The demo's questions and hints (written by hand, `lib/v2/interview/demo/data.ts`)
 

@@ -74,7 +74,7 @@ export default function MarketDashboard({ ads }: { ads: MarketAd[] }) {
               <span className="font-medium">{adName(ad)}</span>
               <span className="muted small">
                 {" "}
-                · {verdict.level} · {W.MARKET_MUSTS(verdict.mustMet, verdict.mustJudged)}
+                · {verdict.level} · {W.MARKET_MUSTS(verdict.mustMet, verdict.mustJudged, verdict.mustTotal)}
               </span>
             </li>
           ))}
