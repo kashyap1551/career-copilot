@@ -1,5 +1,5 @@
 import type { LogicalLine } from "./logicalLines";
-import { quoteInText, quoteNearText } from "./quoteInText";
+import { quoteInText, quoteNearText, stripForQuote } from "./quoteInText";
 import type { AdRead, CvRead, MatchAnswer } from "./schemas";
 import type { Status } from "./verdict";
 
@@ -12,6 +12,21 @@ export type CheckedRequirement = AdRead["requirements"][number] & { id: string; 
 // CR-52: generic, so that a reading with more fields on each requirement (lib/v2/schemasE.ts) keeps them; for the earlier reading it returns what it always did.
 export function checkAdRead<R extends AdRead["requirements"][number]>(read: { requirements: R[] }, adText: string): (R & { id: string; inAd: boolean })[] {
   return read.requirements.map((r, i) => ({ ...r, id: `R${i + 1}`, inAd: quoteInText(r.quote, adText) }));
+}
+
+// CR-106: a title, company or location line is never a requirement. The reading gives the ad's title and company itself; a requirement whose quote lies wholly inside one of the ad's first two lines, when that
+// line also holds the title or the company as the reading gave them, is that header line read as a requirement ("Can't tell", and one more must-have in the count). It is taken out before the
+// requirements are numbered, and it is not counted as left out, because it was never one. Only an ad of at least three lines has header lines of its own (a one-line ad holds its requirements in its only
+// line), and a reading with no title and no company leaves everything as it is. Pure code; the AI's instruction text is not touched.
+const HEADER_LINES = 2;
+const MIN_AD_LINES = 3;
+export function withoutHeaderLines<R extends { quote: string }>(read: { title: string | null; company: string | null; requirements: R[] }, adText: string): R[] {
+  const lines = adText.split(/\r?\n/).filter((l) => l.trim() !== "");
+  if (lines.length < MIN_AD_LINES) return read.requirements;
+  const names = [read.title, read.company].flatMap((n) => (n && stripForQuote(n) !== "" ? [stripForQuote(n)] : []));
+  if (names.length === 0) return read.requirements;
+  const headers = lines.slice(0, HEADER_LINES).filter((l) => names.some((n) => ` ${stripForQuote(l)} `.includes(` ${n} `)));
+  return read.requirements.filter((r) => !headers.some((l) => quoteInText(r.quote, l)));
 }
 
 export type CheckedResult = {
