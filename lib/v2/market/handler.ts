@@ -20,7 +20,7 @@ import { REQ_TYPES } from "../schemas";
 import { MARKET_MAX_ADS, MAX_GROUP_CHARS, MAX_GROUP_REQUIREMENTS, MAX_REQUIREMENT_CHARS, MAX_REQUIREMENTS, gapsOpen, marketDailyCap, marketEnabled } from "./config";
 import { GAP_INSTRUCTIONS, gapPrompt, gapSchema, MAX_GAPS } from "./gap";
 import { checkGapPlan } from "./gapCheck";
-import { checkGroups, GROUP_INSTRUCTIONS, groupPrompt, groupSchema } from "./group";
+import { checkTypeGroups, TYPE_INSTRUCTIONS, typeGroupPrompt, typeGroupSchema } from "./typeGroup";
 import { MARKET_DAILY_CAP_REACHED, MARKET_GROUP_TOO_LONG, MARKET_INVALID } from "./wording";
 
 export type MarketDeps = { env: Env; generate: Generate; cap: DailyCap; access: (request: Request) => Response | null; log: (line: string) => void; clock?: () => number };
@@ -87,7 +87,7 @@ async function answer(d: MarketDeps, work: () => Promise<unknown>): Promise<Resp
   }
 }
 
-// CR-100: ONE call for all the saved ads. The answer is checked by code (group.ts) before anything goes back: what fails the check is counted in `problems`, and the page says so.
+// CR-100: ONE call for all the saved ads. CR-102: it types every requirement and groups the skills (typeGroup.ts). The answer is checked by code before anything goes back: what fails the check is counted in `problems`, and the page says so.
 export async function handleSkills(request: Request, d: MarketDeps): Promise<Response> {
   const shut = closed(request, d, marketEnabled(d.env));
   if (shut) return shut;
@@ -99,8 +99,8 @@ export async function handleSkills(request: Request, d: MarketDeps): Promise<Res
   if (requirements.length > MAX_GROUP_REQUIREMENTS || ads.some((a) => charsOf(a.requirements.flatMap((r) => [r.quote, r.summary])) > MAX_REQUIREMENT_CHARS)) return refuse(MARKET_GROUP_TOO_LONG, 413);
   if (charsOf(requirements.flatMap((r) => [r.quote, r.summary])) > MAX_GROUP_CHARS) return refuse(MARKET_GROUP_TOO_LONG, 413);
   return answer(d, async () => {
-    const said = await ask(d, "skillGroup", GROUP_INSTRUCTIONS, groupPrompt(ads), groupSchema);
-    const checked = checkGroups(said, ads);
+    const said = await ask(d, "skillGroup", TYPE_INSTRUCTIONS, typeGroupPrompt(ads), typeGroupSchema);
+    const checked = checkTypeGroups(said, ads);
     return { items: checked.named, groups: checked.groups, problems: checked.problems };
   });
 }

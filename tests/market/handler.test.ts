@@ -19,7 +19,8 @@ const DIRECT = { V2_ENABLED: "true", MARKET_ENABLED: "true", AI_PROVIDER: "anthr
 const REQ = { id: "R1", type: "tool", quote: "SQL is needed", summary: "SQL" };
 const SKILLS = { ads: [{ id: "a", requirements: [REQ, { ...REQ, id: "R2", quote: "Good French", summary: "French" }] }] };
 const GAP = { lines: ["Reporting Analyst, Imaginary Logistics Ltd", "Built monthly dashboards in Tableau"], targets: [{ id: "R2", status: "missing", quote: "You have built reports in Power BI", summary: "Power BI reports" }] };
-const SKILL_ANSWER = { groups: [{ skill: "  SQL ", numbers: ["1", "99"] }] }; // number 2 is in no group, and 99 is not a requirement
+// CR-102: the answer types every requirement, then groups the skills. By hand: number 1 is a skill in group "SQL", number 2 is a language, 99 is not a requirement.
+const SKILL_ANSWER = { types: { skill: ["1"], years: [], degree: [], language: ["2", "99"], trait: [], other: [] }, groups: [{ skill: "  SQL ", numbers: ["1"] }] };
 const GAP_ANSWER = {
   items: [
     {
@@ -127,7 +128,7 @@ describe("CR-87 R: skill names", () => {
     const { deps, asked, logged } = setup(ON, SKILL_ANSWER);
     const res = await handleSkills(post(SKILLS), deps);
     expect([res.status, res.headers.get("cache-control")]).toEqual([200, "no-store"]);
-    expect(await res.json()).toEqual({ items: [{ ad: "a", id: "R1", skill: "SQL", grouped: true }, { ad: "a", id: "R2", skill: null, grouped: false }], groups: 1, problems: { unknown: 1, twice: 0, left: 1, unnamed: 0 } });
+    expect(await res.json()).toEqual({ items: [{ ad: "a", id: "R1", kind: "skill", skill: "SQL", grouped: true }, { ad: "a", id: "R2", kind: "language", skill: null, grouped: true }], groups: 1, problems: { unknown: 1, twice: 0, left: 0, unnamed: 0, stray: 0 } }); // CR-102
     expect(asked.map((a) => [a.step, a.model.id, a.maxOutputTokens])).toEqual([["skillGroup", "anthropic/claude-sonnet-5.5", 8000]]);
     expect(logged).toHaveLength(1);
     const line = JSON.parse(logged[0]);

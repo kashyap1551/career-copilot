@@ -13,7 +13,7 @@ import * as IW from "@/lib/v2/interview/wording";
 import { LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
 import { gapTargets } from "@/lib/v2/market/gap";
 import { skillTable } from "@/lib/v2/market/count";
-import { groupReplySchema } from "@/lib/v2/market/group";
+import { typeReplySchema } from "@/lib/v2/market/typeGroup";
 import { addNote, groupBody, notGrouped, parseMarket, removeAd, setGrouping, setInterview, setPlan, type MarketData, type MarketInterview, type MarketPlan } from "@/lib/v2/market/saved";
 import type { MarketAd } from "@/lib/v2/market/types";
 import * as W from "@/lib/v2/market/wording";
@@ -85,7 +85,7 @@ export default function MarketView({ interview = false }: { interview?: boolean 
         else requestAnimationFrame(() => document.getElementById("access-code-check")?.scrollIntoView({ block: "nearest" }));
         return;
       }
-      const reply = groupReplySchema.safeParse(got.data);
+      const reply = typeReplySchema.safeParse(got.data);
       if (!reply.success) return setProblem({ at, message: W.MARKET_UNREACHED });
       if (!change((now) => setGrouping(now, reply.data.items, reply.data.problems, new Date().toISOString()))) setProblem({ at, message: W.MARKET_NOT_SAVED });
       else setGrouped(true);
