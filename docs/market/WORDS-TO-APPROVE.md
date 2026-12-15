@@ -149,17 +149,17 @@ New for the reviewer. Adding an ad no longer asks the AI anything (M49 changes w
 |---|---|---|
 | G1 | Group the skills | button, above the figures, while an ad waits |
 | G2 | Grouping… | the same button, while it waits |
-| G3 | Grouping sends the AI the requirement lines of all your saved ads, not your CV. It puts the same skill from different ads into one group. Code checks its answer and does the counting. | beside the button |
+| G3 **(changed in CR-102)** | Grouping sends the AI the requirement lines of all your saved ads, not your CV. The AI says what each line is about and puts the same skill from different ads into one group. Code checks its answer and does the counting. | beside the button |
 | G4 | 3 ads are not grouped yet. | beside the button (the number changes; “1 ad is not grouped yet.”) |
 | G5 | 8 ads grouped into 12 skills. | once grouped (the numbers change; “1 ad grouped into 1 skill.”) |
-| G6 | The AI’s answer did not pass every check. Left out of the skill counts: 1 requirement in two groups, 2 requirements in no group, 1 requirement with a skill name that cannot be shown. | only when a check failed (parts and numbers change) |
+| G6 **(changed in CR-102)** | The AI’s answer did not pass every check. Left out of the skill counts: 1 requirement in two groups or with two types, 2 requirements with no type or in no group, 1 requirement with a skill name that cannot be shown. | only when a check failed (parts and numbers change; “N requirements put in a group without being a skill” is a fourth part) |
 | G7 | The AI also listed 2 requirements that are not in your ads. They were ignored. | only when the AI named something that is not there (“1 requirement that is … It was ignored.”) |
 | G8 | The requirements of your saved ads are too long to group. Remove an ad and try again. | when the request is too long |
 
 | No | Old | New | Why |
 |---|---|---|---|
 | M49 | Compare this ad with others. Adding it sends its requirement lines to the AI, which names the skills. The result and your CV lines are saved only in this browser. | Compare this ad with others. Adding it sends nothing: the result and your CV lines are saved only in this browser. | adding no longer asks the AI |
-| PM2 (privacy, section 3) | “Add to Market view” sends the ad's requirement lines that name a tool, experience, education or a language to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to give each one a skill name. Your CV is not sent for this. | “Group the skills” sends the requirement lines that name a tool, experience, education or a language, from all the ads saved in this browser, to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to put them into groups by skill. It sends them again each time you press it. “Add to Market view” sends nothing. Your CV is not sent for this. | the data flow changed; **it is already in lib/privacy/messagesMarket.ts as DRAFT, and the Market view must not be switched on before you approve it** |
+| PM2 (privacy, section 3) | “Add to Market view” sends the ad's requirement lines that name a tool, experience, education or a language to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to give each one a skill name. Your CV is not sent for this. | “Group the skills” sends the requirement lines that name a tool, experience, education or a language, from all the ads saved in this browser, to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to say what each line is about and to put the skills into groups. It sends them again each time you press it. “Add to Market view” sends nothing. Your CV is not sent for this. | the data flow changed; **it is already in lib/privacy/messagesMarket.ts as DRAFT, and the Market view must not be switched on before you approve it** |
 
 ## 2. The instructions to the AI
 
@@ -238,7 +238,7 @@ These are for the page `/privacy` shows with version 2 on, and only when the Mar
 |---|---|---|
 | PH | Market view | heading of the section |
 | PM1 | If you press “Add to Market view” on a result, that ad's title, company and requirements, what the check found for each, and your CV lines are saved in this browser (localStorage). Market view also keeps the advice you ask for and your notes there. None of it is saved on our server. | `app/v2/market/browserStore.ts`, `lib/v2/market/saved.ts` |
-| PM2 **(DRAFT, changed in CR-100)** | “Group the skills” sends the requirement lines that name a tool, experience, education or a language, from all the ads saved in this browser, to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to put them into groups by skill. It sends them again each time you press it. “Add to Market view” sends nothing. Your CV is not sent for this. | `app/v2/market/MarketView.tsx`, `app/v2/market/AddToMarket.tsx`, `lib/v2/market/handler.ts`, `lib/v2/market/group.ts` |
+| PM2 **(DRAFT, changed in CR-100 and again in CR-102)** | “Group the skills” sends the requirement lines of all the ads saved in this browser (the must-haves and nice-to-haves, not the conditions), to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to say what each line is about and to put the skills into groups. It sends them again each time you press it. “Add to Market view” sends nothing. Your CV is not sent for this. | `app/v2/market/MarketView.tsx`, `app/v2/market/AddToMarket.tsx`, `lib/v2/market/handler.ts`, `lib/v2/market/group.ts` |
 | PM3 | “Get advice for the gaps” sends your CV lines and up to 8 must-haves you do not fully meet the same way. Our server checks the CV lines again and refuses them if it still finds an email address, a phone number or a web link. The requirement lines come from the ad and are not cleaned. | `lib/v2/market/handler.ts`, `lib/v2/market/gap.ts` |
 | PM4 | Both requests ask OpenRouter for no data collection and for Zero Data Retention. If an answer comes back in the wrong form, our server asks once more, with the same text and the first answer. | `lib/v2/live/openrouterModel.ts`, `lib/v2/callModel.ts` |
 | PM5 | Each time, our server logs one short line: which step it was, which model, which version of our instructions, whether it worked and any error number, how many tokens were sent and received, an estimated cost and how long it took. It never holds your CV, the ad, a name, a quote, your access code or your IP address. | `lib/v2/ai/aiLog.ts` |
@@ -284,6 +284,34 @@ Shown only without the Market view (with it on, the Market view's own sentences 
 | AT2 | A PDF you choose on the CV file check page is read in your browser, on your device. The file and the text in it are not sent to our server or to an AI, and they are not saved. Closing or reloading the page removes them. | the CV file check | `lib/v2/ats/read.ts`, `app/v2/ats/AtsCheck.tsx` |
 
 AT1 and AT2 are the words of section 2 of `docs/ats/WORDS-TO-APPROVE.md` (CR-89), now on the page. AS6 gives the default of `MARKET_DAILY_CAP` (the advice shares the Market view's counter), AS7 that of `INTERVIEW_DAILY_CAP`: a changed setting in Vercel changes the sentence. The instructions the AI gets are unchanged (the gap instruction and the approved interview instruction).
+
+## CR-102: types, lines inside each group, moving and renaming (DRAFT, 2026-12-15)
+
+New for the owner. The grouping is now two steps in one AI pass: the AI first says what each requirement is (skill, years, degree, language, personal trait, other), then groups only the skills. G3 and G6 above and PM2 changed with it.
+
+| No | Words | Where |
+|---|---|---|
+| H1 | Other things the ads ask for | heading of the part that counts years, degrees and languages |
+| H2 | Counted by code from what the AI called each line. Each kind counts an ad once. | under H1 |
+| H3 | Years of experience | a kind of line in H1 |
+| H4 | A degree or certificate | a kind of line in H1 |
+| H5 | A language | a kind of line in H1 |
+| H6 | Show the 3 ad lines | folded part inside each skill and each kind (the number changes; “Show the 1 ad line”) |
+| H7 | Move this line to another group: Knows SQL | label of the list beside each line (the summary of the line changes) |
+| H8 | Move to… | the first choice of that list |
+| H9 | Not a skill | a choice of that list |
+| H10 | Rename this group | button in each skill |
+| H11 | New name for this group | label of the box that opens |
+| H12 | Save name | button of that box |
+| H13 | Cancel | button of that box |
+| H14 | That name cannot be shown as a skill name. Use up to 5 words and no link. | when the new name is refused |
+| H15 | Your moves and new names are kept only in this browser, and the counts follow them. Grouping again leaves them as you made them. | above the skills |
+| H16 | Lines that are not counted as a skill | folded heading of the lines the AI called a quality or something else |
+| H17 | A personal quality or something else, as the AI read it. Move a line into a group if it is a skill. | inside H16 |
+
+### The instruction to the AI (DRAFT, hash 5735346098)
+
+The text is `TYPE_INSTRUCTIONS` in `lib/v2/market/typeGroup.ts` (CR-100's instruction, hash 7b1263bd95, stays in `group.ts` as it was tested). It has two steps: type every requirement (six types, with an example each), then group only the skills (same naming rules as before, plus: use the more general name when two fit, and check that no earlier group is already that skill). The answer lists the numbers of each type, then the groups. It is not approved. It is frozen from the moment you hand back your labels until the paid run is scored.
 
 ## Not for approval now: only if the AI moves to Anthropic
 

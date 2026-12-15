@@ -83,12 +83,32 @@ export const MARKET_FULL = "Market view is full at 30 ads. Remove one first.";
 const requirements = (n: number) => `${n} ${n === 1 ? "requirement" : "requirements"}`;
 export const MARKET_GROUP_BUTTON = "Group the skills";
 export const MARKET_GROUP_BUSY = "Grouping…";
-export const MARKET_GROUP_SENDS = "Grouping sends the AI the requirement lines of all your saved ads, not your CV. It puts the same skill from different ads into one group. Code checks its answer and does the counting.";
+export const MARKET_GROUP_SENDS = "Grouping sends the AI the requirement lines of all your saved ads, not your CV. The AI says what each line is about and puts the same skill from different ads into one group. Code checks its answer and does the counting.";
 export const MARKET_GROUP_WAITING = (n: number) => `${n} ${n === 1 ? "ad is" : "ads are"} not grouped yet.`;
 export const MARKET_GROUP_DONE = (adCount: number, skills: number) => `${ads(adCount)} grouped into ${skills} ${skills === 1 ? "skill" : "skills"}.`;
-export const MARKET_GROUP_LEFT_OUT = (p: { twice: number; left: number; unnamed: number }): string | null => {
-  const parts = [p.twice > 0 ? `${requirements(p.twice)} in two groups` : null, p.left > 0 ? `${requirements(p.left)} in no group` : null, p.unnamed > 0 ? `${requirements(p.unnamed)} with a skill name that cannot be shown` : null].filter((x) => x !== null);
+export const MARKET_GROUP_LEFT_OUT = (p: { twice: number; left: number; unnamed: number; stray?: number }): string | null => {
+  const parts = [p.twice > 0 ? `${requirements(p.twice)} in two groups or with two types` : null, p.left > 0 ? `${requirements(p.left)} with no type or in no group` : null, p.unnamed > 0 ? `${requirements(p.unnamed)} with a skill name that cannot be shown` : null, (p.stray ?? 0) > 0 ? `${requirements(p.stray!)} put in a group without being a skill` : null].filter((x) => x !== null);
   return parts.length === 0 ? null : `The AI’s answer did not pass every check. Left out of the skill counts: ${parts.join(", ")}.`;
 };
 export const MARKET_GROUP_IGNORED = (n: number) => `The AI also listed ${requirements(n)} that ${n === 1 ? "is" : "are"} not in your ads. ${n === 1 ? "It was" : "They were"} ignored.`;
 export const MARKET_GROUP_TOO_LONG = "The requirements of your saved ads are too long to group. Remove an ad and try again.";
+
+// CR-102 (DRAFT, docs/market/WORDS-TO-APPROVE.md, section "CR-102"): what the grouping found, the lines inside each group, moving a line and renaming a group
+export const MARKET_KINDS_TITLE = "Other things the ads ask for";
+export const MARKET_KINDS_NOTE = "Counted by code from what the AI called each line. Each kind counts an ad once.";
+export const MARKET_KIND_YEARS = "Years of experience";
+export const MARKET_KIND_DEGREE = "A degree or certificate";
+export const MARKET_KIND_LANGUAGE = "A language";
+export const MARKET_LINES_SHOW = (n: number) => `Show the ${n} ad ${n === 1 ? "line" : "lines"}`;
+export const MARKET_MOVE_LABEL = (summary: string) => `Move this line to another group: ${summary}`;
+export const MARKET_MOVE_PICK = "Move to…";
+export const MARKET_NOT_A_SKILL = "Not a skill";
+export const MARKET_RENAME = "Rename this group";
+export const MARKET_RENAME_LABEL = "New name for this group";
+export const MARKET_RENAME_SAVE = "Save name";
+export const MARKET_RENAME_CANCEL = "Cancel";
+export const MARKET_NAME_BAD = "That name cannot be shown as a skill name. Use up to 5 words and no link.";
+export const MARKET_EDIT_NOTE = "Your moves and new names are kept only in this browser, and the counts follow them. Grouping again leaves them as you made them.";
+export const MARKET_NOT_COUNTED_TITLE = "Lines that are not counted as a skill";
+export const MARKET_NOT_COUNTED_NOTE = "A personal quality or something else, as the AI read it. Move a line into a group if it is a skill.";
+

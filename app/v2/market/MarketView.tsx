@@ -14,7 +14,7 @@ import { LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
 import { gapTargets } from "@/lib/v2/market/gap";
 import { skillTable } from "@/lib/v2/market/count";
 import { typeReplySchema } from "@/lib/v2/market/typeGroup";
-import { addNote, groupBody, notGrouped, parseMarket, removeAd, setGrouping, setInterview, setPlan, type MarketData, type MarketInterview, type MarketPlan } from "@/lib/v2/market/saved";
+import { addNote, groupBody, moveRow, notGrouped, parseMarket, removeAd, renameGroup, setGrouping, setInterview, setPlan, type MarketData, type MarketInterview, type MarketPlan } from "@/lib/v2/market/saved";
 import type { MarketAd } from "@/lib/v2/market/types";
 import * as W from "@/lib/v2/market/wording";
 import { askMarket } from "./askMarket";
@@ -163,7 +163,18 @@ export default function MarketView({ interview = false }: { interview?: boolean 
               {after("group")}
             </section>
           ) : null}
-          <MarketDashboard ads={ads} skills={data.grouping !== undefined || waiting.length === 0} />
+          <MarketDashboard
+            ads={ads}
+            skills={data.grouping !== undefined || waiting.length === 0}
+            edit={{
+              move: (adId, rowId, skill) => void change((now) => moveRow(now, adId, rowId, skill) ?? now),
+              rename: (from, to) => {
+                const now = parseMarket(marketSnapshot()).data;
+                const next = now && renameGroup(now, from, to);
+                return next ? saveMarket(next) : false;
+              },
+            }}
+          />
 
           <section aria-labelledby="market-ads" className="card flex flex-col gap-3">
             <h2 id="market-ads" className="section-title">

@@ -45,7 +45,8 @@ async function check(page: Page) {
 }
 
 // CR-100: the grouping request holds all the saved ads; its answer names each requirement
-const NAMES: Record<string, string> = { R1: "Excel", R2: "German", R3: "People management" };
+const NAMES: Record<string, string> = { R1: "Excel", R3: "People management" }; // CR-102: R2 is typed a language, the other lines "other"
+const KINDS: Record<string, string> = { R1: "skill", R2: "language", R3: "skill" };
 
 test("A-check: the ad step, a refusal without the tick, the result", async ({ page, api }) => {
   test.skip(!on("V2_ENABLED"), "version 2 is off");
@@ -88,7 +89,7 @@ test("A-market: an ad added, the view, advice, a note, the question before clear
   api.answer("/api/v2/check", () => ({ json: { report } }));
   api.answer("/api/v2/market/skills", (call) => {
     const { ads } = call.body as unknown as { ads: { id: string; requirements: { id: string }[] }[] };
-    return { json: { items: ads.flatMap((a) => a.requirements.map((r) => ({ ad: a.id, id: r.id, skill: NAMES[r.id] ?? null, grouped: true }))), groups: 3, problems: { unknown: 1, twice: 0, left: 1, unnamed: 0 } } };
+    return { json: { items: ads.flatMap((a) => a.requirements.map((r) => ({ ad: a.id, id: r.id, kind: KINDS[r.id] ?? "other", skill: NAMES[r.id] ?? null, grouped: true }))), groups: 2, problems: { unknown: 1, twice: 0, left: 1, unnamed: 0, stray: 0 } } };
   });
   api.answer("/api/v2/market/gap", (call) => ({
     json: {

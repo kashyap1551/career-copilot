@@ -14,7 +14,7 @@ export const MARKET_PM1 =
   "If you press “Add to Market view” on a result, that ad's title, company and requirements, what the check found for each, and your CV lines are saved in this browser (localStorage). Market view also keeps the advice you ask for and your notes there. None of it is saved on our server.";
 // DRAFT (CR-100): changed on 2026-12-15 because the skills are now grouped for all saved ads together, by a button. NOT approved yet: it needs the owner's yes before the Market view is switched on.
 export const MARKET_PM2 =
-  "“Group the skills” sends the requirement lines that name a tool, experience, education or a language, from all the ads saved in this browser, to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to put them into groups by skill. It sends them again each time you press it. “Add to Market view” sends nothing. Your CV is not sent for this.";
+  "“Group the skills” sends the requirement lines of all the ads saved in this browser (the must-haves and nice-to-haves, not the conditions), to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5), to say what each line is about and to put the skills into groups. It sends them again each time you press it. “Add to Market view” sends nothing. Your CV is not sent for this.";
 export const MARKET_PM3 =
   "“Get advice for the gaps” sends your CV lines and up to 8 must-haves you do not fully meet the same way. Our server checks the CV lines again and refuses them if it still finds an email address, a phone number or a web link. The requirement lines come from the ad and are not cleaned.";
 export const MARKET_PM4 =

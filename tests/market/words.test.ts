@@ -65,6 +65,8 @@ describe("CR-97 L: the list to approve says what the code says", () => {
     MARKET_GROUP_DONE: W.MARKET_GROUP_DONE(8, 12),
     MARKET_GROUP_LEFT_OUT: W.MARKET_GROUP_LEFT_OUT({ twice: 1, left: 2, unnamed: 1 })!,
     MARKET_GROUP_IGNORED: W.MARKET_GROUP_IGNORED(2),
+    MARKET_LINES_SHOW: W.MARKET_LINES_SHOW(3), // CR-102
+    MARKET_MOVE_LABEL: W.MARKET_MOVE_LABEL("Knows SQL"),
   };
   it("L1: every sentence of the screen is on it", () => {
     const said = Object.entries(W).map(([name, value]) => [name, typeof value === "function" ? made[name] : value]);
