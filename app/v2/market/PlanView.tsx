@@ -11,9 +11,9 @@ export default function PlanView({ plan, label, under }: { plan: MarketPlan; lab
       {plan.rejected > 0 && <p className="muted small">{W.MARKET_LEFT_OUT(plan.rejected)}</p>}
       {plan.items.map((item) => (
         <div key={item.id} className="flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-3">
-          <h4 className="font-medium">
+          <h3 className="font-medium">
             {item.summary} <span className="muted small">({item.status === "partly" ? W.MARKET_PARTLY : W.MARKET_MISSING})</span>
-          </h4>
+          </h3>
           {!item.answered ? (
             <p className="muted small">{W.MARKET_NOT_ANSWERED}</p>
           ) : (

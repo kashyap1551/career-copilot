@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-15, CR-96)
+# Handoff (state on 2026-12-15, CR-98)
 
 ## Next session
 
@@ -7,6 +7,7 @@
 - How to switch each feature on, and what is missing before each: [SWITCH-ON.md](SWITCH-ON.md).
 - CR-94-B passed the reviewer's blind rating (I2, I3 met) and the reviewer approved the CR-93 instruction. **Next: the pull request.**
 - CR-96: skill names are now tidied by code (lib/v2/market/skillMap.ts): 32 of 50 as the app counts, bar 45 not met. private/cr96-misses.md lists the misses; the owner should look at the label of s2-08:R15.
+- CR-98: every page passes an accessibility scan (`npm run e2e:a11y`); our own "not found" page (same two sentences) and three heading levels fixed.
 - Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
 
 ## Start here
@@ -101,6 +102,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-15, CR-98): `npm run verify` green in one run (exit 0): 383 files, 5,119 passed, 2 skipped; build OK. `npm run e2e` 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20. `npm run e2e:a11y` (by hand, about 10 minutes) clean in all six switch settings. This one clean run also settles the CR-97 push (see docs/OVERNIGHT-REPORT.md).
 - On cr-90-interview-prep (2026-12-15, CR-97): `npm run verify` green: 383 files, 5,119 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28 (after updating one quoted sentence, DECISIONS), `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-15, CR-96): `npm run verify` green: 382 files, 5,097 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-15, CR-95): `npm run verify` green; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20. These finish CR-94's browser tests.

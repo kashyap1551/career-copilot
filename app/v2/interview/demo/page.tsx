@@ -32,7 +32,7 @@ async function Demo() {
         <details key={ad.id} className="card">
           <summary className="cursor-pointer font-medium">{ad.title ? `${ad.title}, ${ad.company}` : MARKET_NO_TITLE}</summary>
           <div className="pt-3">
-            <InterviewView prep={prep} label={W.INTERVIEW_DEMO_LABEL} />
+            <InterviewView prep={prep} label={W.INTERVIEW_DEMO_LABEL} level="h2" />
           </div>
         </details>
       ))}
