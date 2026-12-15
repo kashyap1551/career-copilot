@@ -4,6 +4,8 @@
 //    No first person, no "you" or "your". A name or a number is a word like any other, so it must be on the line.
 //  - Beyond the line, one shape only, a reflection: "If asked <how, why, who, what, about …> …, say <how, what …> you would …". It claims nothing about the past: no "you" before "you would", and after
 //    it no word that looks back. A name or number in it must be on the line or in the requirement.
+//  - CR-107: one more shape, a coaching phrase: "Talk about how you prioritised features (RICE, MoSCoW)". Opener: Talk about, Explain, Describe or Walk through, then "how you", then only words of the line (by stem) and a few joining
+//    words. It says no more than its line; a name or a number must be on the line; a second "you" is refused.
 // Words are compared by their stem (plural, -ed and -ing taken off, a few irregular past forms), so "written" matches "Wrote".
 // Still a set of rules, not a proof: words that are all on the line can be put in an order that says more than the line does.
 // A hint that passes as "Say <a phrase of the line, capital and all>" is then written "Mention the line: …" (the reviewer's finding on CR-94-B). The three words are asking words, so nothing is claimed by it.
@@ -42,6 +44,10 @@ const stems = (text: string) => wordsOf(text).map(stem);
 const ASKS = new Set(stems(ASKING));
 const ALSO = new Set(stems(FROM_REQUIREMENT_TOO));
 
+// CR-107: the coaching phrase and the joining words that may stand in it beside the line's own words
+const COACHING = /^(?:Talk about|Explain|Describe|Walk through) how you ([^.;:?!]+)$/;
+const JOINING = new Set(stems("a an and as at by for in of on or the to with"));
+
 const REFLECTION = /^If asked (?:about|how|why|who|whom|what|which|whether|where|when) ([^,.;:?!]+), say (?:how|what|which|who|where|whether|when) you would ([^,.;:?!]+)$/i;
 // after "you would": words that look back, or that bring a second statement in
 const LOOKS_BACK = /\b(again|already|previously|before|did|was|were|had|have|has|because|since|that|as|you|your)\b/i;
@@ -79,6 +85,16 @@ export function hintOf(raw: string, line: string, requirement: string): string |
   const reflection = REFLECTION.exec(text);
   if (reflection && !SECOND_PERSON.test(reflection[1]) && !LOOKS_BACK.test(reflection[2])) {
     return bringsIn(text, new Set(lowerWords(`${line} ${requirement}`))) ? null : text;
+  }
+
+  // CR-107: a coaching phrase, "Talk about how you <words of the line>". It says only what its line says: after "how you" every word is a word of the line (by stem) or one of a few joining words, no second
+  // "you", and a name or a number must be on the line. Nothing else is let through with a "you".
+  const coaching = COACHING.exec(text);
+  if (coaching) {
+    if (SECOND_PERSON.test(coaching[1])) return null;
+    const onLine = new Set(stems(line));
+    if (!stems(coaching[1]).every((w) => onLine.has(w) || JOINING.has(w))) return null;
+    return bringsIn(text, new Set(lowerWords(line))) ? null : text;
   }
 
   if (SECOND_PERSON.test(text)) return null; // a name or a number that is not on the line is caught below, as any other word is
