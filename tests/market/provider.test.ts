@@ -54,7 +54,7 @@ describe("CR-87 P: which service, which model, what it costs", () => {
   });
   it("P2: through OpenRouter every step keeps the live model; through Anthropic extraction and mapping are Haiku, the fit check and the gap plan are Sonnet", () => {
     for (const step of AI_STEPS) expect(modelFor(step, {})).toBe("anthropic/claude-sonnet-5.5");
-    expect(AI_STEPS.map((s) => modelFor(s, KEY))).toEqual(["claude-haiku-5-5", "claude-haiku-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"]); // CR-90 (the owner's yes): interviewPrep
+    expect(AI_STEPS.map((s) => modelFor(s, KEY))).toEqual(["claude-haiku-5-5", "claude-haiku-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"]); // CR-90 (the owner's yes): interviewPrep; CR-100 (the round): skillGroup, last
     for (const step of AI_STEPS) expect(STEP_CONFIG[step].maxTokens).toBeGreaterThan(0);
   });
   it("P3: the price table: Haiku $0.10 and $0.50, Sonnet $2 and $10 a million tokens", () => {

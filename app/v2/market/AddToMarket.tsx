@@ -1,21 +1,15 @@
 "use client";
 
-// CR-87: "Add to Market view", under the result of a check. Whether it can be added is looked at first, so that nothing is spent on an ad that would be refused. Then ONE request names the skills.
+// CR-87: "Add to Market view", under the result of a check. CR-100: it only saves; no request is made.
 
 import Link from "next/link";
 import { useState } from "react";
-import AccessBox from "../../AccessBox";
-import { sendIfAcknowledged } from "../../consent";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
-import { LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
-import { MAX_REQUIREMENTS } from "@/lib/v2/market/config";
-import { applyMapping, mappable, type SkillMapAnswer } from "@/lib/v2/market/mapping";
 import { addAd, parseMarket } from "@/lib/v2/market/saved";
 import { rowsOfReport, type MarketAd } from "@/lib/v2/market/types";
 import * as W from "@/lib/v2/market/wording";
-import { askMarket } from "./askMarket";
 import { focusIfLost } from "./focusIfLost";
-import { marketSnapshot, marketWipes, saveMarket } from "./browserStore";
+import { marketSnapshot, saveMarket } from "./browserStore";
 import { useMarketOn } from "./MarketSwitch";
 
 export default function AddToMarket({ report, lines }: { report: LiveReport; lines: string[] }) {
@@ -32,38 +26,14 @@ export default function AddToMarket({ report, lines }: { report: LiveReport; lin
     return added.ok ? added : { ok: false as const, message: added.why === "full" ? W.MARKET_FULL : W.MARKET_OTHER_CV };
   }
 
-  async function add() {
-    if (state === "busy") return; // the button stays enabled while it waits, so that it keeps the keyboard's place (CR-88)
+  // CR-100: adding sends nothing. The ad is saved with the check's result in this browser; the AI groups the skills of all saved ads together, when the button of Market view is pressed.
+  function add() {
+    if (state === "busy") return;
     setProblem(null);
-    const rows = rowsOfReport(report);
-    const ad: MarketAd = { id: `job-${Date.now().toString(36)}`, title: report.title, company: report.company, checkedAt: new Date().toISOString(), rows };
-    const first = withAd(ad);
-    if (!first.ok) return setProblem(first.message);
-    const requirements = rows.filter(mappable).slice(0, MAX_REQUIREMENTS).map((r) => ({ id: r.id, type: r.type, quote: r.quote.slice(0, 1000), summary: r.summary.slice(0, 1000) }));
-
-    const gated = await sendIfAcknowledged(async () => {
-      setState("busy");
-      const wipes = marketWipes();
-      let items: SkillMapAnswer["items"] = [];
-      if (requirements.length > 0) {
-        const got = await askMarket<SkillMapAnswer>("skills", { requirements });
-        if (!got.ok) {
-          setState("idle");
-          setProblem(got.message);
-          return;
-        }
-        items = got.data.items;
-      }
-      if (wipes !== marketWipes()) return setState("idle"); // everything was deleted while it was asked
-      const added = withAd({ ...ad, rows: applyMapping(rows, items) });
-      if (!added.ok || !saveMarket(added.data)) {
-        setState("idle");
-        setProblem(added.ok ? W.MARKET_NOT_SAVED : added.message);
-        return;
-      }
-      setState("added");
-    });
-    if (!gated.sent) setProblem(LIVE_TICK_NEEDED);
+    const ad: MarketAd = { id: `job-${Date.now().toString(36)}`, title: report.title, company: report.company, checkedAt: new Date().toISOString(), rows: rowsOfReport(report) };
+    const added = withAd(ad);
+    if (!added.ok || !saveMarket(added.data)) return setProblem(added.ok ? W.MARKET_NOT_SAVED : added.message);
+    setState("added");
   }
 
   return (
@@ -83,7 +53,6 @@ export default function AddToMarket({ report, lines }: { report: LiveReport; lin
           </button>
         </>
       )}
-      <AccessBox source="check" />
       {problem && (
         <p role="alert" className="callout callout-error">
           {problem}

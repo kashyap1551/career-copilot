@@ -15,9 +15,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 const ON = { V2_ENABLED: "true", MARKET_ENABLED: "true", OPENROUTER_API_KEY: "invented" };
 const DIRECT = { V2_ENABLED: "true", MARKET_ENABLED: "true", AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "invented" };
-const SKILLS = { requirements: [{ id: "R1", type: "tool", quote: "SQL is needed", summary: "SQL" }] };
+// CR-100: one request holds every saved ad (an ad's id, and its skill requirements)
+const REQ = { id: "R1", type: "tool", quote: "SQL is needed", summary: "SQL" };
+const SKILLS = { ads: [{ id: "a", requirements: [REQ, { ...REQ, id: "R2", quote: "Good French", summary: "French" }] }] };
 const GAP = { lines: ["Reporting Analyst, Imaginary Logistics Ltd", "Built monthly dashboards in Tableau"], targets: [{ id: "R2", status: "missing", quote: "You have built reports in Power BI", summary: "Power BI reports" }] };
-const SKILL_ANSWER = { items: [{ id: "R1", skill: "sql" }, { id: "R9", skill: "Python" }] };
+const SKILL_ANSWER = { groups: [{ skill: "  SQL ", numbers: ["1", "99"] }] }; // number 2 is in no group, and 99 is not a requirement
 const GAP_ANSWER = {
   items: [
     {
@@ -80,9 +82,25 @@ describe("CR-87 R: the doors", () => {
   });
   it("R4: the input is looked at before anything is spent: nothing to ask, too much, or not what was expected", async () => {
     const { deps, asked } = setup(ON, SKILL_ANSWER);
-    const many = Array.from({ length: 61 }, (_, i) => ({ ...SKILLS.requirements[0], id: `R${i}` }));
-    const long = Array.from({ length: 20 }, (_, i) => ({ ...SKILLS.requirements[0], id: `R${i}`, quote: "a".repeat(700) }));
-    for (const [body, status] of [["not json", 400], [{ requirements: [] }, 400], [{ requirements: many }, 400], [{ requirements: long }, 413], [{ ...SKILLS, cv: "x" }, 400]] as const) {
+    const some = (n: number, over: object = {}) => Array.from({ length: n }, (_, i) => ({ ...REQ, id: `R${i}`, ...over }));
+    const ad = (id: string, requirements: object[]) => ({ id, requirements });
+    const thirtyOne = Array.from({ length: 31 }, (_, i) => ad(`a${i}`, some(1)));
+    const eleven = Array.from({ length: 11 }, (_, i) => ad(`a${i}`, some(60))); // 660 requirements: more than one request takes
+    const hugeTogether = Array.from({ length: 10 }, (_, i) => ad(`a${i}`, some(14, { quote: "a".repeat(790) }))); // each ad is within its limit; together they are over 100,000 characters
+    for (const [body, status] of [
+      ["not json", 400],
+      [{ ads: [] }, 400],
+      [{ ads: [ad("a", [])] }, 400],
+      [{ ads: thirtyOne }, 400],
+      [{ ads: [ad("a", some(61))] }, 400],
+      [{ ads: [ad("a", some(20, { quote: "a".repeat(700) }))] }, 413],
+      [{ ads: eleven }, 413],
+      [{ ads: hugeTogether }, 413],
+      [{ ads: [ad("a", some(1)), ad("a", some(1))] }, 400],
+      [{ ads: [ad("a", [REQ, REQ])] }, 400],
+      [{ ...SKILLS, cv: "x" }, 400],
+      [{ requirements: [REQ] }, 400],
+    ] as const) {
       expect((await handleSkills(post(body), deps)).status, JSON.stringify(body).slice(0, 60)).toBe(status);
     }
     for (const [body, status] of [[{ ...GAP, targets: [] }, 400], [{ ...GAP, targets: Array.from({ length: 9 }, () => GAP.targets[0]) }, 400], [{ ...GAP, lines: [] }, 400], [{ ...GAP, lines: Array.from({ length: 30 }, () => "a".repeat(300)) }, 413]] as const) {
@@ -105,22 +123,22 @@ describe("CR-87 R: the doors", () => {
 });
 
 describe("CR-87 R: skill names", () => {
-  it("R7: one call; the names come back tidied, only for what was asked", async () => {
+  it("R7: one call for all the ads; the groups come back checked by code: the names as the AI wrote them, and what failed counted", async () => {
     const { deps, asked, logged } = setup(ON, SKILL_ANSWER);
     const res = await handleSkills(post(SKILLS), deps);
     expect([res.status, res.headers.get("cache-control")]).toEqual([200, "no-store"]);
-    expect(await res.json()).toEqual({ items: [{ id: "R1", skill: "SQL" }] });
-    expect(asked.map((a) => [a.step, a.model.id, a.maxOutputTokens])).toEqual([["skillMap", "anthropic/claude-sonnet-5.5", 2000]]);
+    expect(await res.json()).toEqual({ items: [{ ad: "a", id: "R1", skill: "SQL", grouped: true }, { ad: "a", id: "R2", skill: null, grouped: false }], groups: 1, problems: { unknown: 1, twice: 0, left: 1, unnamed: 0 } });
+    expect(asked.map((a) => [a.step, a.model.id, a.maxOutputTokens])).toEqual([["skillGroup", "anthropic/claude-sonnet-5.5", 8000]]);
     expect(logged).toHaveLength(1);
     const line = JSON.parse(logged[0]);
-    expect(line).toMatchObject({ event: "ai-call", step: "skillMap", ok: true, inputTokens: 1000, outputTokens: 100, costUsd: 0.003 });
+    expect(line).toMatchObject({ event: "ai-call", step: "skillGroup", ok: true, inputTokens: 1000, outputTokens: 100, costUsd: 0.003 });
     expect(line.promptVersion).toMatch(/^[0-9a-f]{10}$/);
   });
-  it("R8: through Anthropic the names come from Haiku", async () => {
+  it("R8: through Anthropic the grouping is Sonnet's, not Haiku's (CR-100)", async () => {
     const { deps, asked, logged } = setup(DIRECT, SKILL_ANSWER);
     await handleSkills(post(SKILLS), deps);
-    expect(asked[0].model.id).toBe("claude-haiku-5-5");
-    expect(JSON.parse(logged[0]).costUsd).toBe(0.00015);
+    expect(asked[0].model.id).toBe("claude-sonnet-5-5");
+    expect(JSON.parse(logged[0]).costUsd).toBe(0.003);
   });
 });
 

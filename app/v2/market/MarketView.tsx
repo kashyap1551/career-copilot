@@ -12,7 +12,9 @@ import { interviewTargets } from "@/lib/v2/interview/plan";
 import * as IW from "@/lib/v2/interview/wording";
 import { LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
 import { gapTargets } from "@/lib/v2/market/gap";
-import { addNote, parseMarket, removeAd, setInterview, setPlan, type MarketData, type MarketInterview, type MarketPlan } from "@/lib/v2/market/saved";
+import { skillTable } from "@/lib/v2/market/count";
+import { groupReplySchema } from "@/lib/v2/market/group";
+import { addNote, groupBody, notGrouped, parseMarket, removeAd, setGrouping, setInterview, setPlan, type MarketData, type MarketInterview, type MarketPlan } from "@/lib/v2/market/saved";
 import type { MarketAd } from "@/lib/v2/market/types";
 import * as W from "@/lib/v2/market/wording";
 import { askMarket } from "./askMarket";
@@ -32,6 +34,7 @@ export default function MarketView({ interview = false }: { interview?: boolean 
   const [problem, setProblem] = useState<{ at: string; message: string } | null>(null);
   const [clearing, setClearing] = useState(false);
   const [prepared, setPrepared] = useState<string | null>(null); // the ad whose questions have just come: the keyboard goes to them
+  const [grouped, setGrouped] = useState(false); // the grouping has just come: the keyboard goes to what it says
 
   // every change starts from what is saved NOW, not from what was on screen when a request left
   function change(next: (now: MarketData) => MarketData): boolean {
@@ -65,6 +68,31 @@ export default function MarketView({ interview = false }: { interview?: boolean 
     if (!gated.sent) setProblem({ at, message: LIVE_TICK_NEEDED });
   }
 
+  // CR-100: ONE request for the skills of all the saved ads, after the tick. What comes back is checked by code on the server and read again here before anything is saved.
+  async function group() {
+    const at = "group";
+    if (busy !== null) return;
+    setAsked(at);
+    const gated = await sendIfAcknowledged(async () => {
+      setBusy(at);
+      setProblem(null);
+      const wipes = marketWipes();
+      const got = await askMarket<unknown>("skills", groupBody(parseMarket(marketSnapshot()).data?.ads ?? []));
+      setBusy(null);
+      if (wipes !== marketWipes()) return; // cleared while it was asked
+      if (!got.ok) {
+        if (got.message) setProblem({ at, message: got.message });
+        else requestAnimationFrame(() => document.getElementById("access-code-check")?.scrollIntoView({ block: "nearest" }));
+        return;
+      }
+      const reply = groupReplySchema.safeParse(got.data);
+      if (!reply.success) return setProblem({ at, message: W.MARKET_UNREACHED });
+      if (!change((now) => setGrouping(now, reply.data.items, reply.data.problems, new Date().toISOString()))) setProblem({ at, message: W.MARKET_NOT_SAVED });
+      else setGrouped(true);
+    });
+    if (!gated.sent) setProblem({ at, message: LIVE_TICK_NEEDED });
+  }
+
   const advise = (ad: MarketAd, cvLines: string[]) =>
     request<MarketPlan>(ad, "gap", { lines: cvLines, targets: gapTargets(ad.rows) }, (now, got) => setPlan(now, ad.id, { items: got.items, rejected: got.rejected }));
   const prepare = (ad: MarketAd, cvLines: string[]) =>
@@ -87,6 +115,7 @@ export default function MarketView({ interview = false }: { interview?: boolean 
 
   const note = (about: string, text: string) => change((now) => addNote(now, about, text, new Date().toISOString()));
   const ads = data?.ads ?? [];
+  const waiting = data ? notGrouped(data) : [];
 
   return (
     <div className="page flex flex-col gap-4">
@@ -111,7 +140,30 @@ export default function MarketView({ interview = false }: { interview?: boolean 
       ) : (
         <>
           <p className="muted small">{W.MARKET_INTRO(ads.length)}</p>
-          <MarketDashboard ads={ads} />
+          {waiting.length > 0 || data.grouping ? (
+            <section aria-label={W.MARKET_GROUP_BUTTON} className="card flex flex-col items-start gap-3">
+              {data.grouping && (
+                <p role="status" tabIndex={-1} ref={grouped ? focusIfLost : undefined}>
+                  {W.MARKET_GROUP_DONE(data.grouping.adIds.length, skillTable(ads).length)}
+                </p>
+              )}
+              {data.grouping && W.MARKET_GROUP_LEFT_OUT(data.grouping.problems) && <p className="callout callout-warn small">{W.MARKET_GROUP_LEFT_OUT(data.grouping.problems)}</p>}
+              {data.grouping && data.grouping.problems.unknown > 0 && <p className="muted small">{W.MARKET_GROUP_IGNORED(data.grouping.problems.unknown)}</p>}
+              {waiting.length > 0 && (
+                <>
+                  <p className="muted small">
+                    {W.MARKET_GROUP_WAITING(waiting.length)} {W.MARKET_GROUP_SENDS}
+                  </p>
+                  {/* stays enabled while it waits, so that it keeps the keyboard's place */}
+                  <button type="button" className="btn btn-primary" aria-disabled={busy !== null} onClick={group}>
+                    {busy === "group" ? W.MARKET_GROUP_BUSY : W.MARKET_GROUP_BUTTON}
+                  </button>
+                </>
+              )}
+              {after("group")}
+            </section>
+          ) : null}
+          <MarketDashboard ads={ads} skills={data.grouping !== undefined || waiting.length === 0} />
 
           <section aria-labelledby="market-ads" className="card flex flex-col gap-3">
             <h2 id="market-ads" className="section-title">

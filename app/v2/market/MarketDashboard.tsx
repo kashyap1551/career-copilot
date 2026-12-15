@@ -40,29 +40,32 @@ function Skill({ line, total }: { line: SkillRow; total: number }) {
   );
 }
 
-export default function MarketDashboard({ ads }: { ads: MarketAd[] }) {
+// CR-100: `skills` false: the skills have not been grouped yet, so the two parts that are made of skills wait for it; the ranking of the ads does not need them
+export default function MarketDashboard({ ads, skills: showSkills = true }: { ads: MarketAd[]; skills?: boolean }) {
   const skills = skillTable(ads);
   const fits = bestRoles(ads);
   const openers = opensMost(ads);
   const named = new Map(ads.map((a) => [a.id, adName(a)]));
   return (
     <>
-      <section aria-labelledby="market-skills" className="card flex flex-col gap-3">
-        <h2 id="market-skills" className="section-title">
-          {W.MARKET_SKILLS_TITLE}
-        </h2>
-        <p className="muted small">{W.MARKET_LEGEND}</p>
-        <div className="small muted hidden gap-x-4 sm:grid sm:grid-cols-[11rem_1fr_1fr]" aria-hidden={true}>
-          <span />
-          <span>{W.MARKET_ASKED_LABEL}</span>
-          <span>{W.MARKET_MET_LABEL}</span>
-        </div>
-        <ul className="divide-y divide-[var(--border-subtle)]" data-testid="market-skill-list">
-          {skills.map((line) => (
-            <Skill key={line.skill} line={line} total={ads.length} />
-          ))}
-        </ul>
-      </section>
+      {showSkills && (
+        <section aria-labelledby="market-skills" className="card flex flex-col gap-3">
+          <h2 id="market-skills" className="section-title">
+            {W.MARKET_SKILLS_TITLE}
+          </h2>
+          <p className="muted small">{W.MARKET_LEGEND}</p>
+          <div className="small muted hidden gap-x-4 sm:grid sm:grid-cols-[11rem_1fr_1fr]" aria-hidden={true}>
+            <span />
+            <span>{W.MARKET_ASKED_LABEL}</span>
+            <span>{W.MARKET_MET_LABEL}</span>
+          </div>
+          <ul className="divide-y divide-[var(--border-subtle)]" data-testid="market-skill-list">
+            {skills.map((line) => (
+              <Skill key={line.skill} line={line} total={ads.length} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="market-fits" className="card flex flex-col gap-3">
         <h2 id="market-fits" className="section-title">
@@ -81,24 +84,26 @@ export default function MarketDashboard({ ads }: { ads: MarketAd[] }) {
         </ol>
       </section>
 
-      <section aria-labelledby="market-openers" className="card flex flex-col gap-3">
-        <h2 id="market-openers" className="section-title">
-          {W.MARKET_OPENERS_TITLE}
-        </h2>
-        <p className="muted small">{W.MARKET_OPENERS_NOTE}</p>
-        {openers.length === 0 ? (
-          <p>{W.MARKET_NO_OPENERS}</p>
-        ) : (
-          <ol className="flex list-decimal flex-col gap-2 pl-5" data-testid="market-opener-list">
-            {openers.map((o) => (
-              <li key={o.skill}>
-                <span className="font-medium">{o.skill}</span> {W.MARKET_OPENS(o.adIds.length)}
-                <span className="muted small">: {o.adIds.map((id) => named.get(id)).join("; ")}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      {showSkills && (
+        <section aria-labelledby="market-openers" className="card flex flex-col gap-3">
+          <h2 id="market-openers" className="section-title">
+            {W.MARKET_OPENERS_TITLE}
+          </h2>
+          <p className="muted small">{W.MARKET_OPENERS_NOTE}</p>
+          {openers.length === 0 ? (
+            <p>{W.MARKET_NO_OPENERS}</p>
+          ) : (
+            <ol className="flex list-decimal flex-col gap-2 pl-5" data-testid="market-opener-list">
+              {openers.map((o) => (
+                <li key={o.skill}>
+                  <span className="font-medium">{o.skill}</span> {W.MARKET_OPENS(o.adIds.length)}
+                  <span className="muted small">: {o.adIds.map((id) => named.get(id)).join("; ")}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
     </>
   );
 }

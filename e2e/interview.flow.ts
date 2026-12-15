@@ -44,13 +44,11 @@ async function checkAddAndOpen(page: Page) {
   await page.locator("summary").first().click();
 }
 
-const SKILLS = { items: [{ id: "R1", skill: "Excel" }, { id: "R2", skill: "German" }, { id: "R3", skill: "People management" }] };
 type Sent = { title: string | null; lines: string[]; targets: { id: string; status: string; quote: string }[] };
 
 test("IV-2: from a saved ad: press once, get the questions, note one as wrong, reload, remove the ad", async ({ page, api }, info) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
   api.answer("/api/v2/interview", (call) => {
     const { targets } = call.body as unknown as Sent;
     return {
@@ -85,7 +83,7 @@ test("IV-2: from a saved ad: press once, get the questions, note one as wrong, r
   await page.reload();
   await page.locator("summary").first().click();
   await expect(page.getByTestId("interview-questions").getByText(`${M.MARKET_NOTE}: An invented note.`)).toBeVisible();
-  expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check", "/api/v2/market/skills", "/api/v2/interview"]);
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check", "/api/v2/interview"]); // CR-100: adding an ad sends nothing
   await page.getByRole("button", { name: M.MARKET_CLEAR }).click();
   await expect(page.getByText(W.INTERVIEW_CLEAR_ASK)).toBeVisible();
   await page.getByRole("button", { name: M.MARKET_CLEAR_NO }).click();
@@ -96,7 +94,6 @@ test("IV-2: from a saved ad: press once, get the questions, note one as wrong, r
 test("IV-3: without the tick nothing is sent, and a refusal is said where the button is", async ({ page, api, guard }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
   api.answer("/api/v2/interview", () => ({ status: 429, json: { error: W.INTERVIEW_DAILY_CAP_REACHED } }));
   guard.expectStatus(429);
   await checkAddAndOpen(page);
@@ -112,7 +109,6 @@ test("IV-3: without the tick nothing is sent, and a refusal is said where the bu
 test("IV-4: the access code box and a failure appear at the button that was pressed, also under 8 questions", async ({ page, api, guard }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
   api.answer("/api/v2/interview", () => ({ status: 401, json: { error: "access" } }));
   api.answer("/api/v2/market/gap", () => ({ status: 401, json: { error: "access" } }));
   guard.expectStatus(401, 2);
@@ -136,7 +132,6 @@ test("IV-4: the access code box and a failure appear at the button that was pres
 test("IV-5: when no question passes the check, it is said, and the button stays", async ({ page, api }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
   api.answer("/api/v2/interview", () => ({ json: { asked: 8, dropped: 8, rejected: 0, items: [] } }));
   await checkAddAndOpen(page);
   const button = page.getByRole("button", { name: W.INTERVIEW_BUTTON });

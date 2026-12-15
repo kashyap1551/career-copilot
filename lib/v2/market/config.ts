@@ -14,5 +14,7 @@ export function marketDailyCap(env: Env = process.env): number {
 }
 
 export const MARKET_MAX_ADS = 30; // the most ads kept in the browser
-export const MAX_REQUIREMENTS = 60; // the most requirements one request names
-export const MAX_REQUIREMENT_CHARS = 12_000; // their words, together: an ad is at most 8,000 characters
+export const MAX_REQUIREMENTS = 60; // the most requirements one ad names to the grouping
+export const MAX_REQUIREMENT_CHARS = 12_000; // their words, together, for ONE ad: an ad is at most 8,000 characters
+export const MAX_GROUP_REQUIREMENTS = 600; // CR-100: the most requirements one grouping request names, over all the saved ads
+export const MAX_GROUP_CHARS = 100_000; // their words, together, over all the saved ads (30 ads of 8 requirements are about 31,000)

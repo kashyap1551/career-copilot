@@ -41,7 +41,7 @@ describe("CR-97 S: the rewritten sentences", () => {
     [W.MARKET_NO_TITLE, "Untitled job ad"],
     [W.MARKET_GAP_SENDS, "Getting advice sends the AI your CV lines and the must-haves you do not fully meet."],
     [W.MARKET_ADVICE_LABEL, "Advice, written by AI. Code removes parts that seem to claim experience your CV does not show, but it can miss some. Read it before you repeat it."],
-    [W.MARKET_ADD_SENDS, "Compare this ad with others. Adding it sends its requirement lines to the AI, which names the skills. The result and your CV lines are saved only in this browser."],
+    [W.MARKET_ADD_SENDS, "Compare this ad with others. Adding it sends nothing: the result and your CV lines are saved only in this browser."], // CR-100: adding no longer asks the AI
     [W.MARKET_OTHER_CV, "Market view holds ads checked with another CV. Clear Market view first."],
     [W.MARKET_FULL, "Market view is full at 30 ads. Remove one first."],
     [W.MARKET_ADVICE_DEMO, "Advice written by hand for this demo, not by AI."],
@@ -61,6 +61,10 @@ describe("CR-97 L: the list to approve says what the code says", () => {
     MARKET_OPENS: W.MARKET_OPENS(2),
     MARKET_PROJECT: W.MARKET_PROJECT("1"),
     MARKET_LEFT_OUT: W.MARKET_LEFT_OUT(2),
+    MARKET_GROUP_WAITING: W.MARKET_GROUP_WAITING(3),
+    MARKET_GROUP_DONE: W.MARKET_GROUP_DONE(8, 12),
+    MARKET_GROUP_LEFT_OUT: W.MARKET_GROUP_LEFT_OUT({ twice: 1, left: 2, unnamed: 1 })!,
+    MARKET_GROUP_IGNORED: W.MARKET_GROUP_IGNORED(2),
   };
   it("L1: every sentence of the screen is on it", () => {
     const said = Object.entries(W).map(([name, value]) => [name, typeof value === "function" ? made[name] : value]);

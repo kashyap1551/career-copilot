@@ -1,6 +1,8 @@
 // CR-87: EVERY model choice of the app's AI steps, in this one file, one entry per step. Pure: no AI, no network.
 //   cv, cvfacts, ad, match   the four calls of the check (lib/v2/live/pipeline.ts)
 //   skillMap                 Market view: one standard skill name for each requirement (lib/market/mapping.ts)
+//   skillGroup               Market view (CR-100): ALL saved ads' skill requirements grouped by skill in one pass (lib/v2/market/group.ts). Replaces skillMap in the app; skillMap stays only for the scripts that
+//                            scored it (CR-87 to CR-96)
 //   gapPlan                  Market view: advice for the must-haves not fully met (lib/market/gap.ts)
 //   interviewPrep            Interview prep: 8 likely questions with outlines from the CV's lines (lib/v2/interview/plan.ts, CR-90)
 // Which service answers is the setting AI_PROVIDER (lib/v2/ai/provider.ts). The default is OpenRouter, and through OpenRouter every step uses the one live model (V2_MODEL, default Claude Sonnet 5.5),
@@ -15,7 +17,7 @@ export const HAIKU = "claude-haiku-5-5";
 export const SONNET = "claude-sonnet-5-5";
 export type AnthropicModelId = typeof HAIKU | typeof SONNET;
 
-export const AI_STEPS = ["cv", "cvfacts", "ad", "match", "skillMap", "gapPlan", "interviewPrep"] as const;
+export const AI_STEPS = ["cv", "cvfacts", "ad", "match", "skillMap", "gapPlan", "interviewPrep", "skillGroup"] as const;
 export type AiStep = (typeof AI_STEPS)[number];
 
 export type StepConfig = { anthropic: { model: AnthropicModelId; effort: "low" | "medium" | "high" }; maxTokens: number };
@@ -28,6 +30,7 @@ export const STEP_CONFIG: Record<AiStep, StepConfig> = {
   skillMap: { anthropic: { model: HAIKU, effort: "low" }, maxTokens: 2000 }, // mapping
   gapPlan: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 4000 }, // the gap plan
   interviewPrep: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 6000 }, // interview prep; CR-92: was 3,500, and one answer of CR-91 used 3,371
+  skillGroup: { anthropic: { model: SONNET, effort: "medium" }, maxTokens: 8000 }, // CR-100: the grouping of every saved ad's skills; 8,000 holds the answer for 600 requirements (docs/market/CR-100-COST.md)
 };
 
 // US dollars per million tokens, in and out. Anthropic's price page, read 2026-12-11 (the same as the round gave). Haiku's is the price for prompts up to 100,000 tokens; every prompt here is under that

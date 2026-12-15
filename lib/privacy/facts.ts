@@ -171,7 +171,7 @@ export const V2_SOURCES: V2Source[] = [
 // CR-94: what the Market view's and interview prep's sentences rest on (lib/privacy/messagesMarket.ts). Shown only with their switches on.
 export const MARKET_SOURCES: V2Source[] = [
   { sentences: ["PM1"], kind: "code", source: "app/v2/market/browserStore.ts, lib/v2/market/saved.ts", date: "2026-12-14" },
-  { sentences: ["PM2"], kind: "code", source: "app/v2/market/AddToMarket.tsx, lib/v2/market/handler.ts", date: "2026-12-14" },
+  { sentences: ["PM2"], kind: "code", source: "app/v2/market/MarketView.tsx, app/v2/market/AddToMarket.tsx, lib/v2/market/handler.ts, lib/v2/market/group.ts", date: "2026-12-15" },
   { sentences: ["PM3"], kind: "code", source: "lib/v2/market/handler.ts, lib/v2/market/gap.ts, lib/schemas/cv.ts", date: "2026-12-14" },
   { sentences: ["PM4"], kind: "code", source: "lib/v2/live/openrouterModel.ts, lib/v2/callModel.ts", date: "2026-12-14" },
   { sentences: ["PM5"], kind: "code", source: "lib/v2/ai/aiLog.ts", date: "2026-12-14" },

@@ -44,7 +44,8 @@ async function check(page: Page) {
   await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
 }
 
-const SKILLS = { items: [{ id: "R1", skill: "Excel" }, { id: "R2", skill: "German" }, { id: "R3", skill: "People management" }] };
+// CR-100: the grouping request holds all the saved ads; its answer names each requirement
+const NAMES: Record<string, string> = { R1: "Excel", R2: "German", R3: "People management" };
 
 test("A-check: the ad step, a refusal without the tick, the result", async ({ page, api }) => {
   test.skip(!on("V2_ENABLED"), "version 2 is off");
@@ -65,7 +66,10 @@ test("A-market: an ad added, the view, advice, a note, the question before clear
   test.skip(!on("MARKET_ENABLED"), "the Market view is off");
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  api.answer("/api/v2/market/skills", (call) => {
+    const { ads } = call.body as unknown as { ads: { id: string; requirements: { id: string }[] }[] };
+    return { json: { items: ads.flatMap((a) => a.requirements.map((r) => ({ ad: a.id, id: r.id, skill: NAMES[r.id] ?? null, grouped: true }))), groups: 3, problems: { unknown: 1, twice: 0, left: 1, unnamed: 0 } } };
+  });
   api.answer("/api/v2/market/gap", (call) => ({
     json: {
       rejected: 1,
@@ -84,6 +88,8 @@ test("A-market: an ad added, the view, advice, a note, the question before clear
   await expect(page.getByText(M.MARKET_ADDED)).toBeVisible();
   await clean(page, "the result, after adding");
   await page.getByRole("link", { name: M.MARKET_SEE }).click();
+  await clean(page, "Market view before the grouping");
+  await page.getByRole("button", { name: M.MARKET_GROUP_BUTTON }).click();
   await expect(page.getByTestId("market-skill-list")).toBeVisible();
   await page.locator("summary").first().click();
   await page.getByRole("button", { name: M.MARKET_GAP_BUTTON }).click();

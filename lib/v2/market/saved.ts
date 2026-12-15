@@ -3,14 +3,17 @@
 import { z } from "zod";
 import type { InterviewResult } from "../interview/check";
 import { REQ_TYPES } from "../schemas";
-import { MARKET_MAX_ADS } from "./config";
+import { MARKET_MAX_ADS, MAX_REQUIREMENTS } from "./config";
 import type { GapItem } from "./gapCheck";
-import type { MarketAd } from "./types";
+import { applyGroups, type GroupAd, type GroupProblems, type Named } from "./group";
+import { countsAsSkill, type MarketAd } from "./types";
 
 export type MarketPlan = { items: GapItem[]; rejected: number };
 export type MarketNote = { about: string; text: string; at: string }; // a "this is wrong" note: about an ad's id, or an ad's id and a requirement's
 export type MarketInterview = InterviewResult; // CR-90
-export type MarketData = { version: 1; cvKey: string; cvLines: string[]; ads: MarketAd[]; plans: Record<string, MarketPlan>; notes: MarketNote[]; interviews?: Record<string, MarketInterview> };
+// CR-100: the one grouping pass: when, which ads were in it, and what failed its checks. The field is there only once a pass was made, so what was saved before stays as it was.
+export type MarketGrouping = { at: string; adIds: string[]; problems: GroupProblems };
+export type MarketData = { version: 1; cvKey: string; cvLines: string[]; ads: MarketAd[]; plans: Record<string, MarketPlan>; notes: MarketNote[]; interviews?: Record<string, MarketInterview>; grouping?: MarketGrouping };
 
 const MAX_NOTE = 500;
 
@@ -40,6 +43,15 @@ const interviewsWithout = (data: MarketData, ids: string[]) => (data.interviews 
 
 export const removeAd = (data: MarketData, id: string): MarketData => ({ ...data, ads: data.ads.filter((a) => a.id !== id), plans: without(data.plans, [id]), ...interviewsWithout(data, [id]) });
 export const setInterview = (data: MarketData, adId: string, prep: MarketInterview): MarketData => ({ ...data, interviews: { ...data.interviews, [adId]: prep } });
+// the request of the grouping pass: every saved ad that has a skill requirement, with those requirements and nothing else (never a CV line)
+export const groupBody = (ads: MarketAd[]): { ads: GroupAd[] } => ({
+  ads: ads
+    .map((ad) => ({ id: ad.id, requirements: ad.rows.filter(countsAsSkill).slice(0, MAX_REQUIREMENTS).map((r) => ({ id: r.id, type: r.type, quote: r.quote.slice(0, 1000), summary: r.summary.slice(0, 1000) })) }))
+    .filter((ad) => ad.requirements.length > 0),
+});
+// the ads with a skill requirement that the last pass did not include (all of them before the first pass)
+export const notGrouped = (data: MarketData): string[] => groupBody(data.ads).ads.map((a) => a.id).filter((id) => !data.grouping?.adIds.includes(id));
+export const setGrouping = (data: MarketData, named: Named[], problems: GroupProblems, at: string): MarketData => ({ ...data, ads: applyGroups(data.ads, named), grouping: { at, adIds: data.ads.map((a) => a.id).filter((id) => named.some((n) => n.ad === id)), problems } });
 export const setPlan = (data: MarketData, adId: string, plan: MarketPlan): MarketData => ({ ...data, plans: { ...data.plans, [adId]: plan } });
 export function addNote(data: MarketData, about: string, text: string, at: string): MarketData {
   const tidy = text.trim().slice(0, MAX_NOTE);
@@ -88,6 +100,7 @@ const marketSchema = z.object({
   plans: z.record(z.string(), z.object({ items: z.array(gapItem), rejected: z.number() })),
   notes: z.array(z.object({ about: z.string(), text: z.string(), at: z.string() })),
   interviews: z.record(z.string(), z.object({ items: z.array(prepQuestion), asked: z.number(), dropped: z.number(), rejected: z.number() })).optional(),
+  grouping: z.object({ at: z.string(), adIds: z.array(z.string()), problems: z.object({ unknown: z.number(), twice: z.number(), left: z.number(), unnamed: z.number() }) }).optional(),
 });
 
 // what is in the browser, read. Something that is there but cannot be read is said to be so, never taken for nothing: the next save would write over it.

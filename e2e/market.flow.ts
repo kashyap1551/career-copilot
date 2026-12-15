@@ -52,12 +52,22 @@ async function checkAndAdd(page: Page) {
   await expect(page.getByText(W.MARKET_ADDED)).toBeVisible();
 }
 
-const SKILLS = { items: [{ id: "R1", skill: "Excel" }, { id: "R2", skill: "German" }, { id: "R3", skill: "People management" }] };
+// CR-100: the grouping request holds all the saved ads; the answer names each requirement of each ad (the invented ad's three are Excel, German and People management)
+const NAMES: Record<string, string> = { R1: "Excel", R2: "German", R3: "People management" };
+const skillsWith = (call: { body: unknown }, problems: { unknown: number; twice: number; left: number; unnamed: number }) => {
+  const { ads } = call.body as { ads: { id: string; requirements: { id: string }[] }[] };
+  return { json: { items: ads.flatMap((a) => a.requirements.map((r) => ({ ad: a.id, id: r.id, skill: NAMES[r.id] ?? null, grouped: true }))), groups: 3, problems } };
+};
+const skills = (call: { body: unknown }) => skillsWith(call, { unknown: 0, twice: 0, left: 0, unnamed: 0 });
+const groupSkills = async (page: Page) => {
+  await page.getByRole("button", { name: W.MARKET_GROUP_BUTTON }).click();
+  await expect(page.getByTestId("market-skill-list")).toBeVisible();
+};
 
 test("MK-3: check an ad, add it, get advice, write 'this is wrong', reload, clear", async ({ page, api }, info) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  api.answer("/api/v2/market/skills", skills);
   api.answer("/api/v2/market/gap", (call) => ({
     json: {
       rejected: 0,
@@ -65,13 +75,20 @@ test("MK-3: check an ad, add it, get advice, write 'this is wrong', reload, clea
     },
   }));
   await checkAndAdd(page);
-  // naming the skills sends the requirement lines and not a line of the CV
-  const sent = api.of("/api/v2/market/skills")[0].body as unknown as { requirements: { id: string }[] };
-  expect(Object.keys(sent)).toEqual(["requirements"]);
-  expect(sent.requirements.map((r) => r.id)).toEqual(["R1", "R2", "R3"]);
+  // CR-100: adding sends nothing; the skills are grouped, all saved ads at once, when the button of Market view is pressed
+  expect(api.of("/api/v2/market/skills")).toEqual([]);
   await picture(page, info.project.name, "92-market-added");
 
   await page.getByRole("link", { name: W.MARKET_SEE }).click();
+  await expect(page.getByText(W.MARKET_GROUP_WAITING(1))).toBeVisible();
+  await expect(page.getByTestId("market-skill-list")).toHaveCount(0);
+  await groupSkills(page);
+  // the grouping sends the requirement lines of every saved ad and not a line of the CV
+  const sent = api.of("/api/v2/market/skills")[0].body as unknown as { ads: { id: string; requirements: { id: string }[] }[] };
+  expect(Object.keys(sent)).toEqual(["ads"]);
+  expect(sent.ads).toHaveLength(1);
+  expect(sent.ads[0].requirements.map((r) => r.id)).toEqual(["R1", "R2", "R3"]);
+  await expect(page.getByText(W.MARKET_GROUP_DONE(1, 3))).toBeVisible();
   await expect(page.getByTestId("market-skill-list").locator("li")).toHaveCount(3);
   await page.locator("summary").first().click();
   await page.getByRole("button", { name: W.MARKET_GAP_BUTTON }).click();
@@ -99,7 +116,7 @@ test("MK-3: check an ad, add it, get advice, write 'this is wrong', reload, clea
 test("MK-4: 'Delete everything saved on this device' deletes the market view too", async ({ page, api }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  api.answer("/api/v2/market/skills", skills);
   await checkAndAdd(page);
   expect(await page.evaluate(() => window.localStorage.getItem("career-copilot.market"))).not.toBeNull();
   await page.getByRole("button", { name: "Delete everything saved on this device" }).click();
@@ -110,7 +127,7 @@ test("MK-4: 'Delete everything saved on this device' deletes the market view too
 test("MK-5: when the server asks for the access code, the box opens at the button that was pressed, on the screen", async ({ page, api, guard }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  api.answer("/api/v2/market/skills", skills);
   api.answer("/api/v2/market/gap", () => ({ status: 401, json: { error: "access" } }));
   guard.expectStatus(401);
   await checkAndAdd(page);
@@ -124,7 +141,7 @@ test("MK-5: when the server asks for the access code, the box opens at the butto
 test("MK-6: a note the browser will not save is said so, and the words stay in the box", async ({ page, api }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  api.answer("/api/v2/market/skills", skills);
   await checkAndAdd(page);
   await page.getByRole("link", { name: W.MARKET_SEE }).click();
   await page.locator("summary").first().click();
@@ -143,7 +160,7 @@ test("MK-6: a note the browser will not save is said so, and the words stay in t
 test("MK-7 (CR-88): with the keyboard, the focus is not lost after 'Add to Market view' or 'This is wrong', and the top bar leads to the market view", async ({ page, api }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
-  api.answer("/api/v2/market/skills", () => ({ json: SKILLS }));
+  api.answer("/api/v2/market/skills", skills);
   await page.goto("/v2");
   await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
   await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
@@ -174,4 +191,37 @@ test("MK-7 (CR-88): with the keyboard, the focus is not lost after 'Add to Marke
   } else {
     await expect(bar.getByText(W.MARKET_TITLE)).toBeHidden();
   }
+});
+
+test("MK-8 (CR-100): the grouping needs the tick; a second ad is waiting for the next grouping; what failed the checks is said, never hidden", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  let round = 0;
+  api.answer("/api/v2/market/skills", (call) => skillsWith(call, ++round === 1 ? { unknown: 2, twice: 1, left: 1, unnamed: 0 } : { unknown: 0, twice: 0, left: 0, unnamed: 0 }));
+  await checkAndAdd(page);
+  await page.getByRole("link", { name: W.MARKET_SEE }).click();
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).uncheck();
+  await page.getByRole("button", { name: W.MARKET_GROUP_BUTTON }).click();
+  await expect(page.getByText(L.LIVE_TICK_NEEDED)).toBeVisible();
+  expect(api.of("/api/v2/market/skills")).toEqual([]);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await groupSkills(page);
+  await expect(page.getByText(W.MARKET_GROUP_LEFT_OUT({ twice: 1, left: 1, unnamed: 0 })!)).toBeVisible();
+  await expect(page.getByText(W.MARKET_GROUP_IGNORED(2))).toBeVisible();
+  await expect(page.getByRole("button", { name: W.MARKET_GROUP_BUTTON })).toHaveCount(0);
+
+  // another saved ad: the names already given stay, and the new ad waits for the next grouping
+  await page.evaluate(() => {
+    const data = JSON.parse(window.localStorage.getItem("career-copilot.market")!);
+    const second = { ...data.ads[0], id: "job-second", rows: data.ads[0].rows.map((r: { quote: string }) => ({ ...r, quote: `${r.quote} again`, skill: null })) };
+    window.localStorage.setItem("career-copilot.market", JSON.stringify({ ...data, ads: [...data.ads, second] }));
+  });
+  await page.reload();
+  await expect(page.getByText(W.MARKET_GROUP_WAITING(1))).toBeVisible();
+  await expect(page.getByTestId("market-skill-list").locator("li")).toHaveCount(3);
+  await page.getByRole("button", { name: W.MARKET_GROUP_BUTTON }).click();
+  await expect(page.getByText(W.MARKET_GROUP_DONE(2, 3))).toBeVisible();
+  await expect(page.getByText(W.MARKET_GROUP_IGNORED(2))).toHaveCount(0); // the second pass passed every check: nothing is left to say
+  expect((api.of("/api/v2/market/skills")[1].body as unknown as { ads: unknown[] }).ads).toHaveLength(2); // and it was one request for both ads
+  expect(round).toBe(2);
 });

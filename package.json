@@ -43,6 +43,8 @@
     "market:label-sheet": "tsx scripts/market/labelSheet.ts",
     "market:phase-b": "tsx scripts/market/phaseB.ts",
     "market:rescore": "tsx scripts/market/rescore.ts",
+    "market:group-cost": "tsx scripts/market/groupCost.ts",
+    "market:group-run": "tsx scripts/market/groupRun.ts",
     "market:gap-rerun": "tsx scripts/market/gapRerun.ts",
     "interview:phase-b": "tsx scripts/interview/phaseB.ts",
     "ats:fixtures": "tsx scripts/ats/makeFixtures.ts",

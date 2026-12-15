@@ -17,17 +17,19 @@ import { describeFailure } from "../live/errors";
 import { LIVE_CV_TOO_LONG, MISSING_SETTINGS, NOT_AVAILABLE } from "../live/wording";
 import { toLogical } from "../readCvV2";
 import { REQ_TYPES } from "../schemas";
-import { MAX_REQUIREMENT_CHARS, MAX_REQUIREMENTS, marketDailyCap, marketEnabled } from "./config";
+import { MARKET_MAX_ADS, MAX_GROUP_CHARS, MAX_GROUP_REQUIREMENTS, MAX_REQUIREMENT_CHARS, MAX_REQUIREMENTS, marketDailyCap, marketEnabled } from "./config";
 import { GAP_INSTRUCTIONS, gapPrompt, gapSchema, MAX_GAPS } from "./gap";
 import { checkGapPlan } from "./gapCheck";
-import { SKILL_MAP_INSTRUCTIONS, skillMapPrompt, skillMapSchema, standardName } from "./mapping";
-import { MARKET_DAILY_CAP_REACHED, MARKET_INVALID, MARKET_REQUIREMENTS_TOO_LONG } from "./wording";
+import { checkGroups, GROUP_INSTRUCTIONS, groupPrompt, groupSchema } from "./group";
+import { MARKET_DAILY_CAP_REACHED, MARKET_GROUP_TOO_LONG, MARKET_INVALID } from "./wording";
 
 export type MarketDeps = { env: Env; generate: Generate; cap: DailyCap; access: (request: Request) => Response | null; log: (line: string) => void; clock?: () => number };
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,12}$/);
 const words = z.string().max(1_000);
-const skillsBody = z.strictObject({ requirements: z.array(z.strictObject({ id, type: z.enum(REQ_TYPES), quote: words.min(1), summary: words })).min(1).max(MAX_REQUIREMENTS) });
+const requirement = z.strictObject({ id, type: z.enum(REQ_TYPES), quote: words.min(1), summary: words });
+// CR-100: every saved ad's skill requirements, in one request. Ids are the ads' own and are unique.
+const skillsBody = z.strictObject({ ads: z.array(z.strictObject({ id, requirements: z.array(requirement).min(1).max(MAX_REQUIREMENTS) })).min(1).max(MARKET_MAX_ADS) });
 const gapBody = z.strictObject({ lines: readCvRequestSchema.shape.lines, targets: z.array(z.strictObject({ id, status: z.enum(["missing", "partly"]), quote: words.min(1), summary: words })).min(1).max(MAX_GAPS) });
 
 const refuse = (error: string, status: number) => jsonNoStore({ error }, { status });
@@ -53,7 +55,7 @@ async function bodyOf(request: Request): Promise<unknown> {
 const charsOf = (texts: unknown[]) => texts.reduce<number>((n, t) => n + (typeof t === "string" ? t.length : 0), 0);
 
 // one call, repaired once if its shape is wrong (callModel), and one line in the log. CR-92: an interview answer cut off at its limit is a failure at once
-export async function ask<T>(d: MarketDeps, step: "skillMap" | "gapPlan" | "interviewPrep", system: string, prompt: string, schema: z.ZodType<T>): Promise<T> {
+export async function ask<T>(d: MarketDeps, step: "skillGroup" | "gapPlan" | "interviewPrep", system: string, prompt: string, schema: z.ZodType<T>): Promise<T> {
   const clock = d.clock ?? Date.now;
   const started = clock();
   const model = modelFor(step, d.env);
@@ -85,16 +87,21 @@ async function answer(d: MarketDeps, work: () => Promise<unknown>): Promise<Resp
   }
 }
 
+// CR-100: ONE call for all the saved ads. The answer is checked by code (group.ts) before anything goes back: what fails the check is counted in `problems`, and the page says so.
 export async function handleSkills(request: Request, d: MarketDeps): Promise<Response> {
   const shut = closed(request, d);
   if (shut) return shut;
   const parsed = skillsBody.safeParse(await bodyOf(request));
   if (!parsed.success) return refuse(MARKET_INVALID, 400);
-  const { requirements } = parsed.data;
-  if (charsOf(requirements.flatMap((r) => [r.quote, r.summary])) > MAX_REQUIREMENT_CHARS) return refuse(MARKET_REQUIREMENTS_TOO_LONG, 413);
+  const { ads } = parsed.data;
+  const requirements = ads.flatMap((a) => a.requirements);
+  if (new Set(ads.map((a) => a.id)).size !== ads.length || ads.some((a) => new Set(a.requirements.map((r) => r.id)).size !== a.requirements.length)) return refuse(MARKET_INVALID, 400);
+  if (requirements.length > MAX_GROUP_REQUIREMENTS || ads.some((a) => charsOf(a.requirements.flatMap((r) => [r.quote, r.summary])) > MAX_REQUIREMENT_CHARS)) return refuse(MARKET_GROUP_TOO_LONG, 413);
+  if (charsOf(requirements.flatMap((r) => [r.quote, r.summary])) > MAX_GROUP_CHARS) return refuse(MARKET_GROUP_TOO_LONG, 413);
   return answer(d, async () => {
-    const said = await ask(d, "skillMap", SKILL_MAP_INSTRUCTIONS, skillMapPrompt(requirements), skillMapSchema);
-    return { items: requirements.map((r) => ({ id: r.id, skill: standardName(said.items.find((i) => i.id === r.id)?.skill ?? null) })) };
+    const said = await ask(d, "skillGroup", GROUP_INSTRUCTIONS, groupPrompt(ads), groupSchema);
+    const checked = checkGroups(said, ads);
+    return { items: checked.named, groups: checked.groups, problems: checked.problems };
   });
 }
 

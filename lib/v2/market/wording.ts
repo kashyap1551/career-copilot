@@ -73,8 +73,22 @@ export const MARKET_NOTE = "Your note";
 // on the result of a check
 export const MARKET_ADD = "Add to Market view";
 export const MARKET_ADDING = "Adding…";
-export const MARKET_ADD_SENDS = "Compare this ad with others. Adding it sends its requirement lines to the AI, which names the skills. The result and your CV lines are saved only in this browser.";
+export const MARKET_ADD_SENDS = "Compare this ad with others. Adding it sends nothing: the result and your CV lines are saved only in this browser."; // CR-100: the AI now works on all saved ads together, when you press the grouping button
 export const MARKET_ADDED = "Added to Market view.";
 export const MARKET_SEE = "See Market view";
 export const MARKET_OTHER_CV = "Market view holds ads checked with another CV. Clear Market view first.";
 export const MARKET_FULL = "Market view is full at 30 ads. Remove one first.";
+
+// CR-100 (DRAFT, docs/market/WORDS-TO-APPROVE.md): the skills of all saved ads grouped by the AI in one pass; code checks the answer and counts
+const requirements = (n: number) => `${n} ${n === 1 ? "requirement" : "requirements"}`;
+export const MARKET_GROUP_BUTTON = "Group the skills";
+export const MARKET_GROUP_BUSY = "Grouping…";
+export const MARKET_GROUP_SENDS = "Grouping sends the AI the requirement lines of all your saved ads, not your CV. It puts the same skill from different ads into one group. Code checks its answer and does the counting.";
+export const MARKET_GROUP_WAITING = (n: number) => `${n} ${n === 1 ? "ad is" : "ads are"} not grouped yet.`;
+export const MARKET_GROUP_DONE = (adCount: number, skills: number) => `${ads(adCount)} grouped into ${skills} ${skills === 1 ? "skill" : "skills"}.`;
+export const MARKET_GROUP_LEFT_OUT = (p: { twice: number; left: number; unnamed: number }): string | null => {
+  const parts = [p.twice > 0 ? `${requirements(p.twice)} in two groups` : null, p.left > 0 ? `${requirements(p.left)} in no group` : null, p.unnamed > 0 ? `${requirements(p.unnamed)} with a skill name that cannot be shown` : null].filter((x) => x !== null);
+  return parts.length === 0 ? null : `The AI’s answer did not pass every check. Left out of the skill counts: ${parts.join(", ")}.`;
+};
+export const MARKET_GROUP_IGNORED = (n: number) => `The AI also listed ${requirements(n)} that ${n === 1 ? "is" : "are"} not in your ads. ${n === 1 ? "It was" : "They were"} ignored.`;
+export const MARKET_GROUP_TOO_LONG = "The requirements of your saved ads are too long to group. Remove an ad and try again.";
