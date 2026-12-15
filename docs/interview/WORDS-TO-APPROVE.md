@@ -135,3 +135,13 @@ One sentence already on the screen becomes incomplete with the switch on. Approv
 | R3 | Remove every ad, all advice and your notes from this browser? | Remove every ad, all advice, interview questions and your notes from this browser? |
 
 If `AI_PROVIDER` ever moves to Anthropic, PI1 changes as PM2 and PM4 do.
+
+## CR-107: tags and the CV line behind a button (DRAFT, 2026-12-15)
+
+| No | Words | Where |
+|---|---|---|
+| I21 | Strength | the tag under a question, for a requirement the CV shows (replaces "Your CV shows this") |
+| I22 | Partly | the tag for a requirement the CV shows only in part |
+| I23 | Gap | the tag for a requirement the CV does not show |
+| I24 | From your CV | the button under each hint that opens the CV line |
+| I25 | the interview instruction, new hash `d748a5f7ec` | docs/SWITCH-ON-WORDS.md, S130: one more way to write a hint, "Talk about how you …" |

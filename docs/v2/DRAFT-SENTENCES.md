@@ -230,3 +230,11 @@ Replaces the CR-54 sentence "A must-have language or logistics requirement is mi
 | L47 | A must-have language requirement is missing. | under the counts of a result, when only a language must-have is missing (CR-106) | DRAFT |
 | L48 | A must-have logistics requirement is missing. | the same place, when only a logistics must-have is missing (CR-106) | DRAFT |
 | L49 | A must-have language requirement and a must-have logistics requirement are missing. | the same place, when both are missing (CR-106) | DRAFT |
+
+## CR-107: help first, proof on demand (DRAFT, 2026-12-15)
+
+The long lines "Your CV shows this. / only in part. / does not show this. The ad says: …" under each interview question become a small tag and the requirement's own words; the CV line behind a hint, behind a piece of advice and behind a long fit-check line is one button away. The tags ("Strength", "Partly", "Gap") and "From your CV" belong to interview prep and advice and are on their lists (docs/interview/WORDS-TO-APPROVE.md I21 to I24, docs/market/WORDS-TO-APPROVE.md H18), DRAFT. The one new label of a result is below.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L50 | Show the full line | under a CV line cut at about 120 characters in a result, the button that opens the whole line (CR-107) | DRAFT |

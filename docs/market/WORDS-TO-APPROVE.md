@@ -315,6 +315,12 @@ New for the owner. The grouping is now two steps in one AI pass: the AI first sa
 
 The text is `TYPE_INSTRUCTIONS` in `lib/v2/market/typeGroup.ts` (CR-100's instruction, hash 7b1263bd95, stays in `group.ts` as it was tested). It has two steps: type every requirement (six types, with an example each), then group only the skills (same naming rules as before, plus: use the more general name when two fit, and check that no earlier group is already that skill). The answer lists the numbers of each type, then the groups. It is not approved. It is frozen from the moment you hand back your labels until the paid run is scored.
 
+## CR-107: the closest CV line behind a button (DRAFT, 2026-12-15)
+
+| No | Words | Where |
+|---|---|---|
+| H18 | From your CV | the button under a piece of advice for a gap that opens the closest CV line (the same words as I24 of docs/interview/WORDS-TO-APPROVE.md) |
+
 ## Not for approval now: only if the AI moves to Anthropic
 
 `AI_PROVIDER` stays OpenRouter (CR-88). These would be needed **before** `AI_PROVIDER=anthropic`, and Market view's PM2 and PM4 would change with them.
