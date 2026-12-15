@@ -64,8 +64,8 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 
 **Before you switch it on:**
 
-- **The last run has no rating yet.** The reviewer (an AI) has to rate `private/cr94-rating-sheet.md`: are the questions on topic, and does any hint claim more than the CV shows? If any does, leave this off.
-- **Still DRAFT:** the AI instruction, the demo's hints, and the two sentences I21 and I22 ([interview/WORDS-TO-APPROVE.md](interview/WORDS-TO-APPROVE.md)).
+- **The last run passed its blind rating** (the reviewer, an AI): 21 of 21 questions on topic, none claiming more than the CV shows. It used the same three CV and ad pairs as before. The reviewer also approved the AI instruction.
+- **Still DRAFT:** the demo's hints, and the two sentences I21 and I22 ([interview/WORDS-TO-APPROVE.md](interview/WORDS-TO-APPROVE.md)).
 
 **Set:** `INTERVIEW_ENABLED` = `true`, keep `MARKET_ENABLED` = `true`, then redeploy.
 

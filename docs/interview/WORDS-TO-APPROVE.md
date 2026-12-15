@@ -1,7 +1,8 @@
 # Interview prep: the words to approve (CR-90)
 
 **Approved by the reviewer (not the owner), at the owner's request, on 2026-12-14: section 1, the questions in section 2, and section 4.**
-**DRAFT since CR-91 (not approved): the hints in section 2 and the instruction in section 3.**
+**DRAFT since CR-91 (not approved): the hints in section 2.**
+**The instruction in section 3, as CR-93 left it: approved by the reviewer (not the owner), at the owner's request, on 2026-12-15.**
 **DRAFT since CR-92 (not approved): I21 and I22 in section 1.**
 
 Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
@@ -74,9 +75,9 @@ Hints (DRAFT, CR-91):
 - H18. Describe the monthly dashboards built in Tableau
 - H19. If asked about one more chart, say how you would decide
 
-## 3. P3, the AI instruction, DRAFT since CR-91, changed by CR-93
+## 3. P3, the AI instruction, approved by the reviewer on 2026-12-15 (as CR-93 left it)
 
-The run refuses to start if this text has changed (hash `2a7cc0affc`). CR-91’s run used `50e3b54e29`; that text and CR-90’s (`b8c7e837c0`) are in git. No run has used this one.
+The run refuses to start if this text has changed (hash `2a7cc0affc`). CR-91’s run used `50e3b54e29`; that text and CR-90’s (`b8c7e837c0`) are in git. CR-94’s run used this one.
 
 ```
 You help a job seeker prepare for a job interview.

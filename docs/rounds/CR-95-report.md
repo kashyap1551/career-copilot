@@ -15,7 +15,7 @@ All green, nothing needed fixing: `e2e:ats` 12, `e2e:interview` 20, `e2e` 12, 25
 
 - **CV file check cannot be switched on yet:** its two privacy lines are not on `/privacy`. A short build round is needed.
 - **Market view:** its skill names missed their bar, and there is no record that anyone approved its screen words.
-- **Interview prep:** the last paid run (CR-94) has no blind rating yet.
+- **Interview prep:** the last paid run (CR-94) had no blind rating yet (it has one now, below).
 - The CR-88 gap rerun was run ($0.039), but HANDOFF still listed it as left. Corrected.
 - Paid runs for CR-87 to CR-94: $0.654 in all.
 - After a switch goes on, `npm run smoke:live` needs the same switch set in front of it, or it reports different words.
@@ -23,3 +23,12 @@ All green, nothing needed fixing: `e2e:ats` 12, `e2e:interview` 20, `e2e` 12, 25
 ## Not checked
 
 SWITCH-ON.md has not been followed on the live site: nothing is merged or switched on.
+
+## Added the same day: the rating of CR-94-B
+
+- **The reviewer's blind rating** (an AI model, not the owner): on topic 21 of 21, claiming more than the CV: 0 of 21. I2 and I3 met.
+- **The CR-93 instruction is approved** for interview prep by the reviewer, at the owner's request. Demo hints, I21 and I22 are still DRAFT.
+- **Hint repair:** a "Say" hint that goes on with a capitalised CV phrase now reads "Mention the line: …". On the saved run it changes one hint, S06 Q7.
+- Tests first (tests/interview/sayLine.test.ts, invented lines). One of my own cases was wrong (its line lacked a word) and was corrected. Two breaks: both red.
+- No paid call. The case study draft in `private/` now gives the rating.
+

@@ -6,6 +6,7 @@
 //    it no word that looks back. A name or number in it must be on the line or in the requirement.
 // Words are compared by their stem (plural, -ed and -ing taken off, a few irregular past forms), so "written" matches "Wrote".
 // Still a set of rules, not a proof: words that are all on the line can be put in an order that says more than the line does.
+// A hint that passes as "Say <a phrase of the line, capital and all>" is then written "Mention the line: …" (the reviewer's finding on CR-94-B). The three words are asking words, so nothing is claimed by it.
 
 import { firstPerson, plain, wordsOf } from "../market/gapCheck";
 import { readsWell } from "./readsWell";
@@ -58,7 +59,18 @@ export function bringsIn(text: string, known: Set<string>): boolean {
 
 const lowerWords = (text: string) => wordsOf(text).map((w) => w.toLowerCase());
 
-// the hint tidied, its "Describe wrote" repaired (CR-93, readsWell.ts), or null when it may not be shown (an empty one included)
+// does the text stand in the line as it is written, capitals included, as whole words?
+const standsIn = (phrase: string, line: string) => new RegExp(`(?<![\\p{L}\\p{N}])${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(line);
+
+// "Say Data entry clerk …" is not a sentence. When what follows "Say" opens with a capitalised phrase of the line (its first two words, or its only one), the line is named as what to mention.
+// Done after the checks, so the longer opening never drops a hint they let through.
+function mentionsTheLine(hint: string, line: string): string {
+  const rest = /^Say (\p{Lu}.*)$/u.exec(hint)?.[1];
+  const opening = rest?.split(" ").slice(0, 2).join(" ").replace(/[,;:]+$/, "");
+  return rest && opening && standsIn(opening, line) ? `Mention the line: ${rest}` : hint;
+}
+
+// the hint tidied, its "Describe wrote" (CR-93, readsWell.ts) and its "Say <CV phrase>" repaired, or null when it may not be shown (an empty one included)
 export function hintOf(raw: string, line: string, requirement: string): string | null {
   if (/[\r\n]/.test(raw.trim())) return null;
   const text = readsWell(plain(raw).replace(/\.+$/, "").trim(), line);
@@ -72,5 +84,5 @@ export function hintOf(raw: string, line: string, requirement: string): string |
   if (SECOND_PERSON.test(text)) return null; // a name or a number that is not on the line is caught below, as any other word is
   const said = new Set(stems(line));
   const wanted = new Set(stems(requirement));
-  return stems(text).every((w) => said.has(w) || ASKS.has(w) || (ALSO.has(w) && wanted.has(w))) ? text : null;
+  return stems(text).every((w) => said.has(w) || ASKS.has(w) || (ALSO.has(w) && wanted.has(w))) ? mentionsTheLine(text, line) : null;
 }

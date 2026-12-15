@@ -5,7 +5,7 @@
 - Branch: cr-90-interview-prep (no pull request yet, nothing merged; switches off).
 - Browser tests are finished and green for this branch (CR-95): see Gates.
 - How to switch each feature on, and what is missing before each: [SWITCH-ON.md](SWITCH-ON.md).
-- Waiting: the reviewer's blind rating of private/cr94-rating-sheet.md (I2, I3), then the pull request.
+- CR-94-B passed the reviewer's blind rating (I2, I3 met) and the reviewer approved the CR-93 instruction. **Next: the pull request.**
 - Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
 
 ## Start here
