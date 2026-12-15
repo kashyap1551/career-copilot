@@ -2,14 +2,13 @@
 // figures in any order.
 
 import { LEVELS, verdict, type Verdict } from "../verdict";
-import { standardName } from "./mapping";
+import { skillKey, standardName } from "./skillMap";
 import { countsAsSkill, type MarketAd, type MarketRow } from "./types";
 
 export type SkillRow = { skill: string; asked: number; asMust: number; asNice: number; met: number; partly: number; missing: number; cantTell: number };
 export type RankedAd = { ad: MarketAd; verdict: Verdict };
 export type Opener = { skill: string; adIds: string[] };
 
-const keyOf = (skill: string) => skill.toLowerCase();
 const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 // how one ad's requirements of one skill stand: the must-haves speak for the skill, if there are any
@@ -25,7 +24,7 @@ export function skillTable(ads: MarketAd[]): SkillRow[] {
     const here = new Map<string, MarketRow[]>();
     for (const r of ad.rows) {
       if (!countsAsSkill(r) || r.skill === null) continue;
-      here.set(keyOf(r.skill), [...(here.get(keyOf(r.skill)) ?? []), r]);
+      here.set(skillKey(r.skill), [...(here.get(skillKey(r.skill)) ?? []), r]);
     }
     for (const [key, rows] of here) {
       const line = table.get(key) ?? { skill: "", spellings: [], asked: 0, asMust: 0, asNice: 0, met: 0, partly: 0, missing: 0, cantTell: 0 };
@@ -48,7 +47,7 @@ export function adVerdict(ad: MarketAd, assumeMet?: string): Verdict {
   return verdict(
     ad.rows
       .filter((r) => !r.condition)
-      .map((r) => ({ group: r.group, type: r.type, status: assumeMet !== undefined && countsAsSkill(r) && r.skill !== null && keyOf(r.skill) === keyOf(assumeMet) ? ("met" as const) : r.status })),
+      .map((r) => ({ group: r.group, type: r.type, status: assumeMet !== undefined && countsAsSkill(r) && r.skill !== null && skillKey(r.skill) === skillKey(assumeMet) ? ("met" as const) : r.status })),
   );
 }
 

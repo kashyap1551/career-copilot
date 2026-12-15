@@ -36,7 +36,7 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 
 **Before you switch it on, know this:**
 
-- **Skill names missed their bar.** The model matched your labels on 29 of 50 (39 by a rule written after seeing the answers); the bar was 45. Some skills will be counted under the wrong name.
+- **Skill names missed their bar.** As the app counts them, 32 of 50 match your labels (29 before CR-96's rules in code); the bar was 45. About a third of skills may be counted apart or under the wrong name. See [rounds/CR-96-report.md](rounds/CR-96-report.md).
 - **The screen words have no approval on record** (M1 to M66 in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The two AI instructions were approved for test runs only. Approve or change them first.
 - The privacy lines are already on the page, behind this switch.
 

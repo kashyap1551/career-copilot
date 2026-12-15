@@ -1,4 +1,5 @@
-import { standardName } from "../../lib/v2/market/mapping";
+import { nameFor, skillKey, standardName } from "../../lib/v2/market/skillMap";
+import type { MarketRow } from "../../lib/v2/market/types";
 
 // CR-88: how bar B2 compares the owner's label of a requirement with the model's name for it. Pure. The rule is written in docs/DECISIONS.md (2026-12-13); the app's own counting does not use it.
 //   old rule   the same name, ignoring capitals and spaces
@@ -48,4 +49,14 @@ export function scoreLabels(items: { key: string; summary: string; quote: string
     return [{ key: item.key, mine: label, said: name, old: agreesOld(label, name), rule2: agreesRule2(label, name, item) }];
   });
   return { labelled: rows.length, old: rows.filter((r) => r.old).length, rule2: rows.filter((r) => r.rule2).length, rows };
+}
+
+// CR-96: the score with the app's own naming (lib/v2/market/skillMap.ts), the number a visitor's counts would be built on. The same-thing list above is not used.
+const mapped = (name: string | null) => skillKey(standardName(name) ?? "");
+export const agreesMap = (mine: string, said: string | null): boolean => mapped(mine) === mapped(said);
+
+export function scoreWithMap(items: { key: string; type: string; summary: string; quote: string }[], mine: Record<string, string>, said: (string | null)[]) {
+  const rows = items.flatMap((item, i) => (item.key in mine ? [{ key: item.key, mine: mine[item.key], said: nameFor(item as Pick<MarketRow, "type" | "summary" | "quote">, said[i] ?? null) }] : []));
+  const missed = rows.filter((r) => !agreesMap(r.mine, r.said));
+  return { labelled: rows.length, agreed: rows.length - missed.length, missed };
 }

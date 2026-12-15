@@ -2,7 +2,8 @@
 // The instructions below are DRAFT: new prompt text, not yet approved by the owner (docs/market/WORDS-TO-APPROVE.md).
 
 import { z } from "zod";
-import { SKILL_ALIASES, SKILL_NAMES } from "./skillNames";
+import { nameFor, standardName } from "./skillMap";
+import { SKILL_NAMES } from "./skillNames";
 import { countsAsSkill, type MarketRow } from "./types";
 
 export const SKILL_MAP_INSTRUCTIONS = `You give each job requirement one standard skill name.
@@ -30,20 +31,10 @@ export const skillMapPrompt = (requirements: SkillRequirement[]): string =>
 
 export const mappable = countsAsSkill;
 
-const MAX_NAME_CHARS = 40;
-const MAX_NAME_WORDS = 5;
-const listed = new Map(SKILL_NAMES.map((name) => [name.toLowerCase(), name]));
-
-export function standardName(raw: string | null): string | null {
-  if (raw === null || /[\r\n]/.test(raw)) return null;
-  const name = oneLine(raw);
-  if (name === "" || name.length > MAX_NAME_CHARS || name.split(" ").length > MAX_NAME_WORDS || /:\/\/|www\.|@/.test(name)) return null;
-  const lower = name.toLowerCase();
-  return listed.get(lower) ?? SKILL_ALIASES[lower] ?? name;
-}
+export { standardName }; // CR-96: how a name is tidied lives in skillMap.ts
 
 export function applyMapping(rows: MarketRow[], items: SkillMapAnswer["items"]): MarketRow[] {
   const said = new Map<string, string | null>();
   for (const item of items) if (!said.has(item.id)) said.set(item.id, item.skill);
-  return rows.map((r) => ({ ...r, skill: mappable(r) ? standardName(said.get(r.id) ?? null) : null }));
+  return rows.map((r) => ({ ...r, skill: mappable(r) ? nameFor(r, said.get(r.id) ?? null) : null }));
 }

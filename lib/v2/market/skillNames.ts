@@ -1,4 +1,4 @@
-// CR-87: the standard skill names. The model is asked to use one of these when one fits (mapping.ts); code turns the other spellings below into the standard one, so that the counts add up.
+// CR-87: the standard skill names. The model is asked to use one of these when one fits (mapping.ts); CODE turns other spellings into the standard one (skillMap.ts), so that the counts add up.
 // A name that is not here is kept as the model wrote it, if it is short. DRAFT: the list is part of the new prompt, which the owner has not approved yet.
 
 export const SKILL_NAMES: readonly string[] = [
@@ -16,29 +16,3 @@ export const SKILL_NAMES: readonly string[] = [
   // languages
   "English", "German", "French", "Spanish", "Italian", "Dutch", "Polish", "Portuguese",
 ];
-
-// other spellings (lower case) of a name above
-export const SKILL_ALIASES: Readonly<Record<string, string>> = {
-  "ms excel": "Excel",
-  "microsoft excel": "Excel",
-  powerbi: "Power BI",
-  "microsoft power bi": "Power BI",
-  js: "JavaScript",
-  nodejs: "Node.js",
-  gcp: "Google Cloud",
-  "google cloud platform": "Google Cloud",
-  "amazon web services": "AWS",
-  "microsoft azure": "Azure",
-  "ms office": "Microsoft Office",
-  "ms powerpoint": "PowerPoint",
-  "microsoft powerpoint": "PowerPoint",
-  "data analytics": "Data analysis",
-  "data visualization": "Data visualisation",
-  "ab testing": "A/B testing",
-  "a/b tests": "A/B testing",
-  "agile methodologies": "Agile",
-  "customer support": "Customer service",
-  "bachelor's degree": "University degree",
-  "bachelor degree": "University degree",
-  "masters degree": "Master's degree",
-};
