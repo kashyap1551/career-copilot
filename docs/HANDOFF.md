@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-15, CR-98)
+# Handoff (state on 2026-12-15, CR-100)
 
 ## Next session
 
@@ -10,6 +10,7 @@
 - CR-98: every page passes an accessibility scan (`npm run e2e:a11y`); our own "not found" page (same two sentences) and three heading levels fixed.
 - CR-99: README has a Mermaid picture of a check, the Market view and interview prep (words DRAFT, docs/WORDS-TO-APPROVE.md).
 - The night's report (what was done, what you must decide): [OVERNIGHT-REPORT.md](OVERNIGHT-REPORT.md).
+- CR-100: skills are grouped by ONE AI pass over all saved ads (code checks and counts); a "Group the skills" button; adding sends nothing. **The paid test is prepared, not run: you type `CR100_GROUP_GO=yes npm run market:group-run` (cap $1).** Bars 45 of 50 and at most 3 really wrong ([rounds/CR-100.md](rounds/CR-100.md), [report](rounds/CR-100-report.md)). The privacy sentence PM2 is DRAFT: approve it before Market view goes on.
 - Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
 
 ## Start here
@@ -104,6 +105,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-15, CR-100): `npm run verify` green in one run (exit 0): 389 files, 5,153 passed, 2 skipped; build OK. `npm run e2e` 12, 258 and 273 passed (87 skipped); `e2e:market` 32, `e2e:ats` 12, `e2e:interview` 20; `e2e:a11y` clean.
 - On cr-90-interview-prep (2026-12-15, CR-99): README and docs only; `npm run verify` green (exit 0): 383 files, 5,119 passed, 2 skipped; build OK.
 - On cr-90-interview-prep (2026-12-15, CR-98): `npm run verify` green in one run (exit 0): 383 files, 5,119 passed, 2 skipped; build OK. `npm run e2e` 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20. `npm run e2e:a11y` (by hand, about 10 minutes) clean in all six switch settings. This one clean run also settles the CR-97 push (see docs/OVERNIGHT-REPORT.md).
 - On cr-90-interview-prep (2026-12-15, CR-97): `npm run verify` green: 383 files, 5,119 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28 (after updating one quoted sentence, DECISIONS), `e2e:ats` 12, `e2e:interview` 20.

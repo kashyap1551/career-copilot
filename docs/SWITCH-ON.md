@@ -36,9 +36,9 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 
 **Before you switch it on, know this:**
 
-- **Skill names missed their bar.** As the app counts them, 32 of 50 match your labels (29 before CR-96's rules in code); the bar was 45. About a third of skills may be counted apart or under the wrong name. See [rounds/CR-96-report.md](rounds/CR-96-report.md).
+- **Skill names missed their bar, and the new way is not tested yet.** CR-96's rules in code reached 32 of 50 (bar 45). CR-100 replaced them: one AI pass groups the skills of all saved ads, and code checks it and counts. Its paid test is prepared and **has not been run**: you type `CR100_GROUP_GO=yes npm run market:group-run` (cap $1; `-- --dry` first shows what it sends). Bars: 45 of 50 and at most 3 really wrong ([rounds/CR-100.md](rounds/CR-100.md)). Do not switch Market view on before it passes.
 - **The screen words have no approval on record** (M1 to M66 in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The two AI instructions were approved for test runs only. Approve or change them first.
-- The privacy lines are already on the page, behind this switch.
+- The privacy lines are already on the page, behind this switch. **One of them, PM2, was changed in CR-100 because the data flow changed (“Group the skills”), and it is DRAFT.** Approve it first ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), CR-100 section).
 
 **Set:** `MARKET_ENABLED` = `true`, then redeploy.
 
@@ -53,8 +53,8 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 
 **Check, costs a few cents** (use an invented CV):
 
-- Check a job ad, then press "Add to Market view". It says "Added to Market view."
-- Open it: the skills the ads ask for, with counts.
+- Check a job ad, then press "Add to Market view". It says "Added to Market view." Nothing is sent yet.
+- Open it and press "Group the skills" (one request for all saved ads; about 1 to 9 cents, see [market/CR-100-COST.md](market/CR-100-COST.md)): the skills the ads ask for, with counts. If a check of the AI's answer failed, the page says what was left out.
 - On one ad, "Get advice for the gaps". Read every sentence: none may claim experience the CV does not show. In the test, three plans cost $0.039 together.
 - Save a "This is wrong" note, reload: the note is still there.
 - "Clear Market view": the page is empty again.

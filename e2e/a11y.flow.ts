@@ -88,10 +88,11 @@ test("A-market: an ad added, the view, advice, a note, the question before clear
   await expect(page.getByText(M.MARKET_ADDED)).toBeVisible();
   await clean(page, "the result, after adding");
   await page.getByRole("link", { name: M.MARKET_SEE }).click();
+  await expect(page.getByText(M.MARKET_GROUP_WAITING(1))).toBeVisible();
   await clean(page, "Market view before the grouping");
   await page.getByRole("button", { name: M.MARKET_GROUP_BUTTON }).click();
   await expect(page.getByTestId("market-skill-list")).toBeVisible();
-  await page.locator("summary").first().click();
+  await page.locator("details").first().evaluate((d) => ((d as HTMLDetailsElement).open = true)); // the scan above may have opened it already: open, never toggle
   await page.getByRole("button", { name: M.MARKET_GAP_BUTTON }).click();
   await expect(page.getByText(M.MARKET_ADVICE_LABEL)).toBeVisible();
   if (on("INTERVIEW_ENABLED")) {

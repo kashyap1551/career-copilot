@@ -16,7 +16,7 @@ The applications board with its LinkedIn people-search links, from the earlier v
 
 All four are built and **switched off**: the live site and its demo do not show them yet.
 
-- **Market view** (switched off): the job ads you save, counted against one CV. Which skills they ask for, which you meet, and which would open the most ads. Kept in your browser. Its skill naming did not reach the bar I set.
+- **Market view** (switched off): the job ads you save, counted against one CV. Which skills they ask for, which you meet, and which would open the most ads. Kept in your browser. Its first way of naming skills did not reach the bar I set; a second one, grouping all saved ads with one AI pass, is built and not yet tested.
 - **Gap plans** (switched off): for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it.
 - **Interview prep** (switched off): eight likely questions for a saved ad, with points that quote your own CV. Not ready: in a test, some hints claimed more than the CV line says.
 - **CV file check** (switched off): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI.
@@ -49,8 +49,8 @@ flowchart TD
     end
     subgraph MARKET["Market view, switched off (saved ads stay in your browser)"]
         direction TB
-        M1["AI: gives each saved requirement a standard skill name, from the ad's words only, never the CV"]:::ai
-        M2["Code: tidies the names, then counts asks, fits and which skill would open most ads"]:::code
+        M1["AI: groups the skill requirements of all saved ads in one pass and names each group, from the ad's words only, never the CV"]:::ai
+        M2["Code: checks every requirement is real and in exactly one group, shows what failed, then counts asks, fits and which skill would make most ads a good fit"]:::code
         M3["AI: for a gap, names the closest CV line and suggests a small project"]:::ai
         M4["Code: the quoted line must be in the CV; claims of experience, new names and new numbers are dropped; a years requirement gets no project"]:::code
         M1 --> M2 --> M3 --> M4
