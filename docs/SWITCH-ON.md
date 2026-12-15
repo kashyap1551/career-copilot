@@ -91,9 +91,9 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 
 **Before you switch it on, know this:**
 
-- **Skill names failed their bar twice.** CR-96's rules in code reached 32 of 50 (bar 45). CR-100's AI grouping, run by you, reached about 21 of 50 (bar 45), and the reviewer judged 7 really wrong (bar 3). **Do not switch it on.** Its paid test is prepared and **has not been run**: you type `CR100_GROUP_GO=yes npm run market:group-run` (cap $1; `-- --dry` first shows what it sends). Bars: 45 of 50 and at most 3 really wrong ([rounds/CR-100.md](rounds/CR-100.md)). Do not switch Market view on before it passes.
-- **The screen words have no approval on record** (M1 to M66 in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The two AI instructions were approved for test runs only. Approve or change them first.
-- The privacy lines are already on the page, behind this switch. **One of them, PM2, was changed in CR-100 because the data flow changed (“Group the skills”), and it is DRAFT.** Approve it first ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), CR-100 section).
+- **Skill names failed their bar twice.** CR-96's rules in code reached 32 of 50 (bar 45). CR-100's AI grouping, run by you, reached about 21 of 50 (bar 45), and the reviewer judged 7 really wrong (bar 3). **Do not switch it on yet.** CR-102 built version 2 (type every line first, group only the skills, show the lines in each group, let a person move or rename) and **its paid test has not been run**. It waits for your labels: open `private/label-sheet.html` (`npm run market:type-sheet` makes it again), label 40 lines, put the downloaded `cr102-labels.json` in `private/`, then `npm run market:type-run -- --dry` (free), then you type `CR102_TYPE_GO=yes npm run market:type-run` (cap $0.50). Bars: type right on 36 of 40, pairs agreement 85%, at most 2 lines wrongly called a skill ([rounds/CR-102.md](rounds/CR-102.md)). Do not switch Market view on before it passes. (CR-100's own script, `CR100_GROUP_GO=yes npm run market:group-run`, still exists and has not been run again.)
+- **The screen words have no approval on record** (M1 to M66 and the CR-102 words H1 to H17 in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The two AI instructions were approved for test runs only. Approve or change them first.
+- The privacy lines are already on the page, behind this switch. **One of them, PM2, was changed in CR-100 and again in CR-102 because the data flow changed (all must-have and nice-to-have lines are sent, to type them and group the skills), and it is DRAFT.** Approve it first ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), CR-100 section).
 
 **Set:** `MARKET_ENABLED` = `true`, then redeploy.
 
@@ -109,7 +109,7 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 **Check, costs a few cents** (use an invented CV):
 
 - Check a job ad, then press "Add to Market view". It says "Added to Market view." Nothing is sent yet.
-- Open it and press "Group the skills" (one request for all saved ads; about 1 to 9 cents, see [market/CR-100-COST.md](market/CR-100-COST.md)): the skills the ads ask for, with counts. If a check of the AI's answer failed, the page says what was left out.
+- Open it and press "Group the skills" (one request for all saved ads; about 1 to 9 cents, see [market/CR-100-COST.md](market/CR-100-COST.md)): the skills the ads ask for, with counts, the ad lines inside each group, and years, degrees and languages counted on their own. A line can be moved to another group and a group renamed; both stay in your browser. If a check of the AI's answer failed, the page says what was left out.
 - On one ad, "Get advice for the gaps". Read every sentence: none may claim experience the CV does not show. In the test, three plans cost $0.039 together.
 - Save a "This is wrong" note, reload: the note is still there.
 - "Clear Market view": the page is empty again.

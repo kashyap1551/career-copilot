@@ -19,7 +19,7 @@ All four are built and **switched off**: the live site and its demo do not show 
 - **Advice for the gaps** (switched off): under a result, for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it. Nothing is saved.
 - **Interview prep** (switched off): under a result, eight likely questions for that ad, with points that quote your own CV. The AI instruction was approved after a blind rating: 21 of 21 questions on topic. Nothing is saved.
 - **CV file check** (switched off): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI. A result links to it when it is on.
-- **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3). The counts are only as good as the names, so it stays off. The code and the results are kept.
+- **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3); four of the seven were lines that are not skills at all. Version 2 first types every requirement (skill, years, degree, language, trait, other), groups only the skills, counts years, degrees and languages on their own, shows the ad lines inside each group and lets a person move a line or rename a group. It is built and tested, its paid test waits for the owner's own labels, and the counts are only as good as the names, so it stays off. The code and the results are kept.
 
 ![The Market view on invented data: a table of the skills eight invented job ads ask for, how many ads ask for each, and in how many the invented CV meets it](docs/pictures/showcase/desktop-new.png)
 
@@ -49,8 +49,8 @@ flowchart TD
     end
     subgraph MARKET["Market view, built and tested twice, not shipped (saved ads stay in your browser)"]
         direction TB
-        M1["AI: groups the skill requirements of all saved ads in one pass and names each group, from the ad's words only, never the CV"]:::ai
-        M2["Code: checks every requirement is real and in exactly one group, shows what failed, then counts asks, fits and which skill would make most ads a good fit"]:::code
+        M1["AI, one pass in two steps: types every requirement, then groups only the skills and names each group, from the ad's words only, never the CV"]:::ai
+        M2["Code: checks every requirement is real, typed once and in one group, shows what failed, counts skills, years, degrees and languages, fits, and which skill would make most ads a good fit; a person can move a line or rename a group"]:::code
         M1 --> M2
     end
     subgraph GAP["Advice for the gaps, switched off (one checked ad, nothing saved)"]
