@@ -9,6 +9,7 @@
 - CR-96: skill names are now tidied by code (lib/v2/market/skillMap.ts): 32 of 50 as the app counts, bar 45 not met. private/cr96-misses.md lists the misses; the owner should look at the label of s2-08:R15.
 - CR-98: every page passes an accessibility scan (`npm run e2e:a11y`); our own "not found" page (same two sentences) and three heading levels fixed.
 - CR-99: README has a Mermaid picture of a check, the Market view and interview prep (words DRAFT, docs/WORDS-TO-APPROVE.md).
+- The night's report (what was done, what you must decide): [OVERNIGHT-REPORT.md](OVERNIGHT-REPORT.md).
 - Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
 
 ## Start here
