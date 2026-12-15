@@ -8,3 +8,7 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 |---|---|---|
 
 No sentence is waiting: the owner approved L29 to L46 and the four longer texts (L27, L28, L39, L44) on 2026-12-09, from the approval sheet (CR-84). The record is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). A new or changed sentence goes into the table above, DRAFT, until he approves it again.
+
+## Words of a document (DRAFT, CR-99)
+
+Not a sentence a visitor meets in the app, so it has no L number. It is the picture "The same, drawn" in the README, under "How it works": one intro sentence ("Blue boxes are the AI's steps. Green boxes are checks and counts by plain code. The Market view and interview prep are switched off.") and the words in the boxes of the diagram. Say yes, or tell me what to change.

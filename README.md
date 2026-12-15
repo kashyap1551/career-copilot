@@ -30,6 +30,42 @@ All four are built and **switched off**: the live site and its demo do not show 
 - You get each requirement marked Met, Partly or Missing, with the CV line that shows it, and a verdict (Strong, Good, Stretch or Long shot) that code counts. Counts, never percentages.
 - Nothing is saved: the result lives on your screen only.
 
+### The same, drawn
+
+Blue boxes are the AI's steps. Green boxes are checks and counts by plain code. The Market view and interview prep are switched off.
+
+```mermaid
+flowchart TD
+    subgraph CHECK["A check"]
+        direction TB
+        C1["Code: email addresses, most phone numbers and some links are taken out before anything is sent"]:::code
+        C2["AI: reads the CV, in two calls"]:::ai
+        C3["AI: reads the ad and lists its requirements"]:::ai
+        C4["Code: each requirement's words must be in the ad, or it is left out"]:::code
+        C5["AI: marks each requirement Met, Partly or Missing, with a CV line"]:::ai
+        C6["Code: each Met quote must be in its CV line; languages, places, hours and qualities are decided by rule"]:::code
+        C7["Code: a wish is not a must-have; then the verdict is counted"]:::code
+        C1 --> C2 --> C3 --> C4 --> C5 --> C6 --> C7
+    end
+    subgraph MARKET["Market view, switched off (saved ads stay in your browser)"]
+        direction TB
+        M1["AI: gives each saved requirement a standard skill name, from the ad's words only, never the CV"]:::ai
+        M2["Code: tidies the names, then counts asks, fits and which skill would open most ads"]:::code
+        M3["AI: for a gap, names the closest CV line and suggests a small project"]:::ai
+        M4["Code: the quoted line must be in the CV; claims of experience, new names and new numbers are dropped; a years requirement gets no project"]:::code
+        M1 --> M2 --> M3 --> M4
+    end
+    subgraph PREP["Interview prep, switched off (works on a saved ad)"]
+        direction TB
+        P1["Code: picks up to 8 requirements to ask about"]:::code
+        P2["AI: writes a question for each, with points that name a CV line"]:::ai
+        P3["Code: each point must sit on a real CV line; a hint may say only what its line says; a question may not claim you did something; an answer cut off is shown as a failure"]:::code
+        P1 --> P2 --> P3
+    end
+    classDef ai fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+    classDef code fill:#dcfce7,stroke:#15803d,color:#0f172a
+```
+
 ## What I'm proud of
 
 - **The AI has to show its proof.** Every "Met" quotes a line of your CV, and code checks that the quote is really in that line, word for word. If it is not, the row says "Couldn't confirm" instead of guessing. I would rather show a gap than an invented strength.
