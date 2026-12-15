@@ -20,6 +20,16 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 **For each step:** add the variable (Settings, **Environment Variables**, name and value as in the table, Production only, save), then **Deployments**, the newest Production one, the **⋯** menu, **Redeploy**. A variable does nothing until the new deployment, and `/privacy` and the top bar change only then. Then do that step's checks below. To undo it, delete the variable and redeploy.
 
+**After each step, the free live check** (read only: it opens the live site in a headless browser, blocks every write and every call to the site's `/api`, uses no access code and makes no AI call). Name, in front of the command, every switch that is on in Vercel by now, and no other:
+
+| After | Type |
+|---|---|
+| step 1 | `ATS_ENABLED=true npm run smoke:live` |
+| step 2 | `ATS_ENABLED=true INTERVIEW_ENABLED=true npm run smoke:live` |
+| step 3 | `ATS_ENABLED=true INTERVIEW_ENABLED=true GAPS_ENABLED=true npm run smoke:live` |
+
+Run it from a checkout of the same `main` that is deployed. The words in front make the check build its own copy with those switches on, to compare words with, and read them as what the live site must show: a switch not named must be off. It must say **SHIP**. It checks the pages `/v2/ats` and `/v2/interview/demo` (there, or "not found" when off), that `/v2/market` and `/v2/market/demo` still say "not found", that `/privacy` has exactly the sections and the sentences of the switches that are on and no Market view section, that each page's words equal the copy's, and an accessibility scan of each page that is on. Every earlier check (front page, demo, privacy) runs too. With every switch off (no words in front) it gave **SHIP, 80 of 80** on 2026-12-15. What the features say after a real check needs your access code and a few cents, so it stays in the by-hand checks below.
+
 **Never set `MARKET_ENABLED`.** The Market view's words are not in the list and it is not ready.
 
 ## 0. First: what must already be true
@@ -49,7 +59,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 - `/privacy`: a "CV file check" section.
 - After a check, the link "CV file check" under the result opens `/v2/ats`.
 - `/v2/interview/demo` and `/v2/market`: still not found.
-- `ATS_ENABLED=true npm run smoke:live` says **SHIP**. (Without the variable in front it reports different words, because your computer's copy has the switch off.)
+- `ATS_ENABLED=true npm run smoke:live` says **SHIP** (see "After each step" above; without the variable in front it reports different words, because your computer's copy has the switch off).
 
 ## 2. Interview prep, under a result (step 2: `INTERVIEW_ENABLED` = `true`)
 
@@ -57,6 +67,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 **Check, free:**
 
+- `ATS_ENABLED=true INTERVIEW_ENABLED=true npm run smoke:live` says **SHIP**.
 - `/v2/interview/demo`: three invented ads with 8 questions each. No page links to it; type the address.
 - `/privacy`: a section "Advice and interview questions under a result", before "The limits of a check", with the interview sentences. No "Market view" section.
 
@@ -73,6 +84,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 **Check, free:**
 
+- `ATS_ENABLED=true INTERVIEW_ENABLED=true GAPS_ENABLED=true npm run smoke:live` says **SHIP**.
 - `/privacy`: the same section, now with the advice sentences too.
 
 **Check, costs a few cents** (invented CV; you type the access code):
