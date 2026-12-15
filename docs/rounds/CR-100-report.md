@@ -1,6 +1,23 @@
 # CR-100 report: skills grouped by AI across all ads (2026-12-15)
 
-**Phase A is done. Phase B (the paid run) is prepared and NOT run: it is yours to type.** No paid call was made. No merge. Switches stay off.
+**RESULT OF PHASE B (typed by the owner, 2026-12-15, cost $0.016 of the $1 cap): FAIL. Both bars missed.** Market view stays off.
+
+| Bar | Needed | Got |
+|---|---|---|
+| G1: labelled requirements that agree, as the app counts | at least 45 of 50 | **21 of 50** (20 with exact names only; 21 of 49 without s2-08:R15) |
+| G2: really-wrong skills (the reviewer's judgment, an AI model) | at most 3 | **7**: s2-09:R17, s2-11:R14, s2-02:R11, s2-04:R20, s2-08:R17, s2-07:R16, s2-10:R12 |
+| G3: the code's checks of the answer | reported, not a bar | all passed: 0 numbers not in the ads, 0 requirements in two groups, 0 in none, 0 names that cannot be shown |
+
+- One request: 3,572 tokens in, 855 out, $0.0157. The AI made 36 groups for 61 requirements in 11 ads. The instructions were the fixed ones (hash 7b1263bd95).
+- 29 misses. By the script's kinds: 24 another name, 3 a skill for a requirement the owner labelled "no skill" (s2-02:R11, s2-04:R20, s2-08:R17), 2 no skill for a requirement the owner labelled with one (s2-09:R17, s2-11:R14). All five of the last two kinds are among the reviewer's seven; the other two are s2-07:R16 and s2-10:R12 (another name that is another skill). The names are in private/cr100-result.md, not here.
+- The s2-08:R15 label case: the miss stays with the label as it is and without it (21 of 50, and 21 of 49), so the label does not change the verdict.
+- **It scored lower than the code rules it replaced** (CR-96: 32 of 50, also under the bar). So this is not an improvement on the earlier way, by this measure.
+- What can be said without excusing it: the checks the code can make all passed, so the failure is in the AI's naming. Most misses (24 of 29) are the AI naming a skill finer or differently than the owner's labels (a degree named after its subject, two tools in one group name), and only 2 of those were judged really wrong. That is why G1 and G2 differ. The bars were written before the run and are not changed.
+- Result: Market view has now been built and tested twice (CR-87 to CR-96, CR-100) and did not reach its bar either time. It is not shipped. A new instruction would be a new round, and no such round is planned. Interview prep and gap plans do not depend on skill names and move out of it (CR-101).
+
+## What was true before the run
+
+**Phase A was done; the paid run was not run by me, because the rules say the owner types it.** The next section is what it said before the result.
 
 ## Why Phase B is not run
 

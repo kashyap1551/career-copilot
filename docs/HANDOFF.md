@@ -10,7 +10,7 @@
 - CR-98: every page passes an accessibility scan (`npm run e2e:a11y`); our own "not found" page (same two sentences) and three heading levels fixed.
 - CR-99: README has a Mermaid picture of a check, the Market view and interview prep (words DRAFT, docs/WORDS-TO-APPROVE.md).
 - The night's report (what was done, what you must decide): [OVERNIGHT-REPORT.md](OVERNIGHT-REPORT.md).
-- CR-100: skills are grouped by ONE AI pass over all saved ads (code checks and counts); a "Group the skills" button; adding sends nothing. **The paid test is prepared, not run: you type `CR100_GROUP_GO=yes npm run market:group-run` (cap $1).** Bars 45 of 50 and at most 3 really wrong ([rounds/CR-100.md](rounds/CR-100.md), [report](rounds/CR-100-report.md)). The privacy sentence PM2 is DRAFT: approve it before Market view goes on.
+- CR-100: **FAIL** (the owner's paid run, $0.016): 21 of 50 (bar 45), 7 really wrong (bar 3). Market view stays off and is not shipped; see [rounds/CR-100-report.md](rounds/CR-100-report.md). The one-pass grouping code stays in the repository, switched off with the Market view.
 - Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
 
 ## Start here
