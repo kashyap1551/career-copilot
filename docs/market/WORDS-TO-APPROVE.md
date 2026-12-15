@@ -253,6 +253,38 @@ These are for the page `/privacy` shows with version 2 on, and only when the Mar
 
 PM6 gives the default: a changed `MARKET_DAILY_CAP` changes the sentence.
 
+## CR-101: advice and interview questions under one checked ad (DRAFT, not approved)
+
+New sentences, all DRAFT until the owner says yes. **Do not switch `GAPS_ENABLED`, `INTERVIEW_ENABLED` (alone) or `ATS_ENABLED` on in Vercel before this section is approved:** the privacy page words below are what the page says when they are on.
+
+### On the screen (`lib/v2/afterCheckWording.ts`)
+
+| No | Words | Where |
+|---|---|---|
+| U1 | Advice for the gaps | the heading of the advice under a result |
+| U2 | This is shown only on this page. Nothing here is saved: closing or reloading the page removes it. | by the tick under a result |
+
+Every other word under a result is an approved sentence already: the gap button, its note and its label (`MARKET_GAP_BUTTON`, `MARKET_GAP_SENDS`, `MARKET_ADVICE_LABEL`), interview prep's (`INTERVIEW_TITLE`, `INTERVIEW_SENDS`, `INTERVIEW_BUTTON`, `INTERVIEW_LABEL`), the tick and its notice link, and the link to the CV file check, whose words are the file check's own title (`ATS_TITLE`, "CV file check").
+
+### On the privacy page (`lib/privacy/messagesAfter.ts`)
+
+Shown only without the Market view (with it on, the Market view's own sentences PM3 and PI1 to PI3 say it). The section stands before "The limits of a check". AS5 is PM5 (approved), unchanged.
+
+| No | Words | Shown when | Rests on |
+|---|---|---|---|
+| AS-H | Advice and interview questions under a result | advice or interview prep is on | heading |
+| AS1 | “Get advice for the gaps”, under a result, sends your CV lines and up to 8 must-haves you do not fully meet from that ad to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5). Our server checks the CV lines again and refuses them if it still finds an email address, a phone number or a web link. The requirement lines come from the ad and are not cleaned. | advice (`GAPS_ENABLED`) | `app/v2/AfterCheck.tsx`, `lib/v2/market/handler.ts`, `lib/v2/market/gap.ts`, `lib/schemas/cv.ts` |
+| AS2 | “Prepare for the interview”, under a result, sends your CV lines, the ad's title and up to 8 of its requirements to our server, and from there to OpenRouter, which passes them to a company that runs the AI model (Claude Sonnet 5.5). Our server checks the CV lines again and refuses them if it still finds an email address, a phone number or a web link. The title and the requirement lines come from the ad and are not cleaned. | interview prep (`INTERVIEW_ENABLED`) | `app/v2/AfterCheck.tsx`, `lib/v2/interview/handler.ts`, `lib/schemas/cv.ts` |
+| AS3 | Each of these requests asks OpenRouter for no data collection and for Zero Data Retention. If an answer comes back in the wrong form, our server asks once more, with the same text and the first answer. | either | `lib/v2/live/openrouterModel.ts`, `lib/v2/callModel.ts` |
+| AS4 | The advice and the questions are shown on that page only. They are not saved, not in this browser and not on our server. Closing or reloading the page removes them. | either | `app/v2/AfterCheck.tsx` |
+| AS5 | (PM5, the logging sentence, word for word) | either | `lib/v2/ai/aiLog.ts` |
+| AS6 | Each running copy of our server answers at most 60 requests for advice a day, so the site as a whole can answer more. | advice | `lib/v2/market/cap.ts`, `lib/v2/market/config.ts` |
+| AS7 | Each running copy of our server answers at most 40 interview prep requests a day. | interview prep | `lib/v2/interview/cap.ts`, `lib/v2/interview/config.ts` |
+| AT1 | CV file check | the CV file check (`ATS_ENABLED`) | heading |
+| AT2 | A PDF you choose on the CV file check page is read in your browser, on your device. The file and the text in it are not sent to our server or to an AI, and they are not saved. Closing or reloading the page removes them. | the CV file check | `lib/v2/ats/read.ts`, `app/v2/ats/AtsCheck.tsx` |
+
+AT1 and AT2 are the words of section 2 of `docs/ats/WORDS-TO-APPROVE.md` (CR-89), now on the page. AS6 gives the default of `MARKET_DAILY_CAP` (the advice shares the Market view's counter), AS7 that of `INTERVIEW_DAILY_CAP`: a changed setting in Vercel changes the sentence. The instructions the AI gets are unchanged (the gap instruction and the approved interview instruction).
+
 ## Not for approval now: only if the AI moves to Anthropic
 
 `AI_PROVIDER` stays OpenRouter (CR-88). These would be needed **before** `AI_PROVIDER=anthropic`, and Market view's PM2 and PM4 would change with them.

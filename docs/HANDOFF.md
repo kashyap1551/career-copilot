@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-15, CR-100)
+# Handoff (state on 2026-12-15, CR-101)
 
 ## Next session
 
@@ -11,7 +11,8 @@
 - CR-99: README has a Mermaid picture of a check, the Market view and interview prep (words DRAFT, docs/WORDS-TO-APPROVE.md).
 - The night's report (what was done, what you must decide): [OVERNIGHT-REPORT.md](OVERNIGHT-REPORT.md).
 - CR-100: **FAIL** (the owner's paid run, $0.016): 21 of 50 (bar 45), 7 really wrong (bar 3). Market view stays off and is not shipped; see [rounds/CR-100-report.md](rounds/CR-100-report.md). The one-pass grouping code stays in the repository, switched off with the Market view.
-- Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only).
+- CR-101: **advice for the gaps and interview prep now work under the result of one checked ad, without the Market view**, each with its own switch (`GAPS_ENABLED` new; `INTERVIEW_ENABLED` needs only `V2_ENABLED`); the result links to the CV file check when `ATS_ENABLED` is on; AT1/AT2 and a new section are on /privacy behind their switches (all DRAFT, [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md) section "CR-101"). Nothing asked under a result is saved. With the Market view on, they are asked there instead. Report: [rounds/CR-101-report.md](rounds/CR-101-report.md). Browser tests: `npm run e2e:after`. **Market view: built, tested twice, not shipped.**
+- Waiting for the owner: private/CASE-STUDY-NEW-VERSION.md (the new features, under 600 words, on the owner's computer only; updated for CR-101), and the approval of the CR-101 words before any of the three switches is set.
 
 ## Start here
 

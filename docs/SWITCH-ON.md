@@ -2,7 +2,7 @@
 
 For the owner. Written 2026-12-15 (CR-95). Every switch is off, and nothing below has been done.
 
-There are three switches. Gap plans have none of their own: they are part of the Market view. Do them one at a time, in the order below, and check each before the next.
+There are four switches now (CR-101). **Three work on one checked ad and need nothing else** (`GAPS_ENABLED`, `INTERVIEW_ENABLED`, `ATS_ENABLED`). **The fourth, the Market view (`MARKET_ENABLED`), stays off:** it was built and tested twice, failed its skill-names bar both times, and is not being shipped (section 4). Do them one at a time, in the order below, and check each before the next. Each needs only `V2_ENABLED`.
 
 ## How to set a variable in Vercel
 
@@ -32,11 +32,66 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 
 **Also check at OpenRouter** that the live key has credit left.
 
-## 1. Market view (with gap plans)
+## 1. Advice for the gaps, under a result (own switch)
+
+**Before you switch it on:**
+
+- **Still DRAFT:** the heading and one sentence on the screen (U1, U2) and the privacy words AS-H, AS1, AS3 to AS6 ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), section "CR-101"). Approve or change them first: they are on `/privacy` the moment the switch is on.
+- The advice itself is the Market view's gap advice, with the same AI instruction and the same code checks. Its test cost $0.039 for three plans.
+
+**Set:** `GAPS_ENABLED` = `true`, then redeploy. `MARKET_ENABLED` stays unset.
+
+**Check, free:**
+
+- `/privacy`: a section "Advice and interview questions under a result", before "The limits of a check". No "Market view" section.
+
+**Check, costs a few cents** (invented CV):
+
+- Check a job ad. Under the result: a tick with the privacy link, the line "This is shown only on this page…", and "Advice for the gaps" with the button "Get advice for the gaps". (With every must-have met, it says no must-have is missing.)
+- Press it. Read every sentence: none may claim experience the CV does not show.
+- Reload: the advice is gone. Nothing was saved.
+
+## 2. Interview prep, under a result (own switch)
+
+**Before you switch it on:**
+
+- **The last run passed its blind rating** (the reviewer, an AI): 21 of 21 questions on topic, none claiming more than the CV shows. The reviewer also approved the AI instruction. It is unchanged.
+- **Still DRAFT:** the demo's hints, I21 and I22 ([interview/WORDS-TO-APPROVE.md](interview/WORDS-TO-APPROVE.md)), and the privacy words AS-H, AS2 to AS5 and AS7 ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), section "CR-101").
+
+**Set:** `INTERVIEW_ENABLED` = `true`, then redeploy. It no longer needs `MARKET_ENABLED`.
+
+**Check, free:**
+
+- `/v2/interview/demo`: three invented ads with 8 questions each. No page links to it; type the address.
+- `/privacy`: the same new section, with the interview sentences.
+
+**Check, costs about 4 cents** (invented CV):
+
+- Check a job ad. Under the result, "Interview prep" and "Prepare for the interview". Up to 8 questions appear, each point under a numbered line of your CV.
+- Read each hint beside its line. It must not say more than the line.
+- Reload: the questions are gone. Nothing was saved.
+
+## 3. CV file check (own switch, no AI)
+
+**Before you switch it on:**
+
+1. Approve or change its words, A1 to A63 ([ats/WORDS-TO-APPROVE.md](ats/WORDS-TO-APPROVE.md)) and AT1, AT2 ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), section "CR-101"). AT1 and AT2 are now on `/privacy`, behind this switch.
+2. The result of a check now links to it (the words "CV file check"), only while the switch is on.
+
+**Set:** `ATS_ENABLED` = `true`, then redeploy.
+
+**Check, free** (no AI):
+
+- `/v2/ats`: choose `fixtures/ats/good.pdf` from the project. It says 7 passed.
+- Choose your own CV. Read "What the software sees". The file stays in your browser.
+- `/privacy`: a "CV file check" section.
+- After a check, the link "CV file check" under the result opens `/v2/ats`.
+
+## 4. Market view: stays off
 
 **Before you switch it on, know this:**
 
-- **Skill names missed their bar, and the new way is not tested yet.** CR-96's rules in code reached 32 of 50 (bar 45). CR-100 replaced them: one AI pass groups the skills of all saved ads, and code checks it and counts. Its paid test is prepared and **has not been run**: you type `CR100_GROUP_GO=yes npm run market:group-run` (cap $1; `-- --dry` first shows what it sends). Bars: 45 of 50 and at most 3 really wrong ([rounds/CR-100.md](rounds/CR-100.md)). Do not switch Market view on before it passes.
+- **Skill names failed their bar twice.** CR-96's rules in code reached 32 of 50 (bar 45). CR-100's AI grouping, run by you, reached about 21 of 50 (bar 45), and the reviewer judged 7 really wrong (bar 3). **Do not switch it on.** Its paid test is prepared and **has not been run**: you type `CR100_GROUP_GO=yes npm run market:group-run` (cap $1; `-- --dry` first shows what it sends). Bars: 45 of 50 and at most 3 really wrong ([rounds/CR-100.md](rounds/CR-100.md)). Do not switch Market view on before it passes.
 - **The screen words have no approval on record** (M1 to M66 in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The two AI instructions were approved for test runs only. Approve or change them first.
 - The privacy lines are already on the page, behind this switch. **One of them, PM2, was changed in CR-100 because the data flow changed (“Group the skills”), and it is DRAFT.** Approve it first ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), CR-100 section).
 
@@ -60,46 +115,13 @@ Only `main` deploys, so the work has to be merged into `main` (the reviewer's pu
 - "Clear Market view": the page is empty again.
 - Vercel **Logs**: one short line for each AI step, with no words from the CV or the ad.
 
-## 2. Interview prep (needs the Market view on)
-
-**Before you switch it on:**
-
-- **The last run passed its blind rating** (the reviewer, an AI): 21 of 21 questions on topic, none claiming more than the CV shows. It used the same three CV and ad pairs as before. The reviewer also approved the AI instruction.
-- **Still DRAFT:** the demo's hints, and the two sentences I21 and I22 ([interview/WORDS-TO-APPROVE.md](interview/WORDS-TO-APPROVE.md)).
-
-**Set:** `INTERVIEW_ENABLED` = `true`, keep `MARKET_ENABLED` = `true`, then redeploy.
-
-**Check, free:**
-
-- `/v2/interview/demo`: three invented ads with 8 questions each. No page links to it; type the address.
-- `/privacy`: the "Market view" section now ends with three paragraphs about interview prep.
-- `MARKET_ENABLED=true INTERVIEW_ENABLED=true npm run smoke:live` says **SHIP**.
-
-**Check, costs about 4 cents** (invented CV):
-
-- In Market view, on one saved ad, "Prepare for the interview". Up to 8 questions appear, each point under a numbered line of your CV.
-- Read each hint beside its line. It must not say more than the line.
-- Reload: the questions are still there, and are not asked for again.
-
-## 3. CV file check: not ready to switch on
-
-Setting the variable today would leave the privacy page saying nothing about it. **First:**
-
-1. Approve or change its words, A1 to A63 and AT1, AT2 ([ats/WORDS-TO-APPROVE.md](ats/WORDS-TO-APPROVE.md)).
-2. A short build round puts AT1 and AT2 on `/privacy`. They are not there yet.
-3. Say whether a page should link to it. None does, so a visitor would need the address.
-
-**Then set:** `ATS_ENABLED` = `true`, then redeploy.
-
-**Check, free** (no AI):
-
-- `/v2/ats`: choose `fixtures/ats/good.pdf` from the project. It says 7 passed.
-- Choose your own CV. Read "What the software sees". The file stays in your browser.
-- `/privacy`: a "CV file check" section.
-
 ## To switch something off
 
-Delete its variable and redeploy. Switching off the Market view switches interview prep off too. What visitors saved stays in their own browsers.
+Delete its variable and redeploy. What visitors saved stays in their own browsers. The three single-ad switches save nothing in the browser.
+
+## All together
+
+`GAPS_ENABLED`, `INTERVIEW_ENABLED` and `ATS_ENABLED` can all be on, in any mix, with `MARKET_ENABLED` unset: each shows only its own part under the result and its own sentences on `/privacy`. If you ever do switch the Market view on, advice and interview questions are then asked in it, not under the result, and the Market view's own sentences replace the new section.
 
 ## After any switch
 

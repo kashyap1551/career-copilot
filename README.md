@@ -14,12 +14,12 @@ The applications board with its LinkedIn people-search links, from the earlier v
 
 ## What is new in this version
 
-All four are built and **switched off**: the live site and its demo do not show them yet.
+All four are built and **switched off**: the live site and its demo do not show them yet. **Three work on one checked ad, each with its own switch and none needing another**; the fourth was built and tested twice and is not being shipped.
 
-- **Market view** (switched off): the job ads you save, counted against one CV. Which skills they ask for, which you meet, and which would open the most ads. Kept in your browser. Its first way of naming skills did not reach the bar I set; a second one, grouping all saved ads with one AI pass, is built and not yet tested.
-- **Gap plans** (switched off): for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it.
-- **Interview prep** (switched off): eight likely questions for a saved ad, with points that quote your own CV. Not ready: in a test, some hints claimed more than the CV line says.
-- **CV file check** (switched off): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI.
+- **Advice for the gaps** (switched off): under a result, for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it. Nothing is saved.
+- **Interview prep** (switched off): under a result, eight likely questions for that ad, with points that quote your own CV. The AI instruction was approved after a blind rating: 21 of 21 questions on topic. Nothing is saved.
+- **CV file check** (switched off): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI. A result links to it when it is on.
+- **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3). The counts are only as good as the names, so it stays off. The code and the results are kept.
 
 ![The Market view on invented data: a table of the skills eight invented job ads ask for, how many ads ask for each, and in how many the invented CV meets it](docs/pictures/showcase/desktop-new.png)
 
@@ -32,7 +32,7 @@ All four are built and **switched off**: the live site and its demo do not show 
 
 ### The same, drawn
 
-Blue boxes are the AI's steps. Green boxes are checks and counts by plain code. The Market view and interview prep are switched off.
+Blue boxes are the AI's steps. Green boxes are checks and counts by plain code. Advice for the gaps, interview prep and the CV file check are switched off, and the Market view is not shipped.
 
 ```mermaid
 flowchart TD
@@ -47,15 +47,19 @@ flowchart TD
         C7["Code: a wish is not a must-have; then the verdict is counted"]:::code
         C1 --> C2 --> C3 --> C4 --> C5 --> C6 --> C7
     end
-    subgraph MARKET["Market view, switched off (saved ads stay in your browser)"]
+    subgraph MARKET["Market view, built and tested twice, not shipped (saved ads stay in your browser)"]
         direction TB
         M1["AI: groups the skill requirements of all saved ads in one pass and names each group, from the ad's words only, never the CV"]:::ai
         M2["Code: checks every requirement is real and in exactly one group, shows what failed, then counts asks, fits and which skill would make most ads a good fit"]:::code
-        M3["AI: for a gap, names the closest CV line and suggests a small project"]:::ai
-        M4["Code: the quoted line must be in the CV; claims of experience, new names and new numbers are dropped; a years requirement gets no project"]:::code
-        M1 --> M2 --> M3 --> M4
+        M1 --> M2
     end
-    subgraph PREP["Interview prep, switched off (works on a saved ad)"]
+    subgraph GAP["Advice for the gaps, switched off (one checked ad, nothing saved)"]
+        direction TB
+        G1["AI: for a gap, names the closest CV line and suggests a small project"]:::ai
+        G2["Code: the quoted line must be in the CV; claims of experience, new names and new numbers are dropped; a years requirement gets no project"]:::code
+        G1 --> G2
+    end
+    subgraph PREP["Interview prep, switched off (one checked ad, nothing saved)"]
         direction TB
         P1["Code: picks up to 8 requirements to ask about"]:::code
         P2["AI: writes a question for each, with points that name a CV line"]:::ai
