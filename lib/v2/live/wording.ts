@@ -44,7 +44,11 @@ export const LIVE_VERDICT_LINE = (v: { mustMet: number; mustPartly: number; must
   `Of ${v.mustTotal} must-have ${v.mustTotal === 1 ? "requirement" : "requirements"}: ${v.mustMet} met, ${v.mustPartly} partly, ${v.mustJudged - v.mustMet - v.mustPartly} missing; ${v.mustTotal - v.mustJudged} could not be judged.`;
 // CR-81: the one fact of the old sentence "Of 4 must-have requirements: 3 met, ...; 1 could not be judged." that no card shows. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84) (L45).
 export const LIVE_UNJUDGED = (n: number) => `${n} must-${n === 1 ? "have" : "haves"} could not be judged.`;
-export const LIVE_BLOCKER = "A must-have language or logistics requirement is missing.";
+// CR-106: the sentence under the counts names only the kind that is really missing. DRAFT until the reviewer approves it (docs/v2/DRAFT-SENTENCES.md). It replaces the CR-54 sentence "A must-have language or
+// logistics requirement is missing.", which said both kinds when only one was.
+export const LIVE_BLOCKER_LANGUAGE = "A must-have language requirement is missing.";
+export const LIVE_BLOCKER_LOGISTICS = "A must-have logistics requirement is missing.";
+export const LIVE_BLOCKER_BOTH = "A must-have language requirement and a must-have logistics requirement are missing.";
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
 export const LIVE_GROUPS = { must: "Must-have", nice: "Nice to have", task: "Task" } as const;
 export const LIVE_STATUS = { met: "Met", partly: "Partly", missing: "Missing", cant_tell: "Can't tell", unconfirmed: "Couldn't confirm" } as const;

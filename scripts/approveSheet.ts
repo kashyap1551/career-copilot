@@ -98,6 +98,7 @@ function place(rows: Row[], shown: Screen[]): Item[] {
     const last = found(row.sentences.at(-1)!);
     if (first) return { ...row, group: first.screen.group, before: first.at > 0 ? first.screen.visible[first.at - 1] : "", after: last && last.screen === first.screen && last.at !== -1 && last.at + 1 < last.screen.visible.length ? last.screen.visible[last.at + 1] : "" };
     if (/^step 2\b/i.test(row.where)) return { ...row, group: FAILS, before: "", after: "" };
+    if (/^under the counts\b/i.test(row.where)) return { ...row, group: RESULT, before: "", after: "" }; // CR-106: the sentence under the counts of a result: no demo screen shows it
     throw new Error(`the sheet cannot show where ${row.no} stands: it is on no screen the sheet draws and it is not a longer text`);
   });
 }

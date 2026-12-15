@@ -220,3 +220,13 @@ They show on GitHub, in the demo's results and in the preview picture of a paste
 | L28 | the new words of README.md, with its picture description, as rewritten in CR-77 (word for word in docs/rounds/CR-77-report.md) | README.md (CR-71, CR-77) | APPROVED 2026-12-09, owner, approval sheet |
 | L39 | the invented words of the demo's ten results (docs/v2/DEMO-WORDS.md) | `/demo`, the ten results (CR-73) | APPROVED 2026-12-09, owner, approval sheet |
 | L44 | the description of the picture that shows when a link to the site is pasted into a chat (lib/shell/share.ts) | the preview of a pasted link (CR-79) | APPROVED 2026-12-09, owner, approval sheet |
+
+## CR-106: the sentence under the counts names only what is missing (DRAFT, 2026-12-15)
+
+Replaces the CR-54 sentence "A must-have language or logistics requirement is missing." (still on record as approved in GO-LIVE-WORDING.md for what it was), which said both kinds when only one was missing. The three sentences below are new and stay DRAFT until they are approved.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L47 | A must-have language requirement is missing. | under the counts of a result, when only a language must-have is missing (CR-106) | DRAFT |
+| L48 | A must-have logistics requirement is missing. | the same place, when only a logistics must-have is missing (CR-106) | DRAFT |
+| L49 | A must-have language requirement and a must-have logistics requirement are missing. | the same place, when both are missing (CR-106) | DRAFT |

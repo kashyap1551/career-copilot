@@ -6,8 +6,13 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 
 | No | Words, exactly | Where it shows |
 |---|---|---|
+| L47 | A must-have language requirement is missing. | Under the counts of a result, when only a language must-have is missing (CR-106; replaces the CR-54 sentence "A must-have language or logistics requirement is missing.", L-number of the old one in GO-LIVE-WORDING.md) |
+| L48 | A must-have logistics requirement is missing. | Under the counts of a result, when only a logistics must-have (place, hours, start, contract) is missing (CR-106) |
+| L49 | A must-have language requirement and a must-have logistics requirement are missing. | Under the counts of a result, when both are missing (CR-106) |
 
-No sentence is waiting: the owner approved L29 to L46 and the four longer texts (L27, L28, L39, L44) on 2026-12-09, from the approval sheet (CR-84). The record is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). A new or changed sentence goes into the table above, DRAFT, until he approves it again.
+CR-106's three sentences above are DRAFT: the reviewer approves them, or the owner. Until then they are shown on the site only after that approval (nothing is deployed: only `main` deploys).
+
+No sentence is waiting for the owner except those: the owner approved L29 to L46 and the four longer texts (L27, L28, L39, L44) on 2026-12-09, from the approval sheet (CR-84). The record is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). A new or changed sentence goes into the table above, DRAFT, until he approves it again.
 
 ## Words of a document (DRAFT, CR-99)
 

@@ -8,6 +8,7 @@ import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording"
 import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
+import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
@@ -60,7 +61,7 @@ test("V2L-2: paste a CV and an ad, tick, 'Check my fit': one request, then the v
   // CR-81: the heading and the cards say them; the sentence that said them a third time is gone, and with none unjudged nothing is said of it
   await expect(page.getByText(/Of \d+ must-have requirements?:/)).toHaveCount(0);
   await expect(page.getByText("could not be judged")).toHaveCount(0);
-  await expect(page.getByText(L.LIVE_BLOCKER)).toBeVisible();
+  await expect(page.getByText(L.LIVE_BLOCKER_LANGUAGE)).toBeVisible();
   await expect(page.getByText(L.LIVE_DROPPED(1))).toBeVisible();
 
   // each requirement: status, the ad's words, the reason, the cited CV lines
@@ -1287,3 +1288,39 @@ test("V2L-46: the first screen of the home page: the steps start close under the
   expect(at.card, `card ${at.card}, screen ${at.height}`).toBeLessThanOrEqual(at.height * 0.85); // the first card's heading is on the first screen
   expect(api.calls).toEqual([]);
 });
+
+// CR-106 bug 1: an ad whose first line is its job title: the title is no requirement row and no must-have in the count. By hand (tests/cr106/header.test.ts): 2 must-haves, Excel met, the study missing: 1 of 2.
+test("V2L-CR106a: the ad's title line is no requirement: 1 of 2, and no row holds the title", async ({ page, api }) => {
+  const report = await headerReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(HEADER_AD_TEXT);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.getByText("You meet 1 of 2 must-have requirements")).toBeVisible();
+  await expect(page.getByText("1 of 3")).toHaveCount(0);
+  await expect(page.locator("li.live-row").filter({ hasText: "Working Student" })).toHaveCount(0);
+  await expect(page.locator("li.live-row").filter({ hasText: "Experience with Excel" })).toHaveAttribute("data-status", "met");
+  await expect(page.getByText(L.LIVE_DROPPED(1))).toHaveCount(0); // the title was never a requirement: it is not counted as left out
+  await goodLayout(page, "v2live-header-line");
+});
+
+// CR-106 bug 2: the sentence under the counts names only what is missing. DRAFT words (L47 to L49).
+for (const [name, make, sentence, others] of [
+  ["a language only", () => liveReport(), L.LIVE_BLOCKER_LANGUAGE, [L.LIVE_BLOCKER_LOGISTICS, L.LIVE_BLOCKER_BOTH]],
+  ["logistics only", () => logisticsOnlyReport(), L.LIVE_BLOCKER_LOGISTICS, [L.LIVE_BLOCKER_LANGUAGE, L.LIVE_BLOCKER_BOTH]],
+  ["both", () => bothReport(), L.LIVE_BLOCKER_BOTH, [L.LIVE_BLOCKER_LANGUAGE, L.LIVE_BLOCKER_LOGISTICS]],
+] as const) {
+  test(`V2L-CR106b: ${name} missing: the sentence under the counts says only that`, async ({ page, api }) => {
+    const report = await make();
+    api.answer("/api/v2/check", () => ({ json: { report } }));
+    await page.goto("/v2");
+    await fill(page);
+    await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+    await check(page);
+    await expect(page.getByText(sentence, { exact: true })).toBeVisible();
+    for (const other of others) await expect(page.getByText(other, { exact: true })).toHaveCount(0);
+    await expect(page.getByText("language or logistics")).toHaveCount(0);
+  });
+}

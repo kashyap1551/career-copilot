@@ -1,3 +1,4 @@
+import { blockerSentence } from "@/lib/v2/live/blocker";
 import { cardCounts, type CardCounts } from "@/lib/v2/live/cards";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
@@ -46,6 +47,8 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
   const counted = counts.total > 0;
   const listed = others.length > 0;
   const typos = report.rows.filter((r) => r.typo !== undefined).length; // CR-75
+  // CR-106: name only the kind that is missing, counted from the same rows as the verdict (a job condition is never counted)
+  const blocker = v.blocker ? blockerSentence(report.rows.filter((r) => r.rule !== "condition").map((r) => ({ group: r.group, type: r.type, status: r.status }))) : null;
   const job = [report.title, report.company].filter(Boolean).join(", ");
   return (
     <>
@@ -66,7 +69,7 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
             <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
             {/* CR-81: the heading and the cards already say the counts; only what could not be judged has no card */}
             {counted ? v.mustTotal - v.mustJudged > 0 && <p className="muted small">{L.LIVE_UNJUDGED(v.mustTotal - v.mustJudged)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
-            {v.blocker && <p className="small error-text">{L.LIVE_BLOCKER}</p>}
+            {blocker && <p className="small error-text">{blocker}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
         </div>
