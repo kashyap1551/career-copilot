@@ -831,6 +831,23 @@
     color: var(--accent);
   }
 
+  /* CR-107: the toggle under a hint, a piece of advice or a long CV line: small, quiet, and a full-size target */
+  details.from-cv > summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  details.from-cv > summary:hover {
+    color: var(--accent);
+  }
+
+  details.from-cv[open] > summary {
+    min-height: 2.25rem;
+  }
+
   /* buttons */
   .btn {
     display: inline-flex;

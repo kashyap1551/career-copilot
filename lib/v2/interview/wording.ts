@@ -15,6 +15,11 @@ export const INTERVIEW_NOTHING = "This ad has no requirement the check could jud
 export const INTERVIEW_LABEL = "Likely questions, written by AI. Nobody knows what you will really be asked. Every point rests on a line of your CV; read it before you use it.";
 export const INTERVIEW_DEMO_LABEL = "Likely questions. In this demo they were written by hand, not by AI.";
 export const INTERVIEW_OWN_WORDS = "Use your own words; this is a starting point.";
+// CR-107: the tag under a question (it replaces the long "Your CV shows this only in part. The ad says: ..." line) and the toggle that holds the CV line. DRAFT until the reviewer approves them (docs/interview/WORDS-TO-APPROVE.md, I21 to I24).
+export const INTERVIEW_TAG_STRENGTH = "Strength";
+export const INTERVIEW_TAG_PARTLY = "Partly";
+export const INTERVIEW_TAG_GAP = "Gap";
+export const INTERVIEW_FROM_CV = "From your CV";
 export const INTERVIEW_STRENGTH = "Your CV shows this";
 export const INTERVIEW_PARTLY = "Your CV shows this only in part";
 export const INTERVIEW_MISSING = "Your CV does not show this";

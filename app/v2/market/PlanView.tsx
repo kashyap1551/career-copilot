@@ -1,4 +1,5 @@
 // CR-87: the advice for one ad's gaps, as checked by code (lib/v2/market/gapCheck.ts). The CV line shown is the CV's own. Everything is labelled as advice.
+// CR-107: the quoted CV line sits behind a toggle, closed ("From your CV"); the advice itself is what is seen first.
 
 import type { ReactNode } from "react";
 import type { MarketPlan } from "@/lib/v2/market/saved";
@@ -19,7 +20,14 @@ export default function PlanView({ plan, label, under }: { plan: MarketPlan; lab
           ) : (
             <>
               <p className="small font-medium">{W.MARKET_CLOSEST}</p>
-              {item.closest ? <blockquote className="small border-l-2 border-[var(--accent)] pl-3">“{item.closest.text}”</blockquote> : <p className="muted small">{W.MARKET_NO_CLOSEST}</p>}
+              {item.closest ? (
+                <details className="from-cv small">
+                  <summary className="muted">{W.MARKET_FROM_CV}</summary>
+                  <blockquote className="border-l-2 border-[var(--accent)] pl-3">“{item.closest.text}”</blockquote>
+                </details>
+              ) : (
+                <p className="muted small">{W.MARKET_NO_CLOSEST}</p>
+              )}
               {item.years && <p className="muted small">{item.years === "only" ? W.MARKET_YEARS_ONLY : W.MARKET_YEARS_SOME}</p>}
               {item.project && (
                 <>

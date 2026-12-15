@@ -8,6 +8,7 @@ import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording"
 import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
+import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
@@ -1324,3 +1325,33 @@ for (const [name, make, sentence, others] of [
     await expect(page.getByText("language or logistics")).toHaveCount(0);
   });
 }
+
+// CR-107 part 3: a long cited CV line shows its first words and one toggle ("Show the full line") that opens with Enter and Space; a short line has no toggle. By hand: L3 is 153 characters, L5 is short.
+test("V2L-CR107a: a long cited CV line is cut, with a toggle to the full line; short lines have none", async ({ page, api }, info) => {
+  const report = await longLineReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  const excel = page.locator("li.live-row").filter({ hasText: "Excel and SQL" }).first();
+  await expect(excel).toHaveAttribute("data-status", "met");
+  const toggle = excel.locator("details.from-cv > summary");
+  await expect(toggle).toHaveText(L.LIVE_SHOW_FULL_LINE);
+  const details = excel.locator("details.from-cv");
+  await expect(details).not.toHaveAttribute("open", "");
+  await expect(details.locator("p")).toBeHidden();
+  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.locator("p")).toHaveText(LONG_L3);
+  await page.keyboard.press("Space");
+  await expect(details).not.toHaveAttribute("open", "");
+  const hours = page.locator("li.live-row").filter({ hasText: "20 hours a week" });
+  await expect(hours.locator("details.from-cv")).toHaveCount(0);
+  await expect(hours).toContainText("L5: Based in Berlin, available 10 to 40 hours a week");
+  const serious = (await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+  expect(serious).toEqual([]);
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}/64-v2live-long-line.png`, fullPage: true }); // a picture only: this state has no stored words to compare
+});

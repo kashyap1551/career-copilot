@@ -1,5 +1,6 @@
 import type { LiveRow } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
+import { cutLine } from "@/lib/v2/live/cutLine";
 import { saysNothingNew } from "@/lib/v2/live/saysNothingNew";
 import Icon, { type IconName } from "./Icons";
 
@@ -27,11 +28,20 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
           <div className="flex flex-col gap-1">
             <p className="muted small">{L.LIVE_CITED}</p>
             <ul className="flex flex-col gap-1">
-              {row.lines.map((l) => (
-                <li key={l.id}>
-                  <span className="muted">{l.id}:</span> {l.text}
-                </li>
-              ))}
+              {row.lines.map((l) => {
+                const cut = cutLine(l.text); // CR-107: a long line shows its first words; the whole line is one toggle away
+                return (
+                  <li key={l.id}>
+                    <span className="muted">{l.id}:</span> {cut ?? l.text}
+                    {cut !== null && (
+                      <details className="from-cv">
+                        <summary className="muted">{L.LIVE_SHOW_FULL_LINE}</summary>
+                        <p>{l.text}</p>
+                      </details>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

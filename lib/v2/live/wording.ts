@@ -49,6 +49,7 @@ export const LIVE_UNJUDGED = (n: number) => `${n} must-${n === 1 ? "have" : "hav
 export const LIVE_BLOCKER_LANGUAGE = "A must-have language requirement is missing.";
 export const LIVE_BLOCKER_LOGISTICS = "A must-have logistics requirement is missing.";
 export const LIVE_BLOCKER_BOTH = "A must-have language requirement and a must-have logistics requirement are missing.";
+export const LIVE_SHOW_FULL_LINE = "Show the full line"; // CR-107: under a CV line cut at about 120 characters; DRAFT until the reviewer approves it (docs/WORDS-TO-APPROVE.md, L50)
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
 export const LIVE_GROUPS = { must: "Must-have", nice: "Nice to have", task: "Task" } as const;
 export const LIVE_STATUS = { met: "Met", partly: "Partly", missing: "Missing", cant_tell: "Can't tell", unconfirmed: "Couldn't confirm" } as const;

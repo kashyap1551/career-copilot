@@ -52,6 +52,7 @@ export const MARKET_PARTLY = "partly met";
 export const MARKET_MISSING = "missing";
 export const MARKET_CLOSEST = "The closest thing on your CV";
 export const MARKET_NO_CLOSEST = "No line of your CV is shown for this one.";
+export const MARKET_FROM_CV = "From your CV"; // CR-107: the toggle that holds the closest CV line; DRAFT until the reviewer approves it (docs/market/WORDS-TO-APPROVE.md, H18)
 export const MARKET_PROJECT = (weeks: "1" | "2") => `A project to prove it (${weeks === "1" ? "1 week" : "2 weeks"})`;
 export const MARKET_SAY = "How to talk about it";
 export const MARKET_YEARS_ONLY = "A project cannot add years of work, so none is suggested here. Be open about how long you have worked.";
