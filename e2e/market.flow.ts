@@ -24,7 +24,7 @@ test("MK-1: the demo: invented data, the figures counted by code, advice labelle
   await expect(page.getByTestId("market-skill-list").locator("li").first()).toContainText("7 of 8");
   await expect(page.getByTestId("market-fit-list").locator("li")).toHaveCount(8);
   await expect(page.getByTestId("market-opener-list").locator("li")).toHaveCount(3);
-  await expect(page.getByTestId("market-opener-list").locator("li").first()).toContainText("Power BI would open 2 more ads");
+  await expect(page.getByTestId("market-opener-list").locator("li").first()).toContainText("Power BI would make 2 more ads a good fit");
   await page.getByText("Reporting Analyst, Tarnbridge Mills Ltd", { exact: true }).last().click();
   await expect(page.getByText(W.MARKET_ADVICE_DEMO).locator("visible=true")).toHaveCount(1);
   await picture(page, info.project.name, "90-market-demo");

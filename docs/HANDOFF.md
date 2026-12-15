@@ -101,6 +101,7 @@ ad 85357f8fac (instructions 3,347), CV 193e02ee3f (1,496), vocabulary e96370fe4c
 
 ## Gates
 
+- On cr-90-interview-prep (2026-12-15, CR-97): `npm run verify` green: 383 files, 5,119 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28 (after updating one quoted sentence, DECISIONS), `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-15, CR-96): `npm run verify` green: 382 files, 5,097 passed, 2 skipped; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20.
 - On cr-90-interview-prep (2026-12-15, CR-95): `npm run verify` green; build OK. `npm run e2e` green: 12, 258 and 273 passed (87 skipped); `e2e:market` 28, `e2e:ats` 12, `e2e:interview` 20. These finish CR-94's browser tests.
 - On cr-90-interview-prep (2026-12-14, CR-94): `npm run verify` green: 380 files, 4,964 passed, 2 skipped; build OK. Browser tests **not finished** (stopped when the owner left): the first two parts of `e2e` passed (12 and 258); the third, `e2e:market`, `e2e:ats` and `e2e:interview` were not run to the end.

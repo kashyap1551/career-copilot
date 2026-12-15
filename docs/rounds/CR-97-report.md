@@ -19,4 +19,4 @@ A new test (tests/market/words.test.ts) keeps the list and the code saying the s
 
 ## Checks
 
-Tests first; one break (the "0 of 0" guard): red, restored. Verify and browser tests: see HANDOFF, Gates.
+One browser test quoted the old M19 sentence; that line now quotes the new one (builder's overnight choice, DECISIONS). Tests first; one break (the "0 of 0" guard): red, restored. Verify and browser tests: see HANDOFF, Gates.
