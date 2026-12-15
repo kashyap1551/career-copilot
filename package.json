@@ -52,6 +52,7 @@
     "interview:phase-b": "tsx scripts/interview/phaseB.ts",
     "ats:fixtures": "tsx scripts/ats/makeFixtures.ts",
     "hard:fixtures": "tsx scripts/hard/makeFixtures.ts",
+    "hard:run": "tsx scripts/hard/hard.ts",
     "v2:set2:add-ad": "tsx scripts/v2/set2AddAd.ts",
     "v2:set2:key": "tsx scripts/v2/set2Key.ts",
     "capture-names": "tsx scripts/captureNames.ts",
