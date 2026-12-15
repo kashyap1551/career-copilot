@@ -29,6 +29,21 @@ import {
   PRIVACY_TITLE,
 } from "@/lib/privacy/messages";
 import {
+  MARKET_PH,
+  MARKET_PI1,
+  MARKET_PI2,
+  MARKET_PI3,
+  MARKET_PM1,
+  MARKET_PM2,
+  MARKET_PM3,
+  MARKET_PM4,
+  MARKET_PM5,
+  MARKET_PM6,
+  MARKET_R1,
+  MARKET_R2,
+} from "@/lib/privacy/messagesMarket";
+import { AFTER_AS_H, AFTER_AS1, AFTER_AS2, AFTER_AS3, AFTER_AS4, AFTER_AS6, AFTER_AS7, AFTER_AT1, AFTER_AT2 } from "@/lib/privacy/messagesAfter";
+import {
   V2_HEADING_LIMITS,
   V2_HEADING_LINK,
   V2_J1,
@@ -52,11 +67,15 @@ import {
   V2_P8,
   V2_P9,
 } from "@/lib/privacy/messagesV2";
+import { switchesOf } from "@/lib/v2/switches";
 
 // CR-62: what /privacy shows when the version 2 switch is on. proxy.ts serves this page under the address /privacy; its own address, /privacy/v2, leads back to /privacy, so a visitor never sees it with
 // the switch off. Switch off: app/privacy/page.tsx, unchanged. Static like that page, and no word is typed here: version 2's approved sentences (lib/privacy/messagesV2.ts) and the sentences of version 1
 // that stay true while "/" is version 2, because the pages they describe can still be reached (the board, the demo, the footer, the saved data). Version 1's own check cannot be reached then, so its
 // sentences and the facts about its AI service (V1_ONLY_FACT_IDS) are left out. tests/v2live/privacyPage.test.ts holds the whole page.
+// CR-101: advice and interview questions under one checked ad (their own switches, no Market view needed) add a section, and the CV file check one more; all DRAFT (lib/privacy/messagesAfter.ts).
+// CR-94: with the Market view on there is a section more and two sentences say more; with interview prep on too, the section ends with its three (lib/privacy/messagesMarket.ts). The page is static, so the
+// two switches are read when the site is built, as the top bar's link is: a switch changed in Vercel counts only after a new deployment, which builds again. tests/market/privacySwitch.test.ts holds it.
 
 export const metadata: Metadata = {
   title: PRIVACY_TITLE,
@@ -83,6 +102,9 @@ function confirmedFact(f: (typeof CONFIRMED)[number]) {
 }
 
 export default function PrivacyV2Page() {
+  const { market, gaps, interview: interviewOn, ats } = switchesOf();
+  const interview = market && interviewOn; // the Market view's three sentences about interview prep stay with the Market view
+  const single = !market && (gaps || interviewOn); // CR-101: advice and questions under one checked ad; with the Market view on they are asked there (its sentences above)
   return (
     <main className="page article">
       <h1 className="title">{PRIVACY_TITLE}</h1>
@@ -107,13 +129,52 @@ export default function PrivacyV2Page() {
 
       <section className="stack">
         <h2 className="section-title">{HEADING_STORED}</h2>
-        <p>{V2_P6}</p>
+        <p>{market ? MARKET_R1 : V2_P6}</p>
         <p>{CLAIM_C4}</p>
         <p>{CLAIM_C20}</p>
         <p>{CLAIM_C5}</p>
         <p>{CLAIM_C18}</p>
         <p>{CLAIM_C10}</p>
       </section>
+
+      {market ? (
+        <section className="stack">
+          <h2 className="section-title">{MARKET_PH}</h2>
+          <p>{MARKET_PM1}</p>
+          <p>{MARKET_PM2}</p>
+          <p>{MARKET_PM3}</p>
+          <p>{MARKET_PM4}</p>
+          <p>{MARKET_PM5}</p>
+          <p>{MARKET_PM6}</p>
+          {interview ? (
+            <>
+              <p>{MARKET_PI1}</p>
+              <p>{MARKET_PI2}</p>
+              <p>{MARKET_PI3}</p>
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+      {single ? (
+        <section className="stack">
+          <h2 className="section-title">{AFTER_AS_H}</h2>
+          {gaps ? <p>{AFTER_AS1}</p> : null}
+          {interviewOn ? <p>{AFTER_AS2}</p> : null}
+          <p>{AFTER_AS3}</p>
+          <p>{AFTER_AS4}</p>
+          <p>{MARKET_PM5}</p>
+          {gaps ? <p>{AFTER_AS6}</p> : null}
+          {interviewOn ? <p>{AFTER_AS7}</p> : null}
+        </section>
+      ) : null}
+
+      {ats ? (
+        <section className="stack">
+          <h2 className="section-title">{AFTER_AT1}</h2>
+          <p>{AFTER_AT2}</p>
+        </section>
+      ) : null}
 
       <section className="stack">
         <h2 className="section-title">{V2_HEADING_LIMITS}</h2>
@@ -148,7 +209,7 @@ export default function PrivacyV2Page() {
 
       <section className="stack">
         <h2 className="section-title">{HEADING_CONTROLS}</h2>
-        <p>{CLAIM_C9}</p>
+        <p>{market ? MARKET_R2 : CLAIM_C9}</p>
       </section>
 
       <section className="stack">

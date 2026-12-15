@@ -1,12 +1,27 @@
 # Career Co-pilot
 
-You have a CV and a job ad. This shows where you stand, requirement by requirement, with a line from your own CV as proof for every "Met". The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
+You have a CV and a job ad. This shows where you stand, requirement by requirement, with a line from your own CV as proof for every "Met".
+
+![Career Co-pilot: the new version on a laptop and a phone (real screens, invented data)](docs/pictures/showcase/mockup.jpg)
 
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 - **Case study:** [the story of version 1](docs/CASE-STUDY.md)
 
-![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/img/demo.jpg)
+![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/pictures/showcase/desktop-hero.png)
+
+The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
+
+## What is new in this version
+
+All four are built and **switched off**: the live site and its demo do not show them yet. **Three work on one checked ad, each with its own switch and none needing another**; the fourth was built and tested twice and is not being shipped.
+
+- **Advice for the gaps** (switched off): under a result, for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it. Nothing is saved.
+- **Interview prep** (switched off): under a result, eight likely questions for that ad, with points that quote your own CV. The AI instruction was approved after a blind rating: 21 of 21 questions on topic. Nothing is saved.
+- **CV file check** (switched off): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI. A result links to it when it is on.
+- **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3); four of the seven were lines that are not skills at all. Version 2 first types every requirement (skill, years, degree, language, trait, other), groups only the skills, counts years, degrees and languages on their own, shows the ad lines inside each group and lets a person move a line or rename a group. It is built and tested, its paid test waits for the owner's own labels, and the counts are only as good as the names, so it stays off. The code and the results are kept.
+
+![The Market view on invented data: a table of the skills eight invented job ads ask for, how many ads ask for each, and in how many the invented CV meets it](docs/pictures/showcase/desktop-new.png)
 
 ## How it works
 
@@ -14,6 +29,46 @@ You have a CV and a job ad. This shows where you stand, requirement by requireme
 - You press "Check my fit". An AI reads both and compares them.
 - You get each requirement marked Met, Partly or Missing, with the CV line that shows it, and a verdict (Strong, Good, Stretch or Long shot) that code counts. Counts, never percentages.
 - Nothing is saved: the result lives on your screen only.
+
+### The same, drawn
+
+Blue boxes are the AI's steps. Green boxes are checks and counts by plain code. Advice for the gaps, interview prep and the CV file check are switched off, and the Market view is not shipped.
+
+```mermaid
+flowchart TD
+    subgraph CHECK["A check"]
+        direction TB
+        C1["Code: email addresses, most phone numbers and some links are taken out before anything is sent"]:::code
+        C2["AI: reads the CV, in two calls"]:::ai
+        C3["AI: reads the ad and lists its requirements"]:::ai
+        C4["Code: each requirement's words must be in the ad, or it is left out"]:::code
+        C5["AI: marks each requirement Met, Partly or Missing, with a CV line"]:::ai
+        C6["Code: each Met quote must be in its CV line; languages, places, hours and qualities are decided by rule"]:::code
+        C7["Code: a wish is not a must-have; then the verdict is counted"]:::code
+        C1 --> C2 --> C3 --> C4 --> C5 --> C6 --> C7
+    end
+    subgraph MARKET["Market view, built and tested twice, not shipped (saved ads stay in your browser)"]
+        direction TB
+        M1["AI, one pass in two steps: types every requirement, then groups only the skills and names each group, from the ad's words only, never the CV"]:::ai
+        M2["Code: checks every requirement is real, typed once and in one group, shows what failed, counts skills, years, degrees and languages, fits, and which skill would make most ads a good fit; a person can move a line or rename a group"]:::code
+        M1 --> M2
+    end
+    subgraph GAP["Advice for the gaps, switched off (one checked ad, nothing saved)"]
+        direction TB
+        G1["AI: for a gap, names the closest CV line and suggests a small project"]:::ai
+        G2["Code: the quoted line must be in the CV; claims of experience, new names and new numbers are dropped; a years requirement gets no project"]:::code
+        G1 --> G2
+    end
+    subgraph PREP["Interview prep, switched off (one checked ad, nothing saved)"]
+        direction TB
+        P1["Code: picks up to 8 requirements to ask about"]:::code
+        P2["AI: writes a question for each, with points that name a CV line"]:::ai
+        P3["Code: each point must sit on a real CV line; a hint may say only what its line says; a question may not claim you did something; an answer cut off is shown as a failure"]:::code
+        P1 --> P2 --> P3
+    end
+    classDef ai fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
+    classDef code fill:#dcfce7,stroke:#15803d,color:#0f172a
+```
 
 ## What I'm proud of
 

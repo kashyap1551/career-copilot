@@ -82,6 +82,9 @@ const keyOfName = (name: string): string | null => {
   return hit ? hit.key : null;
 };
 
+// CR-96: the languages a text names, each once, by its English name in lower case (the market view names a language requirement after it)
+export const languagesIn = (text: string): string[] => [...new Set([...fold(text).matchAll(LANGUAGE_RE)].map((m) => keyOfName(m[0])).filter((key): key is string => key !== null))];
+
 const ENDING = "(?:e[nmrs]?)?"; // a German adjective ending
 const CEFR_RE = /(?<![\p{L}\p{N}])([abc][12])(?![\p{L}\p{N}])/gu;
 const WORD_RES = WORDS.flatMap((g) =>

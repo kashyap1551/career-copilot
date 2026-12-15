@@ -167,3 +167,29 @@ export const V2_SOURCES: V2Source[] = [
   { sentences: ["J5"], kind: "code", source: "lib/joblink/blockedSites.ts", date: "2026-12-08" },
   { sentences: ["J7"], kind: "code", source: "lib/joblink/config.ts, lib/joblink/handler.ts", date: "2026-12-08" },
 ];
+
+// CR-94: what the Market view's and interview prep's sentences rest on (lib/privacy/messagesMarket.ts). Shown only with their switches on.
+export const MARKET_SOURCES: V2Source[] = [
+  { sentences: ["PM1"], kind: "code", source: "app/v2/market/browserStore.ts, lib/v2/market/saved.ts", date: "2026-12-14" },
+  { sentences: ["PM2"], kind: "code", source: "app/v2/market/MarketView.tsx, app/v2/market/AddToMarket.tsx, lib/v2/market/handler.ts, lib/v2/market/group.ts", date: "2026-12-15" },
+  { sentences: ["PM3"], kind: "code", source: "lib/v2/market/handler.ts, lib/v2/market/gap.ts, lib/schemas/cv.ts", date: "2026-12-14" },
+  { sentences: ["PM4"], kind: "code", source: "lib/v2/live/openrouterModel.ts, lib/v2/callModel.ts", date: "2026-12-14" },
+  { sentences: ["PM5"], kind: "code", source: "lib/v2/ai/aiLog.ts", date: "2026-12-14" },
+  { sentences: ["PM6"], kind: "code", source: "lib/v2/market/cap.ts, lib/v2/market/config.ts", date: "2026-12-14" },
+  { sentences: ["PI1"], kind: "code", source: "app/v2/market/MarketView.tsx, lib/v2/interview/handler.ts, lib/v2/live/openrouterModel.ts, lib/v2/callModel.ts, lib/schemas/cv.ts", date: "2026-12-14" },
+  { sentences: ["PI2"], kind: "code", source: "lib/v2/market/saved.ts", date: "2026-12-14" },
+  { sentences: ["PI3"], kind: "code", source: "lib/v2/ai/aiLog.ts, lib/v2/interview/cap.ts, lib/v2/interview/config.ts", date: "2026-12-14" },
+  { sentences: ["R1"], kind: "code", source: "lib/v2/live/handler.ts, app/v2/market/AddToMarket.tsx, app/v2/market/browserStore.ts", date: "2026-12-14" },
+  { sentences: ["R2"], kind: "code", source: "app/SavedControls.tsx, app/v2/market/browserStore.ts", date: "2026-12-14" },
+];
+
+// CR-101: what the sentences of lib/privacy/messagesAfter.ts rest on. DRAFT, shown only with their switches on. AS5 is the Market view's PM5, unchanged.
+export const AFTER_SOURCES: V2Source[] = [
+  { sentences: ["AS1"], kind: "code", source: "app/v2/AfterCheck.tsx, lib/v2/market/handler.ts, lib/v2/market/gap.ts, lib/schemas/cv.ts", date: "2026-12-15" },
+  { sentences: ["AS2"], kind: "code", source: "app/v2/AfterCheck.tsx, lib/v2/interview/handler.ts, lib/schemas/cv.ts", date: "2026-12-15" },
+  { sentences: ["AS3"], kind: "code", source: "lib/v2/live/openrouterModel.ts, lib/v2/callModel.ts", date: "2026-12-15" },
+  { sentences: ["AS4"], kind: "code", source: "app/v2/AfterCheck.tsx", date: "2026-12-15" },
+  { sentences: ["AS6"], kind: "code", source: "lib/v2/market/cap.ts, lib/v2/market/config.ts", date: "2026-12-15" },
+  { sentences: ["AS7"], kind: "code", source: "lib/v2/interview/cap.ts, lib/v2/interview/config.ts", date: "2026-12-15" },
+  { sentences: ["AT2"], kind: "code", source: "lib/v2/ats/read.ts, app/v2/ats/AtsCheck.tsx", date: "2026-12-15" },
+];

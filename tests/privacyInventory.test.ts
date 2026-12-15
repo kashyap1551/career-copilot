@@ -151,9 +151,9 @@ const perFile = (lines: Line[]): Record<string, number> => {
 const where = (lines: Line[]) => lines.map((l) => `${l.file}:${l.no}: ${l.text}`);
 
 describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () => {
-  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/link, /api/pack, /api/read, /api/v2/check and /api/v2/cv", () => {
+  it("I1: the API routes are exactly /api/bullets, /api/check, /api/cv, /api/link, /api/pack, /api/read, /api/v2/check, /api/v2/cv, /api/v2/interview, /api/v2/market/gap and /api/v2/market/skills", () => {
     const routes = walk("app/api").filter((f) => f.endsWith("/route.ts") || f.endsWith("/route.tsx"));
-    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/link/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts"]); // CR-56: the job link reader (behind the access code, no AI); CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
+    expect(routes.sort()).toEqual(["app/api/bullets/route.ts", "app/api/check/route.ts", "app/api/cv/route.ts", "app/api/link/route.ts", "app/api/pack/route.ts", "app/api/read/route.ts", "app/api/v2/check/route.ts", "app/api/v2/cv/route.ts", "app/api/v2/interview/route.ts", "app/api/v2/market/gap/route.ts", "app/api/v2/market/skills/route.ts"]); // CR-90 (the owner's yes, 2026-12-13): interview prep's request, behind INTERVIEW_ENABLED (off: 404); CR-87 (the owner's yes, 2026-12-11): the market view's two requests, behind MARKET_ENABLED (off: 404); CR-56: the job link reader (behind the access code, no AI); CR-54: the v2 check, behind the switch V2_ENABLED (off: 404); CR-45: the v2 CV reading: the same CV, to the same AI service, behind the same doors (kill switch, access code, consent tick); no privacy sentence changes
   });
 
   it("I1b: nothing under lib/saved can send a request", () => {
@@ -162,10 +162,10 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(where(matching(codeLines(files), /fetch|postJson|XMLHttpRequest|sendBeacon/))).toEqual([]);
   });
 
-  it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts and pack.ts, and no caller has an effect", () => {
+  it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts, pack.ts and the market view's askMarket.ts, and no caller has an effect", () => {
     const lines = matching(codeLines(walk("app").filter(isSource)), /postJson\(/);
-    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/linkRead.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1, "app/v2/V2Live.tsx": 1 }); // CR-45: /v2, the CV step of version 2; CR-54: the same page with the switch V2_ENABLED on (one request, POST /api/v2/check)
-    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx", "app/linkRead.ts"]) {
+    expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/linkRead.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1, "app/v2/V2Live.tsx": 1, "app/v2/market/askMarket.ts": 1 }); // CR-45: /v2, the CV step of version 2; CR-54: the same page with the switch V2_ENABLED on (one request, POST /api/v2/check); CR-87: the market view's one helper, for both its requests
+    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx", "app/linkRead.ts", "app/v2/market/askMarket.ts", "app/v2/market/AddToMarket.tsx", "app/v2/market/MarketView.tsx", "app/v2/AfterCheck.tsx"]) { // CR-101: AfterCheck asks through askMarket and has no effect either
       expect(where(matching(codeLines([f]), /useEffect/)), `${f} must not contain useEffect`).toEqual([]);
     }
   });
@@ -207,10 +207,11 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
       "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
       "app/PackView.tsx": ["/privacy"], // CR-32: the notice link at the interview pack button
-      "app/TopBar.tsx": ["/applications", "/demo", "/privacy"], // ST-8; CR-36: the board
+      "app/TopBar.tsx": ["/applications", "/demo", "/privacy", "/v2/market"], // ST-8; CR-36: the board; CR-88: the market view, only with its switch on
       "app/applications/page.tsx": ["/"], // CR-36: back to the app
       "app/demo/page.tsx": ["/demo/applications"], // CR-36: the demo's board
       "app/demo/applications/page.tsx": ["/demo"],
+      "app/v2/AfterCheck.tsx": ["/privacy", "/v2/ats"], // CR-101: the notice link by the tick under a result, and the link to the CV file check (only with its switch on)
       "app/v2/DemoSplit.tsx": ["/"], // CR-73: "Check your own CV" at the end of a result of the demo (no prefetch)
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
       "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox
@@ -218,6 +219,8 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/v2/ResultNav.tsx": ["/privacy"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
       "app/v2/SiteSections.tsx": ["/privacy"], // CR-69: the link in "Your CV stays yours" (a new tab, no prefetch)
       "app/v2/V2Live.tsx": ["/privacy"], // CR-54: the notice link at "Check my fit" (the switch on)
+      "app/v2/market/AddToMarket.tsx": ["/v2/market"], // CR-87: "See Market view", after an ad was added (no prefetch)
+      "app/v2/market/MarketView.tsx": ["/", "/privacy"], // CR-87: "Check a job ad" when it is empty, and the notice link at the tick (a new tab, no prefetch)
     });
 
     const pdf = read("lib/cv/fileToText.ts");
@@ -225,7 +228,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(pdf.split("useWasm: false").length - 1).toBe(1);
   });
 
-  it("I4: console is used in exactly 10 places, each with a fixed text", () => {
+  it("I4: console is used in exactly 13 places, each with a fixed text", () => {
     const found = matching(codeLines(allSource()), /\bconsole\./)
       .map((l) => ({ file: l.file, text: l.text }))
       .sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
@@ -236,13 +239,16 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       { file: "app/api/pack/route.ts", text: 'console.error("pack: unexpected error in route");' },
       { file: "app/api/read/route.ts", text: 'console.error("read: unexpected error in route");' },
       { file: "app/api/v2/check/route.ts", text: "log: (line) => console.log(line)," }, // CR-54: ONE line a check (calls, tokens, an estimate in dollars, or the status of a failed call), built in lib/v2/live/handler.ts: never a word of the CV or the ad
+      { file: "app/api/v2/interview/route.ts", text: "log: (line) => console.log(line)," }, // CR-90 (the owner's yes): the same line
+      { file: "app/api/v2/market/gap/route.ts", text: "log: (line) => console.log(line)," }, // CR-87: ONE line an AI call (step, model, tokens, cost, time), built field by field in lib/v2/ai/aiLog.ts: never a word of the CV or the ad
+      { file: "app/api/v2/market/skills/route.ts", text: "log: (line) => console.log(line)," }, // CR-87: the same line
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: AI service error, status ${code ?? \"unknown\"}${why}`);" }, // CR-33: for the pack, the service's error type and code
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: missing setting`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: the model's answer did not match the schema`);" },
       { file: "lib/ai/errors.ts", text: "console.error(`${tag}: unexpected error`);" },
     ].sort((a, b) => (a.file + a.text).localeCompare(b.file + b.text));
     expect(found).toEqual(expected);
-    expect(found.length).toBe(10);
+    expect(found.length).toBe(13);
   });
 
   it("I5: browser storage is touched in exactly the known places, and there are no cookies", () => {
@@ -250,11 +256,11 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     const session = matching(code, /sessionStorage/);
     expect(perFile(session), where(session).join("\n")).toEqual({ "app/accessFetch.ts": 1, "app/consent.ts": 1 });
     const keys = code.flatMap((l) => [...l.text.matchAll(/"(career-copilot\.[a-z-]+)"/g)].map((m) => m[1])).sort();
-    expect(keys).toEqual(["career-copilot.access-code", "career-copilot.consent", "career-copilot.theme"]);
+    expect(keys).toEqual(["career-copilot.access-code", "career-copilot.consent", "career-copilot.market", "career-copilot.theme"]); // CR-87: the market view, kept in this browser
     const idb = matching(code, /indexedDB/);
     expect(perFile(idb), where(idb).join("\n")).toEqual({ "lib/saved/idbStore.ts": 1 });
     const local = matching(code, /localStorage/); // ST-8: the theme choice, and the sentence of the privacy page about it
-    expect(perFile(local), where(local).join("\n")).toEqual({ "app/theme.ts": 2, "lib/privacy/messages.ts": 1 });
+    expect(perFile(local), where(local).join("\n")).toEqual({ "app/theme.ts": 2, "app/v2/market/browserStore.ts": 1, "lib/privacy/messages.ts": 1, "lib/privacy/messagesMarket.ts": 1 }); // CR-87; CR-94 (the owner's yes, 2026-12-14): the privacy page's sentence PM1 names it
     for (const re of [/document\.cookie/, /cookies\(/, /Set-Cookie/, /set-cookie/]) {
       expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
     }
@@ -296,9 +302,9 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(at("address: found[0].address")).toBeGreaterThan(at("transport.request({"));
   });
 
-  it("I6: the 9 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {
+  it("I6: the 10 dependencies are exactly the known ones, none looks like analytics, and the app has no script or tracking call", () => {
     const pkg = JSON.parse(read("package.json")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "@openrouter/ai-sdk-provider", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@ai-sdk/groq", "@anthropic-ai/sdk", "@openrouter/ai-sdk-provider", "ai", "mammoth", "next", "pdfjs-dist", "react", "react-dom", "zod"]);
     const banned = /analytics|insights|posthog|plausible|gtag|mixpanel|amplitude|sentry|datadog|umami|hotjar|fullstory|segment/i;
     const names = [...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)];
     expect(names.filter((n) => banned.test(n))).toEqual([]);

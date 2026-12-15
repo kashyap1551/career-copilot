@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { aiCallLine } from "../ai/aiLog";
 import { aiPaused, PAUSED_MESSAGE, PAUSED_STATUS } from "../../ai/enabled";
 import { jsonNoStore } from "../../ai/noStore";
+import { aiProvider, hasKey, keyName, modelFor } from "../ai/provider";
+import { ANTHROPIC_KEY_MISSING } from "../ai/providerWording";
 import { readCvRequestSchema } from "../../schemas/cv";
 import { readRequestSchema } from "../../schemas/job";
 import type { Generate } from "../callModel";
-import { callLine } from "./callLog";
+import { callLine, type CallStep } from "./callLog";
 import { dailyCheckCap, liveEnabled, liveModelId, V2_MAX_AD_CHARS, V2_MAX_CV_CHARS, type Env } from "./config";
 import type { DailyCap } from "./dailyCap";
 import { describeFailure } from "./errors";
@@ -35,7 +38,12 @@ export async function handleCheck(request: Request, d: HandlerDeps): Promise<Res
   if (aiPaused()) return jsonNoStore({ error: PAUSED_MESSAGE }, { status: PAUSED_STATUS });
   const denied = d.access(request);
   if (denied) return denied;
-  if (!d.env.OPENROUTER_API_KEY) return jsonNoStore({ error: MISSING_SETTINGS }, { status: 500 });
+  const direct = aiProvider(d.env) === "anthropic"; // CR-87
+  if (!hasKey(d.env)) {
+    if (!direct) return jsonNoStore({ error: MISSING_SETTINGS }, { status: 500 });
+    d.log(`v2 check: AI_PROVIDER is anthropic and ${keyName(d.env)} is not set`);
+    return jsonNoStore({ error: ANTHROPIC_KEY_MISSING }, { status: 500 });
+  }
 
   let raw: unknown;
   try {
@@ -51,7 +59,18 @@ export async function handleCheck(request: Request, d: HandlerDeps): Promise<Res
   if (!d.cap.take(dailyCheckCap(d.env)).ok) return jsonNoStore({ error: DAILY_CAP_REACHED }, { status: 429 });
 
   try {
-    const done = await runLiveCheck({ lines: parsed.data.lines, adText: parsed.data.adText }, { generate: d.generate, modelId: liveModelId(d.env), now: d.now(), onCall: (entry) => d.log(callLine(entry)) });
+    const done = await runLiveCheck(
+      { lines: parsed.data.lines, adText: parsed.data.adText },
+      {
+        generate: d.generate,
+        modelId: liveModelId(d.env),
+        ...(direct ? { modelFor: (step: CallStep) => modelFor(step, d.env) } : {}),
+        now: d.now(),
+        // CR-87: through Anthropic the line of a call carries its cost too (lib/v2/ai/aiLog.ts)
+        onCall: (e) =>
+          d.log(direct ? aiCallLine({ step: e.step, promptVersion: e.promptHash, model: e.model, ok: e.ok, status: e.status, inputTokens: e.tokensIn, outputTokens: e.tokensOut, ms: e.ms }) : callLine(e)),
+      },
+    );
     const cost = done.costMicro === null ? "price unknown" : `about $${(done.costMicro / 1_000_000).toFixed(3)}`;
     const typoNote = done.typos ? `, typo matches: ${Object.entries(done.typos).map(([kind, n]) => `${kind} ${n}`).join(" ")}` : ""; // CR-75: counts by kind of requirement only, no text
     d.log(`v2 check: ${done.calls} calls, ${done.usage.inputTokens} tokens in, ${done.usage.outputTokens} out, ${cost}${typoNote}`);

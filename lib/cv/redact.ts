@@ -39,13 +39,14 @@ function isPhone(c: string): boolean {
 
 // A candidate may run on into the next words ("+49 30 1234567 2019-2023"), so
 // the longest leading part that is a phone number is replaced and the rest stays.
-function replacePhones(text: string): string {
+function replacePhones(text: string, found?: string[]): string {
   return text.replace(PHONE_CANDIDATE, (candidate) => {
     const parts = candidate.split(/([ \t]+)/); // words and the gaps between them
     // parts alternate word, gap, word...; a head must end on a word, never on a gap.
     for (let n = parts.length; n >= 1; n -= 2) {
       const head = parts.slice(0, n).join("");
       if (isPhone(head)) {
+        found?.push(head);
         return "[phone removed]" + parts.slice(n).join("");
       }
     }
@@ -62,4 +63,15 @@ export function removeContactDetails(text: string): string {
 // True if the text still holds something removeContactDetails would remove.
 export function containsContactDetails(text: string): boolean {
   return removeContactDetails(text) !== text;
+}
+
+// CR-89: the same patterns, to LIST what a text holds (the CV file check shows a person their own details, in their browser). What is removed above is unchanged.
+export function findContactDetails(text: string): { emails: string[]; phones: string[]; links: string[] } {
+  const emails: string[] = [];
+  const links: string[] = [];
+  const phones: string[] = [];
+  let rest = text.replace(EMAIL, (m) => (emails.push(m), " "));
+  for (const re of LINKS) rest = rest.replace(re, (m) => (links.push(m), " "));
+  replacePhones(rest, phones);
+  return { emails, phones, links };
 }

@@ -11,7 +11,8 @@ import { V2_SETTINGS, type V2Model } from "./models";
 // SCRIPTS ONLY: this is the one file of lib/v2 that talks to the AI service.
 
 export type Generated = { output: unknown; usage: { inputTokens?: number; outputTokens?: number }; response?: { headers?: Record<string, string> }; finishReason?: string };
-export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number }) => Promise<Generated>;
+// CR-87: `step` is which AI step this is; the Anthropic adapter picks its effort by it (lib/v2/ai/steps.ts). The others do not read it.
+export type Generate = (args: { model: V2Model; system: string; prompt: string; schema: z.ZodType; maxOutputTokens: number; step?: "cv" | "cvfacts" | "ad" | "match" | "skillMap" | "skillGroup" | "gapPlan" | "interviewPrep" }) => Promise<Generated>;
 export type Answered<T> = { data: T; usage: { inputTokens: number; outputTokens: number }; limits: Record<string, string>; seconds: number; repaired: boolean };
 export type FailureWords = { message?: string; provider?: string; providerMessage?: string }; // CR-59: filled only by the scripts (scripts/v2/failureWords.ts)
 export type ModelCallError = Error & { status: number | undefined; retryAfterMs?: number; type?: string; code?: string; rejected?: number; limitNamed?: boolean; dailyLimit?: boolean; serviceMessage?: string; failureWords?: FailureWords };
@@ -19,6 +20,7 @@ export type ModelCallError = Error & { status: number | undefined; retryAfterMs?
 // CR-74: the messages of the two errors this file throws, named once, so that the live check can tell them apart from a mistake of its own
 export const SHAPE_MESSAGE = "The answer was not in the expected shape.";
 export const SERVICE_MESSAGE = "The AI service call failed.";
+export const CUT_MESSAGE = "The answer was cut off at the output limit."; // CR-92: only with failWhenCut
 
 const realGenerate: Generate = async ({ model, system, prompt, schema, maxOutputTokens }) =>
   generateText({
@@ -52,7 +54,7 @@ export function toCallError(raw: unknown): ModelCallError {
   });
 }
 
-export async function callModel<T>(opts: { model: V2Model; system: string; prompt: string; schema: z.ZodType<T>; maxOutputTokens: number; generate?: Generate; now?: () => number }): Promise<Answered<T>> {
+export async function callModel<T>(opts: { model: V2Model; system: string; prompt: string; schema: z.ZodType<T>; maxOutputTokens: number; generate?: Generate; now?: () => number; failWhenCut?: boolean }): Promise<Answered<T>> {
   const generate = opts.generate ?? realGenerate;
   const now = opts.now ?? Date.now;
   const started = now();
@@ -60,16 +62,21 @@ export async function callModel<T>(opts: { model: V2Model; system: string; promp
   let outputTokens = 0;
   let repaired = false;
   let prompt = opts.prompt;
+  // CR-92: an answer stopped at the output limit is not used, even when it reads as whole, and is not asked for again: the same limit would be paid twice
+  const cutOff = () => Object.assign(new Error(CUT_MESSAGE), { status: undefined, usage: { inputTokens, outputTokens } });
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await generate({ model: opts.model, system: opts.system, prompt, schema: opts.schema, maxOutputTokens: opts.maxOutputTokens });
       inputTokens += r.usage.inputTokens ?? 0;
       outputTokens += r.usage.outputTokens ?? 0;
+      if (opts.failWhenCut && r.finishReason === "length") throw cutOff(); // asked before r.output, which throws when there is no text
       return { data: r.output as T, usage: { inputTokens, outputTokens }, limits: pickRateLimitHeaders(r.response?.headers), seconds: Math.round((now() - started) / 100) / 10, repaired };
     } catch (error) {
+      if ((error as { message?: unknown } | null)?.message === CUT_MESSAGE) throw error;
       if (NoObjectGeneratedError.isInstance(error)) {
         inputTokens += error.usage?.inputTokens ?? 0;
         outputTokens += error.usage?.outputTokens ?? 0;
+        if (opts.failWhenCut && error.finishReason === "length") throw cutOff();
         if (attempt === 0) {
           repaired = true;
           prompt = opts.prompt + REPAIR(error.text ?? "");

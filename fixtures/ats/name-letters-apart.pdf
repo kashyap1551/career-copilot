@@ -1,0 +1,95 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [13 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 26 >>
+stream
+600 0 d0 50 0 500 650 re f
+endstream
+endobj
+6 0 obj
+<< /Length 254 >>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap
+/CMapName /Fixture def /CMapType 2 def
+1 begincodespacerange <00> <FF> endcodespacerange
+1 beginbfrange <20> <7E> <0020> endbfrange
+endcmap CMapName currentdict /CMap defineresource pop end end
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type3 /Name /InventedType3 /FontBBox [0 0 600 700] /FontMatrix [0.001 0 0 0.001 0 0] /CharProcs << /g32 5 0 R /g33 5 0 R /g34 5 0 R /g35 5 0 R /g36 5 0 R /g37 5 0 R /g38 5 0 R /g39 5 0 R /g40 5 0 R /g41 5 0 R /g42 5 0 R /g43 5 0 R /g44 5 0 R /g45 5 0 R /g46 5 0 R /g47 5 0 R /g48 5 0 R /g49 5 0 R /g50 5 0 R /g51 5 0 R /g52 5 0 R /g53 5 0 R /g54 5 0 R /g55 5 0 R /g56 5 0 R /g57 5 0 R /g58 5 0 R /g59 5 0 R /g60 5 0 R /g61 5 0 R /g62 5 0 R /g63 5 0 R /g64 5 0 R /g65 5 0 R /g66 5 0 R /g67 5 0 R /g68 5 0 R /g69 5 0 R /g70 5 0 R /g71 5 0 R /g72 5 0 R /g73 5 0 R /g74 5 0 R /g75 5 0 R /g76 5 0 R /g77 5 0 R /g78 5 0 R /g79 5 0 R /g80 5 0 R /g81 5 0 R /g82 5 0 R /g83 5 0 R /g84 5 0 R /g85 5 0 R /g86 5 0 R /g87 5 0 R /g88 5 0 R /g89 5 0 R /g90 5 0 R /g91 5 0 R /g92 5 0 R /g93 5 0 R /g94 5 0 R /g95 5 0 R /g96 5 0 R /g97 5 0 R /g98 5 0 R /g99 5 0 R /g100 5 0 R /g101 5 0 R /g102 5 0 R /g103 5 0 R /g104 5 0 R /g105 5 0 R /g106 5 0 R /g107 5 0 R /g108 5 0 R /g109 5 0 R /g110 5 0 R /g111 5 0 R /g112 5 0 R /g113 5 0 R /g114 5 0 R /g115 5 0 R /g116 5 0 R /g117 5 0 R /g118 5 0 R /g119 5 0 R /g120 5 0 R /g121 5 0 R /g122 5 0 R /g123 5 0 R /g124 5 0 R /g125 5 0 R /g126 5 0 R >> /Encoding << /Type /Encoding /Differences [32 /g32 /g33 /g34 /g35 /g36 /g37 /g38 /g39 /g40 /g41 /g42 /g43 /g44 /g45 /g46 /g47 /g48 /g49 /g50 /g51 /g52 /g53 /g54 /g55 /g56 /g57 /g58 /g59 /g60 /g61 /g62 /g63 /g64 /g65 /g66 /g67 /g68 /g69 /g70 /g71 /g72 /g73 /g74 /g75 /g76 /g77 /g78 /g79 /g80 /g81 /g82 /g83 /g84 /g85 /g86 /g87 /g88 /g89 /g90 /g91 /g92 /g93 /g94 /g95 /g96 /g97 /g98 /g99 /g100 /g101 /g102 /g103 /g104 /g105 /g106 /g107 /g108 /g109 /g110 /g111 /g112 /g113 /g114 /g115 /g116 /g117 /g118 /g119 /g120 /g121 /g122 /g123 /g124 /g125 /g126] >> /FirstChar 32 /LastChar 126 /Widths [600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600 600] /Resources << >> /ToUnicode 6 0 R >>
+endobj
+8 0 obj
+<< /Length 254 >>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap
+/CMapName /Fixture def /CMapType 2 def
+1 begincodespacerange <00> <FF> endcodespacerange
+1 beginbfrange <20> <7E> <E020> endbfrange
+endcmap CMapName currentdict /CMap defineresource pop end end
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /ToUnicode 8 0 R >>
+endobj
+10 0 obj
+<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode /Length 9 >>
+stream
+80C0C080>
+endstream
+endobj
+11 0 obj
+<< /Length 899 >>
+stream
+BT /F2 22 Tf 0 Tc 1 0 0 1 50 790 Tm (J A N E  S A M P L E) Tj ET
+BT /F1 12 Tf 0 Tc 1 0 0 1 50 770 Tm (Data Assistant) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 752 Tm (jane.sample@example.com | +49 30 0000000) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 738 Tm (www.example.com/jane-sample) Tj ET
+BT /F2 13 Tf 0 Tc 1 0 0 1 50 710 Tm (Experience) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 692 Tm (Data Assistant, Imaginary Retail GmbH, 2021 - 2024) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 677 Tm (Built weekly sales reports in Excel with pivot tables) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 662 Tm (Wrote SQL queries to pull order data for the finance team) Tj ET
+BT /F2 13 Tf 0 Tc 1 0 0 1 50 640 Tm (Education) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 622 Tm (BSc Business Administration, Sampletown University, 2020) Tj ET
+BT /F2 13 Tf 0 Tc 1 0 0 1 50 595 Tm (Skills) Tj ET
+BT /F1 10 Tf 0 Tc 1 0 0 1 50 577 Tm (Excel, SQL, Python) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Annot /Subtype /Link /Rect [50 736 200 748] /Border [0 0 0] /A << /S /URI /URI (https://www.example.com/jane-sample) >> >>
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 7 0 R /F4 9 0 R >> /XObject << /Im1 10 0 R >> >> /Contents 11 0 R /Annots [12 0 R] >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000116 00000 n 
+0000000213 00000 n 
+0000000315 00000 n 
+0000000391 00000 n 
+0000000696 00000 n 
+0000002917 00000 n 
+0000003222 00000 n 
+0000003334 00000 n 
+0000003511 00000 n 
+0000004462 00000 n 
+0000004611 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+4813
+%%EOF
