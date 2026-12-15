@@ -121,7 +121,9 @@ test("WALK: home, CV, ad, result, advice, interview prep, CV file check, privacy
   await shot(page, info, "06-interview");
 
   // 7 the CV file check, from the link under the result
+  const opened = page.context().waitForEvent("page"); // since CR-108 (F1) the link opens a new tab; the walk goes on in it
   await page.getByRole("link", { name: A.ATS_TITLE }).first().click();
+  page = await opened;
   await expect(page.getByRole("heading", { name: A.ATS_TITLE, level: 1 })).toBeVisible();
   await shot(page, info, "07-ats-empty");
   await page.getByLabel(A.ATS_CHOOSE).setInputFiles("fixtures/ats/good.pdf");

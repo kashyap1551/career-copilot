@@ -12,7 +12,7 @@ Each is a Vercel environment variable, **Production only**. The value is exactly
 
 | Step | Name | Value | What it adds | Approve first (numbers in SWITCH-ON-WORDS.md) | Cost |
 |---|---|---|---|---|---|
-| 1 | `ATS_ENABLED` | `true` | the page `/v2/ats` and a link to it under a result; a "CV file check" section on `/privacy` | S27 to S89, S127, S128 | none: no AI, the file stays in the browser |
+| 1 | `ATS_ENABLED` | `true` | the page `/v2/ats` and a link to it under a result; a "CV file check" section on `/privacy` | S27 to S89, S127, S128, S131 | none: no AI, the file stays in the browser |
 | 2 | `INTERVIEW_ENABLED` | `true` | "Interview prep" under a result; the example page `/v2/interview/demo`; its sentences on `/privacy` | S1, S22, S23, S26, S90 to S119, S120, S122 to S124, S126, and S130 (the instruction, approved already) | about 4 cents for each set of questions |
 | 3 | `GAPS_ENABLED` | `true` | "Advice for the gaps" under a result; its sentences on `/privacy` | S1 to S21, S24, S25, S120, S121, S123 to S125, S129 | a few cents for each piece of advice |
 

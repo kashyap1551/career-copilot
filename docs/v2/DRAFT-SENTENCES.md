@@ -238,3 +238,11 @@ The long lines "Your CV shows this. / only in part. / does not show this. The ad
 | No | Words | Where | State |
 |---|---|---|---|
 | L50 | Show the full line | under a CV line cut at about 120 characters in a result, the button that opens the whole line (CR-107) | DRAFT |
+
+## CR-108: the walk
+
+The link to the CV file check under a result opens a new tab, so that the result and the advice, which are kept only on that page, stay. The words after the link say so. (The page's own "Back to the app" is the privacy page's existing sentence.)
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L51 | (opens in a new tab) | under a result, the grey words after the link "CV file check" (CR-108) | DRAFT |

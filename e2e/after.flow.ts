@@ -102,9 +102,11 @@ test("AF-4: ATS_ENABLED alone: the link to the CV file check, and nothing else",
   await check(page, "ats");
   await expect(seen.gapSection(page)).toHaveCount(0);
   await expect(seen.interviewSection(page)).toHaveCount(0);
+  const opened = page.context().waitForEvent("page"); // CR-108: the link opens a new tab, so that the result stays
   await seen.atsLink(page).click();
-  await expect(page).toHaveURL(/\/v2\/ats$/);
-  await expect(page.getByRole("heading", { name: ATS_TITLE, level: 1 })).toBeVisible();
+  const tab = await opened;
+  await expect(tab).toHaveURL(/\/v2\/ats$/);
+  await expect(tab.getByRole("heading", { name: ATS_TITLE, level: 1 })).toBeVisible();
   expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check"]);
 });
 

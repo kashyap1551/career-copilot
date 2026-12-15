@@ -98,3 +98,6 @@ export const LIVE_INTERNAL = "Something went wrong on our side. Please try again
 // CR-75: when the AI matched a requirement to a CV line that has a small misspelling, the row says so, and the result counts them. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84), L42 and L43.
 export const LIVE_TYPO_NOTE = (cvWords: string) => `Your CV spells this “${cvWords}”. Check the spelling before you send it.`;
 export const LIVE_TYPOS = (n: number) => `${n} possible ${n === 1 ? "typo" : "typos"} in your CV.`;
+
+// CR-108 (F1): DRAFT. Said after the link to the CV file check under a result, which opens in a new tab so that the result stays on this one.
+export const LIVE_ATS_NEW_TAB = "(opens in a new tab)";

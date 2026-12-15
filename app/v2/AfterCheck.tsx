@@ -13,7 +13,7 @@ import { ATS_TITLE } from "@/lib/v2/ats/wording";
 import { interviewTargets } from "@/lib/v2/interview/plan";
 import * as IW from "@/lib/v2/interview/wording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
-import { LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
+import { LIVE_ATS_NEW_TAB, LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
 import { gapTargets } from "@/lib/v2/market/gap";
 import type { MarketInterview, MarketPlan } from "@/lib/v2/market/saved";
 import { rowsOfReport } from "@/lib/v2/market/types";
@@ -143,8 +143,9 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
       )}
       {ats && (
         <p>
-          <Link href="/v2/ats" prefetch={false} className="link inline-block py-2">
-            {ATS_TITLE}
+          {/* CR-108 (F1): a new tab, so that the result and the advice, which live only on this page, are not lost */}
+          <Link href="/v2/ats" target="_blank" rel="noopener noreferrer" prefetch={false} className="link inline-flex min-h-11 items-center gap-1">
+            {ATS_TITLE} <span className="muted small">{LIVE_ATS_NEW_TAB}</span>
           </Link>
         </p>
       )}

@@ -10,6 +10,7 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 | L48 | A must-have logistics requirement is missing. | Under the counts of a result, when only a logistics must-have (place, hours, start, contract) is missing (CR-106) |
 | L49 | A must-have language requirement and a must-have logistics requirement are missing. | Under the counts of a result, when both are missing (CR-106) |
 | L50 | Show the full line | Under a CV line cut at about 120 characters in a result: the button that opens the whole line (CR-107) |
+| L51 | (opens in a new tab) | Under a result, after the link "CV file check": the grey words that say the link opens a new tab (CR-108) |
 
 CR-106's three sentences and CR-107's one button label above are DRAFT (CR-107's tags and its other button label are on the interview and Market view lists, docs/interview/WORDS-TO-APPROVE.md I21 to I24 and docs/market/WORDS-TO-APPROVE.md H18): the reviewer approves them, or the owner. Until then they are shown on the site only after that approval (nothing is deployed: only `main` deploys).
 
