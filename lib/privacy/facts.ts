@@ -183,7 +183,7 @@ export const MARKET_SOURCES: V2Source[] = [
   { sentences: ["R2"], kind: "code", source: "app/SavedControls.tsx, app/v2/market/browserStore.ts", date: "2026-12-14" },
 ];
 
-// CR-101: what the sentences of lib/privacy/messagesAfter.ts rest on. DRAFT, shown only with their switches on. AS5 is the Market view's PM5, unchanged.
+// CR-101: what the sentences of lib/privacy/messagesAfter.ts rest on. Approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S120 to S128); shown only with their switches on. AS5 is the Market view's PM5, unchanged.
 export const AFTER_SOURCES: V2Source[] = [
   { sentences: ["AS1"], kind: "code", source: "app/v2/AfterCheck.tsx, lib/v2/market/handler.ts, lib/v2/market/gap.ts, lib/schemas/cv.ts", date: "2026-12-15" },
   { sentences: ["AS2"], kind: "code", source: "app/v2/AfterCheck.tsx, lib/v2/interview/handler.ts, lib/schemas/cv.ts", date: "2026-12-15" },

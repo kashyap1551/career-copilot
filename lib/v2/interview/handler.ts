@@ -14,7 +14,7 @@ import { describeFailure } from "../live/errors";
 import { LIVE_CV_TOO_LONG, MISSING_SETTINGS, NOT_AVAILABLE } from "../live/wording";
 import { MAX_REQUIREMENT_CHARS } from "../market/config";
 import { ask, type MarketDeps } from "../market/handler";
-import { MARKET_REQUIREMENTS_TOO_LONG } from "../market/wording";
+import { REQUIREMENTS_TOO_MANY } from "../afterCheckWording";
 import { toLogical } from "../readCvV2";
 import { checkInterview } from "./check";
 import { interviewDailyCap, interviewEnabled, interviewMaxUsd } from "./config";
@@ -53,7 +53,7 @@ export async function handleInterview(request: Request, d: MarketDeps): Promise<
   const parsed = body.safeParse(raw);
   if (!parsed.success) return refuse(INTERVIEW_INVALID, 400);
   const { title, targets } = parsed.data;
-  if (charsOf(targets.flatMap((t) => [t.quote, t.summary])) > MAX_REQUIREMENT_CHARS) return refuse(MARKET_REQUIREMENTS_TOO_LONG, 413);
+  if (charsOf(targets.flatMap((t) => [t.quote, t.summary])) > MAX_REQUIREMENT_CHARS) return refuse(REQUIREMENTS_TOO_MANY, 413);
   const lines = toLogical(parsed.data.lines).map((l) => ({ id: l.id, text: l.text }));
   const slots = planSlots(targets);
   const prompt = interviewPrompt(title, slots, lines);

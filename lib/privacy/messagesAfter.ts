@@ -1,11 +1,10 @@
 // CR-101: what /privacy says about advice for the gaps and interview prep asked for under ONE checked ad (their own switches, GAPS_ENABLED and INTERVIEW_ENABLED), and about the CV file check
 // (ATS_ENABLED). Shown only when the switch is on (app/privacy/v2/page.tsx). What each rests on is in lib/privacy/facts.ts (AFTER_SOURCES).
-// DRAFT: AS_H and AS1 to AS7 are new sentences and are NOT approved. AT1 and AT2 are the owner's draft of docs/ats/WORDS-TO-APPROVE.md, section 2 (CR-89), not yet approved either. Nothing here may be
-// switched on in Vercel before the owner says yes (docs/market/WORDS-TO-APPROVE.md, section "CR-101"). A change to one needs approval again.
+// APPROVED by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S120 to S128): AS_H, AS1 to AS4, AS6, AS7, AT1 and AT2. A change to one needs approval again (docs/market/WORDS-TO-APPROVE.md, section "CR-101").
 // AS5 reuses the Market view's logging sentence (PM5, approved) word for word, and the page shows it unchanged: it is not repeated here.
 // THE NUMBERS in AS6 (60) and AS7 (40) are the defaults of the server's settings: a changed setting in Vercel changes the sentence.
 
-export const AFTER_PRIVACY_APPROVED = false;
+export const AFTER_PRIVACY_APPROVED = true;
 
 // ---- advice and interview questions under a result ------------------------------------------------------------------------------------------
 

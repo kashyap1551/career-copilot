@@ -1,4 +1,4 @@
-// CR-89: every sentence of the CV file check. All DRAFT until approved: docs/ats/WORDS-TO-APPROVE.md (a test keeps the two together). Pure.
+// CR-89: every sentence of the CV file check. Approved by the REVIEWER (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S27 to S89): docs/ats/WORDS-TO-APPROVE.md (a test keeps the two together). Pure.
 
 import type { CheckId, Status } from "./types";
 

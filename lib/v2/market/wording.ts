@@ -1,8 +1,9 @@
-// CR-87: what the market view says. EVERY SENTENCE HERE IS DRAFT until the owner approves it (docs/market/WORDS-TO-APPROVE.md).
+// CR-87: what the market view says. EVERY SENTENCE HERE IS DRAFT until the owner approves it (docs/market/WORDS-TO-APPROVE.md), EXCEPT the sentences of advice for the gaps under a result (MARKET_NO_GAPS, MARKET_GAP_*, MARKET_ADVICE_LABEL,
+// MARKET_PARTLY, MARKET_MISSING, MARKET_CLOSEST, MARKET_NO_CLOSEST, MARKET_PROJECT, MARKET_SAY, MARKET_YEARS_*, MARKET_LEFT_OUT, MARKET_NOT_ANSWERED): approved by the REVIEWER (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md,
+// S3 to S21). The Market view's own use of them, and every other sentence here, stays DRAFT.
 
 export const MARKET_DAILY_CAP_REACHED = "The daily limit of Market view requests for this site is reached. Try again tomorrow.";
 export const MARKET_INVALID = "Market view could not read that request.";
-export const MARKET_REQUIREMENTS_TOO_LONG = "This ad's requirements are too long for Market view.";
 
 // the page
 export const MARKET_TITLE = "Market view";

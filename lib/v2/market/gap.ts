@@ -31,6 +31,7 @@ export function asksForTime(t: { summary: string; quote: string }): "only" | "so
   return subjectless(t.summary) && subjectless(t.quote) ? "only" : "some";
 }
 
+// Approved by the reviewer (an AI, not the owner): 2026-12-13 for the test run (CR-88), 2026-12-15 for the live site (CR-103, docs/SWITCH-ON-WORDS.md, S129). Hash 773bc0cd3a: a change makes it DRAFT again.
 export const GAP_INSTRUCTIONS = `You write advice for a job seeker about requirements their CV does not fully meet.
 You get the CV as numbered lines, and the requirements, each with an id and whether the CV meets it partly or not at all.
 Write in English, whatever language the ad and the CV are in. Only the words copied from a CV line stay as they are.

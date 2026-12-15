@@ -21,6 +21,7 @@ import { MARKET_MAX_ADS, MAX_GROUP_CHARS, MAX_GROUP_REQUIREMENTS, MAX_REQUIREMEN
 import { GAP_INSTRUCTIONS, gapPrompt, gapSchema, MAX_GAPS } from "./gap";
 import { checkGapPlan } from "./gapCheck";
 import { checkTypeGroups, TYPE_INSTRUCTIONS, typeGroupPrompt, typeGroupSchema } from "./typeGroup";
+import { GAP_DAILY_CAP_REACHED, GAP_INVALID } from "../afterCheckWording";
 import { MARKET_DAILY_CAP_REACHED, MARKET_GROUP_TOO_LONG, MARKET_INVALID } from "./wording";
 
 export type MarketDeps = { env: Env; generate: Generate; cap: DailyCap; access: (request: Request) => Response | null; log: (line: string) => void; clock?: () => number };
@@ -76,8 +77,9 @@ export async function ask<T>(d: MarketDeps, step: "skillGroup" | "gapPlan" | "in
   }
 }
 
-async function answer(d: MarketDeps, work: () => Promise<unknown>): Promise<Response> {
-  if (!d.cap.take(marketDailyCap(d.env)).ok) return refuse(MARKET_DAILY_CAP_REACHED, 429);
+// the same day's count for the Market view and for advice (CR-101); each says its own words when it is used up (CR-103)
+async function answer(d: MarketDeps, work: () => Promise<unknown>, capReached: string): Promise<Response> {
+  if (!d.cap.take(marketDailyCap(d.env)).ok) return refuse(capReached, 429);
   try {
     return jsonNoStore(await work());
   } catch (error) {
@@ -102,7 +104,7 @@ export async function handleSkills(request: Request, d: MarketDeps): Promise<Res
     const said = await ask(d, "skillGroup", TYPE_INSTRUCTIONS, typeGroupPrompt(ads), typeGroupSchema);
     const checked = checkTypeGroups(said, ads);
     return { items: checked.named, groups: checked.groups, problems: checked.problems };
-  });
+  }, MARKET_DAILY_CAP_REACHED);
 }
 
 // CR-101: open with the Market view or with GAPS_ENABLED (the advice under one checked ad)
@@ -113,8 +115,8 @@ export async function handleGap(request: Request, d: MarketDeps): Promise<Respon
   const sent = (raw as { lines?: unknown } | null | undefined)?.lines;
   if (Array.isArray(sent) && charsOf(sent) > V2_MAX_CV_CHARS) return refuse(LIVE_CV_TOO_LONG(charsOf(sent)), 413);
   const parsed = gapBody.safeParse(raw);
-  if (!parsed.success) return refuse(MARKET_INVALID, 400);
+  if (!parsed.success) return refuse(GAP_INVALID, 400);
   const lines = toLogical(parsed.data.lines).map((l) => ({ id: l.id, text: l.text }));
   const { targets } = parsed.data;
-  return answer(d, async () => checkGapPlan(await ask(d, "gapPlan", GAP_INSTRUCTIONS, gapPrompt(targets, lines), gapSchema), targets, lines));
+  return answer(d, async () => checkGapPlan(await ask(d, "gapPlan", GAP_INSTRUCTIONS, gapPrompt(targets, lines), gapSchema), targets, lines), GAP_DAILY_CAP_REACHED);
 }
