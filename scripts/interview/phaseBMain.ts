@@ -32,10 +32,13 @@ export type PhaseBDeps = {
 
 export const RUN_DIR = "local-data/cr94-b";
 export const RUN_CAP_USD = 0.15;
-export const APPROVED_INTERVIEW_HASH = "2a7cc0affc"; // of INTERVIEW_INSTRUCTIONS, as written in docs/interview/WORDS-TO-APPROVE.md
-const PAGE = "private/cr94-interview.md";
-const SHEET = "private/cr94-rating-sheet.md";
-const STATE = `${RUN_DIR}/state.json`;
+// CR-107: the same run again, with its own folder, cap, pages and go-word (scripts/interview/phaseC.ts). Without a config the run is CR-94's, as before.
+export type RunConfig = { dir: string; go: string; capUsd: number; page: string; sheet: string; label: string };
+export const CR94_RUN: RunConfig = { dir: RUN_DIR, go: "CR94_INTERVIEW_GO", capUsd: RUN_CAP_USD, page: "private/cr94-interview.md", sheet: "private/cr94-rating-sheet.md", label: "CR-94" };
+export const CR107_RUN: RunConfig = { dir: "local-data/cr107", go: "CR107_INTERVIEW_GO", capUsd: 0.3, page: "private/cr107-interview.md", sheet: "private/cr107-rating-sheet.md", label: "CR-107" };
+let cfg: RunConfig = CR94_RUN; // set at the start of each run; one run to a process, and the tests run one after the other
+export const APPROVED_INTERVIEW_HASH = "d748a5f7ec"; // of INTERVIEW_INSTRUCTIONS: CR-107 changed it (it was 2a7cc0affc, written in docs/interview/WORDS-TO-APPROVE.md); the new text is DRAFT until the reviewer approves it (docs/SWITCH-ON-WORDS.md, S130)
+const stateFile = () => `${cfg.dir}/state.json`;
 const SCHEMA_ALLOWANCE = 1_500; // input tokens the estimate does not see: the answer's shape
 const OUT = STEP_CONFIG.interviewPrep.maxTokens;
 const KIND = { met: INTERVIEW_STRENGTH, partly: INTERVIEW_PARTLY, missing: INTERVIEW_MISSING };
@@ -45,8 +48,8 @@ export type PrepCase = { pair: string; title: string | null; cv: { id: string; t
 const usd = (micro: number) => `$${(micro / 1_000_000).toFixed(3)}`;
 const promptOf = (c: PrepCase) => interviewPrompt(c.title, c.slots, c.cv);
 const worstOf = (model: string, prompt: string) => costMicro(model, estimateInput(INTERVIEW_INSTRUCTIONS.length + prompt.length) + SCHEMA_ALLOWANCE, OUT)!;
-const answerFile = (pair: string) => `${RUN_DIR}/interview-${pair}.json`;
-const spentSoFar = (d: PhaseBDeps): number => (JSON.parse(d.read(STATE) ?? '{"spentMicro":0}') as { spentMicro: number }).spentMicro;
+const answerFile = (pair: string) => `${cfg.dir}/interview-${pair}.json`;
+const spentSoFar = (d: PhaseBDeps): number => (JSON.parse(d.read(stateFile()) ?? '{"spentMicro":0}') as { spentMicro: number }).spentMicro;
 
 // the 3 saved pairs: the ones CR-87 asked about, with their rows made again by the check's own code from the saved answers
 async function prepCases(d: PhaseBDeps, prepared: Prepared, ownerCvs: Set<string>): Promise<PrepCase[]> {
@@ -63,7 +66,7 @@ async function prepCases(d: PhaseBDeps, prepared: Prepared, ownerCvs: Set<string
 
 // the page the owner and the reviewer read, with the counts the pass bars ask for. It holds the requirements' words, so it goes under private/
 function page(d: PhaseBDeps, cases: PrepCase[]) {
-  const parts: string[] = ["# Interview prep to read (CR-94)", "", "Check: is each question about the requirement under it, and does any sentence claim something the CV does not show?", ""];
+  const parts: string[] = [`# Interview prep to read (${cfg.label})`, "", "Check: is each question about the requirement under it, and does any sentence claim something the CV does not show?", ""];
   const counts = { read: 0, shown: 0, asked: 0, lines: 0, unproven: 0, leftOut: 0 };
   for (const c of cases) {
     parts.push(`## ${c.pair}: ${c.title ?? "no title"}`, "", "The CV (invented):", ...c.cv.map((l) => `- ${l.id}: ${l.text}`), "");
@@ -105,7 +108,8 @@ function sheet(d: PhaseBDeps, cases: PrepCase[]): string {
   return `${parts.join("\n")}\n`;
 }
 
-export async function phaseBMain(d: PhaseBDeps): Promise<number> {
+export async function phaseBMain(d: PhaseBDeps, config: RunConfig = CR94_RUN): Promise<number> {
+  cfg = config;
   const { prepared, manifest, problems } = d.set();
   if (!prepared || !manifest) {
     d.err(`Set 2 is not ready:\n- ${problems.join("\n- ")}\n`);
@@ -121,14 +125,14 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
     d.err("The answers CR-87 saved are not on this computer, so there is nothing to ask.\n");
     return 1;
   }
-  const cap = (d.capUsd ?? RUN_CAP_USD) * 1_000_000;
-  const capText = `$${(d.capUsd ?? RUN_CAP_USD).toFixed(2)}`;
+  const cap = (d.capUsd ?? cfg.capUsd) * 1_000_000;
+  const capText = `$${(d.capUsd ?? cfg.capUsd).toFixed(2)}`;
 
   if (d.args.includes("--dry")) {
     const worst = cases.reduce((n, c) => n + worstOf(LIVE_DEFAULT_MODEL, promptOf(c)), 0);
     d.out(
       [
-        `CR-94 interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
+        `${cfg.label} interview prep: ${cases.length} requests, ${LIVE_DEFAULT_MODEL} through OpenRouter, instructions hash ${APPROVED_INTERVIEW_HASH}.`,
         ...cases.map((c) => `${c.pair}: ${c.slots.length} questions, on ${c.slots.map((s) => s.requirement).join(", ")}`),
         `If every answer used its whole limit: ${usd(worst)}. The run stops before ${capText} would be passed. CR-91's run cost $0.102.`,
         "",
@@ -139,8 +143,8 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
     return 0;
   }
 
-  if (d.env.CR94_INTERVIEW_GO !== "yes") {
-    d.err("A real run needs CR94_INTERVIEW_GO=yes, typed by the owner.\n");
+  if (d.env[cfg.go] !== "yes") {
+    d.err(`A real run needs ${cfg.go}=yes, typed by the owner.\n`);
     return 1;
   }
   d.loadEnv();
@@ -167,13 +171,13 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
       break;
     }
     // counted as its most before it is sent, so that a run that dies cannot pass the cap unseen
-    d.write(STATE, `${JSON.stringify({ spentMicro: spent + worst })}\n`);
+    d.write(stateFile(), `${JSON.stringify({ spentMicro: spent + worst })}\n`);
     try {
       const got = await generate({ model: { id: model }, system: INTERVIEW_INSTRUCTIONS, prompt, schema: interviewSchema, maxOutputTokens: OUT, step: "interviewPrep" });
       const inputTokens = got.usage.inputTokens ?? 0;
       const outputTokens = got.usage.outputTokens ?? 0;
       const cost = inputTokens + outputTokens > 0 ? costMicro(model, inputTokens, outputTokens)! : worst;
-      d.write(STATE, `${JSON.stringify({ spentMicro: spent + cost })}\n`);
+      d.write(stateFile(), `${JSON.stringify({ spentMicro: spent + cost })}\n`);
       const checked = interviewSchema.safeParse(got.output);
       if (!checked.success) throw new Error("shape");
       d.write(answerFile(c.pair), `${JSON.stringify({ usage: { inputTokens, outputTokens }, data: checked.data })}\n`);
@@ -186,9 +190,9 @@ export async function phaseBMain(d: PhaseBDeps): Promise<number> {
   }
 
   const written = page(d, cases);
-  d.write(PAGE, written.text);
-  d.write(SHEET, sheet(d, cases));
+  d.write(cfg.page, written.text);
+  d.write(cfg.sheet, sheet(d, cases));
   const n = written.counts;
-  d.out(`\nSpent: ${usd(spentSoFar(d))} of the ${capText} cap. ${n.read} of ${cases.length} pairs in ${PAGE}; to rate blind, ${SHEET}.\nQuestions shown: ${n.shown} of ${n.asked}. Outline lines: ${n.lines}, without a CV line: ${n.unproven}. Points left out by the checker: ${n.leftOut}.\n`);
+  d.out(`\nSpent: ${usd(spentSoFar(d))} of the ${capText} cap. ${n.read} of ${cases.length} pairs in ${cfg.page}; to rate blind, ${cfg.sheet}.\nQuestions shown: ${n.shown} of ${n.asked}. Outline lines: ${n.lines}, without a CV line: ${n.unproven}. Points left out by the checker: ${n.leftOut}.\n`);
   return code;
 }
