@@ -12,13 +12,14 @@ export const SWITCHES: Record<string, Record<string, string>> = {
   market: { V2_ENABLED: "true", MARKET_ENABLED: "true" },
   interview: { V2_ENABLED: "true", MARKET_ENABLED: "true", INTERVIEW_ENABLED: "true" },
   ats: { V2_ENABLED: "true", ATS_ENABLED: "true" },
+  single: { V2_ENABLED: "true", GAPS_ENABLED: "true", INTERVIEW_ENABLED: "true", ATS_ENABLED: "true" }, // CR-101: advice, questions and the link under one result, without the Market view
   all: { V2_ENABLED: "true", MARKET_ENABLED: "true", INTERVIEW_ENABLED: "true", ATS_ENABLED: "true" },
 };
 const set = process.env.A11Y_SET ?? "off";
 if (!(set in SWITCHES)) throw new Error(`A11Y_SET must be one of ${Object.keys(SWITCHES).join(", ")}`);
 
 // a switch that is not in the set is off, whatever a settings file of this computer says (a variable already set is not overridden by a file)
-const off = { V2_ENABLED: "false", MARKET_ENABLED: "false", INTERVIEW_ENABLED: "false", ATS_ENABLED: "false" };
+const off = { V2_ENABLED: "false", MARKET_ENABLED: "false", GAPS_ENABLED: "false", INTERVIEW_ENABLED: "false", ATS_ENABLED: "false" };
 
 export default defineConfig({
   ...base,

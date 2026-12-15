@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { liveEnabled } from "@/lib/v2/live/config";
-import { marketEnabled } from "@/lib/v2/market/config";
+import { switchesOf } from "@/lib/v2/switches";
 import { MarketSwitch } from "./market/MarketSwitch";
 import V2Flow from "./V2Flow";
 import V2Live from "./V2Live";
@@ -17,7 +17,12 @@ export const metadata: Metadata = {
 // at request time (the page waits for the request first, so the build does not fix it). Off: the CV step as before, and the live pages of version 1 are unchanged.
 async function Switched() {
   await connection();
-  return <MarketSwitch on={marketEnabled()}>{liveEnabled() ? <V2Live /> : <V2Flow />}</MarketSwitch>;
+  const { market, ...others } = switchesOf(); // CR-101: four switches, read at request time
+  return (
+    <MarketSwitch on={market} others={others}>
+      {liveEnabled() ? <V2Live /> : <V2Flow />}
+    </MarketSwitch>
+  );
 }
 
 export default function V2Page() {

@@ -17,7 +17,7 @@ import { describeFailure } from "../live/errors";
 import { LIVE_CV_TOO_LONG, MISSING_SETTINGS, NOT_AVAILABLE } from "../live/wording";
 import { toLogical } from "../readCvV2";
 import { REQ_TYPES } from "../schemas";
-import { MARKET_MAX_ADS, MAX_GROUP_CHARS, MAX_GROUP_REQUIREMENTS, MAX_REQUIREMENT_CHARS, MAX_REQUIREMENTS, marketDailyCap, marketEnabled } from "./config";
+import { MARKET_MAX_ADS, MAX_GROUP_CHARS, MAX_GROUP_REQUIREMENTS, MAX_REQUIREMENT_CHARS, MAX_REQUIREMENTS, gapsOpen, marketDailyCap, marketEnabled } from "./config";
 import { GAP_INSTRUCTIONS, gapPrompt, gapSchema, MAX_GAPS } from "./gap";
 import { checkGapPlan } from "./gapCheck";
 import { checkGroups, GROUP_INSTRUCTIONS, groupPrompt, groupSchema } from "./group";
@@ -35,8 +35,8 @@ const gapBody = z.strictObject({ lines: readCvRequestSchema.shape.lines, targets
 const refuse = (error: string, status: number) => jsonNoStore({ error }, { status });
 
 // the doors before the body; null when all are open
-function closed(request: Request, d: MarketDeps): Response | null {
-  if (!marketEnabled(d.env)) return refuse(NOT_AVAILABLE, 404);
+function closed(request: Request, d: MarketDeps, open: boolean): Response | null {
+  if (!open) return refuse(NOT_AVAILABLE, 404);
   if (aiPaused()) return refuse(PAUSED_MESSAGE, PAUSED_STATUS);
   const denied = d.access(request);
   if (denied) return denied;
@@ -89,7 +89,7 @@ async function answer(d: MarketDeps, work: () => Promise<unknown>): Promise<Resp
 
 // CR-100: ONE call for all the saved ads. The answer is checked by code (group.ts) before anything goes back: what fails the check is counted in `problems`, and the page says so.
 export async function handleSkills(request: Request, d: MarketDeps): Promise<Response> {
-  const shut = closed(request, d);
+  const shut = closed(request, d, marketEnabled(d.env));
   if (shut) return shut;
   const parsed = skillsBody.safeParse(await bodyOf(request));
   if (!parsed.success) return refuse(MARKET_INVALID, 400);
@@ -105,8 +105,9 @@ export async function handleSkills(request: Request, d: MarketDeps): Promise<Res
   });
 }
 
+// CR-101: open with the Market view or with GAPS_ENABLED (the advice under one checked ad)
 export async function handleGap(request: Request, d: MarketDeps): Promise<Response> {
-  const shut = closed(request, d);
+  const shut = closed(request, d, gapsOpen(d.env));
   if (shut) return shut;
   const raw = await bodyOf(request);
   const sent = (raw as { lines?: unknown } | null | undefined)?.lines;

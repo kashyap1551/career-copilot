@@ -165,7 +165,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
   it("I2: postJson( is defined in accessFetch.ts and called only by CvBox.tsx, page.tsx, runCheck.ts, bullets.ts, pack.ts and the market view's askMarket.ts, and no caller has an effect", () => {
     const lines = matching(codeLines(walk("app").filter(isSource)), /postJson\(/);
     expect(perFile(lines), where(lines).join("\n")).toEqual({ "app/CvBox.tsx": 1, "app/accessFetch.ts": 1, "app/bullets.ts": 1, "app/linkRead.ts": 1, "app/pack.ts": 1, "app/page.tsx": 1, "app/runCheck.ts": 1, "app/v2/V2Flow.tsx": 1, "app/v2/V2Live.tsx": 1, "app/v2/market/askMarket.ts": 1 }); // CR-45: /v2, the CV step of version 2; CR-54: the same page with the switch V2_ENABLED on (one request, POST /api/v2/check); CR-87: the market view's one helper, for both its requests
-    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx", "app/linkRead.ts", "app/v2/market/askMarket.ts", "app/v2/market/AddToMarket.tsx", "app/v2/market/MarketView.tsx"]) {
+    for (const f of ["app/CvBox.tsx", "app/page.tsx", "app/CheckBox.tsx", "app/runCheck.ts", "app/bullets.ts", "app/BulletsView.tsx", "app/pack.ts", "app/PackView.tsx", "app/PackBody.tsx", "app/v2/V2Flow.tsx", "app/v2/V2Live.tsx", "app/linkRead.ts", "app/v2/market/askMarket.ts", "app/v2/market/AddToMarket.tsx", "app/v2/market/MarketView.tsx", "app/v2/AfterCheck.tsx"]) { // CR-101: AfterCheck asks through askMarket and has no effect either
       expect(where(matching(codeLines([f]), /useEffect/)), `${f} must not contain useEffect`).toEqual([]);
     }
   });
@@ -211,6 +211,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/applications/page.tsx": ["/"], // CR-36: back to the app
       "app/demo/page.tsx": ["/demo/applications"], // CR-36: the demo's board
       "app/demo/applications/page.tsx": ["/demo"],
+      "app/v2/AfterCheck.tsx": ["/privacy", "/v2/ats"], // CR-101: the notice link by the tick under a result, and the link to the CV file check (only with its switch on)
       "app/v2/DemoSplit.tsx": ["/"], // CR-73: "Check your own CV" at the end of a result of the demo (no prefetch)
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
       "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox

@@ -13,10 +13,11 @@ const asked = (targets: PrepTarget[]) => planSlots(targets).map((s) => s.require
 
 describe("CR-90: the switches", () => {
   const on = { V2_ENABLED: "true", MARKET_ENABLED: "true", INTERVIEW_ENABLED: "true" };
-  it("S1: interview prep needs its own switch and the two below it", () => {
+  // CR-101 (changed with the owner's round: interview prep no longer needs the Market view): it needs its own switch and V2_ENABLED
+  it("S1: interview prep needs its own switch and the one below it", () => {
     expect(interviewEnabled(on)).toBe(true);
     expect(interviewEnabled({ ...on, INTERVIEW_ENABLED: undefined })).toBe(false);
-    expect(interviewEnabled({ ...on, MARKET_ENABLED: undefined })).toBe(false);
+    expect(interviewEnabled({ ...on, MARKET_ENABLED: undefined })).toBe(true);
     expect(interviewEnabled({ ...on, V2_ENABLED: "false" })).toBe(false);
   });
   it("S2: the daily cap is 40 unless a whole number says otherwise", () => {

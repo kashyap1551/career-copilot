@@ -67,10 +67,12 @@ describe("CR-94: the privacy page and the two switches", () => {
     const want = expected([...MARKET, ...INTERVIEW]);
     expect(page({ V2_ENABLED: "true", MARKET_ENABLED: "true", INTERVIEW_ENABLED: "true" })).toEqual(want);
   });
-  it("MP4: a switch without the one it needs says nothing new", () => {
-    const off = page({ V2_ENABLED: "true" });
-    expect(page({ V2_ENABLED: "true", INTERVIEW_ENABLED: "true" })).toEqual(off);
-    expect(page({ MARKET_ENABLED: "true", INTERVIEW_ENABLED: "true" })).toEqual(off);
+  // CR-101 (changed with the owner's round: interview prep and the gap plans no longer need the Market view): the Market view's three interview sentences still need the Market view; what the
+  // other switches say alone is held by tests/cr101/privacy.test.ts
+  it("MP4: interview prep without the Market view says none of the Market view's sentences about it", () => {
+    const alone = page({ V2_ENABLED: "true", INTERVIEW_ENABLED: "true" });
+    for (const id of [...MARKET, ...INTERVIEW].filter((id) => id !== "PM5")) expect(alone.includes(WORDS[id]), id).toBe(false); // PM5, the log line, is said again under the new section
+    expect(page({ MARKET_ENABLED: "true", INTERVIEW_ENABLED: "true" })).toEqual(page({ V2_ENABLED: "true" })); // without V2_ENABLED nothing is on
   });
   it("MP5: the constants are those words, each has a source with a date, and every file named is there", () => {
     expect([M.MARKET_PH, M.MARKET_PM1, M.MARKET_PM2, M.MARKET_PM3, M.MARKET_PM4, M.MARKET_PM5, M.MARKET_PM6, M.MARKET_PI1, M.MARKET_PI2, M.MARKET_PI3, M.MARKET_R1, M.MARKET_R2]).toEqual(Object.values(WORDS));

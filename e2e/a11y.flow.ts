@@ -6,7 +6,7 @@ import * as M from "../lib/v2/market/wording";
 import * as I from "../lib/v2/interview/wording";
 import * as A from "../lib/v2/ats/wording";
 import { expect, test } from "./support";
-import { LIVE_AD, LIVE_CV, liveReport } from "./v2liveMaterial";
+import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
 
 // CR-98: every page, and the states a visitor reaches on it, has no critical, serious or moderate accessibility finding. Run once for each set of switches (playwright.a11y.config.ts). The CV, the ads
 // and the answers are invented; every /api call is answered here.
@@ -51,6 +51,13 @@ test("A-check: the ad step, a refusal without the tick, the result", async ({ pa
   test.skip(!on("V2_ENABLED"), "version 2 is off");
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
+  api.answer("/api/v2/market/gap", (call) => ({
+    json: { rejected: 0, items: (call.body as unknown as { targets: object[] }).targets.map((t) => ({ ...t, answered: true, closest: null, say: ["I have not yet done this."], project: { title: "A small invented project", steps: ["Do one thing."], weeks: "1" }, leftOut: [] })) },
+  }));
+  api.answer("/api/v2/interview", (call) => {
+    const { targets } = call.body as unknown as { targets: { id: string; quote: string }[] };
+    return { json: { asked: 8, dropped: 7, rejected: 0, items: [{ id: "Q1", requirement: targets[0].id, kind: "strength", status: "met", quote: targets[0].quote, summary: "invented", question: "How would you describe this work?", outline: [{ id: "L1", text: LIVE_LINES[0], say: "Say what it was for" }] }] } };
+  });
   await check(page);
   await clean(page, "the ad step");
   await page.getByRole("button", { name: L.LIVE_CHECK }).click();
@@ -60,6 +67,19 @@ test("A-check: the ad step, a refusal without the tick, the result", async ({ pa
   await page.getByRole("button", { name: L.LIVE_CHECK }).click();
   await expect(page.getByTestId("verdict-level")).toBeVisible();
   await clean(page, "the result");
+  // CR-101: under the result, without the Market view: the advice, the questions and the link to the file check
+  if (!on("MARKET_ENABLED") && (on("GAPS_ENABLED") || on("INTERVIEW_ENABLED"))) {
+    await clean(page, "under the result, before the buttons");
+    if (on("GAPS_ENABLED")) {
+      await page.getByRole("button", { name: M.MARKET_GAP_BUTTON }).click();
+      await expect(page.getByText(M.MARKET_ADVICE_LABEL)).toBeVisible();
+    }
+    if (on("INTERVIEW_ENABLED")) {
+      await page.getByRole("button", { name: I.INTERVIEW_BUTTON }).click();
+      await expect(page.getByText(I.INTERVIEW_LABEL)).toBeVisible();
+    }
+    await clean(page, "under the result, after the buttons");
+  }
 });
 
 test("A-market: an ad added, the view, advice, a note, the question before clearing", async ({ page, api }) => {

@@ -6,8 +6,8 @@ import type { MarketInterview } from "@/lib/v2/market/saved";
 
 const SHOWN = { met: W.INTERVIEW_STRENGTH, partly: W.INTERVIEW_PARTLY, missing: W.INTERVIEW_MISSING };
 
-// CR-98: the questions are headings one level under what stands above them: in the Market view an h3, on the example page only the h1.
-export default function InterviewView({ prep, label, level: Question = "h4", under }: { prep: MarketInterview; label: string; level?: "h2" | "h4"; under?: (questionId: string) => ReactNode }) {
+// CR-98: the questions are headings one level under what stands above them: in the Market view an h3, under a result an h3, on the example page only the h1.
+export default function InterviewView({ prep, label, level: Question = "h4", under }: { prep: MarketInterview; label: string; level?: "h2" | "h3" | "h4"; under?: (questionId: string) => ReactNode }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="callout callout-warn small">{label}</p>

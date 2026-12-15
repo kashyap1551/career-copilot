@@ -7,6 +7,12 @@ import { liveEnabled, type Env } from "../live/config";
 
 export const marketEnabled = (env: Env = process.env): boolean => liveEnabled(env) && env.MARKET_ENABLED?.trim().toLowerCase() === "true";
 
+// CR-101: the advice for the gaps of one checked ad has its own switch and does not need the Market view.
+//   GAPS_ENABLED      "true" turns the advice under a result on, and only when V2_ENABLED is on too. The Market view's own advice button keeps working when the Market view is on (gapsOpen).
+//                     The advice requests share the Market view's daily cap (MARKET_DAILY_CAP).
+export const gapsEnabled = (env: Env = process.env): boolean => liveEnabled(env) && env.GAPS_ENABLED?.trim().toLowerCase() === "true";
+export const gapsOpen = (env: Env = process.env): boolean => gapsEnabled(env) || marketEnabled(env);
+
 export const MARKET_DAILY_CAP_DEFAULT = 60;
 export function marketDailyCap(env: Env = process.env): number {
   const raw = env.MARKET_DAILY_CAP?.trim();
