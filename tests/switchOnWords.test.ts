@@ -49,9 +49,9 @@ describe("CR-103: the words of the three switches", () => {
       SW.SAY_NO_LENGTH,
       IW.INTERVIEW_CUT_OFF,
       IW.INTERVIEW_TOO_COSTLY,
-      MW.MARKET_DAILY_CAP_REACHED,
-      MW.MARKET_INVALID,
-      MW.MARKET_REQUIREMENTS_TOO_LONG,
+      AW.GAP_DAILY_CAP_REACHED,
+      AW.GAP_INVALID,
+      AW.REQUIREMENTS_TOO_MANY,
     ];
     expect(wanted.filter((s) => !has(s))).toEqual([]);
   });

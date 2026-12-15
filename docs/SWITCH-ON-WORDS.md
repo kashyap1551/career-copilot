@@ -1,10 +1,12 @@
 # Words to approve before the three switches go on (CR-103)
 
-For the reviewer. Written 2026-12-15, from the code at main (e5fce84). Every sentence below is **DRAFT**: a visitor can read it once the switch named in “Where it shows” is on, and no approval is on record for it. Nothing here is live: all three switches are off.
+Written 2026-12-15 from the code at main (e5fce84). Every sentence below is one a visitor can read once the switch named in “Where it shows” is on.
+
+**Status: APPROVED, S1 to S130, by the reviewer (an AI, not the owner), 2026-12-15 (CR-103).** Three changes of the reviewer's own are made in the code and here: S24, S25 and S26. S129, the advice instruction, is approved for the live site and not only for the test run. Nothing is live yet: all three switches are off until the reviewer sets them. The Market view's words are not covered and stay DRAFT.
 
 **The three switches:** `GAPS_ENABLED` (advice for the gaps under a result), `INTERVIEW_ENABLED` (interview prep under a result, and the example page), `ATS_ENABLED` (the CV file check). **The Market view stays off, and none of its words are here.** The order to switch them on is in [SWITCH-ON.md](SWITCH-ON.md).
 
-To answer: “approved”, or a number with your new words. A sentence you change is changed in the code and here in the same commit. A test (tests/switchOnWords.test.ts) fails if a sentence in the code is not in this file, or if an instruction no longer matches its hash.
+A sentence changed later is changed in the code and here in the same commit, and needs approval again. A test (tests/switchOnWords.test.ts) fails if a sentence in the code is not in this file, or if an instruction no longer matches its hash.
 
 Sections: 1 shared line (S1) · 2 advice (S2 to S21) · 3 interview prep (S22 to S23) · 4 refusals (S24 to S26) · 5 CV file check (S27 to S89) · 6 example-page hints (S90 to S119) · 7 privacy page (S120 to S128) · 8 instructions (S129 to S130).
 
@@ -18,7 +20,7 @@ The box under a result that holds the tick and the privacy link. The tick senten
 
 ## 2. Advice for the gaps (GAPS_ENABLED)
 
-Shown under a result of one checked ad. The old numbers (M…, U…) are from docs/market/WORDS-TO-APPROVE.md. Its first sections call these DRAFT, but its section “CR-101” calls the button, its note and its label “approved already”. The two do not agree and no approval is on record, so every one is listed here.
+Shown under a result of one checked ad. The old numbers (M…, U…) are from docs/market/WORDS-TO-APPROVE.md.
 
 | No | Words, exactly | Where it shows | Old no. |
 |---|---|---|---|
@@ -45,7 +47,7 @@ Shown under a result of one checked ad. The old numbers (M…, U…) are from do
 
 ## 3. Interview prep (INTERVIEW_ENABLED), screen
 
-Only the sentences still DRAFT. The rest of interview prep's screen words are approved on record (see section 9).
+The two sentences that were still DRAFT. The rest of interview prep's screen words were approved earlier (see section 9).
 
 | No | Words, exactly | Where it shows | Old no. |
 |---|---|---|---|
@@ -54,13 +56,13 @@ Only the sentences still DRAFT. The rest of interview prep's screen words are ap
 
 ## 4. Refusals that show under a result (GAPS_ENABLED or INTERVIEW_ENABLED)
 
-These three sentences say “Market view”, and a visitor who is under a result is not in the Market view. They are the server's answers when a request is refused. **Decision for you: approve as they are, or send new words.**
+The server's answers when a request is refused. These three were reworded by the reviewer when approving (CR-103): the old sentences said "Market view" to a visitor who is not in it. The Market view's own refusals are unchanged and stay DRAFT.
 
 | No | Words, exactly | Where it shows | Old no. |
 |---|---|---|---|
-| S24 | The daily limit of Market view requests for this site is reached. Try again tomorrow. | GAPS_ENABLED: the day's limit of advice requests is used up (interview prep has its own: “The daily limit of interview prep requests for this site is reached. Try again tomorrow.”, approved) | M57 |
-| S25 | Market view could not read that request. | GAPS_ENABLED: a request the server cannot read (interview prep says “Interview prep could not read that request.”, approved) | M58 |
-| S26 | This ad's requirements are too long for Market view. | GAPS_ENABLED or INTERVIEW_ENABLED: an ad with too many requirement lines | M59 |
+| S24 | The daily limit of advice requests for this site is reached. Try again tomorrow. | GAPS_ENABLED: the day's limit of advice requests is used up (interview prep has its own: “The daily limit of interview prep requests for this site is reached. Try again tomorrow.”, approved earlier) | M57, new words |
+| S25 | Advice for the gaps could not read that request. | GAPS_ENABLED: a request the server cannot read (interview prep says “Interview prep could not read that request.”, approved earlier) | M58, new words |
+| S26 | This ad has too many requirements to send. | INTERVIEW_ENABLED: an ad that brings too many requirement words | M59, new words |
 
 ## 5. CV file check (ATS_ENABLED), screen
 
@@ -189,7 +191,7 @@ Read when the site is built, so a switch counts after a new deployment. In the f
 
 The AI answers only in the shape the code's schema allows, and code checks every answer (a part that invents a name, a number or a tool is dropped). The instruction texts, word for word:
 
-**S129. Advice for the gaps (GAPS_ENABLED). Hash `773bc0cd3a`.** Approved by the reviewer on 2026-12-13 for the test run (DECISIONS, CR-88). Not yet approved for the live site. The same text is used with and without the Market view.
+**S129. Advice for the gaps (GAPS_ENABLED). Hash `773bc0cd3a`.** Approved by the reviewer on 2026-12-13 for the test run (CR-88) and, on 2026-12-15 (CR-103), for the live site. The same text is used with and without the Market view.
 
 ```
 You write advice for a job seeker about requirements their CV does not fully meet.

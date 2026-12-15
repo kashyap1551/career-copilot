@@ -1,10 +1,10 @@
 // CR-90: what interview prep says. Approved by the REVIEWER, not the owner, on 2026-12-14 (docs/interview/WORDS-TO-APPROVE.md); INTERVIEW_OWN_WORDS is the owner's own sentence from the round. A changed or
-// new sentence is DRAFT until approved.
+// new sentence is DRAFT until approved. INTERVIEW_CUT_OFF and INTERVIEW_TOO_COSTLY: approved by the REVIEWER (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S22 and S23).
 
 export const INTERVIEW_DAILY_CAP_REACHED = "The daily limit of interview prep requests for this site is reached. Try again tomorrow.";
 export const INTERVIEW_INVALID = "Interview prep could not read that request.";
-export const INTERVIEW_CUT_OFF = "The answer was too long and was cut off, so no question is shown. You can try again."; // DRAFT (CR-92)
-export const INTERVIEW_TOO_COSTLY = "This ad and CV are too long for interview prep, so nothing was sent."; // DRAFT (CR-92)
+export const INTERVIEW_CUT_OFF = "The answer was too long and was cut off, so no question is shown. You can try again."; // CR-92; approved 2026-12-15 (CR-103, S22)
+export const INTERVIEW_TOO_COSTLY = "This ad and CV are too long for interview prep, so nothing was sent."; // CR-92; approved 2026-12-15 (CR-103, S23)
 
 export const INTERVIEW_TITLE = "Interview prep";
 export const INTERVIEW_SENDS = "Preparing sends your CV lines, the ad's title and the requirements it asks about to the AI.";

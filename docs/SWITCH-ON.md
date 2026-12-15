@@ -4,7 +4,7 @@ For the owner. Written 2026-12-15 (CR-95), reordered in CR-103. Every switch is 
 
 There are four switches (CR-101). **Three work on one checked ad and need nothing else** (`ATS_ENABLED`, `INTERVIEW_ENABLED`, `GAPS_ENABLED`). **The fourth, the Market view (`MARKET_ENABLED`), stays off:** it was built and tested twice, failed its skill-names bar both times, and is not being shipped (section 4). Do the three one at a time, in the order below, and check each before the next.
 
-**The words come first.** [SWITCH-ON-WORDS.md](SWITCH-ON-WORDS.md) numbers every DRAFT sentence the three switches show (S1 to S130, with where each shows, the privacy lines and the two AI instructions). The reviewer approves them. A switch is set only after its numbers are approved, because a switch makes its sentences visible and its privacy lines appear on `/privacy` at the next deployment.
+**The words come first.** [SWITCH-ON-WORDS.md](SWITCH-ON-WORDS.md) numbers every sentence the three switches show that was DRAFT (S1 to S130, with where each shows, the privacy lines and the two AI instructions). **The reviewer (an AI, not the owner) approved all of them on 2026-12-15**, with S24 to S26 in the reviewer's own words and the advice instruction S129 approved for the live site. A switch makes its sentences visible, and its privacy lines appear on `/privacy` at the next deployment; the Market view's words stay DRAFT.
 
 ## The variables, in the order to switch them on
 
@@ -14,9 +14,9 @@ Each is a Vercel environment variable, **Production only**. The value is exactly
 |---|---|---|---|---|---|
 | 1 | `ATS_ENABLED` | `true` | the page `/v2/ats` and a link to it under a result; a "CV file check" section on `/privacy` | S27 to S89, S127, S128 | none: no AI, the file stays in the browser |
 | 2 | `INTERVIEW_ENABLED` | `true` | "Interview prep" under a result; the example page `/v2/interview/demo`; its sentences on `/privacy` | S1, S22, S23, S26, S90 to S119, S120, S122 to S124, S126, and S130 (the instruction, approved already) | about 4 cents for each set of questions |
-| 3 | `GAPS_ENABLED` | `true` | "Advice for the gaps" under a result; its sentences on `/privacy` | S1 to S21, S24 to S26, S120, S121, S123 to S125, S129 | a few cents for each piece of advice |
+| 3 | `GAPS_ENABLED` | `true` | "Advice for the gaps" under a result; its sentences on `/privacy` | S1 to S21, S24, S25, S120, S121, S123 to S125, S129 | a few cents for each piece of advice |
 
-Why this order: the file check uses no AI and sends nothing, so it is the safest first. Interview prep is next: its last run passed a blind rating (21 of 21 questions on topic) and its AI instruction is approved (S130). Advice comes last: its instruction was approved only for a test run (S129) and it has the most DRAFT sentences.
+Why this order: the file check uses no AI and sends nothing, so it is the safest first. Interview prep is next: its last run passed a blind rating (21 of 21 questions on topic) and its AI instruction is approved (S130). Advice comes last: its instruction (S129) was approved for a test run first and for the live site only on 2026-12-15, and it has the most sentences that were DRAFT.
 
 **For each step:** add the variable (Settings, **Environment Variables**, name and value as in the table, Production only, save), then **Deployments**, the newest Production one, the **⋯** menu, **Redeploy**. A variable does nothing until the new deployment, and `/privacy` and the top bar change only then. Then do that step's checks below. To undo it, delete the variable and redeploy.
 
@@ -53,7 +53,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 ## 2. Interview prep, under a result (step 2: `INTERVIEW_ENABLED` = `true`)
 
-**Before you set it:** the reviewer has approved S1, S22, S23, S26, S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) is approved and unchanged.
+**Before you set it:** the reviewer has approved S1, S22, S23, S26 (the reviewer's own words), S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) is approved and unchanged.
 
 **Check, free:**
 
@@ -69,7 +69,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 ## 3. Advice for the gaps, under a result (step 3: `GAPS_ENABLED` = `true`)
 
-**Before you set it:** the reviewer has approved S1 to S21, S24 to S26, S120, S121, S123 to S125 and the instruction S129 for live use. Also decide S24 to S26 (they say "Market view" to a visitor who is not in it, see SWITCH-ON-WORDS.md, section 4).
+**Before you set it:** the reviewer has approved S1 to S21, S24, S25, S120, S121, S123 to S125 and the instruction S129 for live use. (S24 and S25 are the reviewer's own words: the old ones said "Market view".)
 
 **Check, free:**
 
@@ -87,7 +87,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 **Before you switch it on, know this:**
 
 - **Skill names failed their bar twice.** CR-96's rules in code reached 32 of 50 (bar 45). CR-100's AI grouping, run by you, reached about 21 of 50 (bar 45), and the reviewer judged 7 really wrong (bar 3). **Do not switch it on yet.** CR-102 built version 2 (type every line first, group only the skills, show the lines in each group, let a person move or rename) and **its paid test has not been run**. It waits for your labels: open `private/label-sheet.html` (`npm run market:type-sheet` makes it again), label 40 lines, put the downloaded `cr102-labels.json` in `private/`, then `npm run market:type-run -- --dry` (free), then you type `CR102_TYPE_GO=yes npm run market:type-run` (cap $0.50). Bars: type right on 36 of 40, pairs agreement 85%, at most 2 lines wrongly called a skill ([rounds/CR-102.md](rounds/CR-102.md)). Do not switch Market view on before it passes. (CR-100's own script, `CR100_GROUP_GO=yes npm run market:group-run`, still exists and has not been run again.)
-- **The screen words have no approval on record** (M1 to M66 and the CR-102 words H1 to H17 in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The two AI instructions were approved for test runs only. Approve or change them first.
+- **The Market view's own screen words have no approval on record** (M1 to M66 except the advice sentences the reviewer approved for `GAPS_ENABLED` on 2026-12-15, and the CR-102 words H1 to H17, in [market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md)). The skill-typing instruction is DRAFT and has not passed its test. Approve or change them first.
 - The privacy lines are already on the page, behind this switch. **One of them, PM2, was changed in CR-100 and again in CR-102 because the data flow changed (all must-have and nice-to-have lines are sent, to type them and group the skills), and it is DRAFT.** Approve it first ([market/WORDS-TO-APPROVE.md](market/WORDS-TO-APPROVE.md), CR-100 section).
 
 **Set:** `MARKET_ENABLED` = `true`, then redeploy.

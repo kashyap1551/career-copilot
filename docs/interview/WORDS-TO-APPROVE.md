@@ -1,9 +1,9 @@
 # Interview prep: the words to approve (CR-90)
 
 **Approved by the reviewer (not the owner), at the owner's request, on 2026-12-14: section 1, the questions in section 2, and section 4.**
-**DRAFT since CR-91 (not approved): the hints in section 2.**
+**The hints in section 2: approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S90 to S119).**
 **The instruction in section 3, as CR-93 left it: approved by the reviewer (not the owner), at the owner's request, on 2026-12-15.**
-**DRAFT since CR-92 (not approved): I21 and I22 in section 1.**
+**I21 and I22 in section 1: approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, S22 and S23).**
 
 Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
 
@@ -31,10 +31,10 @@ Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, 
 | I18 | A demo: the person, the CV and the job ads are invented. No AI is used on this page. | the demo |
 | I19 | The daily limit of interview prep requests for this site is reached. Try again tomorrow. | the day’s cap |
 | I20 | Interview prep could not read that request. | a request the server cannot read |
-| I21 | The answer was too long and was cut off, so no question is shown. You can try again. | DRAFT: the AI stopped at its output limit |
-| I22 | This ad and CV are too long for interview prep, so nothing was sent. | DRAFT: a request over the cost cap (not reachable with today’s limits and price) |
+| I21 | The answer was too long and was cut off, so no question is shown. You can try again. | the AI stopped at its output limit (approved 2026-12-15) |
+| I22 | This ad and CV are too long for interview prep, so nothing was sent. | a request over the cost cap (not reachable with today’s limits and price; approved 2026-12-15) |
 
-**CR-97 (2026-12-15), old and new (DRAFT):** I22 was “This ad and CV are too large for interview prep, so nothing was sent.” and is “This ad and CV are too long for interview prep, so nothing was sent.” (“long” is what a reader can change). I21 was read and kept: two short sentences, and it matches I5.
+**CR-97 (2026-12-15), old and new (approved with I22 on 2026-12-15, CR-103):** I22 was “This ad and CV are too large for interview prep, so nothing was sent.” and is “This ad and CV are too long for interview prep, so nothing was sent.” (“long” is what a reader can change). I21 was read and kept: two short sentences, and it matches I5.
 
 ## 2. The demo's questions and hints (written by hand, `lib/v2/interview/demo/data.ts`)
 
@@ -55,7 +55,7 @@ Questions:
 - Q13. What makes a Tableau dashboard still useful after a few months?
 - Q14. How do you handle a request for one more chart?
 
-Hints (DRAFT, CR-91):
+Hints (CR-91; approved by the reviewer, an AI, not the owner, 2026-12-15, CR-103):
 
 - H1. Describe the SQL queries written to reconcile order data
 - H2. If asked what made joining the data hard, say how you would check it

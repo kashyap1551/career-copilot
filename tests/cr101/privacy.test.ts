@@ -80,9 +80,9 @@ describe("CR-101: the privacy page and the four switches", () => {
     expect(WORDS.AS2).toContain("to our server, and from there to OpenRouter");
     expect(WORDS.AS4).toContain("not saved");
   });
-  it("PV5: the constants are those words, each has a source with a date, every file named is there, and the words are marked not approved", () => {
+  it("PV5: the constants are those words, each has a source with a date, every file named is there, and the words are marked approved (by the reviewer, 2026-12-15, CR-103)", () => {
     expect(Object.values(WORDS)).toEqual([A.AFTER_AS_H, A.AFTER_AS1, A.AFTER_AS2, A.AFTER_AS3, A.AFTER_AS4, A.AFTER_AS6, A.AFTER_AS7, A.AFTER_AT1, A.AFTER_AT2]);
-    expect(A.AFTER_PRIVACY_APPROVED).toBe(false);
+    expect(A.AFTER_PRIVACY_APPROVED).toBe(true);
     expect([...new Set(AFTER_SOURCES.flatMap((s) => s.sentences))].sort()).toEqual(["AS1", "AS2", "AS3", "AS4", "AS6", "AS7", "AT2"]);
     for (const s of AFTER_SOURCES) {
       expect(s.date, s.source).toMatch(/^2026-\d{2}-\d{2}$/);

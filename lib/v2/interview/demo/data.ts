@@ -1,5 +1,5 @@
 // CR-90: what a model would answer for three of the market demo's invented ads (lib/v2/market/demo/data.ts): for each skill, the question and the points the first time it is asked about, and the second
-// time. Hand-written. build.ts puts them through the same checker as a real answer. EVERY SENTENCE HERE IS DRAFT until the owner approves it.
+// time. Hand-written. build.ts puts them through the same checker as a real answer. The questions were approved by the reviewer on 2026-12-14; the hints, by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S90 to S119) for the example page of INTERVIEW_ENABLED.
 
 export type DemoAsk = { question: string; outline: { line: string; quote: string; say: string }[] };
 

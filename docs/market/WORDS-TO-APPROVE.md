@@ -2,6 +2,8 @@
 
 For the reviewer, to approve in the pull request. Nothing here is on the live site: the Market view is behind `MARKET_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
 
+**CR-103, 2026-12-15: approved by the reviewer (an AI, not the owner), for the three single-ad switches only** (`GAPS_ENABLED`, `INTERVIEW_ENABLED`, `ATS_ENABLED`), as numbered in [../SWITCH-ON-WORDS.md](../SWITCH-ON-WORDS.md): the advice sentences M23 to M38, M64 to M66 and the stems of M34 to M36 (S3 to S21); U1 and U2 (S2, S1); the privacy sentences AS-H, AS1 to AS4, AS6, AS7, AT1 and AT2 (S120 to S128); the advice instruction P2, hash 773bc0cd3a, **for the live site** (S129). M57 and M58 keep their words for the Market view's own refusals; the advice and interview prep now say S24 to S26 instead (M59 is no longer used). **Everything else in this file is for the Market view, which stays off, and stays DRAFT.**
+
 **What approving covers:** section 1 (the screen), section 2 (the changed instruction P2) and section 3 (the privacy page). Section 3 is on the page since CR-94, with its sources in `lib/privacy/facts.ts`, and is shown only with the switch on.
 
 **Changed since CR-87:** M23, M27 and M49 say more exactly what the code does; M64 to M66 are new; P2 is rewritten; section 3 is written as page copy and adds two sentences that would otherwise become untrue (R1, R2).
@@ -103,7 +105,7 @@ For the reviewer, to approve in the pull request. Nothing here is on the live si
 | M56 | The AI is set to Anthropic, but its key is not set on the server. Nothing was sent. | AI set to Anthropic and no key on the server |
 | M57 | The daily limit of Market view requests for this site is reached. Try again tomorrow. | the day’s limit of Market view requests is used up |
 | M58 | Market view could not read that request. | a request the server cannot read |
-| M59 | This ad's requirements are too long for Market view. | an ad with too many requirement lines |
+| M59 | This ad's requirements are too long for Market view. | no longer used (CR-103): interview prep's refusal for an ad with too many requirements is S26, “This ad has too many requirements to send.” |
 
 ### The demo page
 
@@ -253,9 +255,9 @@ These are for the page `/privacy` shows with version 2 on, and only when the Mar
 
 PM6 gives the default: a changed `MARKET_DAILY_CAP` changes the sentence.
 
-## CR-101: advice and interview questions under one checked ad (DRAFT, not approved)
+## CR-101: advice and interview questions under one checked ad (approved by the reviewer, an AI, not the owner, 2026-12-15, CR-103)
 
-New sentences, all DRAFT until the owner says yes. **Do not switch `GAPS_ENABLED`, `INTERVIEW_ENABLED` (alone) or `ATS_ENABLED` on in Vercel before this section is approved:** the privacy page words below are what the page says when they are on.
+New sentences, approved on 2026-12-15 by the reviewer (CR-103). The privacy page words below are what the page says when the switches are on.
 
 ### On the screen (`lib/v2/afterCheckWording.ts`)
 

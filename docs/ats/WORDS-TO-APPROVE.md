@@ -1,6 +1,6 @@
 # CV file check: the words to approve (CR-89)
 
-Nothing here is on the live site: the page is behind `ATS_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
+**Approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103): A1 to A63, AT1 and AT2** (docs/SWITCH-ON-WORDS.md, S27 to S89, S127, S128). Nothing here is on the live site yet: the page is behind `ATS_ENABLED`, which is off until the reviewer sets it.
 
 **What approving covers:** section 1 (the screen) and section 2 (the privacy page). Section 2 is not on the page yet: after approval it goes on the page, with its source in `lib/privacy/facts.ts`, and only then may the switch go on.
 
@@ -88,7 +88,7 @@ Nothing here is on the live site: the page is behind `ATS_ENABLED`, which is off
 
 ## 2. The privacy page
 
-> CR-101: AT1 and AT2 are now on the page (`lib/privacy/messagesAfter.ts`), shown with `ATS_ENABLED`, still DRAFT. Approve them with section "CR-101" of `docs/market/WORDS-TO-APPROVE.md`.
+> CR-101: AT1 and AT2 are now on the page (`lib/privacy/messagesAfter.ts`), shown with `ATS_ENABLED`. Approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103).
 
 For the page `/privacy` shows with version 2 on, only when the CV file check is on too. A new section before “The limits of a check”.
 
