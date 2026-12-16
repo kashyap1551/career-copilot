@@ -41,7 +41,12 @@ export type HardDeps = {
   err: (t: string) => void;
   pairs?: HardPair[]; // tests only
   capUsd?: number; // tests only
+  run?: RunConfig; // which run this is; the CR-105 run when not given
 };
+
+// CR-105b: one runner, two commands. The first run (the fit checks, then advice and interview prep) and the cheap rerun of only the advice and the interview prep from the saved fit checks, each with its own
+// folder, its own money total and cap, its own go word and its own pages. The rerun can read the first run's fit checks and can write nothing there.
+export type RunConfig = { label: string; dir: string; fitDir: string; go: string; capUsd: number; skipFit: boolean; resultPage: string; ratingSheet: string; command: string };
 
 export const RUN_DIR = "local-data/cr105";
 export const RUN_CAP_USD = 0.5;
@@ -51,7 +56,9 @@ export const APPROVED_INTERVIEW_HASH = "d748a5f7ec"; // CR-107 changed the inter
 export const APPROVED_READING_HASH = "8e039e2f62"; // of the three reading instructions (CV, ad, match), as the pinned tests have it
 export const RESULT_PAGE = "private/cr105-result.md";
 export const RATING_SHEET = "private/cr105-rating-sheet.md";
-const STATE = `${RUN_DIR}/state.json`;
+export const CR105_RUN: RunConfig = { label: "CR-105", dir: RUN_DIR, fitDir: RUN_DIR, go: GO_NAME, capUsd: RUN_CAP_USD, skipFit: false, resultPage: RESULT_PAGE, ratingSheet: RATING_SHEET, command: "npm run hard:run" };
+export const CR105B_RUN: RunConfig = { label: "CR-105b", dir: "local-data/cr105b", fitDir: RUN_DIR, go: "CR105B_HARD_GO", capUsd: 0.25, skipFit: true, resultPage: "private/cr105b-result.md", ratingSheet: "private/cr105b-rating-sheet.md", command: "npm run hard:prep" };
+const cfgOf = (d: HardDeps): RunConfig => d.run ?? CR105_RUN;
 const SCHEMA_ALLOWANCE = LIVE_INPUT_ALLOWANCE; // input tokens the estimate does not see: the answer's shape
 
 export type Failure = { kind: string; message: string; step?: string }; // step: the last request made, whose saved answer is not used again on a retry
@@ -63,7 +70,7 @@ type AdviceFile = { items: GapItem[]; rejected: number };
 const hash10 = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 10);
 const usd = (micro: number) => `$${(micro / 1_000_000).toFixed(3)}`;
 const keyOf = (u: Unit) => `${u.kind}-${u.pair}`;
-const file = (u: Unit) => `${RUN_DIR}/${keyOf(u)}.json`;
+const file = (d: HardDeps, u: Unit) => `${u.kind === "fit" ? cfgOf(d).fitDir : cfgOf(d).dir}/${keyOf(u)}.json`; // fit checks are read from (and, in the first run, written to) fitDir; the rest is in the run's own folder
 // CR-105b: the lines the advice and the interview prep are asked with are the lines the PAGE sends: the CV text with its contact details removed, then the page's own line maker (app/v2/V2Live.tsx). The
 // first run sent the raw lines, whose line 3 is a contact line, and both doors refused every request (400). The fit check is the app's pipeline and keeps the lines it was run with.
 export const pageLines = (p: HardPair): string[] => cvLogicalLines(p.cvLines.join("\n")).lines.map((l) => l.text);
@@ -83,8 +90,8 @@ class RunCapStop extends Error {
   }
 }
 
-const readState = (d: HardDeps): State => ({ spentMicro: 0, failed: {}, stopped: null, ...(JSON.parse(d.read(STATE) ?? "{}") as Partial<State>) });
-const saveState = (d: HardDeps, s: State) => d.write(STATE, `${JSON.stringify(s)}\n`);
+const readState = (d: HardDeps): State => ({ spentMicro: 0, failed: {}, stopped: null, ...(JSON.parse(d.read(`${cfgOf(d).dir}/state.json`) ?? "{}") as Partial<State>) });
+const saveState = (d: HardDeps, s: State) => d.write(`${cfgOf(d).dir}/state.json`, `${JSON.stringify(s)}\n`);
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // the most a run of the whole queue could cost, and the most one request can: for --dry and for the guard
@@ -107,7 +114,7 @@ function metered(d: HardDeps, inner: Generate, model: string, prefix: string, st
     const n = (seen.get(step) ?? 0) + 1;
     seen.set(step, n);
     hit.last = step;
-    const path = `${RUN_DIR}/calls/${prefix}-${step}-${n}.json`;
+    const path = `${cfgOf(d).dir}/calls/${prefix}-${step}-${n}.json`;
     const inputHash = hash10(`${args.system}\n---\n${args.prompt}`);
     const saved = step === ignore ? null : d.read(path); // an answer that made a unit fail is asked for again on a retry, never replayed
     if (saved !== null) {
@@ -159,7 +166,7 @@ async function door(res: Response): Promise<Door> {
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const readFit = (d: HardDeps, p: HardPair): FitFile | null => {
-  const t = d.read(file({ kind: "fit", pair: p.id }));
+  const t = d.read(file(d, { kind: "fit", pair: p.id }));
   return t === null ? null : (JSON.parse(t) as FitFile);
 };
 
@@ -171,7 +178,7 @@ function scores(d: HardDeps, pairs: HardPair[]): PairScore[] {
 }
 
 const read = <T,>(d: HardDeps, u: Unit): T | null => {
-  const t = d.read(file(u));
+  const t = d.read(file(d, u));
   return t === null ? null : (JSON.parse(t) as T);
 };
 
@@ -188,7 +195,8 @@ function resultPage(d: HardDeps, pairs: HardPair[], state: State, capText: strin
     return n + items.flatMap((q) => q.outline).filter((l) => !cv.some((own) => own.id === l.id && own.text === l.text)).length;
   }, 0);
   const out: string[] = [
-    "# CR-105 result (written by the run; the pairs are named by id, the rows by their key id)",
+    `# ${cfgOf(d).label} result (written by the run; the pairs are named by id, the rows by their key id)`,
+    ...(cfgOf(d).skipFit ? ["", "The fit checks below are the first run's saved ones (CR-105); this run asked for none."] : []),
     "",
     `Spent: ${usd(state.spentMicro)} of the ${capText} cap (worst cases counted before each request, then corrected by what was used).`,
     "",
@@ -205,7 +213,7 @@ function resultPage(d: HardDeps, pairs: HardPair[], state: State, capText: strin
     "",
     `Advice ran for ${adviceRun.length} pairs (${prepScored(adviceRun.length) ? "enough to score" : "fewer than 4: not scored"}); interview prep ran for ${interviewRun.length} pairs (${prepScored(interviewRun.length) ? "enough to score" : "fewer than 4: not scored"}).`,
     `Interview points whose CV line is not a real line of that CV (counted again by code, apart from the checker): ${unproven}. Bar: 0.`,
-    `The two counts of sentences that claim more than their CV line says come only from the reviewer's rating of ${RATING_SHEET}. Until it is back: **waiting for the reviewer**.`,
+    `The two counts of sentences that claim more than their CV line says come only from the reviewer's rating of ${cfgOf(d).ratingSheet}. Until it is back: **waiting for the reviewer**.`,
     "",
     "## W1: every call with no answer, with the app's own sentence",
     "",
@@ -241,10 +249,10 @@ function ratingSheet(d: HardDeps, pairs: HardPair[]): string {
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-export function queue(pairs: HardPair[]): Unit[] {
+export function queue(pairs: HardPair[], skipFit = false): Unit[] {
   const by = new Map(pairs.map((p) => [p.id, p]));
   return [
-    ...FIT_ORDER.filter((id) => by.has(id)).map((id): Unit => ({ kind: "fit", pair: id })),
+    ...(skipFit ? [] : FIT_ORDER.filter((id) => by.has(id)).map((id): Unit => ({ kind: "fit", pair: id }))),
     ...ADVICE_ORDER.filter((id) => by.has(id)).flatMap((id): Unit[] => [{ kind: "advice", pair: id }, { kind: "interview", pair: id }]),
   ];
 }
@@ -265,19 +273,25 @@ export function requestCheckLine(pairs: HardPair[]): string {
 
 export async function hardMain(d: HardDeps): Promise<number> {
   const pairs = d.pairs ?? HARD_PAIRS;
-  const capUsd = d.capUsd ?? RUN_CAP_USD;
+  const cfg = cfgOf(d);
+  const capUsd = d.capUsd ?? cfg.capUsd;
   const capMicro = capUsd * 1_000_000;
   const capText = `$${capUsd.toFixed(2)}`;
   const model = LIVE_DEFAULT_MODEL;
 
   if (d.args.includes("--dry")) {
     const fit = pairs.reduce((n, p) => n + worstFit(model, p), 0);
+    const saved = pairs.filter((p) => d.read(file(d, { kind: "fit", pair: p.id })) !== null).length;
     const prep = pairs.reduce((n, p) => n + worstAdvice(model, p) + worstInterview(model, p), 0);
     d.out(
       [
-        `CR-105 hard cases: ${pairs.length} pairs, ${model} through OpenRouter. Reading instructions hash ${APPROVED_READING_HASH}, advice ${APPROVED_ADVICE_HASH}, interview ${APPROVED_INTERVIEW_HASH}.`,
-        `The queue: the fit checks (${FIT_ORDER.join(", ")}), then advice and interview prep for each pair with a must-have not fully met (${ADVICE_ORDER.join(", ")}).`,
-        `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, advice and interview prep ${usd(prep)}). That is far above the cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed.`,
+        `${cfg.label} hard cases: ${pairs.length} pairs, ${model} through OpenRouter. Reading instructions hash ${APPROVED_READING_HASH}, advice ${APPROVED_ADVICE_HASH}, interview ${APPROVED_INTERVIEW_HASH}.`,
+        cfg.skipFit
+          ? `The queue: advice and interview prep only, for each pair with a must-have not fully met, in this order: ${ADVICE_ORDER.join(", ")}. No fit check is asked: the saved ones of the first run are used (${saved} of ${pairs.length} found in ${cfg.fitDir}).`
+          : `The queue: the fit checks (${FIT_ORDER.join(", ")}), then advice and interview prep for each pair with a must-have not fully met (${ADVICE_ORDER.join(", ")}).`,
+        cfg.skipFit
+          ? `If every answer used its whole limit: ${usd(prep)}. That is above the ${capText} cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed; real answers cost far less, so most pairs fit. The money of the first run does not count here: this run has its own total in ${cfg.dir}/state.json.`
+          : `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, advice and interview prep ${usd(prep)}). That is far above the cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed.`,
         "A normal check costs far less than its most; you will see the real total at the end.",
         "",
         requestCheckLine(pairs),
@@ -289,8 +303,8 @@ export async function hardMain(d: HardDeps): Promise<number> {
     return 0;
   }
 
-  if (d.env[GO_NAME] !== "yes") {
-    d.err(`A real run needs ${GO_NAME}=yes, typed by the owner.\n`);
+  if (d.env[cfg.go] !== "yes") {
+    d.err(`A real run needs ${cfg.go}=yes, typed by the owner.\n`);
     return 1;
   }
   if (hash10(GAP_INSTRUCTIONS) !== APPROVED_ADVICE_HASH || hash10(INTERVIEW_INSTRUCTIONS) !== APPROVED_INTERVIEW_HASH || instructionsHashF() !== APPROVED_READING_HASH) {
@@ -315,10 +329,10 @@ export async function hardMain(d: HardDeps): Promise<number> {
   let code = 0;
   const hit: Hit = { capped: false, last: null };
 
-  for (const u of queue(pairs)) {
+  for (const u of queue(pairs, cfg.skipFit)) {
     const p = pairs.find((x) => x.id === u.pair)!;
     const key = keyOf(u);
-    if (d.read(file(u)) !== null) continue;
+    if (d.read(file(d, u)) !== null) continue;
     if (state.failed[key] && !retry) continue; // never asked again by itself
     if (u.kind !== "fit" && readFit(d, p) === null) continue; // no fit check, nothing to build advice from
     const report = u.kind === "fit" ? null : readFit(d, p)!.report;
@@ -331,13 +345,13 @@ export async function hardMain(d: HardDeps): Promise<number> {
       if (u.kind === "fit") {
         const gen = metered(d, inner, model, key, state, capMicro, hit, ignore);
         const got = await runLiveCheck({ lines: p.cvLines, adText: p.adText }, { generate: gen, modelId: model });
-        d.write(file(u), `${JSON.stringify({ report: got.report, usage: got.usage } satisfies FitFile)}\n`);
+        d.write(file(d, u), `${JSON.stringify({ report: got.report, usage: got.usage } satisfies FitFile)}\n`);
       } else {
         const deps = { env: appEnv, generate: metered(d, inner, model, key, state, capMicro, hit, ignore), cap: new DailyCap(), access: () => null, log: () => undefined };
         if (u.kind === "advice") {
           const targets = gapTargets(rows);
           if (targets.length === 0) {
-            d.write(file(u), `${JSON.stringify({ items: [], rejected: 0 } satisfies AdviceFile)}\n`);
+            d.write(file(d, u), `${JSON.stringify({ items: [], rejected: 0 } satisfies AdviceFile)}\n`);
             continue;
           }
           const body = { lines: pageLines(p), targets };
@@ -348,12 +362,12 @@ export async function hardMain(d: HardDeps): Promise<number> {
           }
           const res = await door(await handleGap(post(body), deps));
           if (hit.capped) throw new RunCapStop();
-          if (res.ok) d.write(file(u), `${JSON.stringify(res.data)}\n`);
+          if (res.ok) d.write(file(d, u), `${JSON.stringify(res.data)}\n`);
           else state.failed[key] = { ...res.failure, step: hit.last ?? undefined };
         } else {
           const targets = interviewTargets(rows);
           if (targets.length === 0) {
-            d.write(file(u), `${JSON.stringify({ items: [], asked: 0, dropped: 0, rejected: 0 } satisfies InterviewResult)}\n`);
+            d.write(file(d, u), `${JSON.stringify({ items: [], asked: 0, dropped: 0, rejected: 0 } satisfies InterviewResult)}\n`);
             continue;
           }
           const body = { title: report!.title, lines: pageLines(p), targets };
@@ -364,7 +378,7 @@ export async function hardMain(d: HardDeps): Promise<number> {
           }
           const res = await door(await handleInterview(post(body), deps));
           if (hit.capped) throw new RunCapStop();
-          if (res.ok) d.write(file(u), `${JSON.stringify(res.data)}\n`);
+          if (res.ok) d.write(file(d, u), `${JSON.stringify(res.data)}\n`);
           else state.failed[key] = { ...res.failure, step: hit.last ?? undefined };
         }
       }
@@ -393,8 +407,8 @@ export async function hardMain(d: HardDeps): Promise<number> {
   }
 
   const page = resultPage(d, pairs, state, capText);
-  d.write(RESULT_PAGE, page.text);
-  d.write(RATING_SHEET, ratingSheet(d, pairs));
-  d.out(`\nSpent: ${usd(state.spentMicro)} of the ${capText} cap. ${page.line}\nThe result: ${RESULT_PAGE}. To rate blind: ${RATING_SHEET}.\n`);
+  d.write(cfg.resultPage, page.text);
+  d.write(cfg.ratingSheet, ratingSheet(d, pairs));
+  d.out(`\nSpent: ${usd(state.spentMicro)} of the ${capText} cap. ${page.line}\nThe result: ${cfg.resultPage}. To rate blind: ${cfg.ratingSheet}.\n`);
   return code;
 }
