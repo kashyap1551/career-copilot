@@ -1,7 +1,8 @@
 // CR-90: what of the AI's interview answer may be shown. THE RULE: no outline line without a line of the CV. Pure code.
 //  - An outline line: the model names a CV line and copies words from it. The words must be in that line (no forgiveness for spelling), and what is shown is the CV's whole line, never the model's text.
 //    A line that is not there, words that are not in it, or the same line twice: dropped.
-//  - A point is the line AND its hint. CR-91: a point whose hint is empty, or may not be shown (hint.ts), is dropped whole and counted.
+//  - A point is the line and, when it may be shown (hint.ts), its hint. CR-117 (the reviewer's decision, 16 Dec 2026) changed CR-91's rule: a hint that is empty or may not be shown is left out and the CV line stays, on its
+//    own (say: null). The line is the CV's own text, so no claim is added. CR-91 dropped the whole point and counted it.
 //  - A question: one line ending in "?" or ".", with no name or number that is not in the role, its requirement or the CV, and no words that say what the CV or the person said. About a gap it may also not
 //    assume the thing was done. A question that fails is not shown, and is counted.
 //  - Which requirement a question is about comes from the slot code made (plan.ts), never from the model.
@@ -64,9 +65,7 @@ export function checkInterview(answer: InterviewAnswer, slots: Slot[], lines: Li
         continue;
       }
       if (outline.length === MAX_POINTS) break;
-      const say = hintOf(p.say, line.text, `${slot.quote} ${slot.summary}`);
-      if (!say) rejected += 1;
-      else outline.push({ id: line.id, text: line.text, say });
+      outline.push({ id: line.id, text: line.text, say: hintOf(p.say, line.text, `${slot.quote} ${slot.summary}`) }); // CR-117: a refused hint is null, the line stays
     }
     const { id, requirement, kind, status, quote, summary } = slot;
     return [{ id, requirement, kind, status, quote, summary, question, outline }];

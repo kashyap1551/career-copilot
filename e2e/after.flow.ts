@@ -197,3 +197,63 @@ test("AF-9: the requests the real page sends for advice and for interview prep p
     expect(sent.lines.some((l) => /@|\+49/.test(l)), `${path}: no contact detail leaves the page`).toBe(false);
   }
 });
+
+// CR-117: a point whose hint the hint rule refused is shown with its CV line alone, no hint: the line is open, there is no empty paragraph, and it reads cleanly in the page (a German CV line and an English one; the
+// page's own words are English). The answer is the route's own shape, as the checked route would return it.
+test("AF-10: a line without a hint: its toggle is open and shows the line; a line with a hint keeps its toggle closed", async ({ page, api }) => {
+  answers(api, await liveReport());
+  const GERMAN = "Kaufmann für Spedition und Logistikdienstleistung, Handelskammer Hannover, 2012 - 2015";
+  api.answer("/api/v2/interview", (call) => {
+    const { targets } = call.body as unknown as Sent;
+    return {
+      json: {
+        asked: 8,
+        dropped: 7,
+        rejected: 0,
+        items: [
+          {
+            id: "Q1",
+            requirement: targets[0].id,
+            kind: "strength",
+            status: "met",
+            quote: targets[0].quote,
+            summary: "invented",
+            question: "How would you describe this work?",
+            outline: [
+              { id: "L13", text: GERMAN, say: null },
+              { id: "L1", text: LIVE_LINES[0], say: null },
+              { id: "L2", text: LIVE_LINES[1], say: `Describe ${LIVE_LINES[1].toLowerCase()}` },
+            ],
+          },
+        ],
+      },
+    };
+  });
+  await check(page, "interview");
+  await page.getByRole("button", { name: W.INTERVIEW_BUTTON }).press("Enter");
+  await expect(page.getByText(W.INTERVIEW_LABEL)).toBeVisible();
+  const list = page.getByRole("list").filter({ has: page.locator("details.from-cv") }).first();
+  const toggles = list.locator("details.from-cv");
+  await expect(toggles).toHaveCount(3);
+  // the two lines without a hint are open and readable without a click; the one with a hint is closed
+  await expect(toggles.nth(0)).toHaveAttribute("open", "");
+  await expect(toggles.nth(1)).toHaveAttribute("open", "");
+  await expect(toggles.nth(2)).not.toHaveAttribute("open", "");
+  await expect(page.getByText(`${W.INTERVIEW_LINE("L13")}: “${GERMAN}”`)).toBeVisible();
+  await expect(page.getByText(`${W.INTERVIEW_LINE("L1")}: “${LIVE_LINES[0]}”`)).toBeVisible();
+  await expect(page.getByText(`${W.INTERVIEW_LINE("L2")}: “${LIVE_LINES[1]}”`)).not.toBeVisible();
+  // no empty paragraph, no stray word, and the toggle can still be closed and opened with the keyboard
+  await expect(list.locator("p:empty")).toHaveCount(0);
+  await expect(list).not.toContainText(/\b(null|undefined)\b/);
+  const first = toggles.nth(0).locator("summary");
+  await first.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggles.nth(0)).not.toHaveAttribute("open", "");
+  await page.keyboard.press("Space");
+  await expect(toggles.nth(0)).toHaveAttribute("open", "");
+  // nothing sticks out sideways (the whole-page layout rules of goodLayout are not used here: the label above the questions, a sentence the owner approved, is one 143-character line on a wide screen, which they refuse; that is older than this change)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  const small = await list.locator("details.from-cv p").evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)).filter((px) => px < 13));
+  expect(small).toEqual([]);
+  await noSeriousFindings(page);
+});
