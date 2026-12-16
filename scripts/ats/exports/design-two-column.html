@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>CV</title>
+<style>
+@page { size: A4; margin: 0; }
+html,body { margin:0; padding:0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; width: 210mm; height: 297mm; display: grid; grid-template-columns: 68mm 1fr; }
+aside { background:#22313f; color:#fff; padding: 16mm 8mm; }
+main { padding: 16mm 12mm; color:#222; }
+.photo { width:36mm; height:36mm; border-radius:50%; background:#8aa; margin: 0 auto 8mm; display:block; }
+h1 { font-size: 21pt; line-height: 1.1; margin: 0 0 2mm; letter-spacing: 1px; }
+.role { color:#cdd; margin-bottom: 8mm; }
+aside h3 { font-size: 11pt; letter-spacing: 3px; border-bottom: 1px solid #6a7b8b; padding-bottom: 1mm; margin: 8mm 0 3mm; }
+.row { display:flex; align-items:center; gap:3mm; margin: 2mm 0; font-size: 9pt; }
+.icon { width:4mm; height:4mm; border-radius:50%; background:#f2b134; flex:none; }
+.bar { height:2mm; background:#44566a; margin: 1mm 0 3mm; } .bar i { display:block; height:2mm; background:#f2b134; }
+main h2 { font-size: 13pt; letter-spacing: 3px; color:#22313f; border-bottom: 2px solid #f2b134; padding-bottom: 1mm; margin: 0 0 4mm; }
+main section { margin-bottom: 9mm; } .job { font-weight:bold; } .when { color:#667; font-size: 9pt; margin-bottom: 2mm; }
+ul { margin:0; padding-left: 5mm; } li { margin-bottom: 1.5mm; }
+a { color: inherit; }
+</style></head><body>
+<aside>
+  <img class="photo" alt="" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%238aa'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23dde'/%3E%3Crect x='25' y='72' width='70' height='40' rx='20' fill='%23dde'/%3E%3C/svg%3E">
+  <h1>JANE SAMPLE</h1>
+  <div class="role">Data Assistant</div>
+  <h3>CONTACT</h3>
+  <div class="row"><span class="icon"></span><a href="mailto:jane.sample@example.com">jane.sample@example.com</a></div>
+  <div class="row"><span class="icon"></span>+49 30 0000000</div>
+  <div class="row"><span class="icon"></span><a href="https://www.example.com/jane-sample">www.example.com/jane-sample</a></div>
+  <h3>SKILLS</h3>
+  <div>Excel</div><div class="bar"><i style="width:90%"></i></div>
+  <div>SQL</div><div class="bar"><i style="width:75%"></i></div>
+  <div>Python</div><div class="bar"><i style="width:55%"></i></div>
+  <h3>LANGUAGES</h3>
+  <div>English, German</div>
+</aside>
+<main>
+  <section><h2>PROFILE</h2><p>Careful data assistant who likes tidy spreadsheets and clear weekly numbers.</p></section>
+  <section><h2>WORK EXPERIENCE</h2>
+    <div class="job">Data Assistant, Imaginary Retail GmbH</div><div class="when">2021 – 2024</div>
+    <ul><li>Built weekly sales reports in Excel with pivot tables</li><li>Wrote SQL queries to pull order data for the finance team</li><li>Checked stock figures every month</li></ul></section>
+  <section><h2>EDUCATION</h2>
+    <div class="job">BSc Business Administration</div><div class="when">Sampletown University, 2020</div></section>
+</main>
+</body></html>
