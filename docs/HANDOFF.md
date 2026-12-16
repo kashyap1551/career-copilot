@@ -6,6 +6,9 @@
 - **main** (24af786): everything up to CR-117 (#38 and #39 merged).
 - **cr-118-label** (pushed, not merged, no pull request yet): CR-118 and this file. The owner opens the pull request and says go to merge.
 
+## CR-120 (branch cr-120-demo, pushed, not merged)
+The demo now shows the CV file check (run in advance on an invented PDF). The two-label difference was a real rule (a missing must-have language makes Long shot); a line under the label says so. Footer and access sentence changed (approved by the reviewer, an AI). **Waiting for the owner:** `npm run demo:after -- --dry`, then `DEMO_AFTER_GO=yes npm run demo:after` (cap US$0.30, at most about US$0.23), read private/demo-after-rating-sheet.md, then `npm run demo:after-build` (free) and commit lib/v2/demo/preparedAfter.json: then the demo shows advice and interview prep for BI Engineer and Management Reporting Lead. Details: docs/rounds/CR-120.md.
+
 ## Done today (16 Dec), all free
 - CR-105b: the 16 refused calls were the runner's fault; fixed. CR-110: six interview pairs run. Ratings by an AI: 0 of 53 and 0 of 38 claim more than the CV.
 - CR-113, 114, 116: words and I25 approved by the reviewer (an AI), at the owner's request.

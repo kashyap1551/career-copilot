@@ -37,12 +37,12 @@ describe("CR-42 the feedback link", () => {
     expect(LINK_FEEDBACK).toBe("Send feedback");
   });
 
-  it("FB2: the footer is one footer with one link and the words 'Send feedback', and nothing that runs", () => {
+  it("FB2: the footer is one footer with the feedback link and the words 'Send feedback' (CR-120 added one more link and its words: tests/cr120/footer.test.ts), and nothing that runs", () => {
     const html = renderToStaticMarkup(createElement(SiteFooter));
     expect(html.match(/<footer\b/g)).toHaveLength(1);
-    expect(html.match(/<a\b/g)).toHaveLength(1);
+    expect(html.match(/<a\b/g)).toHaveLength(2); // CR-120: was 1
     expect(html).toContain('href="mailto:chinmay@chinmaykashyap.com?subject=Career%20Co-pilot%20feedback"');
-    expect(html.replace(/<[^>]*>/g, "").trim()).toBe("Send feedback");
+    expect(html.replace(/<[^>]*>/g, "").trim()).toBe("Send feedbackBuilt by Chinmay Kashyap · About this project"); // CR-120: was "Send feedback"
     for (const w of ["<script", "<img", "<form", "<iframe", "target="]) expect(html.includes(w), w).toBe(false);
   });
 

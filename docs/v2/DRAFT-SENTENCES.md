@@ -247,3 +247,14 @@ The link to the CV file check under a result opens a new tab, so that the result
 |---|---|---|---|
 | L51 | (opens in a new tab) | under a result, the grey words after the link "CV file check" (CR-108) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
 | L52 | Each button below sends your CV lines to the AI. This tick covers them. | under a result, above the agreement box the advice and the interview prep share (CR-108) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
+
+## CR-120: the footer, the demo's access sentence, the label line, the demo's new parts (16 Dec 2026)
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L53 | Built by Chinmay Kashyap · About this project | the footer of every page; "About this project" links to https://chinmaykashyap.com/work/career-copilot | APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 |
+| L54 | Reading your own text needs the access code. It is on Chinmay's CV, or ask at contact@chinmaykashyap.com. | `/demo`, under the "Check your own CV" button (CR-120: this replaces L38 on the page; L38's row stays as the record of what was approved on 2026-12-09) | APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 |
+| L55 | By the count this is Stretch. A missing must-have language makes it Long shot. | under the label in a result, and in the demo's list, when a missing must-have language or logistics requirement sets the label. The level named changes with the count (Strong, Good, Stretch); the kind changes ("a missing must-have logistics requirement makes it"; "a missing must-have language and a missing must-have logistics requirement make it"); with no first sentence when the count alone would be Long shot | DRAFT |
+| L56 | CV file check on the invented CV | `/demo`, the heading of the section under the ten ads | DRAFT |
+| L57 | The invented CV as a PDF, read in advance by the same check as the CV file check. No AI is used. | `/demo`, under that heading | DRAFT |
+| L58 | The advice and the questions below were written in advance by an AI from the invented CV and the ad, and checked by code. Nothing is asked of an AI here. | `/demo`, above the advice and the interview prep of an ad that has them (none until the owner's run, CR-120) | DRAFT |

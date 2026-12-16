@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import DemoSplit from "@/app/v2/DemoSplit";
 import ResultView from "@/app/v2/ResultView";
 import { DEMO_CV_LINES } from "@/lib/demo/data";
+import type { AtsReport } from "@/lib/v2/ats/types";
+import demoAts from "@/lib/v2/demo/atsReport.json";
 import { buildDemoChecks } from "@/lib/v2/demo/results";
 import { typoReport } from "../../e2e/v2liveMaterial";
 
@@ -27,7 +29,10 @@ export function linesOf(markup: string): { visible: string[]; aloud: string[] } 
 }
 
 export async function screens(): Promise<Screen[]> {
-  const demo = linesOf(renderToStaticMarkup(createElement(DemoSplit, { checks: await buildDemoChecks(), cv: DEMO_CV_LINES })));
+  // CR-120: the demo also draws the CV file check, and, for an ad that has them, advice and questions: the sheet draws the first ad with empty ones, so that the words around them are on the screen
+  const checks = await buildDemoChecks();
+  const empty = { title: checks[0].title ?? "", plan: { items: [], rejected: 0 }, prep: { items: [], asked: 0, dropped: 0, rejected: 0 } };
+  const demo = linesOf(renderToStaticMarkup(createElement(DemoSplit, { checks, cv: DEMO_CV_LINES, ats: demoAts as AtsReport, after: checks.map((_, i) => (i === 0 ? empty : null)) })));
   // a result with two possible typos and one must-have that could not be judged, so that the notes that show only then are drawn
   const base = await typoReport();
   const rows = base.rows.map((r) => (r.status === "met" && r.lines.length > 0 ? { ...r, typo: r.typo ?? "Exel" } : r));
