@@ -8,7 +8,7 @@ import * as W from "../lib/v2/interview/wording";
 import * as L from "../lib/v2/live/wording";
 import { gapBody } from "../lib/v2/market/handler";
 import * as M from "../lib/v2/market/wording";
-import { expect, test } from "./support";
+import { expect, goodLayout, test } from "./support";
 import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
 
 // CR-101: under one checked ad's result: advice for the gaps, interview prep and the link to the CV file check, each with its own switch. Every /api call is answered here; the CV and the ad are invented.
@@ -251,7 +251,8 @@ test("AF-10: a line without a hint: its toggle is open and shows the line; a lin
   await expect(toggles.nth(0)).not.toHaveAttribute("open", "");
   await page.keyboard.press("Space");
   await expect(toggles.nth(0)).toHaveAttribute("open", "");
-  // nothing sticks out sideways (the whole-page layout rules of goodLayout are not used here: the label above the questions, a sentence the owner approved, is one 143-character line on a wide screen, which they refuse; that is older than this change)
+  // CR-118: the label above the questions is now 106 characters, so the whole-page layout rules (goodLayout) hold here too; nothing sticks out sideways
+  await goodLayout(page, "interview-line-without-hint");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   const small = await list.locator("details.from-cv p").evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)).filter((px) => px < 13));
   expect(small).toEqual([]);

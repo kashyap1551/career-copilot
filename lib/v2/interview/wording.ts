@@ -12,7 +12,7 @@ export const INTERVIEW_BUTTON = "Prepare for the interview";
 export const INTERVIEW_BUSY = "Writing questions…";
 export const INTERVIEW_NONE = "No question passed the check, so none is shown. You can try again.";
 export const INTERVIEW_NOTHING = "This ad has no requirement the check could judge, so there is nothing to ask about.";
-export const INTERVIEW_LABEL = "Likely questions, written by AI. Nobody knows what you will really be asked. Every point rests on a line of your CV; read it before you use it.";
+export const INTERVIEW_LABEL = "Likely questions, written by AI. Nobody knows the real ones. Each point rests on a CV line; read it first."; // CR-118: shortened from 143 to 106 characters (the layout rule allows 110); approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, because the meaning is unchanged (docs/interview/WORDS-TO-APPROVE.md, I7)
 export const INTERVIEW_DEMO_LABEL = "Likely questions. In this demo they were written by hand, not by AI.";
 export const INTERVIEW_OWN_WORDS = "Use your own words; this is a starting point.";
 // CR-107: the tag under a question (it replaces the long "Your CV shows this only in part. The ad says: ..." line) and the toggle that holds the CV line. APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (docs/interview/WORDS-TO-APPROVE.md, I21 to I24).

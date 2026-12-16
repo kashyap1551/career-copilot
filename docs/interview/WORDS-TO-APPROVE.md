@@ -4,6 +4,7 @@
 **The hints in section 2: approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, docs/SWITCH-ON-WORDS.md, S90 to S119).**
 **The instruction in section 3, as CR-93 left it: approved by the reviewer (not the owner), at the owner's request, on 2026-12-15.**
 **I21 and I22 in section 1: approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, S22 and S23).**
+**I7: shortened in CR-118 (143 to 106 characters), approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, because the meaning is unchanged. Old: “Likely questions, written by AI. Nobody knows what you will really be asked. Every point rests on a line of your CV; read it before you use it.” New: “Likely questions, written by AI. Nobody knows the real ones. Each point rests on a CV line; read it first.”**
 
 Interview prep is live: `INTERVIEW_ENABLED` is true on the live site since 15 Dec 2026 (confirmed by the owner, 16 Dec 2026, CR-114). To answer: “approved”, or a number with your new words.
 
@@ -17,7 +18,7 @@ Interview prep is live: `INTERVIEW_ENABLED` is true on the live site since 15 De
 | I4 | Writing questions… | the button while it waits |
 | I5 | No question passed the check, so none is shown. You can try again. | when every question was dropped |
 | I6 | This ad has no requirement the check could judge, so there is nothing to ask about. | an ad with nothing to ask about |
-| I7 | Likely questions, written by AI. Nobody knows what you will really be asked. Every point rests on a line of your CV; read it before you use it. | on top of the questions |
+| I7 | Likely questions, written by AI. Nobody knows the real ones. Each point rests on a CV line; read it first. | on top of the questions |
 | I8 | Likely questions. In this demo they were written by hand, not by AI. | the same place, in the demo |
 | I9 | Use your own words; this is a starting point. | on every outline (your own sentence, from the round) |
 | I10 | Your CV shows this | under a question, then “The ad says: …” |
