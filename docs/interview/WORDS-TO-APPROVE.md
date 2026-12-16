@@ -136,12 +136,14 @@ One sentence already on the screen becomes incomplete with the switch on. Approv
 
 If `AI_PROVIDER` ever moves to Anthropic, PI1 changes as PM2 and PM4 do.
 
-## CR-107: tags and the CV line behind a button (DRAFT, 2026-12-15)
+## CR-107: tags and the CV line behind a button (I21 to I24 approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, CR-113; I25 stays DRAFT)
+
+I25 waits until the blind ratings of the CR-105b and CR-110 runs show 0 hints that claim more than the CV. It is not approved.
 
 | No | Words | Where |
 |---|---|---|
-| I21 | Strength | the tag under a question, for a requirement the CV shows (replaces "Your CV shows this") |
-| I22 | Partly | the tag for a requirement the CV shows only in part |
-| I23 | Gap | the tag for a requirement the CV does not show |
-| I24 | From your CV | the button under each hint that opens the CV line |
-| I25 | the interview instruction, new hash `d748a5f7ec` | docs/SWITCH-ON-WORDS.md, S130: one more way to write a hint, "Talk about how you …" |
+| I21 | Strength | the tag under a question, for a requirement the CV shows (replaces "Your CV shows this") (approved 2026-12-16, reviewer (an AI), at the owner's request) |
+| I22 | Partly | the tag for a requirement the CV shows only in part (approved 2026-12-16, reviewer (an AI), at the owner's request) |
+| I23 | Gap | the tag for a requirement the CV does not show (approved 2026-12-16, reviewer (an AI), at the owner's request) |
+| I24 | From your CV | the button under each hint that opens the CV line (approved 2026-12-16, reviewer (an AI), at the owner's request) |
+| I25 | the interview instruction, new hash `d748a5f7ec` | docs/SWITCH-ON-WORDS.md, S130: one more way to write a hint, "Talk about how you …". DRAFT, not approved: waits for the blind ratings of the CR-105b and CR-110 runs (0 hints that claim more than the CV) |

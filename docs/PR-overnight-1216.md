@@ -24,7 +24,7 @@ The branch carries, in order, the work of cr-103-switch, cr-104-case-study and c
 ## For the reviewer
 
 - Existing tests edited, each recorded in docs/DECISIONS.md: tests/privacyInventory.test.ts (I3, one internal link), e2e/after.flow.ts (AF-4 follows the new tab), e2e/text-baseline.json and tests/v2live/home-on.txt (the new words of F2), e2e/ats.flow.ts (the wait for React), e2e/a11y.flow.ts (an opt-in listing).
-- DRAFT words waiting for approval: L47 to L52, A64 (S133), and the earlier H18, I21 to I25.
+- Words: L47 to L52, A64 (S133), H18 and I21 to I24 were approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-113). Still DRAFT: I25, the new interview instruction (hash d748a5f7ec); it waits for the blind ratings of the CR-105b and CR-110 runs.
 - Because main is behind, this pull request also carries CR-103 to CR-107.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

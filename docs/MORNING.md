@@ -19,5 +19,5 @@ Branch overnight-1216, one pull request into main. Nothing merged. No paid call 
 2. `npm run interview:cr110 -- --dry`, then `CR110_GO=yes npm run interview:cr110` (cap $0.60, expected about $0.40). Rate private/cr110-rating-sheet.md blind.
 3. Decide: run the eight fit checks again on the page's own lines (about $0.39)?
 4. Export one invented CV from Canva, one from Word, one from LaTeX; run `npm run ats:check -- file.pdf` on each.
-5. Approve or change the DRAFT words: L47 to L52, A64 (S133), H18, I21 to I25. Read private/CASE-STUDY-SITE.md (changed, DRAFT).
+5. Words: L47 to L52, A64 (S133), H18 and I21 to I24 were approved on 16 Dec by the reviewer (an AI), at your request (CR-113). Only I25 (the new interview instruction) is DRAFT: it waits for the ratings of steps 1 and 2 (0 hints that claim more than the CV). The case study (private/CASE-STUDY-SITE.md) waits for them too.
 6. Open the pull request (no `gh` here): link and text in docs/PR-overnight-1216.md. Then say go to merge.
