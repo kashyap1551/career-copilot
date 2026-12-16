@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-16, CR-118; older state: HANDOFF-HISTORY.md)
+# Handoff (state on 2026-12-16, CR-119; older state: HANDOFF-HISTORY.md)
 
 **Live since 15 Dec 2026 (CR-114, the owner):** `ATS_ENABLED`, `INTERVIEW_ENABLED` and `GAPS_ENABLED` are all true since 15 Dec: advice, interview prep and the CV file check are live. The Market view is off.
 
@@ -17,7 +17,7 @@ The demo now shows the CV file check (run in advance on an invented PDF). The tw
 - CR-118: label cut from 143 to 106 characters; private case study updated. Paid spend today US$0.75.
 
 ## Waiting
-- **Owner:** the pull request; read private/CASE-STUDY-SITE.md. Optional paid runs, typed by him only (each may stop at its cap): `npm run hard:prep -- --dry`, then `CR105B_HARD_GO=yes npm run hard:prep` (H2, H5, H8; cap US$0.25, 0.205 used); `npm run interview:cr110 -- --dry`, then `CR110_GO=yes npm run interview:cr110` (N4; cap US$0.60, 0.546 used); `npm run market:type-run -- --dry`, then `CR102_TYPE_GO=yes npm run market:type-run` (Market view v2; cap US$0.50; needs his 40 labels).
+- **Owner:** the pull request; read private/CASE-STUDY-SITE.md. Optional paid runs, typed by him only (each may stop at its cap): `npm run hard:prep -- --dry`, then `CR105B_HARD_GO=yes npm run hard:prep` (H2, H5, H8; cap US$0.25, 0.205 used); `npm run interview:cr110 -- --dry`, then `CR110_GO=yes npm run interview:cr110` (N4; cap US$0.60, 0.546 used).
 - **Reviewer:** the case study draft. **Builder:** nothing.
 
 ## Standing rules
@@ -27,4 +27,5 @@ The demo now shows the CV file check (run in advance on an invented PDF). The tw
 - Code decides; the AI reads and writes; never invent experience. Pinned: ad hash 85357f8fac, CV 193e02ee3f, vocabulary e96370fe4c, interview instruction d748a5f7ec; AI prompt text frozen. Existing tests change only when the prompt says so, recorded in DECISIONS.
 - Never commit eval-runs/, local-data/, private/.
 
-## Next round: CR-119
+## CR-119: the Market view v2 run is recorded (docs only)
+The owner ran it on 16 Dec 2026 (US$0.020 of 0.50). Type right 35 of 40 (bar 36): not met. Pairs 167 of 171, 98% (bar 85%): met. Non-skills given a skill 1 (bar 2): met. The 40 labels were made by the reviewer (an AI), not a person. 4 of 5 type misses are soft skills ("skill" in the key, "trait" from the AI). The Market view stays off. Labels not changed, nothing re-scored. Next, written down only: add to the label guide (type descriptions in scripts/market/typeSetMain.ts) that soft skills are traits, then label a fresh set before any new run. Details: docs/rounds/CR-119.md.
