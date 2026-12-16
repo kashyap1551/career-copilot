@@ -246,3 +246,4 @@ The link to the CV file check under a result opens a new tab, so that the result
 | No | Words | Where | State |
 |---|---|---|---|
 | L51 | (opens in a new tab) | under a result, the grey words after the link "CV file check" (CR-108) | DRAFT |
+| L52 | Each button below sends your CV lines to the AI. This tick covers them. | under a result, above the agreement box the advice and the interview prep share (CR-108) | DRAFT |

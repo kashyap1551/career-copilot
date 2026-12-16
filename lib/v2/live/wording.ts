@@ -103,3 +103,6 @@ export const LIVE_TYPOS = (n: number) => `${n} possible ${n === 1 ? "typo" : "ty
 
 // CR-108 (F1): DRAFT. Said after the link to the CV file check under a result, which opens in a new tab so that the result stays on this one.
 export const LIVE_ATS_NEW_TAB = "(opens in a new tab)";
+
+// CR-108 (F5): DRAFT. Said above the agreement box under a result, so that a person knows it covers the buttons below (advice, interview prep), not only the check that was made.
+export const LIVE_AFTER_TICK_LEADIN = "Each button below sends your CV lines to the AI. This tick covers them.";

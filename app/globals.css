@@ -1010,6 +1010,10 @@
     border-color: var(--accent);
   }
 
+  .tick-row:has(input[aria-invalid="true"]) {
+    border-color: var(--error-ink);
+  }
+
   .tick-row:has(input:checked) {
     border-color: var(--accent);
     background: var(--accent-tint);
@@ -2159,16 +2163,24 @@
     line-height: 1.2;
   }
 
-  /* narrow: the tile stands beside the figure, so the three cards stay short; wider: above it, as in the mockup */
-  .figure-card:not(.figure-fit) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 1rem;
+  /* CR-108 (F4): narrow: the fit card has a row of its own and the three counts sit in one row under it, each with its tile above its figure, so the first requirement is within about one screen; wider: as before */
+  .figure-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 
-  .figure-card:not(.figure-fit) > .tile {
-    grid-row: 1 / span 2;
+  .figure-fit {
+    grid-column: 1 / -1;
+  }
+
+  .figure-card:not(.figure-fit) {
+    display: block;
+    padding: 0.875rem 0.75rem;
+  }
+
+  .figure-card:not(.figure-fit) > .figure {
+    margin-top: 0.5rem;
+    font-size: 1.5rem;
   }
 
   .figure-note {
@@ -2215,15 +2227,21 @@
 
   @container (min-width: 34rem) {
     .figure-cards {
+      gap: 1rem;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .figure-fit {
+      grid-column: auto;
+    }
+
     .figure-card:not(.figure-fit) {
-      display: block;
+      padding: 1.25rem;
     }
 
     .figure-card:not(.figure-fit) > .figure {
       margin-top: 1rem;
+      font-size: 1.875rem;
     }
   }
 

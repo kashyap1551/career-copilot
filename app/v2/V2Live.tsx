@@ -55,6 +55,7 @@ export default function V2Live() {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<LiveReport | null>(null);
   const [tickNeeded, setTickNeeded] = useState(false);
+  const tickBox = useRef<HTMLInputElement>(null); // CR-108 (F3): a missing tick takes the focus here
   // CR-56: a job link in the ad box is read by our server into TEXT for the box; the visitor checks and edits it, and only then does "Check my fit" send anything to the AI.
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkNote, setLinkNote] = useState<string | null>(null);
@@ -211,6 +212,7 @@ export default function V2Live() {
       }
     });
     setTickNeeded(!gated.sent);
+    if (!gated.sent) tickBox.current?.focus(); // CR-108 (F3): the box that is missing is where the person is taken
   }
 
   const notice = (
@@ -339,7 +341,7 @@ export default function V2Live() {
             )}
             {notice}
             <label className="tick-row flex items-center gap-3">
-              <input type="checkbox" checked={acknowledged} onChange={onTick} />
+              <input ref={tickBox} type="checkbox" checked={acknowledged} onChange={onTick} aria-invalid={tickNeeded && !acknowledged ? true : undefined} aria-describedby={tickNeeded && !acknowledged ? "tick-needed" : undefined} />
               {L.LIVE_TICK}
             </label>
             {notAnAd && (
@@ -360,7 +362,7 @@ export default function V2Live() {
                 </span>
               )}
               {tickNeeded && !acknowledged && (
-                <span role="alert" className="small error-text">
+                <span id="tick-needed" role="alert" className="small error-text">
                   {L.LIVE_TICK_NEEDED}
                 </span>
               )}
