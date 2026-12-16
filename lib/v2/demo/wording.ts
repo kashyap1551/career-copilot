@@ -17,7 +17,7 @@ export const DEMO2_RESULT = "The result";
 export const DEMO2_OWN = "Check your own CV";
 // CR-120: this replaces the old access sentence on the page. Approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (L54 of the record of sentences).
 export const DEMO2_ACCESS = "Reading your own text needs the access code. It is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";
-// CR-120: DRAFT (new words, not yet approved; docs/v2/DRAFT-SENTENCES.md, L56 to L58). Every sentence above this line is approved.
+// CR-120: L56 to L58, APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-121; docs/v2/DRAFT-SENTENCES.md).
 export const DEMO2_ATS_TITLE = "CV file check on the invented CV";
 export const DEMO2_ATS_NOTE = "The invented CV as a PDF, read in advance by the same check as the CV file check. No AI is used.";
 export const DEMO2_AFTER_NOTE = "The advice and the questions below were written in advance by an AI from the invented CV and the ad, and checked by code. Nothing is asked of an AI here.";

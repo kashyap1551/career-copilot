@@ -42,8 +42,12 @@ describe("CR-120 the footer and the demo's access sentence", () => {
     const access = [...list.matchAll(/^\| (L\d+) \|.*needs the access code\. It is on Chinmay's CV/gm)].map((m) => m[1]);
     expect(access).toHaveLength(1);
     expect(row(access[0])).toContain("APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026");
-    const why = [...list.matchAll(/^\| (L\d+) \|.*makes it Long shot/gm)].map((m) => m[1]);
-    expect(why.length).toBeGreaterThan(0);
-    for (const id of why) expect(row(id)).toContain("DRAFT");
+    // CR-121: L55 (reworded) and L56 to L58 are approved by the reviewer (an AI), at the owner's request, 16 Dec 2026
+    const why = [...list.matchAll(/^\| (L\d+) \| By the count this would be Stretch, but a must-have language is missing, so it is Long shot\./gm)].map((m) => m[1]);
+    expect(why).toEqual(["L55"]);
+    for (const id of ["L55", "L56", "L57", "L58"]) {
+      expect(row(id)).toContain("APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026");
+      expect(row(id)).not.toMatch(/\| DRAFT \|$/);
+    }
   });
 });

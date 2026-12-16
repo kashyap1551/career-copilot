@@ -46,7 +46,7 @@ const MADE: Record<string, string> = {
   LIVE_TYPOS: "2 possible typos in your CV.", // CR-75
   LIVE_UNJUDGED: "1 must-have could not be judged.", // CR-81
   DEMO2_LINE: "3 of 4 must-haves met, 1 partly", // CR-81
-  LIVE_BLOCKER_WHY: "By the count this is Stretch. A missing must-have language makes it Long shot.", // CR-120 (forced by A2: a new made sentence needs its example)
+  LIVE_BLOCKER_WHY: "By the count this would be Stretch, but a must-have language is missing, so it is Long shot.", // CR-120, reworded in CR-121 (approved; the example of the made sentence)
 };
 const APPROVED_MADE = ["LIVE_CV_TOO_LONG", "LIVE_VERDICT_LINE", "LIVE_DROPPED", "LIVE_HEADLINE"]; // GO-LIVE-WORDING.md and L3
 const NOT_WORDS = ["linkMessage"]; // picks one of the sentences above
