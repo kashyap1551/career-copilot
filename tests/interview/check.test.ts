@@ -37,7 +37,8 @@ describe("CR-90: outline lines", () => {
   });
 });
 
-// CR-91 (the owner's yes, 2026-12-14): a point whose hint fails is dropped WHOLE, its CV line too. Until CR-91 the line stayed. More on what a hint may say: hints.test.ts.
+// CR-91 (the owner's yes, 2026-12-14): a point whose hint fails was dropped WHOLE, its CV line too. CR-117 (the reviewer's decision, 16 Dec 2026) puts it back as it was before CR-91: the hint is left out and
+// the CV line stays, with no hint. More on what a hint may say: hints.test.ts.
 describe("CR-90: the points beside a line", () => {
   const said = (say: string) => check(item("Q1", "How do you check an SQL query?", [point("L2", "monthly dashboards", say)]));
   it.each([
@@ -48,10 +49,10 @@ describe("CR-90: the points beside a line", () => {
     "Compare it with Power BI",
     "Explain it.\nThen add more",
     "Explain how the Tableau dashboards helped the 12 managers", // CR-91: "how" and "helped" are not on the line
-  ])("T1: %j is left out, and so is its CV line", (say) => {
+  ])("T1: %j is left out; its CV line stays, with no hint (CR-117)", (say) => {
     const out = said(say);
-    expect(out.items[0].outline).toEqual([]);
-    expect(out.rejected).toBe(1);
+    expect(out.items[0].outline.map((o) => [o.id, o.say])).toEqual([["L2", null]]);
+    expect(out.rejected).toBe(0);
   });
   it("T2: a point that uses only the line's words is kept", () => {
     const out = said("Describe the Tableau dashboards built for 12 managers");

@@ -6,13 +6,14 @@ import { INTERVIEW_INSTRUCTIONS, planSlots, type PrepTarget } from "@/lib/v2/int
 // CR-91: a hint may only ask to describe what its CV line says. The bad hints are the reviewer's 8 cases of CR-90 (by pair and question); the CV lines and requirements beside them are INVENTED here, not the
 // fixtures'. In each case the invented requirement is made to say the claimed words too, which is the hardest case for the check: the ad's words must not carry a claim onto a line that does not say it.
 // Expected results are worked out by hand: a flagged point is dropped whole (its CV line too) and counted.
+// CR-117 (the reviewer's decision, 16 Dec 2026): a flagged HINT is left out and its CV line stays, with no hint (say: null), and nothing is counted as rejected. `dropped` below is that result: the hint is not shown.
 
 const run = (line: string, requirement: string, say: string) => {
   const target: PrepTarget = { id: "R1", group: "must", status: "met", quote: requirement, summary: requirement };
   const out = checkInterview({ items: [{ slot: "Q1", question: "How would you describe this work?", outline: [{ line: "L1", quote: line, say }] }] }, planSlots([target]), [{ id: "L1", text: line }], "Analyst");
   return { points: out.items[0].outline.map((l) => l.say), rejected: out.rejected };
 };
-const dropped = { points: [], rejected: 1 };
+const dropped = { points: [null], rejected: 0 }; // CR-117: was { points: [], rejected: 1 }
 
 describe("CR-91: the reviewer's 8 cases are dropped", () => {
   it.each([
