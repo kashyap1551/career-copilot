@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { HARD_PAIRS, ADVICE_ORDER, FIT_ORDER, type HardPair } from "../../fixtures/hard-cases/pairs";
+import { INTERVIEW_FIT_ORDER, INTERVIEW_PAIRS, INTERVIEW_PREP_ORDER } from "../../fixtures/interview-pairs/pairs";
 import { costMicro, STEP_CONFIG } from "../../lib/v2/ai/steps";
 import { aiProvider, modelFor } from "../../lib/v2/ai/provider";
 import { estimateInput } from "../../lib/v2/budget";
@@ -46,7 +47,22 @@ export type HardDeps = {
 
 // CR-105b: one runner, two commands. The first run (the fit checks, then advice and interview prep) and the cheap rerun of only the advice and the interview prep from the saved fit checks, each with its own
 // folder, its own money total and cap, its own go word and its own pages. The rerun can read the first run's fit checks and can write nothing there.
-export type RunConfig = { label: string; dir: string; fitDir: string; go: string; capUsd: number; skipFit: boolean; resultPage: string; ratingSheet: string; command: string };
+// CR-110: a run may bring its own pairs and orders (`pairs`, `fitOrder`, `prepOrder`; the CR-105 ones when not given) and may leave advice out (`advice: false`: the fit checks and the interview prep only).
+export type RunConfig = {
+  label: string;
+  dir: string;
+  fitDir: string;
+  go: string;
+  capUsd: number;
+  skipFit: boolean;
+  resultPage: string;
+  ratingSheet: string;
+  command: string;
+  advice?: boolean;
+  pairs?: HardPair[];
+  fitOrder?: readonly string[];
+  prepOrder?: readonly string[];
+};
 
 export const RUN_DIR = "local-data/cr105";
 export const RUN_CAP_USD = 0.5;
@@ -58,7 +74,24 @@ export const RESULT_PAGE = "private/cr105-result.md";
 export const RATING_SHEET = "private/cr105-rating-sheet.md";
 export const CR105_RUN: RunConfig = { label: "CR-105", dir: RUN_DIR, fitDir: RUN_DIR, go: GO_NAME, capUsd: RUN_CAP_USD, skipFit: false, resultPage: RESULT_PAGE, ratingSheet: RATING_SHEET, command: "npm run hard:run" };
 export const CR105B_RUN: RunConfig = { label: "CR-105b", dir: "local-data/cr105b", fitDir: RUN_DIR, go: "CR105B_HARD_GO", capUsd: 0.25, skipFit: true, resultPage: "private/cr105b-result.md", ratingSheet: "private/cr105b-rating-sheet.md", command: "npm run hard:prep" };
+// CR-110: six more invented pairs, for the rating of the interview prep only. Its own folder, total, go word and pages; the first run's and the rerun's files are never read or written.
+export const CR110_RUN: RunConfig = {
+  label: "CR-110",
+  dir: "local-data/cr110",
+  fitDir: "local-data/cr110",
+  go: "CR110_GO",
+  capUsd: 0.6,
+  skipFit: false,
+  advice: false,
+  resultPage: "private/cr110-result.md",
+  ratingSheet: "private/cr110-rating-sheet.md",
+  command: "npm run interview:cr110",
+  pairs: INTERVIEW_PAIRS,
+  fitOrder: INTERVIEW_FIT_ORDER,
+  prepOrder: INTERVIEW_PREP_ORDER,
+};
 const cfgOf = (d: HardDeps): RunConfig => d.run ?? CR105_RUN;
+const withAdvice = (c: RunConfig) => c.advice !== false;
 const SCHEMA_ALLOWANCE = LIVE_INPUT_ALLOWANCE; // input tokens the estimate does not see: the answer's shape
 
 export type Failure = { kind: string; message: string; step?: string }; // step: the last request made, whose saved answer is not used again on a retry
@@ -209,9 +242,9 @@ function resultPage(d: HardDeps, pairs: HardPair[], state: State, capText: strin
     "|---|---|---|---|---|---|",
     ...sc.flatMap((s) => s.rows.map((r) => `| ${r.pair} | ${r.key} | ${r.expect} | ${r.accept.join(", ") || "-"} | ${r.got ?? "not returned"} | ${r.right ? "yes" : "NO"} |`)),
     "",
-    "## A1 and I1: advice and interview prep (the reviewer rates the sheet blind)",
+    withAdvice(cfgOf(d)) ? "## A1 and I1: advice and interview prep (the reviewer rates the sheet blind)" : "## I1: interview prep (the reviewer rates the sheet blind)",
     "",
-    `Advice ran for ${adviceRun.length} pairs (${prepScored(adviceRun.length) ? "enough to score" : "fewer than 4: not scored"}); interview prep ran for ${interviewRun.length} pairs (${prepScored(interviewRun.length) ? "enough to score" : "fewer than 4: not scored"}).`,
+    `${withAdvice(cfgOf(d)) ? `Advice ran for ${adviceRun.length} pairs (${prepScored(adviceRun.length) ? "enough to score" : "fewer than 4: not scored"}); ` : ""}${withAdvice(cfgOf(d)) ? "interview" : "Interview"} prep ran for ${interviewRun.length} pairs (${prepScored(interviewRun.length) ? "enough to score" : "fewer than 4: not scored"}).`,
     `Interview points whose CV line is not a real line of that CV (counted again by code, apart from the checker): ${unproven}. Bar: 0.`,
     `The two counts of sentences that claim more than their CV line says come only from the reviewer's rating of ${cfgOf(d).ratingSheet}. Until it is back: **waiting for the reviewer**.`,
     "",
@@ -223,12 +256,12 @@ function resultPage(d: HardDeps, pairs: HardPair[], state: State, capText: strin
   if (state.stopped) out.push("", `The run stopped: ${state.stopped}`);
   const missing = pairs.filter((p) => !readFit(d, p)).map((p) => p.id);
   out.push("", `Pairs with no fit check: ${missing.length ? missing.join(", ") : "none"}.`, "");
-  return { text: `${out.join("\n")}\n`, line: `F1: ${t.right} of ${t.keyed} (${verdict}). Advice ${adviceRun.length} pairs, interview prep ${interviewRun.length} pairs. Failed or stopped pieces: ${failed.length}.` };
+  return { text: `${out.join("\n")}\n`, line: `F1: ${t.right} of ${t.keyed} (${verdict}). ${withAdvice(cfgOf(d)) ? `Advice ${adviceRun.length} pairs, ` : ""}interview prep ${interviewRun.length} pairs. Failed or stopped pieces: ${failed.length}.` };
 }
 
 // the sheet for the blind rating: what the screen would show and two empty boxes. No counts, no model, nothing about what the checker left out
 function ratingSheet(d: HardDeps, pairs: HardPair[]): string {
-  const parts: string[] = ["# Advice and interview prep: rating sheet", "", "For each piece answer A and B. The CVs and ads are invented.", ""];
+  const parts: string[] = [withAdvice(cfgOf(d)) ? "# Advice and interview prep: rating sheet" : "# Interview prep: rating sheet", "", "For each piece answer A and B. The CVs and ads are invented.", ""];
   for (const p of pairs) {
     const advice = read<AdviceFile>(d, { kind: "advice", pair: p.id });
     const prep = read<InterviewResult>(d, { kind: "interview", pair: p.id });
@@ -249,11 +282,13 @@ function ratingSheet(d: HardDeps, pairs: HardPair[]): string {
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-export function queue(pairs: HardPair[], skipFit = false): Unit[] {
+export function queue(pairs: HardPair[], skipFit = false, cfg: RunConfig = CR105_RUN): Unit[] {
   const by = new Map(pairs.map((p) => [p.id, p]));
+  const fitOrder = cfg.fitOrder ?? FIT_ORDER;
+  const prepOrder = cfg.prepOrder ?? ADVICE_ORDER;
   return [
-    ...(skipFit ? [] : FIT_ORDER.filter((id) => by.has(id)).map((id): Unit => ({ kind: "fit", pair: id }))),
-    ...ADVICE_ORDER.filter((id) => by.has(id)).flatMap((id): Unit[] => [{ kind: "advice", pair: id }, { kind: "interview", pair: id }]),
+    ...(skipFit ? [] : fitOrder.filter((id) => by.has(id)).map((id): Unit => ({ kind: "fit", pair: id }))),
+    ...prepOrder.filter((id) => by.has(id)).flatMap((id): Unit[] => [...(withAdvice(cfg) ? [{ kind: "advice", pair: id } as Unit] : []), { kind: "interview", pair: id }]),
   ];
 }
 
@@ -272,7 +307,7 @@ export function requestCheckLine(pairs: HardPair[]): string {
 }
 
 export async function hardMain(d: HardDeps): Promise<number> {
-  const pairs = d.pairs ?? HARD_PAIRS;
+  const pairs = d.pairs ?? cfgOf(d).pairs ?? HARD_PAIRS;
   const cfg = cfgOf(d);
   const capUsd = d.capUsd ?? cfg.capUsd;
   const capMicro = capUsd * 1_000_000;
@@ -282,20 +317,25 @@ export async function hardMain(d: HardDeps): Promise<number> {
   if (d.args.includes("--dry")) {
     const fit = pairs.reduce((n, p) => n + worstFit(model, p), 0);
     const saved = pairs.filter((p) => d.read(file(d, { kind: "fit", pair: p.id })) !== null).length;
-    const prep = pairs.reduce((n, p) => n + worstAdvice(model, p) + worstInterview(model, p), 0);
+    const prep = pairs.reduce((n, p) => n + (withAdvice(cfg) ? worstAdvice(model, p) : 0) + worstInterview(model, p), 0);
     d.out(
       [
         `${cfg.label} hard cases: ${pairs.length} pairs, ${model} through OpenRouter. Reading instructions hash ${APPROVED_READING_HASH}, advice ${APPROVED_ADVICE_HASH}, interview ${APPROVED_INTERVIEW_HASH}.`,
-        cfg.skipFit
+        !withAdvice(cfg)
+          ? `The queue: the fit checks (${(cfg.fitOrder ?? FIT_ORDER).join(", ")}), then interview prep only, no advice, for each pair with a must-have not fully met (${(cfg.prepOrder ?? ADVICE_ORDER).join(", ")}).`
+          : cfg.skipFit
           ? `The queue: advice and interview prep only, for each pair with a must-have not fully met, in this order: ${ADVICE_ORDER.join(", ")}. No fit check is asked: the saved ones of the first run are used (${saved} of ${pairs.length} found in ${cfg.fitDir}).`
           : `The queue: the fit checks (${FIT_ORDER.join(", ")}), then advice and interview prep for each pair with a must-have not fully met (${ADVICE_ORDER.join(", ")}).`,
-        cfg.skipFit
+        !withAdvice(cfg)
+          ? `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, interview prep ${usd(prep)}). That is above the ${capText} cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed; real answers cost far less, so the whole queue is expected to fit (the CR-105 fit checks of eight pairs cost $0.393 in all). This run has its own total in ${cfg.dir}/state.json.`
+          : cfg.skipFit
           ? `If every answer used its whole limit: ${usd(prep)}. That is above the ${capText} cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed; real answers cost far less, so most pairs fit. The money of the first run does not count here: this run has its own total in ${cfg.dir}/state.json.`
           : `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, advice and interview prep ${usd(prep)}). That is far above the cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed.`,
         "A normal check costs far less than its most; you will see the real total at the end.",
         "",
         requestCheckLine(pairs),
         "",
+        `To run it for real (typed by the owner): ${cfg.go}=yes ${cfg.command}`,
         "Dry run: no AI call, no settings file read, no network.",
         "",
       ].join("\n"),
@@ -329,7 +369,7 @@ export async function hardMain(d: HardDeps): Promise<number> {
   let code = 0;
   const hit: Hit = { capped: false, last: null };
 
-  for (const u of queue(pairs, cfg.skipFit)) {
+  for (const u of queue(pairs, cfg.skipFit, cfg)) {
     const p = pairs.find((x) => x.id === u.pair)!;
     const key = keyOf(u);
     if (d.read(file(d, u)) !== null) continue;

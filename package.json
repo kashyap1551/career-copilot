@@ -56,6 +56,7 @@
     "ats:check": "tsx scripts/ats/checkFile.ts",
     "hard:fixtures": "tsx scripts/hard/makeFixtures.ts",
     "hard:run": "tsx scripts/hard/hard.ts",
+    "interview:cr110": "tsx scripts/hard/cr110.ts",
     "hard:prep": "tsx scripts/hard/hardPrep.ts",
     "interview:cr107": "tsx scripts/interview/phaseC.ts",
     "v2:set2:add-ad": "tsx scripts/v2/set2AddAd.ts",
