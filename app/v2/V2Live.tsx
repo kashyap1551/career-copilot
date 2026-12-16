@@ -351,11 +351,11 @@ export default function V2Live() {
               <button className="btn btn-secondary" onClick={() => goTo(0)}>
                 {V2_BACK}
               </button>
-              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} aria-describedby={adProblem ? "ad-why" : undefined} className="btn btn-primary">
+              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} aria-describedby={adProblem ? "job-why" : undefined} className="btn btn-primary">
                 {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
               </button>
               {adProblem && (
-                <span id="ad-why" className={adText.length > 0 ? "small error-text" : "small muted"}>
+                <span id="job-why" className={adText.length > 0 ? "small error-text" : "small muted"}>
                   {adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}
                 </span>
               )}
