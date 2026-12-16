@@ -32,10 +32,12 @@ Heuristics: N1 visibility of system status; N2 match with the real world; N3 use
 
 Ranked by severity first, then by how many people meet it. Each needs no new page, no new request and nothing new kept in the browser. #1 is the only 3. #2 to #5 are the 2s that every first-time visitor meets (a greyed button, a missed tick, the phone's first screen, the repeated agreement box); the other 2s touch one page or need the owner (privacy page) or a new feature (help text), or are tap-size work that is next in line.
 
-| Fix | Issue | What changes | Test |
+| Fix | Issue | What changes | Test (e2e/cr108.flow.ts, desktop, phone, light, dark) |
 |---|---|---|---|
-| F1 | #1 | The link opens the check in a new tab (so the result stays), says so in words (DRAFT), and the check page gets a link back to the app, which is an existing sentence. | tests/cr108/ and e2e/walk fixes below |
-| F2 | #2 | An empty CV box or empty ad box says why the button waits, in the existing sentences, in a quiet style. | |
-| F3 | #3 | A missing tick marks the box as wrong, ties the message to it and moves the focus to it, on the ad step and under a result. | |
-| F4 | #4 | On a phone the three counts sit in one row. | |
-| F5 | #5 | A short lead-in (DRAFT) says what the agreement under the result covers. | |
+| F1 | #1 | The link opens the check in a new tab (so the result stays), says so in words (DRAFT L51/S131), and the check page gets a link back to the app, which is an existing sentence. | R1: the link opens a new tab, the first tab still holds the result and the advice, the back link goes to /v2 and is 44 px tall, no serious accessibility finding. Break: the link without a new tab turns it red. |
+| F2 | #2 | An empty CV box or empty ad box says why the button waits, in the existing sentences, in a quiet style; the button points to the sentence. | R2: the sentence is there while the box is empty, tied to the button, gone when something is typed. Break: the sentence hidden while empty turns it red. |
+| F3 | #3 | A missing tick marks the box as wrong, ties the message to it and moves the focus to it, on the ad step and under a result. | R3: focus on the box, aria-invalid, the message is its description, cleared when ticked; nothing is sent. Break: no focus move turns it red. |
+| F4 | #4 | On a phone the three counts sit in one row. | R4: the three cards share one row; the first requirement starts within the height of the screen (before 940 px, after 804 px on the 390 px phone); a computer is as before. Break: one column again turns it red. |
+| F5 | #5 | A short lead-in (DRAFT L52/S132) says what the agreement under the result covers, in a group named by it. | R5: the sentence is visible, names the group of the box, and stands before the box and the buttons. Break: the lead-in removed turns it red. |
+
+Status after the fixes: issues 1 to 5 fixed; 16 partly (the cards are smaller, the counts are still said three times); 6 to 15 and 17 to 19 stay open.
