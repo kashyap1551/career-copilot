@@ -23,7 +23,8 @@ import { INTERVIEW_INSTRUCTIONS, interviewPrompt, interviewSchema, planSlots, QU
 import { INTERVIEW_CUT_OFF, INTERVIEW_DAILY_CAP_REACHED, INTERVIEW_INVALID, INTERVIEW_TOO_COSTLY } from "./wording";
 
 const words = z.string().max(1_000);
-const body = z.strictObject({
+// CR-105b: exported so that a runner and a browser test can ask the route's own check before they send (the check itself is unchanged)
+export const interviewBody = z.strictObject({
   title: z.string().max(300).nullable(),
   lines: readCvRequestSchema.shape.lines,
   targets: z
@@ -50,7 +51,7 @@ export async function handleInterview(request: Request, d: MarketDeps): Promise<
   }
   const sent = (raw as { lines?: unknown } | null | undefined)?.lines;
   if (Array.isArray(sent) && charsOf(sent) > V2_MAX_CV_CHARS) return refuse(LIVE_CV_TOO_LONG(charsOf(sent)), 413);
-  const parsed = body.safeParse(raw);
+  const parsed = interviewBody.safeParse(raw);
   if (!parsed.success) return refuse(INTERVIEW_INVALID, 400);
   const { title, targets } = parsed.data;
   if (charsOf(targets.flatMap((t) => [t.quote, t.summary])) > MAX_REQUIREMENT_CHARS) return refuse(REQUIREMENTS_TOO_MANY, 413);

@@ -31,7 +31,8 @@ const words = z.string().max(1_000);
 const requirement = z.strictObject({ id, type: z.enum(REQ_TYPES), quote: words.min(1), summary: words });
 // CR-100: every saved ad's skill requirements, in one request. Ids are the ads' own and are unique.
 const skillsBody = z.strictObject({ ads: z.array(z.strictObject({ id, requirements: z.array(requirement).min(1).max(MAX_REQUIREMENTS) })).min(1).max(MARKET_MAX_ADS) });
-const gapBody = z.strictObject({ lines: readCvRequestSchema.shape.lines, targets: z.array(z.strictObject({ id, status: z.enum(["missing", "partly"]), quote: words.min(1), summary: words })).min(1).max(MAX_GAPS) });
+// CR-105b: exported so that a runner and a browser test can ask the route's own check before they send (the check itself is unchanged)
+export const gapBody = z.strictObject({ lines: readCvRequestSchema.shape.lines, targets: z.array(z.strictObject({ id, status: z.enum(["missing", "partly"]), quote: words.min(1), summary: words })).min(1).max(MAX_GAPS) });
 
 const refuse = (error: string, status: number) => jsonNoStore({ error }, { status });
 
