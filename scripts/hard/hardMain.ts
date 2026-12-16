@@ -4,7 +4,7 @@ import { costMicro, STEP_CONFIG } from "../../lib/v2/ai/steps";
 import { aiProvider, modelFor } from "../../lib/v2/ai/provider";
 import { estimateInput } from "../../lib/v2/budget";
 import { SHAPE_MESSAGE, type Generate } from "../../lib/v2/callModel";
-import { handleInterview } from "../../lib/v2/interview/handler";
+import { handleInterview, interviewBody } from "../../lib/v2/interview/handler";
 import { INTERVIEW_INSTRUCTIONS, interviewTargets } from "../../lib/v2/interview/plan";
 import { INTERVIEW_CUT_OFF } from "../../lib/v2/interview/wording";
 import type { InterviewResult } from "../../lib/v2/interview/check";
@@ -14,8 +14,9 @@ import { describeFailure } from "../../lib/v2/live/errors";
 import { runLiveCheck, type LiveReport } from "../../lib/v2/live/pipeline";
 import { GAP_INSTRUCTIONS, gapTargets } from "../../lib/v2/market/gap";
 import type { GapItem } from "../../lib/v2/market/gapCheck";
-import { handleGap } from "../../lib/v2/market/handler";
+import { gapBody, handleGap } from "../../lib/v2/market/handler";
 import { rowsOfReport } from "../../lib/v2/market/types";
+import { cvLogicalLines } from "../../lib/v2/cvLines";
 import { instructionsHashF } from "../../lib/v2/promptsF";
 import { toLogical } from "../../lib/v2/readCvV2";
 import { fitTotals, fitVerdict, prepScored, scorePair, type PairScore } from "./hardScore";
@@ -63,7 +64,17 @@ const hash10 = (s: string) => createHash("sha256").update(s).digest("hex").slice
 const usd = (micro: number) => `$${(micro / 1_000_000).toFixed(3)}`;
 const keyOf = (u: Unit) => `${u.kind}-${u.pair}`;
 const file = (u: Unit) => `${RUN_DIR}/${keyOf(u)}.json`;
-const cvOf = (p: HardPair) => toLogical(p.cvLines).map((l) => ({ id: l.id, text: l.text }));
+// CR-105b: the lines the advice and the interview prep are asked with are the lines the PAGE sends: the CV text with its contact details removed, then the page's own line maker (app/v2/V2Live.tsx). The
+// first run sent the raw lines, whose line 3 is a contact line, and both doors refused every request (400). The fit check is the app's pipeline and keeps the lines it was run with.
+export const pageLines = (p: HardPair): string[] => cvLogicalLines(p.cvLines.join("\n")).lines.map((l) => l.text);
+const cvOf = (p: HardPair) => toLogical(pageLines(p)).map((l) => ({ id: l.id, text: l.text }));
+
+// the route's own body check, asked before anything is sent: the places that fail and the route's own rule for each, never a word of the CV
+export function checkRequest(kind: "advice" | "interview", body: unknown): string | null {
+  const parsed = (kind === "advice" ? gapBody : interviewBody).safeParse(body);
+  if (parsed.success) return null;
+  return parsed.error.issues.map((i) => `${i.path.map((x, n) => (typeof x === "number" ? `[${x}]` : `${n ? "." : ""}${String(x)}`)).join("")}: ${i.message}`).join(" | ");
+}
 
 // thrown by the run's own wrapper when a request could take the total past the cap: nothing is sent
 class RunCapStop extends Error {
@@ -124,6 +135,16 @@ function metered(d: HardDeps, inner: Generate, model: string, prefix: string, st
 function failureOf(error: unknown): Failure {
   const f = describeFailure(error);
   return { kind: f.kind, message: f.message };
+}
+
+// CR-105b: a request the route's own check would refuse is the runner's fault, not a pair's trouble: the run stops before sending it, and says where
+function stopOnRequest(d: HardDeps, state: State, key: string, refused: string): number {
+  const message = `The runner built a request the app's own check refuses (${refused}). Nothing was sent.`;
+  state.failed[key] = { kind: "request", message };
+  state.stopped = `at ${key}: ${message}`;
+  saveState(d, state);
+  d.err(`${key}: ${message}\n`);
+  return 3;
 }
 
 const post = (body: unknown) => new Request("http://local/hard", { method: "POST", body: JSON.stringify(body) });
@@ -232,6 +253,16 @@ export function queue(pairs: HardPair[]): Unit[] {
 const SHAPE_SENTENCE = describeFailure(Object.assign(new Error(SHAPE_MESSAGE), { status: undefined })).message;
 const ONE_PAIR_ONLY = (f: Failure): boolean => f.kind === "shape" || f.message === SHAPE_SENTENCE || f.message === INTERVIEW_CUT_OFF || f.kind === "status 400" || f.kind === "status 413";
 
+// CR-105b: for every pair, the lines the run would send, asked of the route's own check (with a stand-in requirement: only the lines and the shape are looked at). No AI, no network.
+const STAND_GAP = { id: "R1", status: "missing", quote: "a requirement", summary: "a summary" };
+const STAND_ASK = { id: "R1", group: "must", status: "missing", quote: "a requirement", summary: "a summary" };
+export function requestCheckLine(pairs: HardPair[]): string {
+  const bad = pairs.filter((p) => checkRequest("advice", { lines: pageLines(p), targets: [STAND_GAP] }) !== null || checkRequest("interview", { title: null, lines: pageLines(p), targets: [STAND_ASK] }) !== null);
+  return bad.length === 0
+    ? `Request check: ${pairs.length} of ${pairs.length} pairs pass the route's own check for both doors (the lines are made as the page makes them).`
+    : `Request check: ${bad.length} pairs would be refused by the route's own check (${bad.map((p) => p.id).join(", ")}). Do not run.`;
+}
+
 export async function hardMain(d: HardDeps): Promise<number> {
   const pairs = d.pairs ?? HARD_PAIRS;
   const capUsd = d.capUsd ?? RUN_CAP_USD;
@@ -248,6 +279,8 @@ export async function hardMain(d: HardDeps): Promise<number> {
         `The queue: the fit checks (${FIT_ORDER.join(", ")}), then advice and interview prep for each pair with a must-have not fully met (${ADVICE_ORDER.join(", ")}).`,
         `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, advice and interview prep ${usd(prep)}). That is far above the cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed.`,
         "A normal check costs far less than its most; you will see the real total at the end.",
+        "",
+        requestCheckLine(pairs),
         "",
         "Dry run: no AI call, no settings file read, no network.",
         "",
@@ -307,7 +340,13 @@ export async function hardMain(d: HardDeps): Promise<number> {
             d.write(file(u), `${JSON.stringify({ items: [], rejected: 0 } satisfies AdviceFile)}\n`);
             continue;
           }
-          const res = await door(await handleGap(post({ lines: p.cvLines, targets }), deps));
+          const body = { lines: pageLines(p), targets };
+          const refused = checkRequest("advice", body);
+          if (refused) {
+            code = stopOnRequest(d, state, key, refused);
+            break;
+          }
+          const res = await door(await handleGap(post(body), deps));
           if (hit.capped) throw new RunCapStop();
           if (res.ok) d.write(file(u), `${JSON.stringify(res.data)}\n`);
           else state.failed[key] = { ...res.failure, step: hit.last ?? undefined };
@@ -317,7 +356,13 @@ export async function hardMain(d: HardDeps): Promise<number> {
             d.write(file(u), `${JSON.stringify({ items: [], asked: 0, dropped: 0, rejected: 0 } satisfies InterviewResult)}\n`);
             continue;
           }
-          const res = await door(await handleInterview(post({ title: report!.title, lines: p.cvLines, targets }), deps));
+          const body = { title: report!.title, lines: pageLines(p), targets };
+          const refused = checkRequest("interview", body);
+          if (refused) {
+            code = stopOnRequest(d, state, key, refused);
+            break;
+          }
+          const res = await door(await handleInterview(post(body), deps));
           if (hit.capped) throw new RunCapStop();
           if (res.ok) d.write(file(u), `${JSON.stringify(res.data)}\n`);
           else state.failed[key] = { ...res.failure, step: hit.last ?? undefined };
