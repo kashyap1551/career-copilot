@@ -16,6 +16,13 @@ const noSeriousFindings = async (page: Page) => expect((await new AxeBuilder({ p
 const statuses = (page: Page) => page.getByTestId("ats-checks").locator("li[data-check]").evaluateAll((rows) => rows.map((r) => `${r.getAttribute("data-check")}:${r.getAttribute("data-status")}`));
 const ALL = ["text", "name", "headings", "contact", "order", "fonts", "links"];
 
+// CR-112: the page answers before React has taken over its elements. A file chosen, or a focus set, before that is lost when React does (AT-2: the file's change was never heard, 2 runs in 160; AT-3: the focus
+// was gone, 1 run in 100, on the Mac). So the tests wait until React holds the file input, which is the page being ready for a person.
+async function open(page: Page) {
+  await page.goto("/v2/ats");
+  await page.waitForFunction(() => Object.keys(document.querySelector("#ats-file") ?? {}).some((k) => k.startsWith("__reactFiber$")));
+}
+
 // every request that could carry anything away: not a plain GET of this site's own pages and scripts
 function sentFrom(page: Page) {
   const sent: string[] = [];
@@ -28,7 +35,7 @@ function sentFrom(page: Page) {
 
 test("AT-1: a good file: seven passes and what the software sees; nothing is sent and nothing is kept", async ({ page, context, api }, info) => {
   const sent = sentFrom(page);
-  await page.goto("/v2/ats");
+  await open(page);
   await expect(page.getByRole("heading", { name: W.ATS_TITLE, level: 1 })).toBeVisible();
   await expect(page.getByText(W.ATS_PRIVATE)).toBeVisible();
   await picture(page, info.project.name, "95-ats-empty");
@@ -47,7 +54,7 @@ test("AT-1: a good file: seven passes and what the software sees; nothing is sen
 });
 
 test("AT-2: files with faults: each says so with a fix, and the next file replaces the last result", async ({ page }, info) => {
-  await page.goto("/v2/ats");
+  await open(page);
   const choose = page.getByLabel(W.ATS_CHOOSE);
   await choose.setInputFiles(file("two-columns"));
   await expect(page.locator('li[data-check="order"]')).toContainText(W.ORDER_COLUMNS_MIXED);
@@ -75,7 +82,7 @@ test("AT-2: files with faults: each says so with a fix, and the next file replac
 });
 
 test("AT-3: the file input is reached with the keyboard and shows where the focus is", async ({ page }) => {
-  await page.goto("/v2/ats");
+  await open(page);
   const input = page.locator("#ats-file");
   await input.focus();
   await expect(input).toBeFocused();
