@@ -136,9 +136,9 @@ One sentence already on the screen becomes incomplete with the switch on. Approv
 
 If `AI_PROVIDER` ever moves to Anthropic, PI1 changes as PM2 and PM4 do.
 
-## CR-107: tags and the CV line behind a button (I21 to I24 approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, CR-113; I25 stays DRAFT)
+## CR-107: tags and the CV line behind a button (I21 to I24 approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, CR-113; I25 approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, CR-116)
 
-I25 waits until the blind ratings of the CR-105b and CR-110 runs show 0 hints that claim more than the CV. It is not approved.
+I25, the interview instruction with hash `d748a5f7ec`, is approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-116), after two blind ratings by the reviewer: CR-105b 0 of 53 and CR-110 0 of 38 pieces claim more than the CV (0 of 91). The ratings are in private/ (not committed). Until the next merge into `main` the live site runs the earlier text (hash `2a7cc0affc`).
 
 | No | Words | Where |
 |---|---|---|
@@ -146,4 +146,4 @@ I25 waits until the blind ratings of the CR-105b and CR-110 runs show 0 hints th
 | I22 | Partly | the tag for a requirement the CV shows only in part (approved 2026-12-16, reviewer (an AI), at the owner's request) |
 | I23 | Gap | the tag for a requirement the CV does not show (approved 2026-12-16, reviewer (an AI), at the owner's request) |
 | I24 | From your CV | the button under each hint that opens the CV line (approved 2026-12-16, reviewer (an AI), at the owner's request) |
-| I25 | the interview instruction, new hash `d748a5f7ec` | docs/SWITCH-ON-WORDS.md, S130: one more way to write a hint, "Talk about how you …". DRAFT, not approved: waits for the blind ratings of the CR-105b and CR-110 runs (0 hints that claim more than the CV) |
+| I25 | the interview instruction, new hash `d748a5f7ec` | docs/SWITCH-ON-WORDS.md, S130: one more way to write a hint, "Talk about how you …". Approved 2026-12-16 by the reviewer (an AI), at the owner's request, after the blind ratings of the CR-105b run (0 of 53) and the CR-110 run (0 of 38) |

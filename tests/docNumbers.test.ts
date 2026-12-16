@@ -54,10 +54,10 @@ describe("CR-111: the README's results of paid runs are in the records", () => {
     expect(readme).toContain("21 of 21 questions on topic");
   });
 
-  it("N4: the README does not call the interview instruction it ships approved: the 21 of 21 rating is of the earlier text, and the newer text (CR-107) is DRAFT", () => {
+  it("N4: the README keeps the two instructions apart: the 21 of 21 rating is of the earlier text; the newer text (CR-107) is approved only after the two blind ratings of CR-116 (CR-116 changed this line from DRAFT)", () => {
     const line = flat(readme).split(". ").filter((s) => s.includes("21 of 21"))[0];
     expect(flat(readme)).toMatch(/earlier AI instruction[^.]*21 of 21/);
-    expect(flat(readme)).toMatch(/newer instruction[^.]*DRAFT/);
+    expect(flat(readme)).toMatch(/newer instruction[^.]*approved by the reviewer \(an AI\)[^.]*0 of 91/);
     expect(line).toBeDefined();
   });
 });

@@ -1,6 +1,6 @@
 // CR-90: interview prep: which requirements the 8 questions are about (CODE decides, from the statuses the check already gave), what is sent and the shape of the answer. What comes back is checked by
 // check.ts before anyone sees it. Pure code.
-// The instructions below are approved by the REVIEWER, not the owner (2026-12-15), as CR-93 left them (docs/interview/WORDS-TO-APPROVE.md, P3). A change makes them DRAFT again.
+// The instructions below are approved by the REVIEWER, not the owner (2026-12-15), as CR-93 left them (docs/interview/WORDS-TO-APPROVE.md, P3). The interview instruction with hash d748a5f7ec (CR-107) is approved the same way, on 2026-12-16 (CR-116). A change makes them unapproved again.
 
 import { z } from "zod";
 import type { LiveLine } from "../live/pipeline";

@@ -35,14 +35,10 @@ describe("CR-113: the approvals of 16 Dec 2026 are on record, in the reviewer's 
     expect(row("docs/market/WORDS-TO-APPROVE.md", "H18")).toMatch(/approved 2026-12-16/);
     expect(row("docs/ats/WORDS-TO-APPROVE.md", "A64")).toMatch(/approved 2026-12-16/);
   });
-  it("W3: I25 (the interview instruction, hash d748a5f7ec) and S130 stay DRAFT, waiting for the blind ratings of the CR-105b and CR-110 runs", () => {
+  it("W3: I25 (the interview instruction, hash d748a5f7ec) and S130 stayed DRAFT in CR-113; CR-116 approved them (tests/i25ApprovedCr116.test.ts), so here only the hash is pinned", () => {
     const i25 = read("docs/interview/WORDS-TO-APPROVE.md").split("\n").find((l) => l.startsWith("| I25 |"))!;
-    expect(i25).toMatch(/DRAFT/);
-    expect(i25).toMatch(/not approved/i);
-    const s130 = read("docs/SWITCH-ON-WORDS.md").split("\n").find((l) => l.startsWith("**S130."))!;
-    expect(s130).toMatch(/DRAFT/);
-    expect(s130).toMatch(/NOT approved/);
-    expect(read("docs/interview/WORDS-TO-APPROVE.md")).toMatch(/0 hints that claim more than the CV/);
+    expect(i25).toContain("d748a5f7ec");
+    expect(read("docs/SWITCH-ON-WORDS.md").split("\n").find((l) => l.startsWith("**S130."))!).toContain("d748a5f7ec");
   });
   it("W4: the code's own comments no longer call an approved sentence DRAFT", () => {
     const live = read("lib/v2/live/wording.ts").split("\n");
@@ -72,8 +68,8 @@ describe("CR-113: the README says what is live", () => {
     expect(readme).toMatch(/\*\*Advice for the gaps\*\*[^\n]*\blive\b/i);
     expect(readme).toMatch(/\*\*Interview prep\*\*[^\n]*\blive\b/i);
   });
-  it("R3: the README still says the newer interview instruction is DRAFT, and stays within 120 lines", () => {
-    expect(readme).toMatch(/newer instruction[^.]*DRAFT[^.]*not approved/);
+  it("R3: the README says the newer interview instruction is approved (CR-116 changed this from DRAFT), and stays within 120 lines", () => {
+    expect(readme).toMatch(/newer instruction[^.]*approved by the reviewer \(an AI\)/);
     expect(readme.split("\n").length - 1).toBeLessThanOrEqual(120);
   });
 });

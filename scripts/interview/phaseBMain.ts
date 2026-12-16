@@ -37,7 +37,7 @@ export type RunConfig = { dir: string; go: string; capUsd: number; page: string;
 export const CR94_RUN: RunConfig = { dir: RUN_DIR, go: "CR94_INTERVIEW_GO", capUsd: RUN_CAP_USD, page: "private/cr94-interview.md", sheet: "private/cr94-rating-sheet.md", label: "CR-94" };
 export const CR107_RUN: RunConfig = { dir: "local-data/cr107", go: "CR107_INTERVIEW_GO", capUsd: 0.3, page: "private/cr107-interview.md", sheet: "private/cr107-rating-sheet.md", label: "CR-107" };
 let cfg: RunConfig = CR94_RUN; // set at the start of each run; one run to a process, and the tests run one after the other
-export const APPROVED_INTERVIEW_HASH = "d748a5f7ec"; // of INTERVIEW_INSTRUCTIONS: CR-107 changed it (it was 2a7cc0affc, written in docs/interview/WORDS-TO-APPROVE.md); the new text is DRAFT until the reviewer approves it (docs/SWITCH-ON-WORDS.md, S130)
+export const APPROVED_INTERVIEW_HASH = "d748a5f7ec"; // of INTERVIEW_INSTRUCTIONS: CR-107 changed it (it was 2a7cc0affc, written in docs/interview/WORDS-TO-APPROVE.md); the new text is approved by the reviewer, 2026-12-16 (docs/SWITCH-ON-WORDS.md, S130)
 const stateFile = () => `${cfg.dir}/state.json`;
 const SCHEMA_ALLOWANCE = 1_500; // input tokens the estimate does not see: the answer's shape
 const OUT = STEP_CONFIG.interviewPrep.maxTokens;

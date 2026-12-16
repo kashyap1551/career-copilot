@@ -63,7 +63,7 @@ Run it from a checkout of the same `main` that is deployed. The words in front m
 
 ## 2. Interview prep, under a result (step 2: `INTERVIEW_ENABLED` = `true`)
 
-**Before you set it:** the reviewer has approved S1, S22, S23, S26 (the reviewer's own words), S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) is approved and unchanged.
+**Before you set it:** the reviewer has approved S1, S22, S23, S26 (the reviewer's own words), S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) was approved on 2026-12-15 with hash `2a7cc0affc`; the text with hash `d748a5f7ec` was approved on 16 Dec 2026 (CR-116) and runs on the live site after the next merge.
 
 **Check, free:**
 
