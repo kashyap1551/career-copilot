@@ -1,10 +1,11 @@
-# Handoff (state on 2026-12-16, CR-113)
+# Handoff (state on 2026-12-16, CR-114)
 
 ## Next session
 
+- CR-114 (branch overnight-1216, free): **the owner confirms: `ATS_ENABLED`, `INTERVIEW_ENABLED` and `GAPS_ENABLED` are all true on the live site since 15 Dec 2026. Advice for the gaps, interview prep and the CV file check are live. The Market view is off.** README, SWITCH-ON.md and the word lists now say so. Test: tests/switchStateCr114.test.ts.
 - CR-113 (branch overnight-1216, free, no paid call): the reviewer (an AI), at the owner's request, approved L47 to L52, H18, I21 to I24 and A64 (S131 to S133) on 16 Dec 2026, and the README diagram with its new intro ("The Market view is switched off."; advice and interview prep are live). Not approved: I25 / S130, the new interview instruction (hash d748a5f7ec), and the case study draft: both wait for the blind ratings of the CR-105b and CR-110 runs (0 hints that claim more than the CV). Test: tests/wordsApprovedCr113.test.ts.
 - **The night of 2026-12-16 (branch overnight-1216, from cr-108-walk, from cr-105-hard; one pull request into main, nothing merged, nothing run that costs money): CR-108 (a walk through the app: five fixes), CR-109 (the CV file check on five more kinds of PDF), CR-110 (six more interview pairs and their paid run, prepared), CR-111 (every number of the README and the PRD traced), CR-112 (every suite three times, a flaky test fixed, an axe scan of 488 states with no findings).** What the owner must do is in [MORNING.md](MORNING.md). Reports: docs/rounds/CR-108-walk.md, CR-109.md, CR-110.md, CR-111.md, CR-112.md.
-- Branch: cr-90-interview-prep (no pull request yet, nothing merged; switches off).
+- Branch (older line, CR-90): cr-90-interview-prep, no pull request then; the live state of the switches is in the CR-114 line above.
 - Browser tests are finished and green for this branch (CR-95): see Gates.
 - How to switch each feature on, and what is missing before each: [SWITCH-ON.md](SWITCH-ON.md).
 - CR-94-B passed the reviewer's blind rating (I2, I3 met) and the reviewer approved the CR-93 instruction. **Next: the pull request.**

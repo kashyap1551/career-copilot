@@ -1,6 +1,6 @@
 # Switching on the new features
 
-For the owner. Written 2026-12-15 (CR-95), reordered in CR-103. Every switch is off, and nothing below has been done. The work is merged into `main` (pull request #36), and the live site was checked with every switch off: `npm run smoke:live` said **SHIP**, 62 of 62 ([rounds/CR-103.md](rounds/CR-103.md)).
+For the owner. Written 2026-12-15 (CR-95), reordered in CR-103. **State (CR-114): `ATS_ENABLED`, `INTERVIEW_ENABLED` and `GAPS_ENABLED` are all `true` on the live site, since 15 Dec 2026 (confirmed by the owner on 16 Dec 2026, CR-114): advice for the gaps, interview prep and the CV file check are live. The Market view (`MARKET_ENABLED`) is off.** The steps below are the record of how the three were switched on, and how to check or undo each. Before they were set, the live site was checked with every switch off: `npm run smoke:live` said **SHIP**, 62 of 62 ([rounds/CR-103.md](rounds/CR-103.md)). With the three on, type `ATS_ENABLED=true INTERVIEW_ENABLED=true GAPS_ENABLED=true npm run smoke:live`.
 
 There are four switches (CR-101). **Three work on one checked ad and need nothing else** (`ATS_ENABLED`, `INTERVIEW_ENABLED`, `GAPS_ENABLED`). **The fourth, the Market view (`MARKET_ENABLED`), stays off:** it was built and tested twice, failed its skill-names bar both times, and is not being shipped (section 4). Do the three one at a time, in the order below, and check each before the next.
 
@@ -46,7 +46,7 @@ Run it from a checkout of the same `main` that is deployed. The words in front m
 
 **Also check at OpenRouter** that the live key has credit left, before step 2.
 
-**Already checked (CR-103, 2026-12-15, main at e5fce84, every switch off):** `npm run smoke:live` says **SHIP** (62 of 62). `/v2/market`, `/v2/market/demo`, `/v2/ats` and `/v2/interview/demo` show "404 This page could not be found." (the web address answers with status 200 for these four, because the page has started to load when it decides; a person sees "not found"). `/privacy` has no "Market view" section.
+**Already checked (CR-103, 2026-12-15, main at e5fce84, every switch off, before the three were set):** `npm run smoke:live` says **SHIP** (62 of 62). `/v2/market`, `/v2/market/demo`, `/v2/ats` and `/v2/interview/demo` show "404 This page could not be found." (the web address answers with status 200 for these four, because the page has started to load when it decides; a person sees "not found"). `/privacy` has no "Market view" section.
 
 ## 1. CV file check (step 1: `ATS_ENABLED` = `true`)
 
@@ -132,4 +132,4 @@ Delete its variable and redeploy. What visitors saved stays in their own browser
 
 ## After any switch
 
-The README says all of these are switched off. Ask for a round that brings it up to date.
+The README says what is live (CR-114): advice for the gaps, interview prep and the CV file check; the Market view is off. Change the README in the same round as a switch.

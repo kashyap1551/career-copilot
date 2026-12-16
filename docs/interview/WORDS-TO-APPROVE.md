@@ -5,7 +5,7 @@
 **The instruction in section 3, as CR-93 left it: approved by the reviewer (not the owner), at the owner's request, on 2026-12-15.**
 **I21 and I22 in section 1: approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103, S22 and S23).**
 
-Nothing here is on the live site: interview prep is behind `INTERVIEW_ENABLED`, which is off. To answer: “approved”, or a number with your new words.
+Interview prep is live: `INTERVIEW_ENABLED` is true on the live site since 15 Dec 2026 (confirmed by the owner, 16 Dec 2026, CR-114). To answer: “approved”, or a number with your new words.
 
 ## 1. Sentences on the screen
 
