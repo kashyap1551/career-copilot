@@ -47,3 +47,33 @@ test("R1 (F1, issue 1): the link to the CV file check opens a new tab and says s
   await expect(page.getByRole("heading", { name: AFTER_GAPS_TITLE, level: 2 })).toBeVisible();
   expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check"]);
 });
+
+test("R2 (F2, issue 2): an empty CV box and an empty ad box say why the button waits; the words go when something is typed", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  const next = page.getByRole("button", { name: L.LIVE_NEXT_AD });
+  await expect(next).toBeDisabled();
+  const cvWhy = page.getByText(L.LIVE_CV_EMPTY, { exact: true });
+  await expect(cvWhy).toBeVisible();
+  const cvWhyId = await cvWhy.getAttribute("id");
+  expect(cvWhyId).toBeTruthy();
+  await expect(next).toHaveAttribute("aria-describedby", cvWhyId!);
+  await page.getByLabel(CV_LABEL).fill(LIVE_CV);
+  await expect(cvWhy).toHaveCount(0);
+  await expect(next).toBeEnabled();
+  await next.click();
+
+  const check = page.getByRole("button", { name: L.LIVE_CHECK });
+  await expect(check).toBeDisabled();
+  const adWhy = page.getByText(L.LIVE_AD_PROBLEM, { exact: true });
+  await expect(adWhy).toBeVisible();
+  const adWhyId = await adWhy.getAttribute("id");
+  expect(adWhyId).toBeTruthy();
+  await expect(check).toHaveAttribute("aria-describedby", adWhyId!);
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await expect(adWhy).toHaveCount(0);
+  await expect(check).toBeEnabled();
+  await noSeriousFindings(page);
+  expect(api.calls).toEqual([]);
+});

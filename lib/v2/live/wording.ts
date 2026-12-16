@@ -38,6 +38,8 @@ export const LIVE_INFO =
 export const LIVE_TICK = "I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers.";
 export const LIVE_TICK_NEEDED = "Tick the box first, so we know you agree to the text being sent.";
 export const LIVE_AD_PROBLEM = "Paste the job ad first.";
+// CR-108 (F2): the CV step's old inline sentence "Add your CV text first.", now shown in the quiet style while the box is empty, so that the button that waits says why. Same words as before.
+export const LIVE_CV_EMPTY = "Add your CV text first.";
 
 export const LIVE_VERDICT_TITLE = "Where you stand";
 export const LIVE_VERDICT_LINE = (v: { mustMet: number; mustPartly: number; mustJudged: number; mustTotal: number }) =>

@@ -73,7 +73,7 @@ export default function V2Live() {
   const sentChars = lineChars(lines);
   const cvProblem =
     lines.length === 0
-      ? "Add your CV text first."
+      ? L.LIVE_CV_EMPTY
       : sentChars > V2_MAX_CV_CHARS
         ? L.LIVE_CV_TOO_LONG(sentChars)
         : lines.length > MAX_CV_LINES
@@ -290,10 +290,15 @@ export default function V2Live() {
               </div>
             )}
             <div>
-              <button onClick={() => goTo(1)} disabled={cvProblem !== null} className="btn btn-primary">
+              <button onClick={() => goTo(1)} disabled={cvProblem !== null} aria-describedby={cvProblem ? "cv-why" : undefined} className="btn btn-primary">
                 {L.LIVE_NEXT_AD}
               </button>
-              {cvProblem && lines.length > 0 && <span className="small error-text ml-3">{cvProblem}</span>}
+              {/* CR-108 (F2): the button that waits says why, also while the box is empty (then in the quiet style, not as a fault) */}
+              {cvProblem && (
+                <span id="cv-why" className={lines.length > 0 ? "small error-text ml-3" : "small muted ml-3"}>
+                  {cvProblem}
+                </span>
+              )}
             </div>
           </section>
         )}
@@ -346,10 +351,14 @@ export default function V2Live() {
               <button className="btn btn-secondary" onClick={() => goTo(0)}>
                 {V2_BACK}
               </button>
-              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} className="btn btn-primary">
+              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} aria-describedby={adProblem ? "ad-why" : undefined} className="btn btn-primary">
                 {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
               </button>
-              {adProblem && adText.length > 0 && <span className="small error-text">{adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}</span>}
+              {adProblem && (
+                <span id="ad-why" className={adText.length > 0 ? "small error-text" : "small muted"}>
+                  {adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}
+                </span>
+              )}
               {tickNeeded && !acknowledged && (
                 <span role="alert" className="small error-text">
                   {L.LIVE_TICK_NEEDED}
