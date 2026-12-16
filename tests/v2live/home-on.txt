@@ -14,6 +14,7 @@ The file is read on your device. Your CV is not sent until you press “Check my
 Your CV text (what was read from the file, or paste it here)
 [placeholder] Your CV text appears here…
 Next: the job ad
+Add your CV text first.
 Proof, not a score
 The CV lines shown with a match are your own, word for word.
 Example: the job line and the CV line are made up.

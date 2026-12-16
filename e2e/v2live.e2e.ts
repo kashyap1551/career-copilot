@@ -8,6 +8,8 @@ import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording"
 import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
+import { LONG_L3, longLineReport } from "./cr107Material";
+import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
@@ -60,7 +62,7 @@ test("V2L-2: paste a CV and an ad, tick, 'Check my fit': one request, then the v
   // CR-81: the heading and the cards say them; the sentence that said them a third time is gone, and with none unjudged nothing is said of it
   await expect(page.getByText(/Of \d+ must-have requirements?:/)).toHaveCount(0);
   await expect(page.getByText("could not be judged")).toHaveCount(0);
-  await expect(page.getByText(L.LIVE_BLOCKER)).toBeVisible();
+  await expect(page.getByText(L.LIVE_BLOCKER_LANGUAGE)).toBeVisible();
   await expect(page.getByText(L.LIVE_DROPPED(1))).toBeVisible();
 
   // each requirement: status, the ad's words, the reason, the cited CV lines
@@ -1286,4 +1288,70 @@ test("V2L-46: the first screen of the home page: the steps start close under the
   expect(at.steps - at.buttons, `steps ${at.steps}, buttons ${at.buttons}`).toBeLessThanOrEqual(130);
   expect(at.card, `card ${at.card}, screen ${at.height}`).toBeLessThanOrEqual(at.height * 0.85); // the first card's heading is on the first screen
   expect(api.calls).toEqual([]);
+});
+
+// CR-106 bug 1: an ad whose first line is its job title: the title is no requirement row and no must-have in the count. By hand (tests/cr106/header.test.ts): 2 must-haves, Excel met, the study missing: 1 of 2.
+test("V2L-CR106a: the ad's title line is no requirement: 1 of 2, and no row holds the title", async ({ page, api }) => {
+  const report = await headerReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(HEADER_AD_TEXT);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  await expect(page.locator("#verdict-headline")).toHaveText("You meet 1 of 2 must-have requirements");
+  await expect(page.getByText("1 of 3")).toHaveCount(0);
+  await expect(page.locator("li.live-row").filter({ hasText: "Working Student" })).toHaveCount(0);
+  await expect(page.locator("li.live-row").filter({ hasText: "Experience with Excel" })).toHaveAttribute("data-status", "met");
+  await expect(page.getByText(L.LIVE_DROPPED(1))).toHaveCount(0); // the title was never a requirement: it is not counted as left out
+  // not goodLayout: the job line above the counts ("title, company. Checked …") is 126 characters wide on a computer with this long a title, which that guard calls a long line; it is the page's own line, found here, and left as it is (docs/DECISIONS.md)
+});
+
+// CR-106 bug 2: the sentence under the counts names only what is missing. DRAFT words (L47 to L49).
+for (const [name, make, sentence, others] of [
+  ["a language only", () => liveReport(), L.LIVE_BLOCKER_LANGUAGE, [L.LIVE_BLOCKER_LOGISTICS, L.LIVE_BLOCKER_BOTH]],
+  ["logistics only", () => logisticsOnlyReport(), L.LIVE_BLOCKER_LOGISTICS, [L.LIVE_BLOCKER_LANGUAGE, L.LIVE_BLOCKER_BOTH]],
+  ["both", () => bothReport(), L.LIVE_BLOCKER_BOTH, [L.LIVE_BLOCKER_LANGUAGE, L.LIVE_BLOCKER_LOGISTICS]],
+] as const) {
+  test(`V2L-CR106b: ${name} missing: the sentence under the counts says only that`, async ({ page, api }) => {
+    const report = await make();
+    api.answer("/api/v2/check", () => ({ json: { report } }));
+    await page.goto("/v2");
+    await fill(page);
+    await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+    await check(page);
+    await expect(page.getByText(sentence, { exact: true })).toBeVisible();
+    for (const other of others) await expect(page.getByText(other, { exact: true })).toHaveCount(0);
+    await expect(page.getByText("language or logistics")).toHaveCount(0);
+  });
+}
+
+// CR-107 part 3: a long cited CV line shows its first words and one toggle ("Show the full line") that opens with Enter and Space; a short line has no toggle. By hand: L3 is 153 characters, L5 is short.
+test("V2L-CR107a: a long cited CV line is cut, with a toggle to the full line; short lines have none", async ({ page, api }, info) => {
+  const report = await longLineReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/v2");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await check(page);
+  const excel = page.locator("li.live-row").filter({ hasText: "Excel and SQL" }).first();
+  await expect(excel).toHaveAttribute("data-status", "met");
+  const toggle = excel.locator("details.from-cv > summary");
+  await expect(toggle).toHaveText(L.LIVE_SHOW_FULL_LINE);
+  const details = excel.locator("details.from-cv");
+  await expect(details).not.toHaveAttribute("open", "");
+  await expect(details.locator("p")).toBeHidden();
+  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.locator("p")).toHaveText(LONG_L3);
+  await page.keyboard.press("Space");
+  await expect(details).not.toHaveAttribute("open", "");
+  const hours = page.locator("li.live-row").filter({ hasText: "20 hours a week" });
+  await expect(hours.locator("details.from-cv")).toHaveCount(0);
+  await expect(hours).toContainText("L5: Based in Berlin, available 10 to 40 hours a week");
+  const serious = (await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+  expect(serious).toEqual([]);
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}/64-v2live-long-line.png`, fullPage: true }); // a picture only: this state has no stored words to compare
 });

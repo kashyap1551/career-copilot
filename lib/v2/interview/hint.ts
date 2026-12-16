@@ -4,6 +4,9 @@
 //    No first person, no "you" or "your". A name or a number is a word like any other, so it must be on the line.
 //  - Beyond the line, one shape only, a reflection: "If asked <how, why, who, what, about …> …, say <how, what …> you would …". It claims nothing about the past: no "you" before "you would", and after
 //    it no word that looks back. A name or number in it must be on the line or in the requirement.
+//  - CR-107: one more shape, a coaching phrase: "Talk about how you prioritised features (RICE, MoSCoW)". Opener: Talk about, Explain, Describe or Walk through, then "how you", then only words of the line (by stem) and a few joining
+//    words. It says no more than its line; a name or a number must be on the line; a second "you" is refused.
+// CR-115: a hint that quotes part of its line and holds a pronoun that points at nothing ("for it first") is written again from the line's own clause, or the whole line (hintOf, at the end of this file).
 // Words are compared by their stem (plural, -ed and -ing taken off, a few irregular past forms), so "written" matches "Wrote".
 // Still a set of rules, not a proof: words that are all on the line can be put in an order that says more than the line does.
 // A hint that passes as "Say <a phrase of the line, capital and all>" is then written "Mention the line: …" (the reviewer's finding on CR-94-B). The three words are asking words, so nothing is claimed by it.
@@ -42,6 +45,10 @@ const stems = (text: string) => wordsOf(text).map(stem);
 const ASKS = new Set(stems(ASKING));
 const ALSO = new Set(stems(FROM_REQUIREMENT_TOO));
 
+// CR-107: the coaching phrase and the joining words that may stand in it beside the line's own words
+const COACHING = /^(?:Talk about|Explain|Describe|Walk through) how you ([^.;:?!]+)$/;
+const JOINING = new Set(stems("a an and as at by for in of on or the to with"));
+
 const REFLECTION = /^If asked (?:about|how|why|who|whom|what|which|whether|where|when) ([^,.;:?!]+), say (?:how|what|which|who|where|whether|when) you would ([^,.;:?!]+)$/i;
 // after "you would": words that look back, or that bring a second statement in
 const LOOKS_BACK = /\b(again|already|previously|before|did|was|were|had|have|has|because|since|that|as|you|your)\b/i;
@@ -71,7 +78,7 @@ function mentionsTheLine(hint: string, line: string): string {
 }
 
 // the hint tidied, its "Describe wrote" (CR-93, readsWell.ts) and its "Say <CV phrase>" repaired, or null when it may not be shown (an empty one included)
-export function hintOf(raw: string, line: string, requirement: string): string | null {
+function checkedHint(raw: string, line: string, requirement: string): string | null {
   if (/[\r\n]/.test(raw.trim())) return null;
   const text = readsWell(plain(raw).replace(/\.+$/, "").trim(), line);
   if (text === null || text === "" || text.length > MAX_SAY || firstPerson(text)) return null;
@@ -81,8 +88,61 @@ export function hintOf(raw: string, line: string, requirement: string): string |
     return bringsIn(text, new Set(lowerWords(`${line} ${requirement}`))) ? null : text;
   }
 
+  // CR-107: a coaching phrase, "Talk about how you <words of the line>". It says only what its line says: after "how you" every word is a word of the line (by stem) or one of a few joining words, no second
+  // "you", and a name or a number must be on the line. Nothing else is let through with a "you".
+  const coaching = COACHING.exec(text);
+  if (coaching) {
+    if (SECOND_PERSON.test(coaching[1])) return null;
+    const onLine = new Set(stems(line));
+    if (!stems(coaching[1]).every((w) => onLine.has(w) || JOINING.has(w))) return null;
+    return bringsIn(text, new Set(lowerWords(line))) ? null : text;
+  }
+
   if (SECOND_PERSON.test(text)) return null; // a name or a number that is not on the line is caught below, as any other word is
   const said = new Set(stems(line));
   const wanted = new Set(stems(requirement));
   return stems(text).every((w) => said.has(w) || ASKS.has(w) || (ALSO.has(w) && wanted.has(w))) ? mentionsTheLine(text, line) : null;
+}
+
+// CR-115: a hint that quotes only part of its CV line can lead with, or end on, a word that points at something the hint does not name ("Talk about how you wrote a one-page brief for it first": "it" is
+// the tool the line named before). Where the hint quotes the line and holds "it", "this" or "them" (or "that" standing for a thing: at the start, or before "is/was/are/were"), it is written again from the
+// CV line itself: the clause of the line that holds the quote (from the verb that starts it to where the next one starts), or the whole line when the clause begins with the pronoun, begins after a full stop,
+// or cannot be found. The words are the CV's own, so nothing is added; one that does not fit in the limit, or says "I" or "you", is dropped. Pure code, no AI.
+const OPENER = /^(?:Say|Mention(?: the line:)?|Describe|Explain|Talk about(?: how you)?|Walk through(?: how you)?|Outline|Tell|Give|State|List|Cover|Name|Include)\s+/i;
+const DANGLES = /(?<![\p{L}\p{N}])(?:it|this|them)(?![\p{L}\p{N}])|^that(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])that (?:is|was|are|were)(?![\p{L}\p{N}])/iu;
+const VERB_START = (word: string) => Object.hasOwn(IRREGULAR, word.toLowerCase()) || (word.length >= 4 && /ed$/i.test(word) && !/eed$/i.test(word)) || word.toLowerCase() === "led";
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// where the clause of `line` that holds [from, to) starts and stops: a capitalised verb in the middle of the line that does not follow a full stop starts a clause
+function clauseOf(line: string, from: number, to: number): [number, number] {
+  const starts: number[] = [];
+  for (const m of line.matchAll(/(?<=[\p{Ll}\p{N})\],;] )(\p{Lu}[\p{L}]*)/gu)) if (VERB_START(m[1])) starts.push(m.index!);
+  const before = starts.filter((i) => i <= from);
+  const start = before.length ? before[before.length - 1] : 0;
+  const end = starts.find((i) => i >= to) ?? line.length;
+  return [start, end];
+}
+
+export function hintOf(raw: string, line: string, requirement: string): string | null {
+  const text = checkedHint(raw, line, requirement);
+  if (text === null) return null;
+  const coaching = COACHING.exec(text);
+  const opener = OPENER.exec(text);
+  const quoted = (coaching ? coaching[1] : opener ? text.slice(opener[0].length) : text).trim();
+  if (!DANGLES.test(quoted) || REFLECTION.test(text)) return text;
+  // only a pronoun the line itself holds is the line's: "Describe what it involved" asks, and says nothing from the line
+  const pronoun = quoted.match(DANGLES)![0].trim();
+  if (!new RegExp(`(?<![\\p{L}\\p{N}])${escape(pronoun)}(?![\\p{L}\\p{N}])`, "iu").test(line)) return text;
+
+  const at = new RegExp(escape(quoted), "i").exec(line);
+  let [start, end] = at ? clauseOf(line, at.index, at.index + quoted.length) : [0, line.length];
+  const unmarked = (text: string) => text.trim().replace(/^(?:[•·▪◦‣*–—]|-)\s+/, ""); // a CV line's own bullet mark is not part of a sentence
+  const begins = /^(?:it|this|them|that)\b/i.test(unmarked(line.slice(start, end)));
+  if (begins || /[.!?]\s*$/.test(line.slice(0, start).trimEnd())) [start, end] = [0, line.length];
+  const clause = unmarked(line.slice(start, end)).replace(/[.!?;:,]+$/, "");
+  if (stems(clause).join(" ") === stems(quoted).join(" ")) return text; // the hint already holds the whole clause, so what "it" stands for is in it
+  const first = clause.split(/\s+/)[0] ?? "";
+  const out = coaching && VERB_START(first) ? `Talk about how you ${first.charAt(0).toLowerCase()}${clause.slice(1)}` : `Mention the line: ${clause}`;
+  if (out.toLowerCase() === text.toLowerCase()) return text;
+  return out.length > MAX_SAY || firstPerson(clause) || SECOND_PERSON.test(clause) ? null : out;
 }

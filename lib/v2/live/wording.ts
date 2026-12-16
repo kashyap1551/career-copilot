@@ -38,13 +38,20 @@ export const LIVE_INFO =
 export const LIVE_TICK = "I understand that my CV lines and the job ad are sent to OpenRouter and to the company that runs the AI model, which reads them and answers.";
 export const LIVE_TICK_NEEDED = "Tick the box first, so we know you agree to the text being sent.";
 export const LIVE_AD_PROBLEM = "Paste the job ad first.";
+// CR-108 (F2): the CV step's old inline sentence "Add your CV text first.", now shown in the quiet style while the box is empty, so that the button that waits says why. Same words as before.
+export const LIVE_CV_EMPTY = "Add your CV text first.";
 
 export const LIVE_VERDICT_TITLE = "Where you stand";
 export const LIVE_VERDICT_LINE = (v: { mustMet: number; mustPartly: number; mustJudged: number; mustTotal: number }) =>
   `Of ${v.mustTotal} must-have ${v.mustTotal === 1 ? "requirement" : "requirements"}: ${v.mustMet} met, ${v.mustPartly} partly, ${v.mustJudged - v.mustMet - v.mustPartly} missing; ${v.mustTotal - v.mustJudged} could not be judged.`;
 // CR-81: the one fact of the old sentence "Of 4 must-have requirements: 3 met, ...; 1 could not be judged." that no card shows. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84) (L45).
 export const LIVE_UNJUDGED = (n: number) => `${n} must-${n === 1 ? "have" : "haves"} could not be judged.`;
-export const LIVE_BLOCKER = "A must-have language or logistics requirement is missing.";
+// CR-106: the sentence under the counts names only the kind that is really missing. APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (docs/v2/DRAFT-SENTENCES.md, L47 to L49). It replaces the CR-54 sentence "A must-have language or
+// logistics requirement is missing.", which said both kinds when only one was.
+export const LIVE_BLOCKER_LANGUAGE = "A must-have language requirement is missing.";
+export const LIVE_BLOCKER_LOGISTICS = "A must-have logistics requirement is missing.";
+export const LIVE_BLOCKER_BOTH = "A must-have language requirement and a must-have logistics requirement are missing.";
+export const LIVE_SHOW_FULL_LINE = "Show the full line"; // CR-107: under a CV line cut at about 120 characters; APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (docs/v2/DRAFT-SENTENCES.md, L50)
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
 export const LIVE_GROUPS = { must: "Must-have", nice: "Nice to have", task: "Task" } as const;
 export const LIVE_STATUS = { met: "Met", partly: "Partly", missing: "Missing", cant_tell: "Can't tell", unconfirmed: "Couldn't confirm" } as const;
@@ -93,3 +100,9 @@ export const LIVE_INTERNAL = "Something went wrong on our side. Please try again
 // CR-75: when the AI matched a requirement to a CV line that has a small misspelling, the row says so, and the result counts them. APPROVED by the owner 2026-12-09, from the approval sheet (CR-84), L42 and L43.
 export const LIVE_TYPO_NOTE = (cvWords: string) => `Your CV spells this “${cvWords}”. Check the spelling before you send it.`;
 export const LIVE_TYPOS = (n: number) => `${n} possible ${n === 1 ? "typo" : "typos"} in your CV.`;
+
+// CR-108 (F1): APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (L51). Said after the link to the CV file check under a result, which opens in a new tab so that the result stays on this one.
+export const LIVE_ATS_NEW_TAB = "(opens in a new tab)";
+
+// CR-108 (F5): APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (L52). Said above the agreement box under a result, so that a person knows it covers the buttons below (advice, interview prep), not only the check that was made.
+export const LIVE_AFTER_TICK_LEADIN = "Each button below sends your CV lines to the AI. This tick covers them.";

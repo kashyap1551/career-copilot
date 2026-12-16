@@ -27,11 +27,23 @@ const ASSUMES_DONE =
 
 const lower = (words: string[]) => words.map((w) => w.toLowerCase());
 
+// CR-116: the question is written in English, whatever language the CV is in (the instruction says so), so a German CV that says "Englisch" must let "English" stand in a question (N2 Q7 of the CR-110 run was dropped
+// for it). A language's English name is known when a word of the role, the requirement or the CV starts with its German name ("Englisch", "Englischkenntnisse"). No other name is let in.
+const LANGUAGE_NAMES: [string, string][] = [
+  ["englisch", "english"], ["deutsch", "german"], ["französisch", "french"], ["spanisch", "spanish"], ["italienisch", "italian"], ["niederländisch", "dutch"], ["polnisch", "polish"],
+  ["türkisch", "turkish"], ["russisch", "russian"], ["portugiesisch", "portuguese"], ["arabisch", "arabic"], ["chinesisch", "chinese"], ["japanisch", "japanese"],
+];
+const withLanguageNames = (known: Set<string>): Set<string> => {
+  const out = new Set(known);
+  for (const [german, english] of LANGUAGE_NAMES) if ([...known].some((w) => w.startsWith(german))) out.add(english);
+  return out;
+};
+
 function questionOf(raw: string, slot: Slot, known: Set<string>): string | null {
   if (/[\r\n]/.test(raw.trim())) return null;
   const text = plain(raw);
   if (text.length > MAX_QUESTION || !/[.?]$/.test(text) || CLAIMS_SAID.test(text) || (slot.kind === "gap" && ASSUMES_DONE.test(text))) return null;
-  return bringsIn(text, new Set([...known, ...lower(wordsOf(`${slot.quote} ${slot.summary}`))])) ? null : text;
+  return bringsIn(text, withLanguageNames(new Set([...known, ...lower(wordsOf(`${slot.quote} ${slot.summary}`))]))) ? null : text;
 }
 
 export function checkInterview(answer: InterviewAnswer, slots: Slot[], lines: LiveLine[], title: string | null): InterviewResult {

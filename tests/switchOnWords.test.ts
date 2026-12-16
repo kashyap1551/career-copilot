@@ -75,11 +75,11 @@ describe("CR-103: the words of the three switches", () => {
 
   it("SW5: the two instructions are in the file whole, with the hashes the file names", () => {
     expect(hash(GAP_INSTRUCTIONS)).toBe("773bc0cd3a");
-    expect(hash(INTERVIEW_INSTRUCTIONS)).toBe("2a7cc0affc");
+    expect(hash(INTERVIEW_INSTRUCTIONS)).toBe("d748a5f7ec"); // CR-107: the hash of the DRAFT instruction with the coaching phrase (was 2a7cc0affc)
     expect(doc).toContain(GAP_INSTRUCTIONS);
     expect(doc).toContain(INTERVIEW_INSTRUCTIONS);
     expect(doc).toContain("`773bc0cd3a`");
-    expect(doc).toContain("`2a7cc0affc`");
+    expect(doc).toContain("`d748a5f7ec`");
   });
 
   it("SW6: the numbers run S1, S2, ... with none missing and none twice", () => {

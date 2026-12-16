@@ -1,6 +1,6 @@
 # CV file check: the words to approve (CR-89)
 
-**Approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103): A1 to A63, AT1 and AT2** (docs/SWITCH-ON-WORDS.md, S27 to S89, S127, S128). Nothing here is on the live site yet: the page is behind `ATS_ENABLED`, which is off until the reviewer sets it.
+**A64 (CR-109): approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-113). Approved by the reviewer (an AI, not the owner) on 2026-12-15 (CR-103): A1 to A63, AT1 and AT2** (docs/SWITCH-ON-WORDS.md, S27 to S89, S127, S128). The CV file check is live: `ATS_ENABLED` is true on the live site since 15 Dec 2026 (confirmed by the owner, 16 Dec 2026, CR-114).
 
 **What approving covers:** section 1 (the screen) and section 2 (the privacy page). Section 2 is not on the page yet: after approval it goes on the page, with its source in `lib/privacy/facts.ts`, and only then may the switch go on.
 
@@ -61,6 +61,7 @@
 | A37 | Headings for experience, education and skills were found. | passed |
 | A38 | No standard heading was found for experience or education. | look (the one or two that are missing: experience, education, skills) |
 | A39 | No standard heading was found for experience, education or skills. | problem |
+| A64 | A heading comes out with its letters apart: “{example}”. Software may not read it as a heading. | look or problem (CR-109, approved 2026-12-16 by the reviewer (an AI), at the owner's request): `{example}` is the first heading line whose letters are apart, such as “S K I L L S”; the fix is A40 |
 | A40 | Put each heading on a line of its own, such as “Experience”, “Education” and “Skills”, or in German “Berufserfahrung”, “Ausbildung” and “Kenntnisse”. Do not add space between the letters. | fix |
 | A41 | Contact details | check 4 |
 | A42 | An email address and a phone number were found. | passed |

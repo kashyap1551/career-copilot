@@ -273,3 +273,35 @@ test("MK-9 (CR-102): each group shows the ad lines in it; a line can be moved an
   expect(api.of("/api/v2/market/skills")).toHaveLength(1);
   expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check", "/api/v2/market/skills"]);
 });
+
+test("MK-10 (CR-107): the advice names the closest CV line behind a 'From your CV' toggle that opens with Enter and Space, and the page has no serious findings", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  api.answer("/api/v2/market/skills", skills);
+  api.answer("/api/v2/market/gap", (call) => ({
+    json: {
+      rejected: 0,
+      items: (call.body as unknown as { targets: object[] }).targets.map((t) => ({ ...t, answered: true, closest: { id: "L3", text: LIVE_LINES[2] }, say: ["I have not yet done this."], project: { title: "A small invented project", steps: ["Do one thing."], weeks: "1" }, leftOut: [] })),
+    },
+  }));
+  await checkAndAdd(page);
+  await page.getByRole("link", { name: W.MARKET_SEE }).click();
+  await groupSkills(page);
+  await adSummary(page).click();
+  await page.getByRole("button", { name: W.MARKET_GAP_BUTTON }).click();
+  await expect(page.getByText(W.MARKET_ADVICE_LABEL)).toBeVisible();
+  const details = page.locator("details.from-cv").first();
+  const toggle = details.locator("summary");
+  await expect(toggle).toHaveText(W.MARKET_FROM_CV);
+  await expect(details).not.toHaveAttribute("open", "");
+  await expect(details.locator("blockquote")).toBeHidden(); // the line is not shown until asked for
+  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.locator("blockquote")).toContainText(LIVE_LINES[2]);
+  await page.keyboard.press("Space");
+  await expect(details).not.toHaveAttribute("open", "");
+  await toggle.click();
+  await noSeriousFindings(page);
+});

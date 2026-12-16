@@ -2,6 +2,18 @@
 
 Written by the reviewer, 2026-12-06. **The owner's mandate, in chat, 2026-12-06:** build a really good version, and forget dates; quality comes before time.
 
+## Numbers that moved (added in CR-111, 2026-12-16)
+
+This plan is kept as it was written; nothing below it is rewritten. Where the build or the results differ from a number or a promise in it, the difference is here.
+
+| In this plan | As built or measured | Where it is recorded |
+|---|---|---|
+| Section 5: budget at most 15,000 tokens a pair | The most in one pair was 21,750 tokens: the bar was not met. The answer was a hard cap of 35,000 tokens per check; a check costs about 4 to 15 US cents | docs/v2/SET-2-RESULTS.md ("The bars"), docs/rounds/CR-60.md (item 5) |
+| Section 4.8: compare `qwen/qwen3.8-27b` and `openai/gpt-oss-120b` | No model met every bar in Day 0; the app runs Claude Sonnet 5.5 through OpenRouter | docs/DECISIONS.md (2026-12-08, CR-60 A5) |
+| Section 4.5: the top of the report holds 3 strengths and 3 gaps | Not built as lists. The top shows the verdict, "You meet X of Y must-have requirements" and the counts, then each requirement with its CV line | lib/v2/live/wording.ts (LIVE_HEADLINE) |
+| Section 5: ad reading, matching and verdict bars | All met in the SET-2 run, except the budget bar above | docs/v2/SET-2-RESULTS.md |
+| Section 2: 0 of 0 must-haves, 24 skills dropped, 7,000 px down a 9,000 px page, 23 skill boxes | The owner's own test of the first version, in chat, 2026-12-06. No saved file holds the counts (it used his own CV); they are not re-checkable and are left as written | docs/rounds/CR-82-report.md cites this section as the source |
+
 ## 1. Press release (Working Backwards)
 **Career Co-pilot tells you, requirement by requirement, whether a job fits you, and proves it with your own CV.**
 

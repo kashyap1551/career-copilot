@@ -25,6 +25,9 @@ async function clean(page: Page, state: string) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   const bad = violations.filter((v) => v.impact === "critical" || v.impact === "serious" || v.impact === "moderate").map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
   expect.soft(bad, `${SET}: ${state}`).toEqual([]);
+  // CR-112: with A11Y_LIST_MINOR=1 the findings of the lowest weight are only listed (they never fail a run), one line each, for the round's report
+  if (process.env.A11Y_LIST_MINOR) console.log(`axe-scanned | ${SET} | ${state} | ${test.info().project.name} | findings of any weight: ${violations.length}`);
+  if (process.env.A11Y_LIST_MINOR) for (const v of violations.filter((x) => x.impact === "minor")) console.log(`axe-minor | ${SET} | ${state} | ${v.id} | ${v.nodes.length} node(s) | ${test.info().project.name}`);
 }
 
 for (const path of PAGES) {

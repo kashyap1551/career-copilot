@@ -51,6 +51,7 @@ export const NAME_FIX = "Type your name as normal words at the top of page 1, in
 export const HEADINGS_OK = "Headings for experience, education and skills were found.";
 export const HEADINGS_SOME = (missing: string[]): string => `No standard heading was found for ${missing.join(" or ")}.`;
 export const HEADINGS_NONE = "No standard heading was found for experience, education or skills.";
+export const HEADINGS_APART = (example: string): string => `A heading comes out with its letters apart: “${example}”. Software may not read it as a heading.`;
 export const HEADINGS_FIX = "Put each heading on a line of its own, such as “Experience”, “Education” and “Skills”, or in German “Berufserfahrung”, “Ausbildung” and “Kenntnisse”. Do not add space between the letters.";
 
 export const CONTACT_OK = "An email address and a phone number were found.";

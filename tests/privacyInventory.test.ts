@@ -219,6 +219,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/v2/ResultNav.tsx": ["/privacy"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
       "app/v2/SiteSections.tsx": ["/privacy"], // CR-69: the link in "Your CV stays yours" (a new tab, no prefetch)
       "app/v2/V2Live.tsx": ["/privacy"], // CR-54: the notice link at "Check my fit" (the switch on)
+      "app/v2/ats/AtsCheck.tsx": ["/v2"], // CR-108: "Back to the app" on the CV file check page, a plain link inside the site (no data leaves)
       "app/v2/market/AddToMarket.tsx": ["/v2/market"], // CR-87: "See Market view", after an ad was added (no prefetch)
       "app/v2/market/MarketView.tsx": ["/", "/privacy"], // CR-87: "Check a job ad" when it is empty, and the notice link at the tick (a new tab, no prefetch)
     });

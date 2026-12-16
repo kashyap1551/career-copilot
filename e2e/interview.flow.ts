@@ -24,7 +24,21 @@ test("IV-1: the demo: three invented ads, 8 questions each, every outline with t
   await page.getByText("Operations Analyst, Quillon Foods Ltd", { exact: true }).click();
   const first = page.getByTestId("interview-questions").first();
   await expect(first.locator(":scope > li")).toHaveCount(8);
-  await expect(first.getByText(W.INTERVIEW_OWN_WORDS)).toHaveCount(8);
+  await expect(page.getByText(W.INTERVIEW_OWN_WORDS)).toHaveCount(3); // CR-107: once above each list, not under each question
+  await expect(first.getByText(W.INTERVIEW_OWN_WORDS)).toHaveCount(0);
+  // CR-107: the CV line sits behind a "From your CV" toggle; it opens and closes with Enter and Space
+  const toggle = first.locator("summary", { hasText: W.INTERVIEW_FROM_CV }).first();
+  await expect(toggle).toBeVisible();
+  const box = await toggle.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  const details = first.locator("details.from-cv").first();
+  await expect(details).not.toHaveAttribute("open", "");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await page.keyboard.press("Space");
+  await expect(details).not.toHaveAttribute("open", "");
+  for (const summary of await first.locator("summary").all()) await summary.click();
   await expect(first).toContainText("CV line 3: “Wrote SQL queries to reconcile order data across three warehouses”");
   await picture(page, info.project.name, "95-interview-demo");
   await noSeriousFindings(page);

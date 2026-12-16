@@ -4,7 +4,7 @@
 // instructions are the Market view's own (/api/v2/market/gap, /api/v2/interview). What comes back is held in this component only: nothing is saved, in the browser or anywhere else.
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import AccessBox from "../AccessBox";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
 import { LINK_PRIVACY } from "@/lib/privacy/messages";
@@ -13,7 +13,7 @@ import { ATS_TITLE } from "@/lib/v2/ats/wording";
 import { interviewTargets } from "@/lib/v2/interview/plan";
 import * as IW from "@/lib/v2/interview/wording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
-import { LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
+import { LIVE_AFTER_TICK_LEADIN, LIVE_ATS_NEW_TAB, LIVE_TICK, LIVE_TICK_NEEDED } from "@/lib/v2/live/wording";
 import { gapTargets } from "@/lib/v2/market/gap";
 import type { MarketInterview, MarketPlan } from "@/lib/v2/market/saved";
 import { rowsOfReport } from "@/lib/v2/market/types";
@@ -38,8 +38,10 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
   const [problem, setProblem] = useState<{ at: Which; message: string } | null>(null);
   const [plan, setPlan] = useState<MarketPlan | null>(null);
   const [prep, setPrep] = useState<MarketInterview | null>(null);
+  const tickBox = useRef<HTMLInputElement>(null); // CR-108 (F3): a missing tick takes the focus here
   const [arrived, setArrived] = useState<Which | null>(null); // what has just come: the keyboard goes to its heading
 
+  const tickMissing = !acknowledged && problem?.message === LIVE_TICK_NEEDED; // CR-108 (F3): the refusal is about this box
   const rows = rowsOfReport(report);
   const gapRows = gapTargets(rows);
   const askRows = interviewTargets(rows);
@@ -64,7 +66,10 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
       keep(got.data);
       setArrived(at);
     });
-    if (!gated.sent) setProblem({ at, message: LIVE_TICK_NEEDED });
+    if (!gated.sent) {
+      setProblem({ at, message: LIVE_TICK_NEEDED });
+      tickBox.current?.focus();
+    }
   }
 
   const advise = () => request<MarketPlan>("gap", { lines, targets: gapRows }, (got) => setPlan({ items: got.items, rejected: got.rejected }));
@@ -79,7 +84,7 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
   const after = (at: Which) => (
     <>
       {problem?.at === at && (
-        <p role="alert" className="callout callout-error">
+        <p id={`after-problem-${at}`} role="alert" className="callout callout-error">
           {problem.message}
         </p>
       )}
@@ -90,9 +95,20 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
   return (
     <>
       {(gaps || interview) && (
-        <div className="card flex flex-col items-start gap-3">
+        <div role="group" aria-labelledby="after-tick-leadin" className="card flex flex-col items-start gap-3">
+          {/* CR-108 (F5): what this box covers, before the box */}
+          <p id="after-tick-leadin" className="small font-medium">
+            {LIVE_AFTER_TICK_LEADIN}
+          </p>
           <label className="tick-row flex items-center gap-3">
-            <input type="checkbox" checked={acknowledged} onChange={(e) => (e.target.checked ? giveConsent() : forgetConsent())} />
+            <input
+              ref={tickBox}
+              type="checkbox"
+              checked={acknowledged}
+              onChange={(e) => (e.target.checked ? giveConsent() : forgetConsent())}
+              aria-invalid={tickMissing ? true : undefined}
+              aria-describedby={tickMissing ? `after-problem-${problem.at}` : undefined}
+            />
             {LIVE_TICK}
           </label>
           <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link small inline-block py-1">
@@ -143,8 +159,9 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
       )}
       {ats && (
         <p>
-          <Link href="/v2/ats" prefetch={false} className="link inline-block py-2">
-            {ATS_TITLE}
+          {/* CR-108 (F1): a new tab, so that the result and the advice, which live only on this page, are not lost */}
+          <Link href="/v2/ats" target="_blank" rel="noopener noreferrer" prefetch={false} className="link inline-flex min-h-11 items-center gap-1">
+            {ATS_TITLE} <span className="muted small">{LIVE_ATS_NEW_TAB}</span>
           </Link>
         </p>
       )}

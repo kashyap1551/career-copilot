@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { build, SETS } from "../playwright.after.config";
-import { AFTER_GAPS_TITLE, AFTER_NOT_SAVED } from "../lib/v2/afterCheckWording";
+import { AFTER_GAPS_TITLE, AFTER_NOT_SAVED, GAP_INVALID } from "../lib/v2/afterCheckWording";
 import { ATS_TITLE } from "../lib/v2/ats/wording";
+import { interviewBody } from "../lib/v2/interview/handler";
 import * as W from "../lib/v2/interview/wording";
 import * as L from "../lib/v2/live/wording";
+import { gapBody } from "../lib/v2/market/handler";
 import * as M from "../lib/v2/market/wording";
 import { expect, test } from "./support";
 import { LIVE_AD, LIVE_CV, LIVE_LINES, liveReport } from "./v2liveMaterial";
@@ -102,9 +104,11 @@ test("AF-4: ATS_ENABLED alone: the link to the CV file check, and nothing else",
   await check(page, "ats");
   await expect(seen.gapSection(page)).toHaveCount(0);
   await expect(seen.interviewSection(page)).toHaveCount(0);
+  const opened = page.context().waitForEvent("page"); // CR-108: the link opens a new tab, so that the result stays
   await seen.atsLink(page).click();
-  await expect(page).toHaveURL(/\/v2\/ats$/);
-  await expect(page.getByRole("heading", { name: ATS_TITLE, level: 1 })).toBeVisible();
+  const tab = await opened;
+  await expect(tab).toHaveURL(/\/v2\/ats$/);
+  await expect(tab.getByRole("heading", { name: ATS_TITLE, level: 1 })).toBeVisible();
   expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check"]);
 });
 
@@ -157,4 +161,39 @@ test("AF-8: the access code box opens under the button that was pressed", async 
   await check(page, "gaps");
   await page.getByRole("button", { name: M.MARKET_GAP_BUTTON }).click();
   await expect(page.getByLabel("Access code")).toBeInViewport();
+});
+
+// CR-105b: the stand-in applies the ROUTE'S OWN body check (the schemas the two handlers use) to what the real page sends, from a CV that has a contact line, and answers 400 with the route's sentence when the
+// check refuses. So a change of the page's request, or of the route's check, that stops them fitting together fails here, not on the owner's run.
+test("AF-9: the requests the real page sends for advice and for interview prep pass the route's own check", async ({ page, api }) => {
+  test.skip(build === "market", "this build has only the set with the Market view");
+  const report = await liveReport();
+  answers(api, report);
+  api.answer("/api/v2/market/gap", (call) => {
+    if (!gapBody.safeParse(call.body).success) return { status: 400, json: { error: GAP_INVALID } };
+    return { json: { rejected: 0, items: (call.body as unknown as Sent).targets.map((t) => ({ ...t, answered: true, closest: null, say: ["I have not yet done this."], project: { title: "A small invented project", steps: ["Do one thing."], weeks: "1" }, leftOut: [] })) } };
+  });
+  api.answer("/api/v2/interview", (call) => {
+    if (!interviewBody.safeParse(call.body).success) return { status: 400, json: { error: W.INTERVIEW_INVALID } };
+    const { targets } = call.body as unknown as Sent;
+    return { json: { asked: 8, dropped: 7, rejected: 0, items: [{ id: "Q1", requirement: targets[0].id, kind: "strength", status: "met", quote: targets[0].quote, summary: "invented", question: "How would you describe this work?", outline: [{ id: "L1", text: LIVE_LINES[0], say: "Say what it was for" }] }] } };
+  });
+  await page.goto(`http://127.0.0.1:${SETS.three.port}/v2`);
+  // a CV with a contact line, as most real ones have: the page removes the contact details before it sends
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(`Jane Sample\njane.sample@example.com | +49 30 0000000 | Berlin\n${LIVE_CV}`);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByTestId("verdict-level")).toBeVisible();
+  await page.getByRole("button", { name: M.MARKET_GAP_BUTTON }).click();
+  await expect(page.getByText(M.MARKET_ADVICE_LABEL)).toBeVisible();
+  await page.getByRole("button", { name: W.INTERVIEW_BUTTON }).click();
+  await expect(page.getByText(W.INTERVIEW_LABEL)).toBeVisible();
+  await expect(page.getByText(GAP_INVALID)).toHaveCount(0);
+  await expect(page.getByText(W.INTERVIEW_INVALID)).toHaveCount(0);
+  for (const path of ["/api/v2/market/gap", "/api/v2/interview"]) {
+    const sent = api.of(path)[0].body as unknown as Sent;
+    expect(sent.lines.some((l) => /@|\+49/.test(l)), `${path}: no contact detail leaves the page`).toBe(false);
+  }
 });

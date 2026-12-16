@@ -55,6 +55,7 @@ export default function V2Live() {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<LiveReport | null>(null);
   const [tickNeeded, setTickNeeded] = useState(false);
+  const tickBox = useRef<HTMLInputElement>(null); // CR-108 (F3): a missing tick takes the focus here
   // CR-56: a job link in the ad box is read by our server into TEXT for the box; the visitor checks and edits it, and only then does "Check my fit" send anything to the AI.
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkNote, setLinkNote] = useState<string | null>(null);
@@ -73,7 +74,7 @@ export default function V2Live() {
   const sentChars = lineChars(lines);
   const cvProblem =
     lines.length === 0
-      ? "Add your CV text first."
+      ? L.LIVE_CV_EMPTY
       : sentChars > V2_MAX_CV_CHARS
         ? L.LIVE_CV_TOO_LONG(sentChars)
         : lines.length > MAX_CV_LINES
@@ -211,6 +212,7 @@ export default function V2Live() {
       }
     });
     setTickNeeded(!gated.sent);
+    if (!gated.sent) tickBox.current?.focus(); // CR-108 (F3): the box that is missing is where the person is taken
   }
 
   const notice = (
@@ -290,10 +292,15 @@ export default function V2Live() {
               </div>
             )}
             <div>
-              <button onClick={() => goTo(1)} disabled={cvProblem !== null} className="btn btn-primary">
+              <button onClick={() => goTo(1)} disabled={cvProblem !== null} aria-describedby={cvProblem ? "cv-why" : undefined} className="btn btn-primary">
                 {L.LIVE_NEXT_AD}
               </button>
-              {cvProblem && lines.length > 0 && <span className="small error-text ml-3">{cvProblem}</span>}
+              {/* CR-108 (F2): the button that waits says why, also while the box is empty (then in the quiet style, not as a fault) */}
+              {cvProblem && (
+                <span id="cv-why" className={lines.length > 0 ? "small error-text ml-3" : "small muted ml-3"}>
+                  {cvProblem}
+                </span>
+              )}
             </div>
           </section>
         )}
@@ -334,7 +341,7 @@ export default function V2Live() {
             )}
             {notice}
             <label className="tick-row flex items-center gap-3">
-              <input type="checkbox" checked={acknowledged} onChange={onTick} />
+              <input ref={tickBox} type="checkbox" checked={acknowledged} onChange={onTick} aria-invalid={tickNeeded && !acknowledged ? true : undefined} aria-describedby={tickNeeded && !acknowledged ? "tick-needed" : undefined} />
               {L.LIVE_TICK}
             </label>
             {notAnAd && (
@@ -346,12 +353,16 @@ export default function V2Live() {
               <button className="btn btn-secondary" onClick={() => goTo(0)}>
                 {V2_BACK}
               </button>
-              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} className="btn btn-primary">
+              <button ref={checkButton} onClick={check} disabled={checking || adIsLink || adProblem !== null} aria-describedby={adProblem ? "job-why" : undefined} className="btn btn-primary">
                 {checking ? L.LIVE_CHECKING : L.LIVE_CHECK}
               </button>
-              {adProblem && adText.length > 0 && <span className="small error-text">{adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}</span>}
+              {adProblem && (
+                <span id="job-why" className={adText.length > 0 ? "small error-text" : "small muted"}>
+                  {adOver > 0 ? `${adProblem} ${L.LIVE_AD_OVER(adOver)}` : adProblem}
+                </span>
+              )}
               {tickNeeded && !acknowledged && (
-                <span role="alert" className="small error-text">
+                <span id="tick-needed" role="alert" className="small error-text">
                   {L.LIVE_TICK_NEEDED}
                 </span>
               )}

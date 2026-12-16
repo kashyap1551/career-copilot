@@ -2,8 +2,10 @@
 
 // CR-89: choose a PDF, see what software reads out of it and seven checks. Everything happens here in the browser: the file is read into memory, never sent, never saved; leaving the page drops it.
 
+import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 import { MAX_CV_FILE_BYTES } from "@/lib/cv/limits";
+import { LABEL_BACK_TO_APP } from "@/lib/privacy/messages";
 import { checkPdf } from "@/lib/v2/ats/check";
 import { AtsFileError, readPdf } from "@/lib/v2/ats/read";
 import type { AtsReport, Status } from "@/lib/v2/ats/types";
@@ -49,6 +51,10 @@ export default function AtsCheck() {
 
   return (
     <div className="page flex flex-col gap-4">
+      {/* CR-108 (F1): this page has no top bar; a way back to the app, in the privacy page's own words */}
+      <Link href="/v2" prefetch={false} className="link inline-flex min-h-11 items-center self-start">
+        {LABEL_BACK_TO_APP}
+      </Link>
       <h1 className="title">{W.ATS_TITLE}</h1>
       <section className="card flex flex-col gap-3">
         <p>{W.ATS_INTRO}</p>

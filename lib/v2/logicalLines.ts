@@ -19,6 +19,9 @@ const BULLET = /^([•·▪◦‣*–—]|-\s)/;
 const LABEL = /^[\p{Lu}][\p{L}\p{N} &/-]{1,28}:\s/u;
 const YEAR = /^(19|20)\d{2}\b/;
 const TERMINAL = /[.!?]$/;
+// CR-115: a line that starts a new role: it begins with a capital and ends with a span of years ("Deputy Manager, Greenfield Grocers, 2014 - 2017", "Teamleiter, Muster GmbH, 03/2014 - heute", "Analyst, Example Ltd, 2021 - Present").
+const SPAN_END = /(?:19|20)\d{2}\s*[-–—]\s*(?:(?:\d{1,2}[/.]|\p{L}{3,9}\.?\s+)?(?:19|20)\d{2}|present|current|now|today|heute|aktuell|gegenwart|jetzt)\)?\s*$/iu;
+const startsRole = (line: string) => /^\p{Lu}/u.test(line) && SPAN_END.test(line);
 
 export function isHeading(line: string): boolean {
   const bare = line.toLowerCase().replace(/[:\s]+$/, "");
@@ -38,7 +41,8 @@ function continues(line: string, next: string, lastLength: number, widest: numbe
   if (/[,;]$/.test(line) || /[\p{L}]-$/u.test(line)) return true;
   if (DANGLING.has(last)) return true;
   // CR-45: a line that runs to the full width of this CV and stops without a full stop was wrapped, even between two capitalised words ("... with Claude" + "Code ...")
-  return byWidth && lastLength >= 60 && lastLength >= 0.9 * widest;
+  // CR-115: ...but not into a line that starts a new role: the line above it was full, not wrapped (the new role would be joined to it, as H3's line 7 was)
+  return byWidth && !startsRole(next) && lastLength >= 60 && lastLength >= 0.9 * widest;
 }
 
 // `byWidth` (CR-45, default on) is the rule above for full-width lines. The Day 0 test set turns it OFF: its answer keys cite the line numbers of CR-44.

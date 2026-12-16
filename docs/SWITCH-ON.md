@@ -1,6 +1,6 @@
 # Switching on the new features
 
-For the owner. Written 2026-12-15 (CR-95), reordered in CR-103. Every switch is off, and nothing below has been done. The work is merged into `main` (pull request #36), and the live site was checked with every switch off: `npm run smoke:live` said **SHIP**, 62 of 62 ([rounds/CR-103.md](rounds/CR-103.md)).
+For the owner. Written 2026-12-15 (CR-95), reordered in CR-103. **State (CR-114): `ATS_ENABLED`, `INTERVIEW_ENABLED` and `GAPS_ENABLED` are all `true` on the live site, since 15 Dec 2026 (confirmed by the owner on 16 Dec 2026, CR-114): advice for the gaps, interview prep and the CV file check are live. The Market view (`MARKET_ENABLED`) is off.** The steps below are the record of how the three were switched on, and how to check or undo each. Before they were set, the live site was checked with every switch off: `npm run smoke:live` said **SHIP**, 62 of 62 ([rounds/CR-103.md](rounds/CR-103.md)). With the three on, type `ATS_ENABLED=true INTERVIEW_ENABLED=true GAPS_ENABLED=true npm run smoke:live`.
 
 There are four switches (CR-101). **Three work on one checked ad and need nothing else** (`ATS_ENABLED`, `INTERVIEW_ENABLED`, `GAPS_ENABLED`). **The fourth, the Market view (`MARKET_ENABLED`), stays off:** it was built and tested twice, failed its skill-names bar both times, and is not being shipped (section 4). Do the three one at a time, in the order below, and check each before the next.
 
@@ -12,13 +12,23 @@ Each is a Vercel environment variable, **Production only**. The value is exactly
 
 | Step | Name | Value | What it adds | Approve first (numbers in SWITCH-ON-WORDS.md) | Cost |
 |---|---|---|---|---|---|
-| 1 | `ATS_ENABLED` | `true` | the page `/v2/ats` and a link to it under a result; a "CV file check" section on `/privacy` | S27 to S89, S127, S128 | none: no AI, the file stays in the browser |
-| 2 | `INTERVIEW_ENABLED` | `true` | "Interview prep" under a result; the example page `/v2/interview/demo`; its sentences on `/privacy` | S1, S22, S23, S26, S90 to S119, S120, S122 to S124, S126, and S130 (the instruction, approved already) | about 4 cents for each set of questions |
-| 3 | `GAPS_ENABLED` | `true` | "Advice for the gaps" under a result; its sentences on `/privacy` | S1 to S21, S24, S25, S120, S121, S123 to S125, S129 | a few cents for each piece of advice |
+| 1 | `ATS_ENABLED` | `true` | the page `/v2/ats` and a link to it under a result; a "CV file check" section on `/privacy` | S27 to S89, S127, S128, S131, S133 | none: no AI, the file stays in the browser |
+| 2 | `INTERVIEW_ENABLED` | `true` | "Interview prep" under a result; the example page `/v2/interview/demo`; its sentences on `/privacy` | S1, S22, S23, S26, S90 to S119, S120, S122 to S124, S126, S132, and S130 (the instruction, approved already) | about 4 cents for each set of questions |
+| 3 | `GAPS_ENABLED` | `true` | "Advice for the gaps" under a result; its sentences on `/privacy` | S1 to S21, S24, S25, S120, S121, S123 to S125, S129, S132 | a few cents for each piece of advice |
 
 Why this order: the file check uses no AI and sends nothing, so it is the safest first. Interview prep is next: its last run passed a blind rating (21 of 21 questions on topic) and its AI instruction is approved (S130). Advice comes last: its instruction (S129) was approved for a test run first and for the live site only on 2026-12-15, and it has the most sentences that were DRAFT.
 
 **For each step:** add the variable (Settings, **Environment Variables**, name and value as in the table, Production only, save), then **Deployments**, the newest Production one, the **⋯** menu, **Redeploy**. A variable does nothing until the new deployment, and `/privacy` and the top bar change only then. Then do that step's checks below. To undo it, delete the variable and redeploy.
+
+**After each step, the free live check** (read only: it opens the live site in a headless browser, blocks every write and every call to the site's `/api`, uses no access code and makes no AI call). Name, in front of the command, every switch that is on in Vercel by now, and no other:
+
+| After | Type |
+|---|---|
+| step 1 | `ATS_ENABLED=true npm run smoke:live` |
+| step 2 | `ATS_ENABLED=true INTERVIEW_ENABLED=true npm run smoke:live` |
+| step 3 | `ATS_ENABLED=true INTERVIEW_ENABLED=true GAPS_ENABLED=true npm run smoke:live` |
+
+Run it from a checkout of the same `main` that is deployed. The words in front make the check build its own copy with those switches on, to compare words with, and read them as what the live site must show: a switch not named must be off. It must say **SHIP**. It checks the pages `/v2/ats` and `/v2/interview/demo` (there, or "not found" when off), that `/v2/market` and `/v2/market/demo` still say "not found", that `/privacy` has exactly the sections and the sentences of the switches that are on and no Market view section, that each page's words equal the copy's, and an accessibility scan of each page that is on. Every earlier check (front page, demo, privacy) runs too. With every switch off (no words in front) it gave **SHIP, 80 of 80** on 2026-12-15. What the features say after a real check needs your access code and a few cents, so it stays in the by-hand checks below.
 
 **Never set `MARKET_ENABLED`.** The Market view's words are not in the list and it is not ready.
 
@@ -36,7 +46,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 **Also check at OpenRouter** that the live key has credit left, before step 2.
 
-**Already checked (CR-103, 2026-12-15, main at e5fce84, every switch off):** `npm run smoke:live` says **SHIP** (62 of 62). `/v2/market`, `/v2/market/demo`, `/v2/ats` and `/v2/interview/demo` show "404 This page could not be found." (the web address answers with status 200 for these four, because the page has started to load when it decides; a person sees "not found"). `/privacy` has no "Market view" section.
+**Already checked (CR-103, 2026-12-15, main at e5fce84, every switch off, before the three were set):** `npm run smoke:live` says **SHIP** (62 of 62). `/v2/market`, `/v2/market/demo`, `/v2/ats` and `/v2/interview/demo` show "404 This page could not be found." (the web address answers with status 200 for these four, because the page has started to load when it decides; a person sees "not found"). `/privacy` has no "Market view" section.
 
 ## 1. CV file check (step 1: `ATS_ENABLED` = `true`)
 
@@ -49,14 +59,15 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 - `/privacy`: a "CV file check" section.
 - After a check, the link "CV file check" under the result opens `/v2/ats`.
 - `/v2/interview/demo` and `/v2/market`: still not found.
-- `ATS_ENABLED=true npm run smoke:live` says **SHIP**. (Without the variable in front it reports different words, because your computer's copy has the switch off.)
+- `ATS_ENABLED=true npm run smoke:live` says **SHIP** (see "After each step" above; without the variable in front it reports different words, because your computer's copy has the switch off).
 
 ## 2. Interview prep, under a result (step 2: `INTERVIEW_ENABLED` = `true`)
 
-**Before you set it:** the reviewer has approved S1, S22, S23, S26 (the reviewer's own words), S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) is approved and unchanged.
+**Before you set it:** the reviewer has approved S1, S22, S23, S26 (the reviewer's own words), S90 to S119 (the example page's hints), S120, S122 to S124 and S126. The AI instruction (S130) was approved on 2026-12-15 with hash `2a7cc0affc`; the text with hash `d748a5f7ec` was approved on 16 Dec 2026 (CR-116) and runs on the live site after the next merge.
 
 **Check, free:**
 
+- `ATS_ENABLED=true INTERVIEW_ENABLED=true npm run smoke:live` says **SHIP**.
 - `/v2/interview/demo`: three invented ads with 8 questions each. No page links to it; type the address.
 - `/privacy`: a section "Advice and interview questions under a result", before "The limits of a check", with the interview sentences. No "Market view" section.
 
@@ -73,6 +84,7 @@ Why this order: the file check uses no AI and sends nothing, so it is the safest
 
 **Check, free:**
 
+- `ATS_ENABLED=true INTERVIEW_ENABLED=true GAPS_ENABLED=true npm run smoke:live` says **SHIP**.
 - `/privacy`: the same section, now with the advice sentences too.
 
 **Check, costs a few cents** (invented CV; you type the access code):
@@ -120,4 +132,4 @@ Delete its variable and redeploy. What visitors saved stays in their own browser
 
 ## After any switch
 
-The README says all of these are switched off. Ask for a round that brings it up to date.
+The README says what is live (CR-114): advice for the gaps, interview prep and the CV file check; the Market view is off. Change the README in the same round as a switch.

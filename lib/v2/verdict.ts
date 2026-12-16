@@ -47,4 +47,10 @@ export function verdict(allItems: Judged[]): Verdict {
   return { ...base, level };
 }
 
+// CR-106: which of the two kinds of must-have the blocker is made of, by the same test as `blocker` above, so that the page can name only what is really missing
+export function blockerKinds(allItems: Judged[]): { language: boolean; logistics: boolean } {
+  const missing = (type: ReqType) => allItems.some((i) => i.group === "must" && i.type === type && i.status === "missing");
+  return { language: missing("language"), logistics: missing("logistics") };
+}
+
 export const levelDistance = (a: Level, b: Level): number => Math.abs(LEVELS.indexOf(a) - LEVELS.indexOf(b));

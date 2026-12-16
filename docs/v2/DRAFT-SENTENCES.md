@@ -220,3 +220,30 @@ They show on GitHub, in the demo's results and in the preview picture of a paste
 | L28 | the new words of README.md, with its picture description, as rewritten in CR-77 (word for word in docs/rounds/CR-77-report.md) | README.md (CR-71, CR-77) | APPROVED 2026-12-09, owner, approval sheet |
 | L39 | the invented words of the demo's ten results (docs/v2/DEMO-WORDS.md) | `/demo`, the ten results (CR-73) | APPROVED 2026-12-09, owner, approval sheet |
 | L44 | the description of the picture that shows when a link to the site is pasted into a chat (lib/shell/share.ts) | the preview of a pasted link (CR-79) | APPROVED 2026-12-09, owner, approval sheet |
+
+## CR-106: the sentence under the counts names only what is missing (DRAFT, 2026-12-15)
+
+Replaces the CR-54 sentence "A must-have language or logistics requirement is missing." (still on record as approved in GO-LIVE-WORDING.md for what it was), which said both kinds when only one was missing. The three sentences below are new. L47 to L49 were approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-113).
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L47 | A must-have language requirement is missing. | under the counts of a result, when only a language must-have is missing (CR-106) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
+| L48 | A must-have logistics requirement is missing. | the same place, when only a logistics must-have is missing (CR-106) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
+| L49 | A must-have language requirement and a must-have logistics requirement are missing. | the same place, when both are missing (CR-106) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
+
+## CR-107: help first, proof on demand (L50 approved 16 Dec 2026, CR-113)
+
+The long lines "Your CV shows this. / only in part. / does not show this. The ad says: …" under each interview question become a small tag and the requirement's own words; the CV line behind a hint, behind a piece of advice and behind a long fit-check line is one button away. The tags ("Strength", "Partly", "Gap") and "From your CV" belong to interview prep and advice and are on their lists (docs/interview/WORDS-TO-APPROVE.md I21 to I24, docs/market/WORDS-TO-APPROVE.md H18), approved by the reviewer (an AI), at the owner's request, 16 Dec 2026. The one new label of a result is below.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L50 | Show the full line | under a CV line cut at about 120 characters in a result, the button that opens the whole line (CR-107) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
+
+## CR-108: the walk (L51 and L52 approved 16 Dec 2026, CR-113)
+
+The link to the CV file check under a result opens a new tab, so that the result and the advice, which are kept only on that page, stay. The words after the link say so. (The page's own "Back to the app" is the privacy page's existing sentence.)
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L51 | (opens in a new tab) | under a result, the grey words after the link "CV file check" (CR-108) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |
+| L52 | Each button below sends your CV lines to the AI. This tick covers them. | under a result, above the agreement box the advice and the interview prep share (CR-108) | APPROVED 2026-12-16, reviewer (an AI), at the owner's request |

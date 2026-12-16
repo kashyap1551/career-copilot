@@ -81,14 +81,25 @@ const HEADINGS: { called: string; words: string[] }[] = [
 const bare = (line: string) => line.replace(/\s*:\s*$/, "").replace(/\s+/g, " ").trim();
 const isHeading = (line: string) => HEADINGS.some((h) => h.words.includes(bare(line).toLowerCase()));
 
+// a heading set in spaced capitals comes out as "S K I L L S"; the words of "W O R K  E X P E R I E N C E" run together, so the letters are read without their gaps
+const apartOf = (line: string): string | null => {
+  const tokens = bare(line).split(" ");
+  return tokens.length >= 3 && tokens.every((t) => /^\p{L}$/u.test(t)) ? tokens.join("").toLowerCase() : null;
+};
+const squeezed = (words: string[]) => words.map((w) => w.replace(/\s+/g, ""));
+
 function headingsCheck(lines: string[]): Check {
   const found = HEADINGS.map((h) => lines.map(bare).find((l) => h.words.includes(l.toLowerCase())));
-  const missing = HEADINGS.filter((_, i) => found[i] === undefined).map((h) => h.called);
+  const missing = HEADINGS.filter((_, i) => found[i] === undefined);
   const have = found.filter((f): f is string => f !== undefined);
   if (missing.length === 0) return said("headings", "pass", W.HEADINGS_OK, null, have);
-  return missing.length === HEADINGS.length
-    ? said("headings", "problem", W.HEADINGS_NONE, W.HEADINGS_FIX)
-    : said("headings", "look", W.HEADINGS_SOME(missing), W.HEADINGS_FIX, have);
+  const status = missing.length === HEADINGS.length ? "problem" : "look";
+  const apart = lines.find((l) => {
+    const letters = apartOf(l);
+    return letters !== null && missing.some((h) => squeezed(h.words).includes(letters));
+  });
+  if (apart) return said("headings", status, W.HEADINGS_APART(bare(apart)), W.HEADINGS_FIX, have);
+  return status === "problem" ? said("headings", "problem", W.HEADINGS_NONE, W.HEADINGS_FIX) : said("headings", "look", W.HEADINGS_SOME(missing.map((h) => h.called)), W.HEADINGS_FIX, have);
 }
 
 // ---- the name -----------------------------------------------------------------------------------------------------------------------------------------
@@ -183,7 +194,9 @@ function orderOfPage(page: PdfPage): Check {
     return changes >= 4 ? said("order", "problem", W.ORDER_COLUMNS_MIXED, W.ORDER_FIX) : said("order", "look", W.ORDER_COLUMNS_WHOLE, W.ORDER_FIX);
   }
   const jumps = segments.filter((s, i) => i > 0 && s.y > segments[i - 1].y + 3 * segments[i - 1].size).length;
-  return jumps >= 2 ? said("order", "look", W.ORDER_JUMPS, W.ORDER_FIX) : said("order", "pass", W.ORDER_OK);
+  // the page's own top read last: after at least three lines, a line that stands above every line read before it, by more than three lines' height
+  const restart = segments.some((s, i) => i >= 3 && s.y > Math.max(...segments.slice(0, i).map((e) => e.y)) + 3 * s.size);
+  return jumps >= 2 || restart ? said("order", "look", W.ORDER_JUMPS, W.ORDER_FIX) : said("order", "pass", W.ORDER_OK);
 }
 
 const orderCheck = (doc: PdfDoc): Check => doc.pages.map(orderOfPage).reduce((worst, c) => (RANK[c.status] > RANK[worst.status] ? c : worst), said("order", "pass", W.ORDER_OK));
