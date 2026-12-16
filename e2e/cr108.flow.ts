@@ -3,9 +3,7 @@ import type { Page } from "@playwright/test";
 import { LABEL_BACK_TO_APP } from "../lib/privacy/messages";
 import { AFTER_GAPS_TITLE } from "../lib/v2/afterCheckWording";
 import * as A from "../lib/v2/ats/wording";
-import * as W from "../lib/v2/interview/wording";
 import * as L from "../lib/v2/live/wording";
-import * as M from "../lib/v2/market/wording";
 import { expect, test } from "./support";
 import { LIVE_AD, LIVE_CV, liveReport } from "./v2liveMaterial";
 
