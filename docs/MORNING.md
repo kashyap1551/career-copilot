@@ -20,4 +20,4 @@ Branch overnight-1216, one pull request into main. Nothing merged. No paid call 
 3. Decide: run the eight fit checks again on the page's own lines (about $0.39)?
 4. Export one invented CV from Canva, one from Word, one from LaTeX; run `npm run ats:check -- file.pdf` on each.
 5. Approve or change the DRAFT words: L47 to L52, A64 (S133), H18, I21 to I25. Read private/CASE-STUDY-SITE.md (changed, DRAFT).
-6. Look at the pull request, then say go to merge.
+6. Open the pull request (no `gh` here): link and text in docs/PR-overnight-1216.md. Then say go to merge.
