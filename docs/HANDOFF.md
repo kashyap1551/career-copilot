@@ -1,7 +1,8 @@
-# Handoff (state on 2026-12-16, CR-107)
+# Handoff (state on 2026-12-16, CR-112)
 
 ## Next session
 
+- **The night of 2026-12-16 (branch overnight-1216, from cr-108-walk, from cr-105-hard; one pull request into main, nothing merged, nothing run that costs money): CR-108 (a walk through the app: five fixes), CR-109 (the CV file check on five more kinds of PDF), CR-110 (six more interview pairs and their paid run, prepared), CR-111 (every number of the README and the PRD traced), CR-112 (every suite three times, a flaky test fixed, an axe scan of 488 states with no findings).** What the owner must do is in [MORNING.md](MORNING.md). Reports: docs/rounds/CR-108-walk.md, CR-109.md, CR-110.md, CR-111.md, CR-112.md.
 - Branch: cr-90-interview-prep (no pull request yet, nothing merged; switches off).
 - Browser tests are finished and green for this branch (CR-95): see Gates.
 - How to switch each feature on, and what is missing before each: [SWITCH-ON.md](SWITCH-ON.md).
