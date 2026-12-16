@@ -28,4 +28,27 @@ Regenerate: `npm run ats:exports` (the three Chromium files; needs the Playwrigh
 
 ## What the check said, and what was right and wrong
 
-(filled in after the run, below)
+First run, before any change (`npm run ats:check -- fixtures/ats-exports/*.pdf`). Right = same as the table above.
+
+| File | What the code said (text, name, headings, contact, order, fonts, links) | Differences from what it should say |
+|---|---|---|
+| word-quartz | pass, pass, pass, pass, pass, pass, skipped | none |
+| chromium-docs-like | all pass | none |
+| chromium-design-two-column | pass, pass, **problem**, pass, look, pass, pass | headings: "problem" where the table said "pass" |
+| chromium-design-scattered | pass, look, pass, pass, **pass**, pass, look | order: "pass" where the table said "look" |
+| latex-like | all pass | fonts: "pass" where the table said "look" |
+
+What each difference was, and what was done:
+
+1. **Spaced capitals (two-column).** The designer page sets its headings in spaced capitals; the reader (pdf.js, the same one the app's CV step uses) returns them as "S K I L L S", "W O R K E X P E R I E N C E". Software that reads text would not find "Skills" either, so the status "problem" is right and **my hand count was wrong** (a person looking at the page sees the headings). What was a real miss: the answer said "No standard heading was found", which sends the person looking for a heading that is plainly there. The check now says why: a new sentence (DRAFT, A64/S133) names the first heading that comes out with its letters apart. Same status as before. Test first (H1 to H3, E5), red, then green.
+2. **The top of the page comes last (scattered).** Real miss. The rule counted jumps back up the page and wanted two; this file has one big jump (the name, the title and the contact line are the last three lines in the file), so the order passed while the name check already said "late". The rule now also catches a line that stands above every line read before it, by more than three lines' height, after at least three lines. It uses the sentence the check already had (A51, "The order inside the file is not the order on the page"). Test first (O1 to O3, E3), red, then green; a line a little higher than the one before it (a date at the right) is still no jump (O2).
+3. **Joined letters (latex-like).** **My hand count was wrong, and the code was right.** pdf.js writes the joined "fi" and "fl" signs as two letters, so the text comes out whole ("finance", "office", "certificate"); nothing is lost in this reading. A rule for it was written, found never to fire on any file the reader can give, and removed again. A test (E6) pins that the words come out whole. What this does not show: other software, which may not fold the signs; the page already says that one reading is only one reading.
+
+The two-column file's order answer ("look": the sides stay whole because the sidebar comes first in the file) and the scattered file's name answer ("look", late) were right from the start. The Word-route file and the docs-like file passed everything, and the one skip (no web address, so nothing to check) is right.
+
+After the changes: all five files give the table's answers except the three differences above, which are in tests/ats/exports.test.ts as the answers after the decision (E3), with the reason in the test's head. Break checks: headings rule off turns E5, H1, H2 red; the order rule off turns E3 (scattered) and O1 red; the jump rule always on turns 14 tests red; each restored byte for byte.
+
+## Not done here, and why
+
+- A real Word file, a real Canva file and a real LaTeX file: none can be made on this machine (Word, Canva and LaTeX are not here; Pages stopped for a window). The owner steps are in docs/MORNING.md.
+- Scanned CVs and password-protected PDFs were not part of this round.

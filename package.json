@@ -52,6 +52,8 @@
     "market:gap-rerun": "tsx scripts/market/gapRerun.ts",
     "interview:phase-b": "tsx scripts/interview/phaseB.ts",
     "ats:fixtures": "tsx scripts/ats/makeFixtures.ts",
+    "ats:exports": "tsx scripts/ats/exports/makeChromium.ts",
+    "ats:check": "tsx scripts/ats/checkFile.ts",
     "hard:fixtures": "tsx scripts/hard/makeFixtures.ts",
     "hard:run": "tsx scripts/hard/hard.ts",
     "hard:prep": "tsx scripts/hard/hardPrep.ts",
