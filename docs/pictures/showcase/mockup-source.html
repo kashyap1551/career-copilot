@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:1000px;background:#e5f3f0;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#2b3a38;position:relative;overflow:hidden}
+.logo{position:absolute;left:64px;top:72px;display:flex;align-items:center;gap:14px;font:400 28px Georgia,"Times New Roman",serif;color:#18312d}
+.logo i{width:40px;height:40px;border-radius:10px;background:#0f6b5c;display:grid;place-items:center;color:#fff;font-style:normal;font-size:22px}
+h1{position:absolute;left:64px;top:140px;width:430px;font:400 50px/1.15 Georgia,"Times New Roman",serif;color:#18312d}
+h1 em{color:#0f6b5c}
+.lede{position:absolute;left:64px;top:278px;width:410px;font-size:18px;line-height:1.6;color:#4a5b58}
+h2{position:absolute;left:64px;top:390px;font:400 24px Georgia,serif;color:#18312d}
+.sub{position:absolute;left:64px;top:422px;font-size:14px;color:#5d6e6b}
+ul{position:absolute;left:64px;top:452px;width:410px;list-style:none;padding:0}
+li{position:relative;padding-left:20px;margin-bottom:18px;font-size:15px;line-height:1.45;color:#4a5b58}
+li:before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:#0f6b5c}
+li b{display:block;font-size:16px;color:#18312d;font-weight:600}
+.url{position:absolute;left:64px;top:872px;font-size:16px;color:#0f6b5c;text-decoration:underline}
+.foot{position:absolute;left:64px;top:940px;width:430px;font-size:13px;line-height:1.4;color:#5d6e6b}
+.laptop{position:absolute;left:528px;top:96px;width:888px;height:564px;border-radius:18px 18px 0 0;background:#1b1f1e;padding:12px 12px 0}
+.laptop .screen{width:864px;height:552px;overflow:hidden;border-radius:6px 6px 0 0;background:#f3f4f6}
+.laptop img{width:864px;display:block}
+.base{position:absolute;left:472px;top:660px;width:1000px;height:22px;border-radius:0 0 28px 28px;background:linear-gradient(#d5dad9,#b9c0bf)}
+.card{position:absolute;left:560px;top:652px;width:472px;height:296px;border-radius:12px;background:#fff;box-shadow:0 14px 40px rgba(20,50,45,.22);overflow:hidden;border:1px solid #d7e4e1}
+.card .bar{height:30px;background:#eef1f1;font-size:13px;color:#445;display:flex;align-items:center;padding-left:68px;position:relative}
+.card .bar:before{content:"";position:absolute;left:14px;top:10px;width:9px;height:9px;border-radius:50%;background:#d4d8d8;box-shadow:16px 0 #d4d8d8,32px 0 #d4d8d8}
+.card .view{width:472px;height:266px;overflow:hidden}
+.card img{width:944px;margin-left:-240px;margin-top:-168px;display:block}
+.phone{position:absolute;left:1290px;top:380px;width:246px;height:508px;border-radius:44px;background:#14181a;padding:9px;box-shadow:0 16px 44px rgba(20,50,45,.3)}
+.phone .s{width:228px;height:490px;border-radius:36px;overflow:hidden;background:#f3f4f6}
+.phone img{width:228px;display:block}
+</style></head><body>
+<div class="logo"><i>✓</i>Career Co-pilot</div>
+<h1>Job fit, with the <em>proof</em> line by line.</h1>
+<p class="lede">Reads a job ad and your CV, and shows each requirement next to the CV line that meets it. Every match is checked by code.</p>
+<h2>New in this version</h2>
+<p class="sub">Built and tested, live since 15 December 2026.</p>
+<ul>
+<li><b>Advice for the gaps</b>For a must-have you do not meet: the closest line of your CV and a small project to close the gap.</li>
+<li><b>Interview prep from the ad</b>Likely questions, with points that rest only on your own CV lines.</li>
+<li><b>CV file check</b>Shows whether a hiring system can read your CV file, the way a person sees it.</li>
+</ul>
+<div class="url">career-copilot-theta-seven.vercel.app</div>
+<p class="foot">Real screens of the demo, with an invented CV and invented job ads. Still being built: this is an early version, and more features are on the way.</p>
+<div class="laptop"><div class="screen"><img src="desktop-hero.png"></div></div>
+<div class="base"></div>
+<div class="card"><div class="bar">New: advice and interview prep</div><div class="view"><img src="desktop-new.png"></div></div>
+<div class="phone"><div class="s"><img src="phone.png"></div></div>
+</body></html>

@@ -7,8 +7,12 @@ You have a CV and a job ad. This shows where you stand, requirement by requireme
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 - **Case study:** [the story of version 1](docs/CASE-STUDY.md)
+- **Demo or a real check:** Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code. The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.
+- Still being built: this is an early version, and more features are on the way.
 
 ![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/pictures/showcase/desktop-hero.png)
+
+The demo is the way to see everything without a code. Its ten results, the advice and interview prep of two of them, and the CV file check on an invented PDF were all prepared in advance: nothing is asked of an AI there. A real check, on your own CV and job ad, runs live and needs the access code.
 
 The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
 
@@ -19,9 +23,10 @@ Four were built. **Three are live since 15 December 2026 and work on one checked
 - **Advice for the gaps** (live): under a result, for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it. Nothing is saved.
 - **Interview prep** (live): under a result, eight likely questions for that ad, with points that quote your own CV. The earlier AI instruction was approved after a blind rating: 21 of 21 questions on topic. A newer instruction, which puts the help first and the proof on request, was approved by the reviewer (an AI), at the owner's request, on 16 December 2026, after two blind ratings found 0 of 91 pieces that claim more than the CV. It goes live with the next merge. Nothing is saved.
 - **CV file check** (live): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI. A result links to it.
-- **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3); four of the seven were lines that are not skills at all. Version 2 first types every requirement (skill, years, degree, language, trait, other), groups only the skills, counts years, degrees and languages on their own, shows the ad lines inside each group and lets a person move a line or rename a group. Its paid test ran on 16 December 2026 (US$0.02): grouping improved a lot, from 21 of 50 right to 167 of 171 pairs (98%, bar 85%, met), and 1 line that is not a skill was given a skill (bar 2, met). But the type was right on 35 of 40 lines (bar 36, not met): 4 of the 5 misses are soft skills such as communication, which the labeller called "skill" and the AI called "trait". The 40 answers were written by the reviewer (an AI), at the owner's request, not by a person, so the answer key is AI-made. The counts are only as good as the names, so it stays off. The code and the results are kept.
 
-![The Market view on invented data: a table of the skills eight invented job ads ask for, how many ads ask for each, and in how many the invented CV meets it](docs/pictures/showcase/desktop-new.png)
+![The demo's Management Reporting Lead ad: advice for the gaps, each piece with the CV line it rests on, a two-week project to close the gap and how to talk about it (prepared in advance, invented data)](docs/pictures/showcase/desktop-new.png)
+
+- **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3); four of the seven were lines that are not skills at all. Version 2 first types every requirement (skill, years, degree, language, trait, other), groups only the skills, counts years, degrees and languages on their own, shows the ad lines inside each group and lets a person move a line or rename a group. Its paid test ran on 16 December 2026 (US$0.02): grouping improved a lot, from 21 of 50 right to 167 of 171 pairs (98%, bar 85%, met), and 1 line that is not a skill was given a skill (bar 2, met). But the type was right on 35 of 40 lines (bar 36, not met): 4 of the 5 misses are soft skills such as communication, which the labeller called "skill" and the AI called "trait". The 40 answers were written by the reviewer (an AI), at the owner's request, not by a person, so the answer key is AI-made. The counts are only as good as the names, so it stays off. The code and the results are kept.
 
 ## How it works
 
@@ -93,7 +98,7 @@ Open http://localhost:3000/demo: the demo needs no keys. To run the check itself
 
 ## Status and limits
 
-- **Live since 8 December 2026.** The demo is open to everyone; checking your own CV needs an access code, which I give out on request through "Send feedback" at the foot of any page.
+- **Live since 8 December 2026.** The demo is open to everyone; checking your own CV needs the access code. It is on Chinmay's CV, or ask at contact@chinmaykashyap.com. Still being built: this is an early version, and more features are on the way.
 - **What leaves your device:** when you press "Check my fit", your CV lines (email addresses, most phone numbers and some links taken out first; your name and address are not) and the job ad go to my server and on to the AI company, with zero data retention asked for. My server code keeps nothing from a check. The [privacy page](https://career-copilot-theta-seven.vercel.app/privacy) has the full text.
 - **It is a portfolio project, not a product.** It checks one CV against one ad at a time. A check costs about 4 to 15 US cents (about 20 at the size limits), measured in December 2026. A CV read badly from a PDF can lose a match. Details, the checks I ran on the live site and the tests: [how it works](docs/HOW-IT-WORKS.md), [decisions](docs/DECISIONS.md), [browser tests](docs/E2E.md).
 
