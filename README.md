@@ -93,7 +93,7 @@ Open http://localhost:3000/demo: the demo needs no keys. To run the check itself
 
 ## Status and limits
 
-- **Live since 8 December 2026.** The demo is open to everyone; checking your own CV needs an access code, which I give out on request through "Send feedback" at the foot of any page.
+- **Live since 8 December 2026.** The demo is open to everyone; checking your own CV needs an access code. Ask for one at contact@chinmaykashyap.com.
 - **What leaves your device:** when you press "Check my fit", your CV lines (email addresses, most phone numbers and some links taken out first; your name and address are not) and the job ad go to my server and on to the AI company, with zero data retention asked for. My server code keeps nothing from a check. The [privacy page](https://career-copilot-theta-seven.vercel.app/privacy) has the full text.
 - **It is a portfolio project, not a product.** It checks one CV against one ad at a time. A check costs about 4 to 15 US cents (about 20 at the size limits), measured in December 2026. A CV read badly from a PDF can lose a match. Details, the checks I ran on the live site and the tests: [how it works](docs/HOW-IT-WORKS.md), [decisions](docs/DECISIONS.md), [browser tests](docs/E2E.md).
 

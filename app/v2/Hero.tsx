@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MailtoText from "../MailtoText";
 import { FOOTER_BUILDING } from "@/lib/shell/footer";
 import { TOP_DEMO } from "@/lib/shell/wording";
 import * as L from "@/lib/v2/live/wording";
@@ -68,7 +69,9 @@ export default function Hero({ onCheck }: { onCheck: () => void }) {
       </div>
       {/* CR-123: which button needs the code, and that the site is not finished; a first-time visitor reads both without scrolling */}
       <div className="v2-hero-notes v2-rise v2-rise-3">
-        <p>{L.LIVE_HERO_CODES}</p>
+        <p>
+          <MailtoText text={L.LIVE_HERO_CODES} />
+        </p>
         <p>{FOOTER_BUILDING}</p>
       </div>
     </div>

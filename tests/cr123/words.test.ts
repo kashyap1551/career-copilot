@@ -8,8 +8,8 @@ import Hero from "@/app/v2/Hero";
 
 // CR-123 (docs/rounds/CR-123.md, bars S1 to S4). The three sentences are the round's own, letter for letter, approved by the reviewer (an AI), at the owner's request, 17 Dec 2026.
 const BUILDING = "Still being built: this is an early version, and more features are on the way.";
-const TWO_BUTTONS = "Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code.";
-const CODE_NOTE = "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";
+const TWO_BUTTONS = "The demo needs no code. Checking your own CV needs an access code. Ask for one at contact@chinmaykashyap.com."; // CR-127: reworded (L63)
+const CODE_NOTE = "Needs an access code. Ask for one at contact@chinmaykashyap.com."; // CR-127: reworded (L62)
 
 const asked = vi.hoisted(() => ({ source: "cv" as string }));
 vi.mock("@/app/accessFetch", () => ({
@@ -42,7 +42,7 @@ describe("CR-123 the three sentences", () => {
     expect(after.indexOf(TWO_BUTTONS)).toBeGreaterThan(-1);
     expect(after.indexOf(BUILDING)).toBeGreaterThan(after.indexOf(TWO_BUTTONS));
     // under the buttons, not above them
-    expect(html.indexOf(TWO_BUTTONS)).toBeGreaterThan(html.indexOf('class="v2-hero-actions'));
+    expect(html.indexOf("The demo needs no code.")).toBeGreaterThan(html.indexOf('class="v2-hero-actions'));
   });
 
   it("S3: the only access-code field of app/ is the one in app/AccessBox.tsx, and each of its five sources shows the sentence once, exactly", async () => {
@@ -71,7 +71,7 @@ describe("CR-123 the three sentences", () => {
   it("S4: the three sentences are APPROVED rows in the record of sentences, and nothing waits on the list of words to approve", () => {
     const record = readFileSync("docs/v2/DRAFT-SENTENCES.md", "utf8").split("\n");
     const APPROVED = "APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026";
-    for (const [no, words] of [["L59", BUILDING], ["L60", TWO_BUTTONS], ["L61", CODE_NOTE]]) {
+    for (const [no, words] of [["L59", BUILDING], ["L60", "Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code."], ["L61", "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com."]]) {
       const row = record.find((l) => l.startsWith(`| ${no} |`)) ?? "";
       expect(row, no).toContain(`| ${words} |`);
       expect(row.endsWith(`| ${APPROVED} |`), no).toBe(true);

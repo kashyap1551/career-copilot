@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import MailtoText from "../MailtoText";
 import ResultView from "./ResultView";
 import AtsReportView from "./ats/AtsReportView";
 import InterviewView from "./market/InterviewView";
@@ -200,7 +201,9 @@ export default function DemoSplit({ checks, cv, ats = null, after = [] }: { chec
               <Link href="/" prefetch={false} className="btn btn-primary">
                 {D.DEMO2_OWN}
               </Link>
-              <p className="muted small">{D.DEMO2_ACCESS}</p>
+              <p className="muted small">
+                <MailtoText text={D.DEMO2_ACCESS} />
+              </p>
             </div>
           </div>
         </section>

@@ -10,6 +10,9 @@
 Final polish: the footer of every page and the front page under its two buttons say the site is still being built; the front page says which button needs the access code; every access-code field shows where the code is; four pages that had no way back have a "Back to the app" link. Words approved by the reviewer (an AI), at the owner's request, 17 Dec 2026 (L59 to L61). Pictures: screenshots/cr-123. List of places and findings: docs/rounds/CR-123-report.md.
 
 
+## CR-127 (branch cr-127-hero, from main, pushed, not merged, no pull request)
+UX-1, Career Co-pilot's part: Chinmay's CV is named nowhere; the code is asked for at contact@chinmaykashyap.com (a mailto link: the code box, the demo's own-CV card, one note under the hero's two buttons). On a phone the two buttons stack at full width. No nav item opens the code box in this product, so "Enter access code" was not added (the owner decides). Record: docs/rounds/CR-127.md.
+
 ## CR-126 (branch cr-126-real-run-fixes, from cr-123-polish, pushed, not merged, no pull request)
 Two fixes from a real run. (1) A line of the ad's benefits part ("We offer hybrid work ...") was counted as a met must-have (5 of 6 where it is 4 of 5): plain code (lib/v2/benefitsRule.ts) now takes out a requirement whose quote lies only under a benefits heading or in a sentence that begins We offer / We provide / Wir bieten; the AI's frozen instructions are untouched. (2) The access-code sentence under every code box shows its address as a mailto link; the words are the approved L61. Record: docs/rounds/CR-126.md.
 
