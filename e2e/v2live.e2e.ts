@@ -3,8 +3,9 @@ import { DEMO_ADS } from "../lib/demo/data";
 import * as D from "../lib/v2/demo/wording";
 import { CLAIM_C1, HEADING_CONTROLS, HEADING_COOKIES, HEADING_DEMO, HEADING_LEAVES, HEADING_LOGGED, HEADING_PROCESSORS, HEADING_STORED, LABEL_BACK_TO_APP, LINK_PRIVACY } from "../lib/privacy/messages";
 import { V2_HEADING_LIMITS, V2_HEADING_LINK, V2_J2, V2_P1 } from "../lib/privacy/messagesV2";
-import { ACCESS_HEADER, ACCESS_LABEL, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
-import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO } from "../lib/shell/wording";
+import { ACCESS_HEADER, ACCESS_LABEL, ACCESS_NOTE, NEED_CODE_MESSAGE, USE_CODE_LABEL } from "../lib/ai/accessMessages";
+import { FOOTER_BUILDING } from "../lib/shell/footer";
+import { THEME_DARK, THEME_NAME, THEME_REMOVED_TOO, TOP_DEMO } from "../lib/shell/wording";
 import * as L from "../lib/v2/live/wording";
 import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_TEXT_READ } from "../lib/joblink/messages";
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
@@ -1277,13 +1278,14 @@ test("V2L-47: beside the list, a click on the ad that is already open brings its
   expect(api.calls).toEqual([]);
 });
 
+// CR-123: "buttons" is now the bottom of the two notes that stand under the buttons (the owner asked for them there); the rule is the same, measured from the last thing under the buttons: 130 px at most.
 // CR-81 (6): the first screen of "/" is not 40% empty under the two buttons: the dark band ends close under them and the first step is on the screen. Measured, at 1280 by 800 and 390 by 844, light and dark.
 test("V2L-46: the first screen of the home page: the steps start close under the two buttons", async ({ page, api }) => {
   await page.goto("/");
   await page.locator(".v2-hero").waitFor();
   const at = await page.evaluate(() => {
     const top = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
-    return { buttons: top(".v2-hero-actions").bottom, steps: top("ol.steps").top, card: top("#cv h2").top, height: window.innerHeight };
+    return { buttons: top(".v2-hero-notes").bottom, steps: top("ol.steps").top, card: top("#cv h2").top, height: window.innerHeight };
   });
   expect(at.steps - at.buttons, `steps ${at.steps}, buttons ${at.buttons}`).toBeLessThanOrEqual(130);
   expect(at.card, `card ${at.card}, screen ${at.height}`).toBeLessThanOrEqual(at.height * 0.85); // the first card's heading is on the first screen
@@ -1354,4 +1356,67 @@ test("V2L-CR107a: a long cited CV line is cut, with a toggle to the full line; s
   const serious = (await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
   expect(serious).toEqual([]);
   await page.screenshot({ path: `e2e/screenshots/${info.project.name}/64-v2live-long-line.png`, fullPage: true }); // a picture only: this state has no stored words to compare
+});
+
+// CR-123 (docs/rounds/CR-123.md, bars E1 and E2): the front page says in its first screen what the demo is and which button needs the code, and no page is a dead end. The server is the one of
+// playwright.v2live.config.ts (the switch V2_ENABLED on); the AI service is a stand-in. Four projects: desktop and phone, light and dark.
+
+test("CR123-E1: on the first screen both buttons and both sentences are whole inside the window, with no scrolling, and no line is longer than 110 characters", async ({ page, api }, info) => {
+  await page.goto("/");
+  const codes = page.getByText(L.LIVE_HERO_CODES, { exact: true });
+  const building = page.locator(".v2-hero-notes").getByText(FOOTER_BUILDING, { exact: true });
+  const check = page.locator(".v2-hero-actions").getByRole("button", { name: L.LIVE_CHECK });
+  const demo = page.locator(".v2-hero-actions").getByRole("link", { name: TOP_DEMO });
+  for (const what of [check, demo, codes, building]) await expect(what).toBeVisible();
+  const height = page.viewportSize()!.height;
+  for (const what of [check, demo, codes, building]) {
+    const box = (await what.boundingBox())!;
+    expect(box.y, "starts inside").toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, "ends inside the first screen").toBeLessThanOrEqual(height);
+  }
+  // the order: the buttons, then the sentence about the code, then the one about the build
+  const [yDemo, yCodes, yBuilding] = await Promise.all([demo, codes, building].map(async (l) => (await l.boundingBox())!.y));
+  expect(yCodes).toBeGreaterThan(yDemo);
+  expect(yBuilding).toBeGreaterThan(yCodes);
+  await expect(page.locator("footer").getByText(FOOTER_BUILDING, { exact: true })).toHaveCount(1);
+  await expect(page.getByText(FOOTER_BUILDING, { exact: true })).toHaveCount(2); // the hero and the footer, and nowhere else
+  await snap(page, info, "123-landing");
+  expect(api.calls).toEqual([]);
+});
+
+test("CR123-E3: the code field, opened by a 'no' from the server, shows the one sentence about where the code is", async ({ page, api, guard }) => {
+  guard.expectStatus(401, 1);
+  api.answer("/api/v2/check", () => ({ status: 401, json: { error: NEED_CODE_MESSAGE } }));
+  await page.goto("/");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.getByLabel(ACCESS_LABEL)).toBeVisible();
+  await expect(page.getByText(ACCESS_NOTE, { exact: true })).toHaveCount(1);
+  expect(ACCESS_NOTE).toBe("The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.");
+});
+
+test("CR123-E2: a page that is not there leads back to the app with one click, and the footer sentence is on it", async ({ page, guard }, info) => {
+  guard.expectStatus(404, 1);
+  await page.goto("/no-such-page");
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.locator("footer").getByText(FOOTER_BUILDING, { exact: true })).toBeVisible();
+  await snap(page, info, "123-not-found");
+  const back = page.getByRole("link", { name: LABEL_BACK_TO_APP });
+  const box = (await back.boundingBox())!;
+  expect(box.height, "hit area").toBeGreaterThanOrEqual(40);
+  await back.click();
+  await expect(page.getByRole("heading", { name: L.LIVE_HERO_TITLE, level: 1 })).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/");
+});
+
+test("CR123-E2b: the privacy page and the demo each have the footer sentence and a way back", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.locator("footer").getByText(FOOTER_BUILDING, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: LABEL_BACK_TO_APP }).first()).toBeVisible();
+  await page.goto("/demo");
+  await expect(page.locator("footer").getByText(FOOTER_BUILDING, { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Leave the demo" })).toBeVisible();
 });

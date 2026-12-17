@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { marketEnabled } from "@/lib/v2/market/config";
 import { buildDemoMarket } from "@/lib/v2/market/demo/build";
 import * as W from "@/lib/v2/market/wording";
+import BackLink from "@/app/BackLink";
 import MarketDashboard, { adName } from "../MarketDashboard";
 import PlanView from "../PlanView";
 
@@ -17,6 +18,7 @@ async function Demo() {
   const { cvLines, ads, plans } = await buildDemoMarket();
   return (
     <div className="page flex flex-col gap-4">
+      <BackLink />
       <h1 className="title">{W.MARKET_TITLE}</h1>
       <p className="callout callout-warn">{W.MARKET_DEMO_NOTE}</p>
       <details className="card">

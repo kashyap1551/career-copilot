@@ -42,7 +42,7 @@ describe("CR-42 the feedback link", () => {
     expect(html.match(/<footer\b/g)).toHaveLength(1);
     expect(html.match(/<a\b/g)).toHaveLength(2); // CR-120: was 1
     expect(html).toContain('href="mailto:chinmay@chinmaykashyap.com?subject=Career%20Co-pilot%20feedback"');
-    expect(html.replace(/<[^>]*>/g, "").trim()).toBe("Send feedbackBuilt by Chinmay Kashyap · About this project"); // CR-120: was "Send feedback"
+    expect(html.replace(/<[^>]*>/g, "").trim()).toBe("Send feedbackBuilt by Chinmay Kashyap · About this projectStill being built: this is an early version, and more features are on the way."); // CR-120: was "Send feedback"; CR-123: and the "Still being built" sentence
     for (const w of ["<script", "<img", "<form", "<iframe", "target="]) expect(html.includes(w), w).toBe(false);
   });
 

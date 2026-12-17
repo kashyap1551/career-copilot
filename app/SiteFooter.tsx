@@ -1,5 +1,5 @@
 import { FEEDBACK_HREF, LINK_FEEDBACK } from "@/lib/shell/feedback";
-import { FOOTER_ABOUT, FOOTER_ABOUT_HREF, FOOTER_BUILT_BY } from "@/lib/shell/footer";
+import { FOOTER_ABOUT, FOOTER_ABOUT_HREF, FOOTER_BUILDING, FOOTER_BUILT_BY } from "@/lib/shell/footer";
 
 // CR-42: the one footer of every page, the demo included (app/layout.tsx). A server component: no script, no request. The feedback link is a plain email link:
 // it opens the person's own email app (lib/shell/feedback.ts); the privacy page says so (CLAIM_C22).
@@ -17,6 +17,8 @@ export default function SiteFooter() {
             {FOOTER_ABOUT}
           </a>
         </p>
+        {/* CR-123: on a line of its own under the two parts; plain words, no link */}
+        <p className="basis-full pb-3">{FOOTER_BUILDING}</p>
       </div>
     </footer>
   );

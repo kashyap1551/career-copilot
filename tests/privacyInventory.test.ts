@@ -198,6 +198,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     for (const k of Object.keys(hrefs)) hrefs[k].sort();
     expect(hrefs).toEqual({
       "app/DemoEntry.tsx": ["/demo"],
+      "app/BackLink.tsx": ["/"], // CR-123: "Back to the app", the one back link of the pages that had none
       "app/demo/layout.tsx": ["/"],
       "app/CvBox.tsx": ["/privacy"],
       "app/CheckBox.tsx": ["/privacy"], // EC-4b: the notice link at the check button

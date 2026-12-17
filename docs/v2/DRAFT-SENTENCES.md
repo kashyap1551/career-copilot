@@ -258,3 +258,11 @@ The link to the CV file check under a result opens a new tab, so that the result
 | L56 | CV file check on the invented CV | `/demo`, the heading of the section under the ten ads | APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 |
 | L57 | The invented CV as a PDF, read in advance by the same check as the CV file check. No AI is used. | `/demo`, under that heading | APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 |
 | L58 | The advice and the questions below were written in advance by an AI from the invented CV and the ad, and checked by code. Nothing is asked of an AI here. | `/demo`, above the advice and the interview prep of an ad that has them (none until the owner's run, CR-120) | APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 |
+
+## CR-123: the front page and the access-code field (17 Dec 2026)
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L59 | Still being built: this is an early version, and more features are on the way. | the footer of every page, and once under the two buttons of the front page | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
+| L60 | Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code. | the front page, under the buttons "Check my fit" and "Try the demo" | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
+| L61 | The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com. | under every access-code field (the one box, app/AccessBox.tsx), whichever button opened it | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |

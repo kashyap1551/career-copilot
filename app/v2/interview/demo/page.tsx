@@ -6,6 +6,7 @@ import { interviewEnabled } from "@/lib/v2/interview/config";
 import { buildDemoInterview } from "@/lib/v2/interview/demo/build";
 import * as W from "@/lib/v2/interview/wording";
 import { MARKET_DEMO_CV, MARKET_NO_TITLE } from "@/lib/v2/market/wording";
+import BackLink from "@/app/BackLink";
 import InterviewView from "../../market/InterviewView";
 
 export const metadata: Metadata = { title: `${W.INTERVIEW_TITLE} demo · Career Co-pilot` };
@@ -18,6 +19,7 @@ async function Demo() {
   const { cvLines, ads } = await buildDemoInterview();
   return (
     <div className="page flex flex-col gap-4">
+      <BackLink />
       <h1 className="title">{W.INTERVIEW_TITLE}</h1>
       <p className="callout callout-warn">{W.INTERVIEW_DEMO_NOTE}</p>
       <details className="card">

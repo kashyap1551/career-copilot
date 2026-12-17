@@ -9,7 +9,7 @@ import {
   subscribeAccess,
   type AccessSource,
 } from "./accessFetch";
-import { ACCESS_LABEL, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
+import { ACCESS_LABEL, ACCESS_NOTE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
 
 // The small "Access code" box (docs/PLAN-ACCESS-CODE.md, section 3). It appears next to the button that got a 401 (source
 // "cv" or "ad"), and the ad box also shows it while a code is kept, so "Forget the code" is always reachable. The typed
@@ -55,6 +55,7 @@ export default function AccessBox({ source }: { source: AccessSource }) {
           </button>
         )}
       </div>
+      <p className="small">{ACCESS_NOTE}</p>
     </div>
   );
 }
