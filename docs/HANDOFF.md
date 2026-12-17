@@ -9,6 +9,10 @@
 ## CR-123 (branch cr-123-polish, pushed, not merged)
 Final polish: the footer of every page and the front page under its two buttons say the site is still being built; the front page says which button needs the access code; every access-code field shows where the code is; four pages that had no way back have a "Back to the app" link. Words approved by the reviewer (an AI), at the owner's request, 17 Dec 2026 (L59 to L61). Pictures: screenshots/cr-123. List of places and findings: docs/rounds/CR-123-report.md.
 
+
+## CR-126 (branch cr-126-real-run-fixes, from cr-123-polish, pushed, not merged, no pull request)
+Two fixes from a real run. (1) A line of the ad's benefits part ("We offer hybrid work ...") was counted as a met must-have (5 of 6 where it is 4 of 5): plain code (lib/v2/benefitsRule.ts) now takes out a requirement whose quote lies only under a benefits heading or in a sentence that begins We offer / We provide / Wir bieten; the AI's frozen instructions are untouched. (2) The access-code sentence under every code box shows its address as a mailto link; the words are the approved L61. Record: docs/rounds/CR-126.md.
+
 ## CR-120 (branch cr-120-demo, pushed, not merged)
 The demo now shows the CV file check (run in advance on an invented PDF). The two-label difference was a real rule (a missing must-have language makes Long shot); a line under the label says so. Footer and access sentence changed, and the label line, the CV-check heading and notes (L55 to L58) approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-121). cr-119-market is merged into this branch. **Waiting for the owner:** `npm run demo:after -- --dry`, then `DEMO_AFTER_GO=yes npm run demo:after` (cap US$0.30, at most about US$0.23), read private/demo-after-rating-sheet.md, then `npm run demo:after-build` (free) and commit lib/v2/demo/preparedAfter.json: then the demo shows advice and interview prep for BI Engineer and Management Reporting Lead. Details: docs/rounds/CR-120.md.
 

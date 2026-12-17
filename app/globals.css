@@ -1484,6 +1484,15 @@
     }
   }
 
+  /* CR-126 (the check on PR #42, V2L-46 on a phone): on a phone the first card's heading must sit within 85% of the screen, and the build's own fonts are wider than the local ones, so the band is tighter on phone widths
+     only (less above the title, a smaller gap, a shorter fade). Wider screens keep the CR-81 and CR-123 spacing above. */
+  @media (max-width: 40rem) {
+    .v2-hero {
+      gap: 1rem;
+      padding-top: 5.5rem;
+    }
+  }
+
   /* the light: all behind the words, none of it carries meaning */
   .v2-glow,
   .v2-grid,
@@ -1626,7 +1635,7 @@
 
   @media (max-width: 40rem) {
     .v2-fade {
-      height: 4rem;
+      height: 2rem; /* CR-126: was 4rem; phone widths only */
     }
   }
 
