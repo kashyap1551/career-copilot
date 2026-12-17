@@ -74,6 +74,8 @@ export const LIVE_AGAIN = "Check another ad";
 // CR-65: the new look (the hero of "/", the number cards, the sidebar). EVERY sentence in this block is DRAFT until the owner approves it (docs/v2/DRAFT-SENTENCES.md). No number is written here: the figures
 // are handed in from the code's own counts (lib/v2/live/cards.ts).
 export const LIVE_HERO_TITLE = "See how well you fit a job before you apply";
+// CR-123: under the two buttons of the front page: which of them needs the access code. APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 (docs/v2/DRAFT-SENTENCES.md, L60).
+export const LIVE_HERO_CODES = "Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code.";
 export const LIVE_HERO_LINE = "Add your CV and paste a job ad. You see where you stand, requirement by requirement, with lines from your own CV as proof.";
 export const LIVE_HEADLINE = (met: number, total: number) => `You meet ${met} of ${total} must-have ${total === 1 ? "requirement" : "requirements"}`;
 export const LIVE_CHECKED_LINE = "Checked against your CV, line by line.";

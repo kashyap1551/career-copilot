@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import AccessBox from "../../AccessBox";
+import BackLink from "../../BackLink";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../../consent";
 import { LINK_PRIVACY } from "@/lib/privacy/messages";
 import { interviewTargets } from "@/lib/v2/interview/plan";
@@ -119,6 +120,7 @@ export default function MarketView({ interview = false }: { interview?: boolean 
 
   return (
     <div className="page flex flex-col gap-4">
+      <BackLink />
       <h1 className="title">{W.MARKET_TITLE}</h1>
       <p>{W.MARKET_PRIVATE}</p>
       {raw === undefined ? null : unreadable ? (

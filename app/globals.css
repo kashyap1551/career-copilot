@@ -1480,7 +1480,7 @@
   /* CR-81: the band ends close under the two buttons, so the first step is on the first screen of a laptop (it had a third of the screen empty below them) */
   @media (min-width: 48rem) {
     .v2-hero {
-      padding-block: 7rem 1.5rem;
+      padding-block: 6.25rem 1.25rem; /* CR-123: was 7rem 1.5rem, for the same reason */
     }
   }
 
@@ -1562,6 +1562,18 @@
     line-height: 1.55;
   }
 
+  /* CR-123: the two short notes under the buttons; small, on the dark band, never wider than the headline's line */
+  .v2-hero-notes {
+    display: flex;
+    max-width: 46rem;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin-top: -0.5rem;
+    color: var(--site-muted);
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+
   .v2-hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1608,7 +1620,7 @@
   /* the band fades into the canvas; no word stands on the fade */
   .v2-fade {
     width: 100%;
-    height: 5rem;
+    height: 4rem; /* CR-123: was 5rem; the two notes under the buttons took the room (V2L-46 keeps the first card on the first screen) */
     background: linear-gradient(180deg, var(--site-ground), var(--fade-deep) 18%, var(--fade-mid) 44%, var(--fade-low) 70%, transparent);
   }
 

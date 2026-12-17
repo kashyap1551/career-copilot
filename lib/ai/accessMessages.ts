@@ -23,3 +23,5 @@ export const FORGET_CODE_LABEL = "Forget the code";
 // Limits of the code (section 2): the server needs at least 16 characters; the page caps what is typed.
 export const MIN_CODE_CHARS = 16;
 export const MAX_CODE_CHARS = 128;
+// CR-123: shown under every access-code field (app/AccessBox.tsx, the only one). APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 (docs/v2/DRAFT-SENTENCES.md, L61).
+export const ACCESS_NOTE = "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";

@@ -1,10 +1,13 @@
-# Handoff (state on 2026-12-16, CR-119; older state: HANDOFF-HISTORY.md)
+# Handoff (state on 2026-12-17, CR-123; older state: HANDOFF-HISTORY.md)
 
 **Live since 15 Dec 2026 (CR-114, the owner):** `ATS_ENABLED`, `INTERVIEW_ENABLED` and `GAPS_ENABLED` are all true since 15 Dec: advice, interview prep and the CV file check are live. The Market view is off.
 
 ## Branches
 - **main** (24af786): everything up to CR-117 (#38 and #39 merged).
 - **cr-118-label** (pushed, not merged, no pull request yet): CR-118 and this file. The owner opens the pull request and says go to merge.
+
+## CR-123 (branch cr-123-polish, pushed, not merged)
+Final polish: the footer of every page and the front page under its two buttons say the site is still being built; the front page says which button needs the access code; every access-code field shows where the code is; four pages that had no way back have a "Back to the app" link. Words approved by the reviewer (an AI), at the owner's request, 17 Dec 2026 (L59 to L61). Pictures: screenshots/cr-123. List of places and findings: docs/rounds/CR-123-report.md.
 
 ## CR-120 (branch cr-120-demo, pushed, not merged)
 The demo now shows the CV file check (run in advance on an invented PDF). The two-label difference was a real rule (a missing must-have language makes Long shot); a line under the label says so. Footer and access sentence changed, and the label line, the CV-check heading and notes (L55 to L58) approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-121). cr-119-market is merged into this branch. **Waiting for the owner:** `npm run demo:after -- --dry`, then `DEMO_AFTER_GO=yes npm run demo:after` (cap US$0.30, at most about US$0.23), read private/demo-after-rating-sheet.md, then `npm run demo:after-build` (free) and commit lib/v2/demo/preparedAfter.json: then the demo shows advice and interview prep for BI Engineer and Management Reporting Lead. Details: docs/rounds/CR-120.md.
