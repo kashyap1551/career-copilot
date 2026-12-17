@@ -1395,7 +1395,7 @@ test("CR123-E3: the code field, opened by a 'no' from the server, shows the one 
   await page.getByRole("button", { name: L.LIVE_CHECK }).click();
   await expect(page.getByLabel(ACCESS_LABEL)).toBeVisible();
   await expect(page.getByText(ACCESS_NOTE, { exact: true })).toHaveCount(1);
-  expect(ACCESS_NOTE).toBe("The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.");
+  expect(ACCESS_NOTE).toBe("Needs an access code. Ask for one at contact@chinmaykashyap.com."); // CR-127: reworded (L62)
 });
 
 test("CR123-E2: a page that is not there leads back to the app with one click, and the footer sentence is on it", async ({ page, guard }, info) => {
@@ -1419,4 +1419,33 @@ test("CR123-E2b: the privacy page and the demo each have the footer sentence and
   await page.goto("/demo");
   await expect(page.locator("footer").getByText(FOOTER_BUILDING, { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Leave the demo" })).toBeVisible();
+});
+
+// CR-127 (UX-1, docs/rounds/CR-127.md): the hero's two buttons are ONE row of the same height (stacked, each the full width, on a phone); the note under them is the one sentence with the address as a mailto link;
+// "Still being built" is once under the note and once in the footer. Measured in the four projects.
+test("CR127-E1: the two hero buttons are one row (a column on a phone), the same height, the note under them is at most two lines on a wide screen", async ({ page, api }) => {
+  await page.goto("/");
+  const check = page.locator(".v2-hero-actions").getByRole("button", { name: L.LIVE_CHECK });
+  const demo = page.locator(".v2-hero-actions").getByRole("link", { name: TOP_DEMO });
+  const [a, b] = [(await check.boundingBox())!, (await demo.boundingBox())!];
+  expect(Math.abs(a.height - b.height), `heights ${a.height} and ${b.height}`).toBeLessThanOrEqual(1);
+  const note = page.locator(".v2-hero-notes p").first();
+  await expect(note).toHaveText(L.LIVE_HERO_CODES);
+  const n = (await note.boundingBox())!;
+  expect(n.y, "the note is under the buttons").toBeGreaterThanOrEqual(Math.max(a.y + a.height, b.y + b.height));
+  if (isPhone(page)) {
+    expect(Math.abs(a.x - b.x), "stacked: the same left edge").toBeLessThanOrEqual(1);
+    expect(Math.abs(a.width - b.width), "stacked: the same width").toBeLessThanOrEqual(1);
+    expect(a.width, "stacked: the full width of the screen less its margins").toBeGreaterThanOrEqual(page.viewportSize()!.width - 48);
+    expect(b.y, "the demo is under the check").toBeGreaterThan(a.y);
+  } else {
+    expect(Math.abs(a.y - b.y), "one row: the same top").toBeLessThanOrEqual(1);
+    const lines = await note.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    expect(lines, "at most two lines").toBeLessThanOrEqual(2);
+  }
+  // the address in the note is the one mailto link
+  await expect(page.locator(".v2-hero-notes a")).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");
+  await expect(page.locator(".v2-hero-notes a")).toHaveCount(1);
+  await expect(page.getByText(FOOTER_BUILDING, { exact: true })).toHaveCount(2); // under the note and in the footer, nowhere else
+  expect(api.calls).toEqual([]);
 });

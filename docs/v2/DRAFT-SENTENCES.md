@@ -266,3 +266,12 @@ The link to the CV file check under a result opens a new tab, so that the result
 | L59 | Still being built: this is an early version, and more features are on the way. | the footer of every page, and once under the two buttons of the front page | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
 | L60 | Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code. | the front page, under the buttons "Check my fit" and "Try the demo" | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
 | L61 | The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com. | under every access-code field (the one box, app/AccessBox.tsx), whichever button opened it | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
+
+## CR-127: the hero and the access-code wording (17 Dec 2026, UX-1)
+
+Chinmay's CV is no longer named as the place of the code (L54, L60 and L61 stay above as the record of what was approved before; none of them is shown any more).
+
+| No | Words | Where | State |
+|---|---|---|---|
+| L62 | Needs an access code. Ask for one at contact@chinmaykashyap.com. | under every access-code field (app/AccessBox.tsx); on `/demo`, under the "Check your own CV" button (replaces L54 and L61); the address is a mailto link | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
+| L63 | The demo needs no code. Checking your own CV needs an access code. Ask for one at contact@chinmaykashyap.com. | the front page, in one note under the row of the two buttons (replaces L60); the address is a mailto link | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |

@@ -9,7 +9,7 @@ import {
   subscribeAccess,
   type AccessSource,
 } from "./accessFetch";
-import { ACCESS_CONTACT_ADDRESS, ACCESS_CONTACT_HREF } from "@/lib/shell/feedback";
+import MailtoText from "./MailtoText";
 import { ACCESS_LABEL, ACCESS_NOTE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
 
 // The small "Access code" box (docs/PLAN-ACCESS-CODE.md, section 3). It appears next to the button that got a 401 (source
@@ -17,8 +17,6 @@ import { ACCESS_LABEL, ACCESS_NOTE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_
 // code goes to app/accessFetch.ts (tab storage); nothing is sent until the person presses the real button again.
 const button = "btn btn-secondary";
 const NO_CODE = () => null;
-// CR-126: the approved sentence (CR-123), with its address as a mailto link; the words are ACCESS_NOTE's, cut at the address
-const [noteBefore, noteAfter] = ACCESS_NOTE.split(ACCESS_CONTACT_ADDRESS);
 
 export default function AccessBox({ source }: { source: AccessSource }) {
   const ui = useSyncExternalStore(subscribeAccess, getAccessUi, getAccessUi);
@@ -59,11 +57,7 @@ export default function AccessBox({ source }: { source: AccessSource }) {
         )}
       </div>
       <p className="small">
-        {noteBefore}
-        <a href={ACCESS_CONTACT_HREF} className="link inline-block py-2.5">
-          {ACCESS_CONTACT_ADDRESS}
-        </a>
-        {noteAfter}
+        <MailtoText text={ACCESS_NOTE} />
       </p>
     </div>
   );

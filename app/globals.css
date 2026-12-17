@@ -1488,8 +1488,28 @@
      only (less above the title, a smaller gap, a shorter fade). Wider screens keep the CR-81 and CR-123 spacing above. */
   @media (max-width: 40rem) {
     .v2-hero {
-      gap: 1rem;
-      padding-top: 5.5rem;
+      gap: 0.625rem;
+      padding-block: 5.25rem 1rem;
+    }
+
+    /* CR-127: the stacked buttons took a second row on a phone, so the band is tighter there (V2L-46 keeps the first card within 85% of the screen, and the build's fonts are wider than the local ones).
+       The selectors start with .v2-hero because the plain rules of these parts come later in this file. */
+    .v2-hero .v2-hero-line {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    /* the hero's buttons stack, each the full width, the note under them */
+    .v2-hero .v2-hero-actions {
+      width: 100%;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .v2-hero .v2-hero-actions > .btn {
+      width: 100%;
+      min-height: 2.75rem;
     }
   }
 
@@ -1574,13 +1594,19 @@
   /* CR-123: the two short notes under the buttons; small, on the dark band, never wider than the headline's line */
   .v2-hero-notes {
     display: flex;
-    max-width: 46rem;
+    max-width: 56rem; /* CR-127: wide enough for the note's one sentence on one line on a laptop */
     flex-direction: column;
     gap: 0.125rem;
     margin-top: -0.5rem;
     color: var(--site-muted);
     font-size: var(--text-small);
     line-height: 1.6;
+  }
+
+  .v2-hero-notes a {
+    color: var(--site-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .v2-hero-actions {
@@ -1635,7 +1661,7 @@
 
   @media (max-width: 40rem) {
     .v2-fade {
-      height: 2rem; /* CR-126: was 4rem; phone widths only */
+      height: 1rem; /* CR-126: was 4rem, CR-127: 2rem; phone widths only */
     }
   }
 

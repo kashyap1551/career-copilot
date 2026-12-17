@@ -7,7 +7,7 @@ import { ACCESS_CONTACT_ADDRESS, ACCESS_CONTACT_HREF } from "@/lib/shell/feedbac
 
 // CR-126 bug 2 (docs/rounds/CR-126.md): under every access-code box the approved sentence (CR-123, L61) shows with its address as a mailto link. The words do not change: the sentence is read as plain text
 // letter for letter, and the link is only around the address.
-const CODE_NOTE = "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";
+const CODE_NOTE = "Needs an access code. Ask for one at contact@chinmaykashyap.com."; // CR-127: reworded (L62)
 
 const asked = vi.hoisted(() => ({ source: "cv" as string }));
 vi.mock("@/app/accessFetch", () => ({

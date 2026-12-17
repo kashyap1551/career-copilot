@@ -192,7 +192,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(perFile(doFetch), where(doFetch).join("\n")).toEqual({ "app/accessFetch.ts": 1 });
 
     const appCode = codeLines(walk("app").filter(isSource));
-    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/AccessBox.tsx": 1, "app/LinkedIn.tsx": 1, "app/SiteFooter.tsx": 2 }); // CR-126: the access-code sentence's mailto link (href={ACCESS_CONTACT_HREF}, lib/shell/feedback.ts); CR-36; CR-42: the footer's "Send feedback" link (href={FEEDBACK_HREF}, lib/shell/feedback.ts); CR-120: and its "About this project" link (href={FOOTER_ABOUT_HREF}, lib/shell/footer.ts)
+    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/LinkedIn.tsx": 1, "app/MailtoText.tsx": 1, "app/SiteFooter.tsx": 2 }); // CR-127: the access sentence's mailto link moved from app/AccessBox.tsx to the one app/MailtoText.tsx (also used in the hero and the demo); CR-126: the access-code sentence's mailto link (href={ACCESS_CONTACT_HREF}, lib/shell/feedback.ts); CR-36; CR-42: the footer's "Send feedback" link (href={FEEDBACK_HREF}, lib/shell/feedback.ts); CR-120: and its "About this project" link (href={FOOTER_ABOUT_HREF}, lib/shell/footer.ts)
     const hrefs: Record<string, string[]> = {};
     for (const l of appCode) for (const m of l.text.matchAll(/href="([^"]*)"/g)) (hrefs[l.file] ??= []).push(m[1]);
     for (const k of Object.keys(hrefs)) hrefs[k].sort();

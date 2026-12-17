@@ -30,7 +30,7 @@ describe("CR-120 the footer and the demo's access sentence", () => {
     expect(html).toMatch(/href="https:\/\/chinmaykashyap\.com\/work\/career-copilot"[^>]*rel="noopener noreferrer"|rel="noopener noreferrer"[^>]*href="https:\/\/chinmaykashyap\.com\/work\/career-copilot"/);
   });
   it("F2: the demo's access sentence is the round's own words, and the old sentence is nowhere in the code", () => {
-    expect(DEMO2_ACCESS).toBe("Reading your own text needs the access code. It is on Chinmay's CV, or ask at contact@chinmaykashyap.com.");
+    expect(DEMO2_ACCESS).toBe("Needs an access code. Ask for one at contact@chinmaykashyap.com."); // CR-127: reworded (L62)
     expect(readFileSync("lib/v2/demo/wording.ts", "utf8")).not.toContain("given on request");
   });
   it("F3: the two sentences are listed APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026; the line about the label is DRAFT", () => {

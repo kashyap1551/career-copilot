@@ -16,7 +16,7 @@ export const DEMO2_BACK = "Back to the ads";
 export const DEMO2_RESULT = "The result";
 export const DEMO2_OWN = "Check your own CV";
 // CR-120: this replaces the old access sentence on the page. Approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (L54 of the record of sentences).
-export const DEMO2_ACCESS = "Reading your own text needs the access code. It is on Chinmay's CV, or ask at contact@chinmaykashyap.com.";
+export const DEMO2_ACCESS = "Needs an access code. Ask for one at contact@chinmaykashyap.com."; // CR-127: the same sentence as the code box (L62)
 // CR-120: L56 to L58, APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-121; docs/v2/DRAFT-SENTENCES.md).
 export const DEMO2_ATS_TITLE = "CV file check on the invented CV";
 export const DEMO2_ATS_NOTE = "The invented CV as a PDF, read in advance by the same check as the CV file check. No AI is used.";
