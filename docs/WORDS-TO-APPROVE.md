@@ -9,7 +9,9 @@ Every sentence a visitor can see that is still DRAFT, and new words of the repos
 
 L47 to L52 (CR-106, CR-107, CR-108) were approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-113); they are on record as approved in [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). So were the tags and the button of CR-107 on the interview and Market view lists (docs/interview/WORDS-TO-APPROVE.md I21 to I24, docs/market/WORDS-TO-APPROVE.md H18). Not approved: I25, the new interview instruction. Nothing is deployed from this branch: only `main` deploys.
 
-No sentence of this table is waiting: the owner approved L29 to L46 and the four longer texts (L27, L28, L39, L44) on 2026-12-09, from the approval sheet (CR-84). The record is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). A new or changed sentence goes into the table above, DRAFT, until he approves it again.
+L55 (reworded) to L58 (CR-120) were approved by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-121); they are on record as approved in [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). Nothing is waiting in this table now.
+
+Before CR-120, no sentence of this table was waiting: the owner approved L29 to L46 and the four longer texts (L27, L28, L39, L44) on 2026-12-09, from the approval sheet (CR-84). The record is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES.md). A new or changed sentence goes into the table above, DRAFT, until he approves it again.
 
 ## Words of a document (CR-99, approved by the reviewer (an AI), at the owner's request, 16 Dec 2026, CR-113)
 

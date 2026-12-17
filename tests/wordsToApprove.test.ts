@@ -46,6 +46,7 @@ const MADE: Record<string, string> = {
   LIVE_TYPOS: "2 possible typos in your CV.", // CR-75
   LIVE_UNJUDGED: "1 must-have could not be judged.", // CR-81
   DEMO2_LINE: "3 of 4 must-haves met, 1 partly", // CR-81
+  LIVE_BLOCKER_WHY: "By the count this would be Stretch, but a must-have language is missing, so it is Long shot.", // CR-120, reworded in CR-121 (approved; the example of the made sentence)
 };
 const APPROVED_MADE = ["LIVE_CV_TOO_LONG", "LIVE_VERDICT_LINE", "LIVE_DROPPED", "LIVE_HEADLINE"]; // GO-LIVE-WORDING.md and L3
 const NOT_WORDS = ["linkMessage"]; // picks one of the sentences above
@@ -77,6 +78,7 @@ describe("CR-70 C: the words still to approve, in one list", () => {
     expect(L.LIVE_TYPOS(2)).toBe(MADE.LIVE_TYPOS);
     expect(L.LIVE_UNJUDGED(1)).toBe(MADE.LIVE_UNJUDGED);
     expect(D.DEMO2_LINE({ mustMet: 3, mustPartly: 1, mustJudged: 4, mustTotal: 4 })).toBe(MADE.DEMO2_LINE);
+    expect(L.LIVE_BLOCKER_WHY("Stretch", { language: true, logistics: false })).toBe(MADE.LIVE_BLOCKER_WHY); // CR-120
   });
   it("A3: nothing on the list is approved already, and all of it is still in the code, word for word", () => {
     expect(rows("docs/WORDS-TO-APPROVE.md")[0]).toEqual(["No", "Words, exactly", "Where it shows"]); // the table is still there to be read

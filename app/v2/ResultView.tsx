@@ -1,4 +1,4 @@
-import { blockerSentence } from "@/lib/v2/live/blocker";
+import { blockerSentence, blockerWhyOf } from "@/lib/v2/live/blocker";
 import { cardCounts, type CardCounts } from "@/lib/v2/live/cards";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
@@ -49,6 +49,7 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
   const typos = report.rows.filter((r) => r.typo !== undefined).length; // CR-75
   // CR-106: name only the kind that is missing, counted from the same rows as the verdict (a job condition is never counted)
   const blocker = v.blocker ? blockerSentence(report.rows.filter((r) => r.rule !== "condition").map((r) => ({ group: r.group, type: r.type, status: r.status }))) : null;
+  const why = blockerWhyOf(report); // CR-120: under the label, why it is Long shot when a missing must-have language or logistics requirement sets it
   const job = [report.title, report.company].filter(Boolean).join(", ");
   return (
     <>
@@ -83,6 +84,11 @@ export default function ResultView({ report, onAgain, headlineRef, headingLevel 
                   {v.level}
                 </p>
                 <p className="figure-note">{L.LIVE_FIT_LABEL}</p>
+                {why && (
+                  <p className="figure-note" data-testid="verdict-why">
+                    {why}
+                  </p>
+                )}
               </div>
             </div>
             {CARDS.map((k) => (

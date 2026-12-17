@@ -1,0 +1,61 @@
+{
+ "text": "Alex Example\nReporting Analyst, Exampleville\njane.sample@example.com | +49 30 0000000\nExperience\n2022-2025 Reporting Analyst, Imaginary Logistics Ltd\nWrote SQL queries to reconcile order data\nBuilt monthly dashboards in Tableau\nKept the weekly sales sheet in Excel\n2020-2022 Junior Assistant, Pretend Bakery Ltd\nAnswered customer questions and kept the stock list up to date\nLanguages: English (native), German (B2)",
+ "checks": [
+  {
+   "id": "text",
+   "status": "pass",
+   "said": "Every page with something on it has text the software can read.",
+   "found": [],
+   "fix": null
+  },
+  {
+   "id": "name",
+   "status": "pass",
+   "said": "We took “Alex Example” to be your name. Check that it is spelt and spaced as you write it.",
+   "found": [
+    "Alex Example"
+   ],
+   "fix": null
+  },
+  {
+   "id": "headings",
+   "status": "look",
+   "said": "No standard heading was found for education or skills.",
+   "found": [
+    "Experience"
+   ],
+   "fix": "Put each heading on a line of its own, such as “Experience”, “Education” and “Skills”, or in German “Berufserfahrung”, “Ausbildung” and “Kenntnisse”. Do not add space between the letters."
+  },
+  {
+   "id": "contact",
+   "status": "pass",
+   "said": "An email address and a phone number were found.",
+   "found": [
+    "jane.sample@example.com",
+    "+49 30 0000000"
+   ],
+   "fix": null
+  },
+  {
+   "id": "order",
+   "status": "pass",
+   "said": "The text comes out from top to bottom, and no parts side by side were found.",
+   "found": [],
+   "fix": null
+  },
+  {
+   "id": "fonts",
+   "status": "pass",
+   "said": "No Type 3 font and no unreadable letters were found.",
+   "found": [],
+   "fix": null
+  },
+  {
+   "id": "links",
+   "status": "skipped",
+   "said": "No web address or web link was found, so there is nothing to check.",
+   "found": [],
+   "fix": null
+  }
+ ]
+}

@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import ResultView from "./ResultView";
+import AtsReportView from "./ats/AtsReportView";
+import InterviewView from "./market/InterviewView";
+import PlanView from "./market/PlanView";
 import * as D from "@/lib/v2/demo/wording";
+import { blockerWhyOf } from "@/lib/v2/live/blocker";
+import { AFTER_GAPS_TITLE } from "@/lib/v2/afterCheckWording";
+import type { AtsReport } from "@/lib/v2/ats/types";
+import type { DemoAfter } from "@/lib/v2/demo/after";
+import * as IW from "@/lib/v2/interview/wording";
+import * as MW from "@/lib/v2/market/wording";
 import { levelTone } from "@/lib/v2/live/cards";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 
@@ -37,7 +46,8 @@ const adIn = (search: string, count: number): number | null => {
   return Number.isInteger(n) && n >= 1 && n <= count ? n : null;
 };
 
-export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: string[] }) {
+// CR-120: `ats` is the CV file check run in advance on the invented CV as a PDF; `after` is, for each check, its prepared advice and interview prep, or null. Both are data: nothing is asked here. Both are optional, so an older caller shows what it showed before.
+export default function DemoSplit({ checks, cv, ats = null, after = [] }: { checks: LiveReport[]; cv: string[]; ats?: AtsReport | null; after?: (DemoAfter | null)[] }) {
   const search = useSyncExternalStore(onAddress, () => window.location.search, () => "");
   const wide = useSyncExternalStore(onWidth, () => window.matchMedia(WIDE).matches, () => true);
   const named = adIn(search, checks.length);
@@ -152,6 +162,12 @@ export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: st
                     {c.verdict.level}
                   </span>
                   <span className="small">{D.DEMO2_LINE(c.verdict)}</span>
+                  {/* CR-120: why two ads with the same count can have different labels */}
+                  {blockerWhyOf(c) && (
+                    <span className="small muted" data-testid="demo-row-why">
+                      {blockerWhyOf(c)}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
@@ -163,6 +179,23 @@ export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: st
           </button>
           <div key={selected} className="demo-fade">
             <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} />
+            {after[selected - 1] && (
+              <div className="flex flex-col gap-4" data-testid="demo-after">
+                <p className="muted small">{D.DEMO2_AFTER_NOTE}</p>
+                <section aria-labelledby="demo-after-gaps" className="card flex flex-col items-start gap-3">
+                  <h2 id="demo-after-gaps" className="section-title">
+                    {AFTER_GAPS_TITLE}
+                  </h2>
+                  <PlanView plan={after[selected - 1]!.plan} label={MW.MARKET_ADVICE_LABEL} />
+                </section>
+                <section aria-labelledby="demo-after-interview" className="card flex flex-col items-start gap-3">
+                  <h2 id="demo-after-interview" className="section-title">
+                    {IW.INTERVIEW_TITLE}
+                  </h2>
+                  <InterviewView prep={after[selected - 1]!.prep} label={IW.INTERVIEW_LABEL} level="h3" />
+                </section>
+              </div>
+            )}
             <div className="card demo-own">
               <Link href="/" prefetch={false} className="btn btn-primary">
                 {D.DEMO2_OWN}
@@ -172,6 +205,16 @@ export default function DemoSplit({ checks, cv }: { checks: LiveReport[]; cv: st
           </div>
         </section>
       </div>
+      {/* CR-120: the CV file check, run in advance on the invented CV as a PDF (no AI) */}
+      {ats && (
+        <section aria-labelledby="demo-ats-title" className="demo-ats flex max-w-2xl flex-col gap-3" data-testid="demo-ats">
+          <h2 id="demo-ats-title" className="section-title">
+            {D.DEMO2_ATS_TITLE}
+          </h2>
+          <p className="muted small">{D.DEMO2_ATS_NOTE}</p>
+          <AtsReportView report={ats} level="h3" announce={false} />
+        </section>
+      )}
     </main>
   );
 }

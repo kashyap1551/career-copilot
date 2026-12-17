@@ -179,7 +179,8 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     ];
     for (const re of zero) expect(where(matching(code, re)), `pattern ${re}`).toEqual([]);
     const outside = matching(code, /https?:\/\//); // CR-36: LinkedIn's people search, and nothing else
-    expect(perFile(outside), where(outside).join("\n")).toEqual({ "lib/joblink/adapters.ts": 2, "lib/shell/linkedin.ts": 1 }); // CR-56: the two documented job-API addresses, and nothing else
+    expect(perFile(outside), where(outside).join("\n")).toEqual({ "lib/joblink/adapters.ts": 2, "lib/shell/footer.ts": 1, "lib/shell/linkedin.ts": 1 }); // CR-56: the two documented job-API addresses; CR-120: the footer's link to the project's page on the owner's site (a plain link, followed only on a click), and nothing else
+    expect(outside.find((l) => l.file === "lib/shell/footer.ts")?.text).toContain('"https://chinmaykashyap.com/work/career-copilot"'); // CR-120
     expect(outside.find((l) => l.file === "lib/shell/linkedin.ts")?.text).toContain('"https://www.linkedin.com/search/results/people/?keywords="');
     expect(outside.filter((l) => l.file === "lib/joblink/adapters.ts").map((l) => l.text.match(/https:\/\/[^/`]+/)?.[0])).toEqual(["https://boards-api.greenhouse.io", "https://${api}"]); // Lever's host is built from two fixed names in the same file
     const scripts = matching(code, /<script/); // ST-8b: the theme script of the page head, and nothing else
@@ -191,7 +192,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
     expect(perFile(doFetch), where(doFetch).join("\n")).toEqual({ "app/accessFetch.ts": 1 });
 
     const appCode = codeLines(walk("app").filter(isSource));
-    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/LinkedIn.tsx": 1, "app/SiteFooter.tsx": 1 }); // CR-36; CR-42: the footer's "Send feedback" link (href={FEEDBACK_HREF}, lib/shell/feedback.ts)
+    expect(perFile(matching(appCode, /href=\{/)), where(matching(appCode, /href=\{/)).join("\n")).toEqual({ "app/LinkedIn.tsx": 1, "app/SiteFooter.tsx": 2 }); // CR-36; CR-42: the footer's "Send feedback" link (href={FEEDBACK_HREF}, lib/shell/feedback.ts); CR-120: and its "About this project" link (href={FOOTER_ABOUT_HREF}, lib/shell/footer.ts)
     const hrefs: Record<string, string[]> = {};
     for (const l of appCode) for (const m of l.text.matchAll(/href="([^"]*)"/g)) (hrefs[l.file] ??= []).push(m[1]);
     for (const k of Object.keys(hrefs)) hrefs[k].sort();

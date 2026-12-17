@@ -51,6 +51,12 @@ export const LIVE_UNJUDGED = (n: number) => `${n} must-${n === 1 ? "have" : "hav
 export const LIVE_BLOCKER_LANGUAGE = "A must-have language requirement is missing.";
 export const LIVE_BLOCKER_LOGISTICS = "A must-have logistics requirement is missing.";
 export const LIVE_BLOCKER_BOTH = "A must-have language requirement and a must-have logistics requirement are missing.";
+// CR-120: the line under the label when a missing must-have language or logistics requirement sets the label. L55, reworded and APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (CR-121; docs/v2/DRAFT-SENTENCES.md). `would` is the level the count alone would read.
+// The forms for "both kinds" and for "the count alone would be Long shot" are made from the approved one in the same way.
+export const LIVE_BLOCKER_WHY = (would: string | null, kinds: { language: boolean; logistics: boolean }): string => {
+  const what = kinds.language && kinds.logistics ? "a must-have language and a must-have logistics requirement are missing" : kinds.language ? "a must-have language is missing" : "a must-have logistics requirement is missing";
+  return would === null ? `${what.charAt(0).toUpperCase()}${what.slice(1)}, so it is Long shot.` : `By the count this would be ${would}, but ${what}, so it is Long shot.`;
+};
 export const LIVE_SHOW_FULL_LINE = "Show the full line"; // CR-107: under a CV line cut at about 120 characters; APPROVED by the reviewer (an AI), at the owner's request, 16 Dec 2026 (docs/v2/DRAFT-SENTENCES.md, L50)
 export const LIVE_REQUIREMENTS_TITLE = "Requirement by requirement";
 export const LIVE_GROUPS = { must: "Must-have", nice: "Nice to have", task: "Task" } as const;

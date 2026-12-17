@@ -324,12 +324,12 @@ export async function hardMain(d: HardDeps): Promise<number> {
         !withAdvice(cfg)
           ? `The queue: the fit checks (${(cfg.fitOrder ?? FIT_ORDER).join(", ")}), then interview prep only, no advice, for each pair with a must-have not fully met (${(cfg.prepOrder ?? ADVICE_ORDER).join(", ")}).`
           : cfg.skipFit
-          ? `The queue: advice and interview prep only, for each pair with a must-have not fully met, in this order: ${ADVICE_ORDER.join(", ")}. No fit check is asked: the saved ones of the first run are used (${saved} of ${pairs.length} found in ${cfg.fitDir}).`
+          ? `The queue: advice and interview prep only, for each pair with a must-have not fully met, in this order: ${(cfg.prepOrder ?? ADVICE_ORDER).join(", ")}. No fit check is asked: the saved ones of the first run are used (${saved} of ${pairs.length} found in ${cfg.fitDir}).`
           : `The queue: the fit checks (${FIT_ORDER.join(", ")}), then advice and interview prep for each pair with a must-have not fully met (${ADVICE_ORDER.join(", ")}).`,
         !withAdvice(cfg)
           ? `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, interview prep ${usd(prep)}). That is above the ${capText} cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed; real answers cost far less, so the whole queue is expected to fit (the CR-105 fit checks of eight pairs cost $0.393 in all). This run has its own total in ${cfg.dir}/state.json.`
           : cfg.skipFit
-          ? `If every answer used its whole limit: ${usd(prep)}. That is above the ${capText} cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed; real answers cost far less, so most pairs fit. The money of the first run does not count here: this run has its own total in ${cfg.dir}/state.json.`
+          ? `If every answer used its whole limit: ${usd(prep)}. ${prep > capMicro ? `That is above the ${capText} cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed; real answers cost far less, so most pairs fit.` : `That is within the ${capText} cap; each request is still counted at its most before it is sent, and the run stops before ${capText} would be passed.`} The money of the first run does not count here: this run has its own total in ${cfg.dir}/state.json.`  // CR-120: the sentence said "above" even when the most was under the cap
           : `If every answer used its whole limit: ${usd(fit + prep)} (fit checks ${usd(fit)}, advice and interview prep ${usd(prep)}). That is far above the cap, which is why each request is counted at its most before it is sent and the run stops before ${capText} would be passed.`,
         "A normal check costs far less than its most; you will see the real total at the end.",
         "",
