@@ -12,7 +12,7 @@
 - **cr-125-docs** (on 124, by a merge): README matched to the live product, new pictures, this file. Merge in order 123, 126, 124, 125, or open one pull request from cr-125-docs.
 
 ## CR-127 (branch cr-127-hero, from main, pushed, not merged, no pull request)
-UX-1, Career Co-pilot's part: Chinmay's CV is named nowhere; the code is asked for at contact@chinmaykashyap.com (a mailto link: the code box, the demo's own-CV card, one note under the hero's two buttons). On a phone the two buttons stack at full width. No nav item opens the code box in this product, so "Enter access code" was not added (the owner decides). Record: docs/rounds/CR-127.md.
+UX-1, Career Co-pilot's part: the code's whereabouts are no longer given as a CV; it is asked for at contact@chinmaykashyap.com (a mailto link: the code box, the demo's own-CV card, one note under the hero's two buttons). On a phone the two buttons stack at full width. No nav item opens the code box in this product, so "Enter access code" was not added (the owner decides). Record: docs/rounds/CR-127.md.
 
 ## Waiting
 - **Owner:** open the pull request and say go to merge. Read private/INTERVIEW-NOTES.md (not committed). Optional paid runs, typed by him only: `npm run hard:prep -- --dry` then `CR105B_HARD_GO=yes npm run hard:prep` (cap US$0.25); `npm run interview:cr110 -- --dry` then `CR110_GO=yes npm run interview:cr110` (N4, cap US$0.60).
