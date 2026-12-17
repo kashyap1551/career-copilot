@@ -6,7 +6,7 @@
 
 export type LeftOut = "company" | "benefits" | "legal" | "scam";
 
-const JOB_HEADING = /require|responsib|qualif|\bdut(y|ies)\b|task|you (will|bring|have|are)|you['’]ll|your (role|profile|skills|experience)|what you|who you are|about you|the role|the job|skills|experience|looking for|aufgaben|anforderung|profil|kenntnisse|qualifikation|mitbring/i;
+export const JOB_HEADING = /require|responsib|qualif|\bdut(y|ies)\b|task|you (will|bring|have|are)|you['’]ll|your (role|profile|skills|experience)|what you|who you are|about you|the role|the job|skills|experience|looking for|aufgaben|anforderung|profil|kenntnisse|qualifikation|mitbring/i;
 
 const CUT: [LeftOut, RegExp][] = [
   ["company", /^(about (us|the company|our company)|who we are|our (story|mission|values|culture)|company (description|overview)|über uns|wer wir sind)$/i],
@@ -20,12 +20,12 @@ const ABOUT_NAME = /^About (?!(The|This|You|Your|Our|Us)\b)[\p{Lu}\p{N}][\p{L}\p
 const SAYS_THE_JOB = /\b(you will|you['’]ll|you bring|you must|years?['’]? (of )?experience|experience (in|with|as)|degree in|du bringst|sie bringen|erfahrung (in|mit))\b/i;
 
 // a line that could be a heading: short, not a list item, not ending like a sentence
-const headingText = (line: string): string | null => {
+export const headingText = (line: string): string | null => {
   const t = line.trim();
   if (t === "" || t.length > 80 || /^[-•*·]/.test(t) || /[.,;]$/.test(t)) return null;
   return t.replace(/\s*[:?!]+$/, "");
 };
-const kindOf = (heading: string): LeftOut | null => {
+export const kindOf = (heading: string): LeftOut | null => {
   if (JOB_HEADING.test(heading)) return null;
   if (ABOUT_NAME.test(heading)) return "company";
   return CUT.find(([, re]) => re.test(heading))?.[0] ?? null;

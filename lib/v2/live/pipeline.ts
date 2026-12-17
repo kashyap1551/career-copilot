@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { costMicro as stepCost } from "../ai/steps";
 import { estimateInput } from "../budget";
 import { callModel, SHAPE_MESSAGE, type Answered, type Generate, type ModelCallError } from "../callModel";
+import { withoutBenefitLines } from "../benefitsRule";
 import { checkAdRead, withoutHeaderLines } from "../check";
 import { checkMatchWithRule, readRequirementId, type Rule } from "../cantTellRule";
 import type { LogicalLine } from "../logicalLines";
@@ -109,7 +110,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
   if (!merged.success) throw Object.assign(new Error(SHAPE_MESSAGE), { status: undefined }); // the two answers do not make one CV reading: the existing "not in the expected shape"
   const cv = merged.data;
   const ad = await ask("ad", AD_INSTRUCTIONS_F, adPrompt(input.adText), adReadSchemaE);
-  const checked = checkAdRead({ requirements: withoutHeaderLines(ad.data, input.adText) }, input.adText); // CR-106: the title, company and location lines are no requirements
+  const checked = checkAdRead({ requirements: withoutBenefitLines(withoutHeaderLines(ad.data, input.adText), input.adText) }, input.adText); // CR-106: the title, company and location lines are no requirements; CR-126: nor is anything the company offers
   const inAd = checked.filter((r) => r.inAd);
   const match = await ask("match", MATCH_INSTRUCTIONS_F, matchPromptF(inAd, lines), matchSchema);
 
