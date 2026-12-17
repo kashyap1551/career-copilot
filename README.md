@@ -7,7 +7,7 @@ You have a CV and a job ad. This shows where you stand, requirement by requireme
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 - **Case study:** [the story of version 1](docs/CASE-STUDY.md)
-- **Demo or a real check:** Try the demo needs no code. Check my fit reads your own CV and job ad, and needs the access code. The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.
+- **Demo or a real check:** Try the demo needs no code. Check my fit reads your own CV and job ad, and needs an access code. Ask for one at contact@chinmaykashyap.com.
 - Still being built: this is an early version, and more features are on the way.
 
 ![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/pictures/showcase/desktop-hero.png)
