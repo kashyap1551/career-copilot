@@ -1,1 +1,391 @@
-{ "ads": [] }
+{
+ "ads": [
+  {
+   "title": "BI Engineer",
+   "plan": {
+    "items": [
+     {
+      "id": "R3",
+      "status": "missing",
+      "quote": "Python for scheduled jobs",
+      "summary": "Python for scheduled jobs",
+      "answered": true,
+      "closest": {
+       "id": "L3",
+       "text": "Wrote SQL queries to reconcile order data"
+      },
+      "say": [
+       "My CV says: “Wrote SQL queries to reconcile order data”.",
+       "I have not yet written a Python script and set it to run on a schedule."
+      ],
+      "project": {
+       "title": "Scheduled Python job that saves a daily file",
+       "steps": [
+        "Write a short Python script that reads a small CSV file and saves a summary as a new file.",
+        "Set it to run every day with cron or Windows Task Scheduler.",
+        "Add a log file that records each run and any error.",
+        "Leave it running for a few days and check the results."
+       ],
+       "weeks": "1"
+      },
+      "leftOut": [
+       "plan"
+      ]
+     },
+     {
+      "id": "R4",
+      "status": "missing",
+      "quote": "Experience building data pipelines",
+      "summary": "Building data pipelines",
+      "answered": true,
+      "closest": {
+       "id": "L3",
+       "text": "Wrote SQL queries to reconcile order data"
+      },
+      "say": [
+       "My CV says: “Wrote SQL queries to reconcile order data”.",
+       "I have not yet built a data pipeline that moves data from a source to a clean table."
+      ],
+      "project": {
+       "title": "Small pipeline from a file to a database table",
+       "steps": [
+        "Pick a free public CSV dataset and write a script that downloads it.",
+        "Clean the data by fixing types and removing duplicates.",
+        "Load the result into a SQLite or Postgres table.",
+        "Write a short README describing each stage and how to run it."
+       ],
+       "weeks": "2"
+      },
+      "leftOut": [
+       "plan"
+      ]
+     }
+    ],
+    "rejected": 2
+   },
+   "prep": {
+    "items": [
+     {
+      "id": "Q1",
+      "requirement": "R1",
+      "kind": "strength",
+      "status": "met",
+      "quote": "SQL at a working level",
+      "summary": "SQL at a working level",
+      "question": "Can you tell me about a time you used SQL to reconcile data?",
+      "outline": [
+       {
+        "id": "L3",
+        "text": "Wrote SQL queries to reconcile order data",
+        "say": "Talk about how you wrote SQL queries to reconcile order data"
+       }
+      ]
+     },
+     {
+      "id": "Q2",
+      "requirement": "R2",
+      "kind": "strength",
+      "status": "met",
+      "quote": "Reports in Tableau",
+      "summary": "Reports in Tableau",
+      "question": "Tell me about the dashboards you built in Tableau.",
+      "outline": [
+       {
+        "id": "L4",
+        "text": "Built monthly dashboards in Tableau",
+        "say": "Talk about how you built monthly dashboards in Tableau"
+       }
+      ]
+     },
+     {
+      "id": "Q3",
+      "requirement": "R5",
+      "kind": "strength",
+      "status": "met",
+      "quote": "Excel is useful",
+      "summary": "Excel is useful",
+      "question": "How have you used Excel in your reporting work?",
+      "outline": [
+       {
+        "id": "L5",
+        "text": "Kept the weekly sales sheet in Excel",
+        "say": "Talk about how you kept the weekly sales sheet in Excel"
+       }
+      ]
+     },
+     {
+      "id": "Q4",
+      "requirement": "R3",
+      "kind": "gap",
+      "status": "missing",
+      "quote": "Python for scheduled jobs",
+      "summary": "Python for scheduled jobs",
+      "question": "Have you ever used Python to run scheduled jobs, and how would you go about learning it?",
+      "outline": []
+     },
+     {
+      "id": "Q5",
+      "requirement": "R4",
+      "kind": "gap",
+      "status": "missing",
+      "quote": "Experience building data pipelines",
+      "summary": "Experience building data pipelines",
+      "question": "Have you ever built a data pipeline, and how would you approach building one?",
+      "outline": [
+       {
+        "id": "L3",
+        "text": "Wrote SQL queries to reconcile order data",
+        "say": "Describe the SQL queries to reconcile order data"
+       }
+      ]
+     },
+     {
+      "id": "Q6",
+      "requirement": "R1",
+      "kind": "strength",
+      "status": "met",
+      "quote": "SQL at a working level",
+      "summary": "SQL at a working level",
+      "question": "How would you check that a SQL query gives the right results on order data?",
+      "outline": [
+       {
+        "id": "L3",
+        "text": "Wrote SQL queries to reconcile order data",
+        "say": "Describe the SQL queries to reconcile order data"
+       }
+      ]
+     },
+     {
+      "id": "Q7",
+      "requirement": "R2",
+      "kind": "strength",
+      "status": "met",
+      "quote": "Reports in Tableau",
+      "summary": "Reports in Tableau",
+      "question": "How would you decide what to put on a Tableau report for a new audience?",
+      "outline": [
+       {
+        "id": "L4",
+        "text": "Built monthly dashboards in Tableau",
+        "say": "Describe the monthly dashboards in Tableau"
+       }
+      ]
+     },
+     {
+      "id": "Q8",
+      "requirement": "R5",
+      "kind": "strength",
+      "status": "met",
+      "quote": "Excel is useful",
+      "summary": "Excel is useful",
+      "question": "When would you choose Excel over a BI tool for a reporting task?",
+      "outline": [
+       {
+        "id": "L5",
+        "text": "Kept the weekly sales sheet in Excel",
+        "say": "Describe the weekly sales sheet in Excel"
+       }
+      ]
+     }
+    ],
+    "asked": 8,
+    "dropped": 0,
+    "rejected": 0
+   }
+  },
+  {
+   "title": "Management Reporting Lead",
+   "plan": {
+    "items": [
+     {
+      "id": "R1",
+      "status": "missing",
+      "quote": "German at C1",
+      "summary": "German at C1",
+      "answered": true,
+      "closest": {
+       "id": "L8",
+       "text": "Languages: English (native), German (B2)"
+      },
+      "say": [
+       "My CV says: “Languages: English (native), German (B2)”.",
+       "I have not yet shown German at C1 level, for example with a C1 exam result.",
+       "I plan to practise German with C1 level articles and spoken talks, then check the level with a practice test."
+      ],
+      "project": {
+       "title": "German reading and writing practice at C1 level",
+       "steps": [
+        "Pick three German news articles pitched at C1 level and write a short summary of each in German",
+        "Record a three-minute spoken German talk on a work topic and listen back to note gaps",
+        "Ask a German tutor or language exchange partner to correct the summaries and the recording"
+       ],
+       "weeks": "2"
+      },
+      "leftOut": []
+     },
+     {
+      "id": "R4",
+      "status": "missing",
+      "quote": "Leading a reporting team",
+      "summary": "Leading a reporting team",
+      "answered": true,
+      "closest": {
+       "id": "L4",
+       "text": "Built monthly dashboards in Tableau"
+      },
+      "say": [
+       "My CV says: “Built monthly dashboards in Tableau”.",
+       "I have not yet led a team that produces reports.",
+       "I plan to lead a small volunteer reporting task by assigning parts, setting deadlines and holding a check-in."
+      ],
+      "project": {
+       "title": "Plan and run a small team reporting cycle",
+       "steps": [
+        "Write a one-page plan for a monthly report with tasks, owners and deadlines",
+        "Ask two peers or volunteers to take on parts of it and hold a short kickoff",
+        "Run one check-in, collect their parts and combine them into a final report",
+        "Write down what worked and what to change next time"
+       ],
+       "weeks": "2"
+      },
+      "leftOut": []
+     }
+    ],
+    "rejected": 0
+   },
+   "prep": {
+    "items": [
+     {
+      "id": "Q1",
+      "requirement": "R2",
+      "kind": "strength",
+      "status": "met",
+      "quote": "Excel for the board pack",
+      "summary": "Excel for the board pack",
+      "question": "Tell us about your experience using Excel for regular reporting.",
+      "outline": [
+       {
+        "id": "L5",
+        "text": "Kept the weekly sales sheet in Excel",
+        "say": "Talk about how you kept the weekly sales sheet in Excel"
+       },
+       {
+        "id": "L3",
+        "text": "Wrote SQL queries to reconcile order data",
+        "say": "Describe the SQL queries to reconcile order data"
+       }
+      ]
+     },
+     {
+      "id": "Q2",
+      "requirement": "R3",
+      "kind": "strength",
+      "status": "met",
+      "quote": "A monthly reporting routine",
+      "summary": "A monthly reporting routine",
+      "question": "Walk us through how you produce reports on a monthly basis.",
+      "outline": [
+       {
+        "id": "L4",
+        "text": "Built monthly dashboards in Tableau",
+        "say": "Talk about how you built monthly dashboards in Tableau"
+       },
+       {
+        "id": "L5",
+        "text": "Kept the weekly sales sheet in Excel",
+        "say": "Describe the weekly sales sheet in Excel"
+       }
+      ]
+     },
+     {
+      "id": "Q4",
+      "requirement": "R4",
+      "kind": "gap",
+      "status": "missing",
+      "quote": "Leading a reporting team",
+      "summary": "Leading a reporting team",
+      "question": "Have you ever led or guided others on reporting work, and how would you approach leading a reporting team?",
+      "outline": []
+     },
+     {
+      "id": "Q5",
+      "requirement": "R5",
+      "kind": "gap",
+      "status": "missing",
+      "quote": "Power BI is a plus",
+      "summary": "Power BI is a plus",
+      "question": "How would you get up to speed with Power BI, given your Tableau dashboard background?",
+      "outline": [
+       {
+        "id": "L4",
+        "text": "Built monthly dashboards in Tableau",
+        "say": "Talk about how you built monthly dashboards in Tableau"
+       }
+      ]
+     },
+     {
+      "id": "Q6",
+      "requirement": "R2",
+      "kind": "strength",
+      "status": "met",
+      "quote": "Excel for the board pack",
+      "summary": "Excel for the board pack",
+      "question": "What would you do to make an Excel sheet dependable enough for a board pack?",
+      "outline": [
+       {
+        "id": "L3",
+        "text": "Wrote SQL queries to reconcile order data",
+        "say": "Explain how you wrote SQL queries to reconcile order data"
+       },
+       {
+        "id": "L5",
+        "text": "Kept the weekly sales sheet in Excel",
+        "say": "Describe the weekly sales sheet in Excel"
+       }
+      ]
+     },
+     {
+      "id": "Q7",
+      "requirement": "R3",
+      "kind": "strength",
+      "status": "met",
+      "quote": "A monthly reporting routine",
+      "summary": "A monthly reporting routine",
+      "question": "How would you keep a recurring monthly report accurate and on time?",
+      "outline": [
+       {
+        "id": "L3",
+        "text": "Wrote SQL queries to reconcile order data",
+        "say": "Walk through how you wrote SQL queries to reconcile order data"
+       },
+       {
+        "id": "L4",
+        "text": "Built monthly dashboards in Tableau",
+        "say": "Describe the monthly dashboards in Tableau"
+       }
+      ]
+     },
+     {
+      "id": "Q8",
+      "requirement": "R1",
+      "kind": "gap",
+      "status": "missing",
+      "quote": "German at C1",
+      "summary": "German at C1",
+      "question": "Have you ever worked in German, and how would you use it day to day in this role?",
+      "outline": [
+       {
+        "id": "L8",
+        "text": "Languages: English (native), German (B2)",
+        "say": "Mention the line: English (native) and German (B2)"
+       }
+      ]
+     }
+    ],
+    "asked": 8,
+    "dropped": 1,
+    "rejected": 0
+   }
+  }
+ ]
+}
