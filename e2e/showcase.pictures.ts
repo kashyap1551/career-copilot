@@ -6,10 +6,9 @@ import { expect, test } from "./support";
 // SHOWCASE-1: the three showcase pictures (docs/pictures/showcase/), from the built site with invented demo data. Nothing is typed, no access code, no AI and no request to /api (a call with no
 // stand-in fails the run, e2e/support.ts). Run with `npm run showcase:pictures`; look at the pictures before committing them.
 //   desktop-hero, phone   the demo with its first ad open, the switches as they are live (version 2 only)
-//   desktop-new           the Market view's demo, which needs MARKET_ENABLED (the second run of the command)
+//   desktop-new           the demo's eighth ad with its prepared advice and interview prep (CR-125; it was the Market view's demo until the Market view was left unshipped)
 
 const DIR = join("docs", "pictures", "showcase");
-const WITH_MARKET = process.env.SHOWCASE_MARKET === "yes";
 
 async function picture(page: Page, name: string) {
   mkdirSync(DIR, { recursive: true });
@@ -40,7 +39,6 @@ async function demoFirstAd(page: Page) {
 }
 
 test.describe("the main screen on a computer", () => {
-  test.skip(WITH_MARKET);
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   test("desktop-hero", async ({ page, api }) => {
     await demoFirstAd(page);
@@ -50,7 +48,6 @@ test.describe("the main screen on a computer", () => {
 });
 
 test.describe("the main screen on a phone", () => {
-  test.skip(WITH_MARKET);
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   test("phone", async ({ page, api }) => {
     await demoFirstAd(page);
@@ -60,14 +57,19 @@ test.describe("the main screen on a phone", () => {
   });
 });
 
-test.describe("the Market view's demo", () => {
-  test.skip(!WITH_MARKET);
+// CR-125: the third picture is what the live site added after the fit check: the demo's Management Reporting Lead ad with its prepared advice for the gaps and interview prep (CR-124). The Market view is not shipped, so it has no picture.
+test.describe("advice and interview prep in the demo", () => {
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   test("desktop-new", async ({ page, api }) => {
-    await page.goto("/v2/market/demo");
-    await expect(page.getByTestId("market-skill-list")).toBeVisible();
+    await page.goto("/demo");
     await page.waitForLoadState("networkidle");
-    await endAfter(page, page.getByTestId("market-skill-list").locator("li").nth(5));
+    await page.locator("button.demo-row").nth(7).click(); // the eighth ad, Management Reporting Lead
+    const after = page.getByTestId("demo-after");
+    await expect(after).toBeVisible();
+    for (const d of await after.locator("details.from-cv").all()) await d.locator("summary").click(); // the CV line each piece of advice rests on, open
+    // the block's top, with room under the demo banner that stays at the top of the window
+    const top = (await after.boundingBox())!.y;
+    await page.evaluate((y) => window.scrollBy({ top: y - 96, behavior: "instant" }), top);
     await picture(page, "desktop-new");
     expect(api.calls).toEqual([]);
   });
