@@ -1528,3 +1528,40 @@ test("NT-5: a reload with a pasted CV asks first (F57)", async ({ page }) => {
   await dialog.accept();
   await reloaded;
 });
+
+// CR-135 (second walk): a career coach typed the next person's CV and was still told it was the last one's
+test("NT-8: the note about the last CV goes as soon as the box is changed", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await page.locator("#cv-text").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.getByTestId("new-check").click();
+  await expect(page.getByText(LAST_CV_NOTE)).toBeVisible();
+  await page.locator("#cv-text").fill("Another invented person\nSQL reports, 2024");
+  await expect(page.getByText(LAST_CV_NOTE)).toBeHidden();
+});
+
+// CR-135 (second walk): at twice the text size on a phone, words broke into letters and the header covered the headline
+test("NT-9: at twice the text size the count tiles have room, the header lets go and covers no headline", async ({ page, api }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "a phone's width is where it broke");
+  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  const bar = (await page.locator(".topbar").boundingBox())!;
+  const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  expect(title.y, "the headline starts under the header").toBeGreaterThanOrEqual(bar.y + bar.height);
+  await page.locator("#cv-text").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+  expect((await page.locator('.figure-card[data-card="missing"]').boundingBox())!.width).toBeGreaterThanOrEqual(150);
+  expect((await page.locator("li.live-row > .live-row-text").first().boundingBox())!.width).toBeGreaterThanOrEqual(180); // the requirement's own words
+});
+

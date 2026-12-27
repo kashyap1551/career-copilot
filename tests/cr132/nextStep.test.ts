@@ -2,6 +2,7 @@
 // THE RULE, in this order, over the must-haves that are neither a quality nor a condition of the job:
 //   no must-have -> nothing. None shown (no met, no partly), some missing and none unjudged -> "none". A missing language or place-and-hours must-have -> "ask".
 //   A partly of any other kind -> "sharpen". Anything not judged -> "state". A missing one -> "missing". A partly language or place-and-hours -> "ask". All met -> "apply".
+// CR-135: a number of years of experience counts with language and place-and-hours.
 // Plain code from the statuses the check already gave: no AI. The expected answers below are worked out by hand from that rule.
 import { describe, expect, it } from "vitest";
 import { nextStep } from "@/lib/v2/live/nextStep";
@@ -70,5 +71,14 @@ describe("CR-132: the sentences, letter for letter (DRAFT, docs/v2/DRAFT-SENTENC
     expect(W.NEXT_STEP.state("A degree")).toBe("The check could not judge “A degree”. If you have it, say so in plain words on your CV. Write only what is true.");
     expect(W.NEXT_STEP.missing("SAP")).toBe("Your CV does not show “SAP”. If you have done it, add a line that says where. If you have not, do not write that you have.");
     expect(W.NEXT_STEP.none("")).toBe("None of this ad’s must-haves was found on your CV. If you do have some, your CV does not say so yet: add them. If you do not, an ad where you meet more is likely a better use of today.");
+  });
+  // second walk (CR-135): a new graduate was told to "add one line" for a five-year requirement
+  it("NS9: a number of years is not something one evening changes: ask, do not add a line", () => {
+    const years = row("partly", "experience", { quote: "5 years of experience as a data analyst" });
+    expect(nextStep([row("met"), years])).toEqual({ kind: "ask", row: years });
+    const jahre = row("partly", "experience", { quote: "3 Jahre Berufserfahrung" });
+    const other = row("partly", "tool");
+    expect(nextStep([jahre, other])).toEqual({ kind: "sharpen", row: other }); // an ordinary partly still comes first
+    expect(nextStep([jahre])).toEqual({ kind: "ask", row: jahre });
   });
 });

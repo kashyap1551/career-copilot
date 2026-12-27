@@ -549,7 +549,8 @@
   /* the slim bar that stays at the top */
   .topbar {
     position: sticky;
-    top: 0;
+    /* CR-135: stuck while the text is ordinary; where the text is large for the screen's width it scrolls away, instead of covering a third of it */
+    top: min(0px, calc((22vw - 4rem) * 100));
     z-index: 20;
     padding: 0.25rem 1rem;
     border-bottom: 1px solid var(--line-soft);
@@ -734,6 +735,11 @@
 
     .has-files .theme-compact {
       margin-left: auto;
+    }
+
+    /* CR-135: the header has a second row here, so the front page starts lower */
+    body:has(.topbar-inner.has-files) .v2-hero {
+      padding-top: max(7.75rem, min(12rem, calc((4rem - 22vw) * 100)));
     }
 
     .segmented {
@@ -1459,7 +1465,7 @@
 
   /* CR-66: the website band, the top of "/" (docs/design/new-direction/): near-black with a glow, two light ribbons in one drawing, a glass navigation, then a fade into the steps. Dark in light and dark. */
   .v2-hero,
-  body:has(.v2-hero) .topbar {
+  body:has(.v2-hero:not([style*="display: none"], [style*="display: none"] *)) .topbar {
     color-scheme: dark;
     color: var(--site-ink);
     --ink: var(--site-ink);
@@ -1472,7 +1478,7 @@
   }
 
   /* the navigation lies on the band as a floating glass pill, and leaves with it */
-  body:has(.v2-hero) .topbar {
+  body:has(.v2-hero:not([style*="display: none"], [style*="display: none"] *)) .topbar {
     position: absolute;
     inset: 0 0 auto;
     padding: 1rem 0.75rem 0;
@@ -1480,7 +1486,7 @@
     background: transparent;
   }
 
-  body:has(.v2-hero) .topbar-inner {
+  body:has(.v2-hero:not([style*="display: none"], [style*="display: none"] *)) .topbar-inner {
     padding: 0.375rem 1rem;
     border: 1px solid var(--site-glass-line);
     border-radius: 1.75rem;
@@ -1511,18 +1517,18 @@
 
   /* on a phone the glass panel is drawn close to the edges, so the whole name still fits beside the links */
   @media (max-width: 30rem) {
-    body:has(.v2-hero) .topbar,
+    body:has(.v2-hero:not([style*="display: none"], [style*="display: none"] *)) .topbar,
     body:has(.v2-head) .topbar {
       padding-inline: 0.25rem;
     }
 
-    body:has(.v2-hero) .topbar-inner,
+    body:has(.v2-hero:not([style*="display: none"], [style*="display: none"] *)) .topbar-inner,
     body:has(.v2-head) .topbar-inner {
       column-gap: 0.125rem;
       padding-inline: 0.25rem;
     }
 
-    body:has(.v2-hero) .topbar-link,
+    body:has(.v2-hero:not([style*="display: none"], [style*="display: none"] *)) .topbar-link,
     body:has(.v2-head) .topbar-link {
       padding-inline: 0.1875rem;
     }
@@ -1564,7 +1570,8 @@
   @media (max-width: 40rem) {
     .v2-hero {
       gap: 0.625rem;
-      padding-block: 5.25rem 1rem;
+      /* CR-135: at large text the header has more rows, and the band starts lower by as much */
+      padding-block: max(5.25rem, min(10rem, calc((4rem - 22vw) * 100))) 1rem;
     }
 
     /* CR-127: the stacked buttons took a second row on a phone, so the band is tighter there (V2L-46 keeps the first card within 85% of the screen, and the build's fonts are wider than the local ones).
@@ -1754,7 +1761,7 @@
   }
 
   .v2-night,
-  body:has(.v2-night) footer {
+  body:has(.v2-night:not([style*="display: none"], [style*="display: none"] *)) footer {
     color-scheme: dark;
     color: var(--site-ink);
     --ink: var(--site-ink);
@@ -1763,7 +1770,7 @@
     --line-soft: var(--site-glass-line);
   }
 
-  body:has(.v2-night) footer {
+  body:has(.v2-night:not([style*="display: none"], [style*="display: none"] *)) footer {
     background: var(--site-ground);
   }
 
@@ -1975,7 +1982,7 @@
     flex-direction: column;
   }
 
-  body:has(.app-shell) .topbar {
+  body:has(.app-shell:not([style*="display: none"], [style*="display: none"] *)) .topbar {
     display: none;
   }
 
@@ -2209,7 +2216,7 @@
     }
 
     /* the footer's line starts where the page beside the sidebar starts */
-    body:has(.app-shell) footer .shell {
+    body:has(.app-shell:not([style*="display: none"], [style*="display: none"] *)) footer .shell {
       max-width: none;
       padding-left: 16rem;
     }
@@ -2298,7 +2305,7 @@
 
   /* CR-108 (F4): narrow: the fit card has a row of its own and the three counts sit in one row under it, each with its tile above its figure, so the first requirement is within about one screen; wider: as before */
   .figure-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); /* CR-135: three in a row; one under another where large text would break the words */
     gap: 0.5rem;
   }
 
@@ -2550,6 +2557,26 @@
     }
   }
 
+  /* CR-135: where large text leaves the requirement no room, its parts stand under one another; after the rules above, which place them side by side */
+  @container (max-width: 18rem) {
+    .live-row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .live-row > .tile {
+      grid-area: 1 / 1;
+    }
+
+    .live-row > .pill {
+      grid-area: 2 / 1 / auto / -1;
+      justify-self: start;
+    }
+
+    .live-row > .live-row-text {
+      grid-area: 3 / 1 / auto / -1;
+    }
+  }
+
   /* CR-73: the demo as a split view. Under 1024px: the list fills the screen, a result is a panel over everything. From 1024px: two columns side by side. CR-81: the page scrolls, as everywhere else (the panes used to scroll on their own,
      inside a screen-high box), so the wheel moves what the visitor is looking at. */
   .demo-split {
@@ -2710,14 +2737,14 @@
     }
 
     /* what lies under the panel is out of reach of the keyboard and a screen reader too */
-    body:has(.demo-result[data-open="true"]) {
+    body:has(.demo-result[data-open="true"]:not([style*="display: none"], [style*="display: none"] *)) {
       overflow: hidden;
     }
 
-    body:has(.demo-result[data-open="true"]) > [role="status"],
-    body:has(.demo-result[data-open="true"]) > footer,
-    body:has(.demo-result[data-open="true"]) .demo-head,
-    body:has(.demo-result[data-open="true"]) .demo-side {
+    body:has(.demo-result[data-open="true"]:not([style*="display: none"], [style*="display: none"] *)) > [role="status"],
+    body:has(.demo-result[data-open="true"]:not([style*="display: none"], [style*="display: none"] *)) > footer,
+    body:has(.demo-result[data-open="true"]:not([style*="display: none"], [style*="display: none"] *)) .demo-head,
+    body:has(.demo-result[data-open="true"]:not([style*="display: none"], [style*="display: none"] *)) .demo-side {
       visibility: hidden;
     }
   }

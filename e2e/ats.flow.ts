@@ -124,3 +124,13 @@ test("NT-6: the CV file check has a door on the front page and in the menu, send
   expect(sent).toEqual([]);
   expect(api.calls).toEqual([]);
 });
+
+// CR-135 (second walk): the app keeps the page left behind in the document, and its dark-header styles made the header of this page invisible
+test("NT-7: opened from the front page, the CV file check has the ordinary header, not the front page's dark one", async ({ page }, info) => {
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "CV file check" }).click();
+  await expect(page).toHaveURL(/\/v2\/ats$/);
+  await expect.poll(() => page.locator(".topbar").evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+  if (!info.project.name.endsWith("-dark")) await expect.poll(() => page.locator(".topbar").evaluate((el) => getComputedStyle(el).colorScheme)).not.toBe("dark"); // in the dark theme every header is dark
+});
+

@@ -5,8 +5,8 @@ import type { LiveRow } from "./pipeline";
 export type StepKind = "apply" | "ask" | "sharpen" | "state" | "missing" | "none";
 export type NextStep = { kind: StepKind; row: LiveRow | null };
 
-// what an evening with the CV cannot change: a language and the conditions of place and hours
-const fixed = (r: LiveRow) => r.type === "language" || r.type === "logistics";
+// what an evening with the CV cannot change: a language, the conditions of place and hours, and a number of years (CR-135)
+const fixed = (r: LiveRow) => r.type === "language" || r.type === "logistics" || (r.type === "experience" && /\d+\+?\s*(years?|Jahre)/i.test(r.quote));
 
 export function nextStep(rows: LiveRow[]): NextStep | null {
   const musts = rows.filter((r) => r.group === "must" && r.type !== "quality" && r.rule !== "condition");

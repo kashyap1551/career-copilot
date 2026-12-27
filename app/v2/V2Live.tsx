@@ -344,7 +344,7 @@ export default function V2Live() {
             <label htmlFor="cv-text" className="font-medium">
               Your CV text (what was read from the file, or paste it here)
             </label>
-            <textarea ref={keepTyped} id="cv-text" value={cvText} onChange={(e) => setCvText(e.target.value)} placeholder="Your CV text appears here…" rows={8} className="cv-text w-full" />
+            <textarea ref={keepTyped} id="cv-text" value={cvText} onChange={(e) => (setCvText(e.target.value), setFromLast(false))} placeholder="Your CV text appears here…" rows={8} className="cv-text w-full" />
             {lines.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="font-medium tabular-nums">
