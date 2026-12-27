@@ -14,7 +14,7 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
   // CR-81 (1): a reason written by the AI or by a person (the demo's prepared ones carry no label) is not shown when it only repeats the CV line shown above it (lib/v2/live/saysNothingNew.ts); a reason code wrote always stays
   const reason = row.reason && !(row.reasonBy !== "code" && saysNothingNew(row.reason, row.lines)) ? row.reason : "";
   return (
-    <li className="live-row" data-status={row.status}>
+    <li className="live-row" data-status={row.status} id={`req-${row.id}`} tabIndex={-1}>
       <span className="tile tile-small" data-tone={row.status}>
         <Icon name={ICON[row.status]} />
       </span>

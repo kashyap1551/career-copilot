@@ -28,7 +28,8 @@ export default function PlanView({ plan, label, under }: { plan: MarketPlan; lab
               ) : (
                 <p className="muted small">{W.MARKET_NO_CLOSEST}</p>
               )}
-              {item.years && <p className="muted small">{item.years === "only" ? W.MARKET_YEARS_ONLY : W.MARKET_YEARS_SOME}</p>}
+              {/* CR-132: "but it can show the kind of work" speaks of a project, so it is said only where one is shown */}
+              {item.years && <p className="muted small">{item.years === "only" || !item.project ? W.MARKET_YEARS_ONLY : W.MARKET_YEARS_SOME}</p>}
               {item.project && (
                 <>
                   <p className="small font-medium">{W.MARKET_PROJECT(item.project.weeks)}</p>

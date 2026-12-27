@@ -13,6 +13,9 @@ export const marketEnabled = (env: Env = process.env): boolean => liveEnabled(en
 export const gapsEnabled = (env: Env = process.env): boolean => liveEnabled(env) && env.GAPS_ENABLED?.trim().toLowerCase() === "true";
 export const gapsOpen = (env: Env = process.env): boolean => gapsEnabled(env) || marketEnabled(env);
 
+// CR-132 (finding F13): the menu's "Applications" is version 1's board of saved ads. With version 2 on nothing saves an ad, so the menu leaves it out. Asked here, beside the menu's other switch.
+export const menuHasBoard = (env: Env = process.env): boolean => !liveEnabled(env);
+
 export const MARKET_DAILY_CAP_DEFAULT = 60;
 export function marketDailyCap(env: Env = process.env): number {
   const raw = env.MARKET_DAILY_CAP?.trim();

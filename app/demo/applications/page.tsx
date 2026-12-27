@@ -9,6 +9,7 @@ import { DEMO_BOARD_BACK, DEMO_BOARD_NOTE, DEMO_FAILED, DEMO_LOADING } from "@/l
 import { demoConfirm, startDemo, type DemoState } from "@/lib/demo/start";
 import { BOARD_TITLE } from "@/lib/shell/boardWording";
 import ApplicationsBoard from "../../ApplicationsBoard";
+import { useDemoLevels } from "../../demoLevels";
 import { boardRows } from "../../board";
 
 // CR-36 C: the demo's applications board: the ten invented ads, with a few invented statuses that are part of this page. The board is read only here:
@@ -21,6 +22,7 @@ const nothing = async () => "";
 export default function DemoApplicationsPage() {
   const [demo, setDemo] = useState<DemoState | null>(null);
   const [failed, setFailed] = useState(false);
+  const levels = useDemoLevels(); // CR-132: version 2's own levels, where it is switched on
 
   useEffect(() => {
     let alive = true;
@@ -40,8 +42,8 @@ export default function DemoApplicationsPage() {
   const rows = useMemo(() => {
     if (!demo) return [];
     const built = buildProfile(demo.cv.lines, demo.cv.result.skills, demoConfirm(demo), skills);
-    return boardRows(demo.ads, built, skills, demo.ctx.stamps).map((r) => ({ ...r, ...DEMO_APPLICATIONS[r.title] }));
-  }, [demo]);
+    return boardRows(demo.ads, built, skills, demo.ctx.stamps).map((r) => ({ ...r, ...DEMO_APPLICATIONS[r.title], ...(levels?.[r.title] ? { fit: levels[r.title] } : {}) }));
+  }, [demo, levels]);
 
   return (
     <main className="page">

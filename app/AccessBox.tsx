@@ -10,7 +10,7 @@ import {
   type AccessSource,
 } from "./accessFetch";
 import MailtoText from "./MailtoText";
-import { ACCESS_LABEL, ACCESS_NOTE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
+import { ACCESS_LABEL, ACCESS_NOTE, CODE_KEPT_MESSAGE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
 
 // The small "Access code" box (docs/PLAN-ACCESS-CODE.md, section 3). It appears next to the button that got a 401 (source
 // "cv" or "ad"), and the ad box also shows it while a code is kept, so "Forget the code" is always reachable. The typed
@@ -31,30 +31,36 @@ export default function AccessBox({ source }: { source: AccessSource }) {
     if (submitTypedCode(source, typed)) setTyped("");
   }
 
+  return <AccessBoxView id={id} kept={kept !== null} message={ui.source === source ? ui.message : null} typed={typed} onTyped={setTyped} onUse={onUse} onForget={() => forgetTypedCode(source)} />;
+}
+
+type ViewProps = { id: string; kept: boolean; message: string | null; typed: string; onTyped: (value: string) => void; onUse: () => void; onForget: () => void };
+
+// CR-132 (finding F8): once a code is kept there is nothing to type and nothing to ask for: the box says so and offers to forget it. Under a result that had just arrived, the empty field and
+// "Needs an access code" read as a failure.
+export function AccessBoxView({ id, kept, message, typed, onTyped, onUse, onForget }: ViewProps) {
+  if (kept)
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 small">
+        <p role="alert" className="muted">
+          {message ?? CODE_KEPT_MESSAGE}
+        </p>
+        <button className="btn-quiet" onClick={onForget}>
+          {FORGET_CODE_LABEL}
+        </button>
+      </div>
+    );
   return (
     <div className="callout callout-warn flex flex-col gap-2">
-      {ui.source === source && ui.message && <p role="alert">{ui.message}</p>}
+      {message && <p role="alert">{message}</p>}
       <div className="flex flex-wrap items-end gap-2">
         <label htmlFor={id} className="text-base font-medium">
           {ACCESS_LABEL}
         </label>
-        <input
-          id={id}
-          type="password"
-          autoComplete="off"
-          maxLength={MAX_CODE_CHARS}
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          className="min-w-0"
-        />
+        <input id={id} type="password" autoComplete="off" maxLength={MAX_CODE_CHARS} value={typed} onChange={(e) => onTyped(e.target.value)} className="min-w-0" />
         <button className={button} onClick={onUse}>
           {USE_CODE_LABEL}
         </button>
-        {kept !== null && (
-          <button className="btn-quiet" onClick={() => forgetTypedCode(source)}>
-            {FORGET_CODE_LABEL}
-          </button>
-        )}
       </div>
       <p className="small">
         <MailtoText text={ACCESS_NOTE} />

@@ -9,8 +9,10 @@ import { LABEL_BACK_TO_APP } from "@/lib/privacy/messages";
 import { checkPdf } from "@/lib/v2/ats/check";
 import { AtsFileError, readPdf } from "@/lib/v2/ats/read";
 import type { AtsReport } from "@/lib/v2/ats/types";
+import { CHECK_UNREACHABLE } from "@/lib/cv/checkWording";
 import * as W from "@/lib/v2/ats/wording";
 import AtsReportView from "./AtsReportView";
+import RepairCard, { type Before } from "./RepairCard";
 
 export default function AtsCheck() {
   const [fileName, setFileName] = useState<string | null>(null);
@@ -18,6 +20,9 @@ export default function AtsCheck() {
   const [problem, setProblem] = useState<string | null>(null);
   const [report, setReport] = useState<AtsReport | null>(null);
   const latest = useRef(0); // a slower earlier file never writes over a later one
+  // CR-133: the last file that was read, kept in this page only (never stored), to say what changed with the next one
+  const [before, setBefore] = useState<Before | null>(null);
+  const last = useRef<Before | null>(null);
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -33,10 +38,15 @@ export default function AtsCheck() {
     setReading(true);
     try {
       const found = checkPdf(await readPdf(new Uint8Array(await file.arrayBuffer())));
-      if (latest.current === mine) setReport(found);
+      if (latest.current === mine) {
+        setBefore(last.current);
+        last.current = { file: file.name, report: found };
+        setReport(found);
+      }
     } catch (error) {
       // nothing from the file is logged: only which of the two sentences is shown
-      if (latest.current === mine) setProblem(error instanceof AtsFileError && error.problem === "too-long" ? W.FILE_TOO_LONG : W.FILE_UNREADABLE);
+      // CR-132 (finding F56): without a connection the reader itself cannot load
+      if (latest.current === mine) setProblem(error instanceof AtsFileError && error.problem === "too-long" ? W.FILE_TOO_LONG : navigator.onLine === false ? CHECK_UNREACHABLE : W.FILE_UNREADABLE);
     } finally {
       if (latest.current === mine) setReading(false);
     }
@@ -72,6 +82,7 @@ export default function AtsCheck() {
         )}
       </section>
 
+      {report && <RepairCard report={report} before={before} />}
       {report && <AtsReportView report={report} />}
     </div>
   );

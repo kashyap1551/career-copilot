@@ -2,6 +2,7 @@
 // No AI, no network, nothing stored: the file is read from memory and the text
 // is handed back. Tests prove fetch is never called (tests/fileToText.test.ts).
 
+import { CHECK_UNREACHABLE } from "./checkWording";
 import { MAX_CV_CHARS, MAX_CV_FILE_BYTES, MAX_CV_PAGES } from "./limits";
 
 export { MAX_CV_CHARS, MAX_CV_FILE_BYTES, MAX_CV_PAGES };
@@ -108,6 +109,14 @@ async function pdfToText(bytes: Uint8Array, mostChars: number): Promise<string> 
 
 class TooLongError extends Error {}
 
+// CR-132 (finding F55): a text file has no control characters but tabs, line ends and page breaks; one that has is a binary file under another name
+const BINARY = /[\x00-\x08\x0E-\x1A\x1C-\x1F]/;
+// CR-132 (finding F56): the reader of PDF and Word files is loaded when the first one is chosen; without a connection it cannot be, and the file is not at fault
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+const readerNotLoaded = (error: unknown) => offline() || /ChunkLoadError|load chunk|dynamically imported module|module script failed/i.test(String(error));
+
+const UNREADABLE = "This file could not be read. It may be damaged or protected by a password. Paste your CV text into the box instead.";
+
 async function docxToText(bytes: Uint8Array): Promise<string> {
   const mammoth = await import("mammoth/mammoth.browser.min.js");
   const buffer = bytes.buffer.slice(
@@ -141,8 +150,12 @@ export async function fileToText(file: File, limit?: FileLimit): Promise<FileTex
     );
   }
 
+  const startedOffline = offline(); // asked before the reader is loaded
   try {
-    if (kind === "txt") return finish(await file.text(), limit);
+    if (kind === "txt") {
+      const text = await file.text();
+      return BINARY.test(text) ? fail("unreadable", UNREADABLE) : finish(text, limit);
+    }
     const bytes = new Uint8Array(await file.arrayBuffer());
     return finish(kind === "pdf" ? await pdfToText(bytes, limit ? limit.rawChars : MAX_CV_CHARS * 2) : await docxToText(bytes), limit);
   } catch (error) {
@@ -153,9 +166,6 @@ export async function fileToText(file: File, limit?: FileLimit): Promise<FileTex
       );
     }
     // Nothing from the file goes to the console: only that reading failed.
-    return fail(
-      "unreadable",
-      "This file could not be read. It may be damaged or protected by a password. Paste your CV text into the box instead.",
-    );
+    return fail("unreadable", startedOffline || readerNotLoaded(error) ? CHECK_UNREACHABLE : UNREADABLE);
   }
 }

@@ -22,6 +22,7 @@ type TabStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const STORAGE_KEY = "career-copilot.access-code";
 let memoryCode: string | null = null; // only used when the tab's storage cannot be used
+let notKept = false; // CR-132: the storage can be read and refused the write (it is full): then too the memory copy counts
 
 function tabStore(): TabStore | null {
   try {
@@ -36,7 +37,7 @@ function tabStore(): TabStore | null {
 export function readAccessCode(store: TabStore | null = tabStore()): string | null {
   if (store) {
     try {
-      return store.getItem(STORAGE_KEY);
+      return store.getItem(STORAGE_KEY) ?? (notKept ? memoryCode : null);
     } catch {
       /* blocked: use the memory copy */
     }
@@ -52,7 +53,9 @@ export function keepAccessCode(code: string, store: TabStore | null = tabStore()
   if (store) {
     try {
       store.setItem(STORAGE_KEY, clean);
+      notKept = false;
     } catch {
+      notKept = true;
       /* blocked: the memory copy stays */
     }
   }
@@ -98,7 +101,7 @@ export type PostResult = { kind: "answer"; res: Response } | { kind: "access"; m
 export async function postJson(
   url: string,
   body: unknown,
-  opts: { source: AccessSource; fetch?: typeof fetch; store?: TabStore | null },
+  opts: { source: AccessSource; fetch?: typeof fetch; store?: TabStore | null; signal?: AbortSignal }, // CR-132: a send that gets no answer must end
 ): Promise<PostResult> {
   const store = opts.store === undefined ? tabStore() : opts.store;
   const code = readAccessCode(store);
@@ -107,6 +110,7 @@ export async function postJson(
     method: "POST",
     headers: { "Content-Type": "application/json", ...accessHeaders(code) },
     body: JSON.stringify(body),
+    ...(opts.signal ? { signal: opts.signal } : {}),
   });
   if (res.status !== 401) return { kind: "answer", res };
   // A wrong code is removed at once, so a stale code is never sent again.

@@ -23,6 +23,7 @@ import { focusIfLost } from "./market/focusIfLost";
 import InterviewView from "./market/InterviewView";
 import { useSwitches } from "./market/MarketSwitch";
 import PlanView from "./market/PlanView";
+import { withCheckLines, withCheckPoints } from "@/lib/v2/live/proofFallback";
 
 type Which = "gap" | "interview";
 
@@ -72,12 +73,12 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
     }
   }
 
-  const advise = () => request<MarketPlan>("gap", { lines, targets: gapRows }, (got) => setPlan({ items: got.items, rejected: got.rejected }));
+  const advise = () => request<MarketPlan>("gap", { lines, targets: gapRows }, (got) => setPlan({ items: withCheckLines(got.items, report.rows), rejected: got.rejected }));
   const prepare = () =>
     request<MarketInterview>(
       "interview",
       { title: report.title?.slice(0, 300) ?? null, lines, targets: askRows.map((t) => ({ ...t, quote: t.quote.slice(0, 1000), summary: t.summary.slice(0, 1000) })) },
-      (got) => setPrep({ items: got.items, asked: got.asked, dropped: got.dropped, rejected: got.rejected }),
+      (got) => setPrep({ items: withCheckPoints(got.items, report.rows), asked: got.asked, dropped: got.dropped, rejected: got.rejected }),
       (got) => (got.items.length === 0 ? IW.INTERVIEW_NONE : null),
     );
 

@@ -3,6 +3,8 @@ import MailtoText from "../MailtoText";
 import { FOOTER_BUILDING } from "@/lib/shell/footer";
 import { TOP_DEMO } from "@/lib/shell/wording";
 import * as L from "@/lib/v2/live/wording";
+import { HERO_FILE_LINE } from "@/lib/v2/ats/repairWording";
+import { ATS_TITLE } from "@/lib/v2/ats/wording";
 
 // CR-66 C1: the top of "/" as the website mockup's recipe (docs/design/new-direction/): a dark band with a glow and two light ribbons, the headline in its gradient, and two buttons. The ribbons are ONE inline
 // drawing, hidden from screen readers; no picture is fetched. No picture of the product: the tool itself is right below. The second button's words and address are the navigation's own ("Try the demo").
@@ -53,7 +55,8 @@ function Light() {
   );
 }
 
-export default function Hero({ onCheck }: { onCheck: () => void }) {
+// CR-133 (part 6): `fileCheck` adds the third way in, the one that needs no code
+export default function Hero({ onCheck, fileCheck = false }: { onCheck: () => void; fileCheck?: boolean }) {
   return (
     <div className="v2-hero">
       <Light />
@@ -66,12 +69,18 @@ export default function Hero({ onCheck }: { onCheck: () => void }) {
         <Link href="/demo" prefetch={false} className="btn btn-ghost btn-hero">
           {TOP_DEMO}
         </Link>
+        {fileCheck && (
+          <Link href="/v2/ats" prefetch={false} className="btn btn-ghost btn-hero">
+            {ATS_TITLE}
+          </Link>
+        )}
       </div>
       {/* CR-123: which button needs the code, and that the site is not finished; a first-time visitor reads both without scrolling */}
       <div className="v2-hero-notes v2-rise v2-rise-3">
         <p>
           <MailtoText text={L.LIVE_HERO_CODES} />
         </p>
+        {fileCheck && <p>{HERO_FILE_LINE}</p>}
         <p>{FOOTER_BUILDING}</p>
       </div>
     </div>

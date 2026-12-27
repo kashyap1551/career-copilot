@@ -7,10 +7,15 @@ import AccessBox from "../AccessBox";
 import AfterCheck from "./AfterCheck";
 import AddToMarket from "./market/AddToMarket";
 import Hero from "./Hero";
+import LeaveGuard from "./LeaveGuard";
 import ResultNav from "./ResultNav";
 import ResultView, { headlineOf } from "./ResultView";
 import SiteSections from "./SiteSections";
 import { postJson } from "../accessFetch";
+import { useSwitches } from "./market/MarketSwitch";
+import { CHECK_SLOW_NOTE, CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "@/lib/v2/live/frontWording";
+import type { Check } from "@/lib/v2/ats/types";
+import { ATS_TITLE } from "@/lib/v2/ats/wording";
 import { readLinkText } from "../linkRead";
 import { SavedDeleteAll, SavedStatus } from "../SavedControls";
 import { useSaved } from "../useSaved";
@@ -18,6 +23,7 @@ import { isJobLink } from "@/lib/joblink/linkUrl";
 import { LINK_AD_PLACEHOLDER, LINK_LEFT_OUT, LINK_NEEDS_READING, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_READING, LINK_TEXT_READ } from "@/lib/joblink/messages";
 import { forgetConsent, getConsentServerSnapshot, getConsentSnapshot, giveConsent, sendIfAcknowledged, subscribeConsent } from "../consent";
 import { fileToText } from "@/lib/cv/fileToText";
+import { isReport } from "@/lib/v2/live/reportShape";
 import { MAX_CV_LINES, MAX_LINE_CHARS } from "@/lib/cv/limits";
 import { LINK_PRIVACY_NOTICE } from "@/lib/privacy/messages";
 import { cvLogicalLines } from "@/lib/v2/cvLines";
@@ -27,6 +33,9 @@ import { lineChars, V2_CV_FILE_LIMIT } from "@/lib/v2/live/cvFile";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { V2_BACK, V2_STEPS } from "@/lib/v2/wording";
+
+// CR-132: the server gives up after 240 seconds (app/api/v2/check/route.ts), so the page waits a little longer and then says it has no answer
+const CHECK_WAIT_MS = 250_000;
 
 // CR-54 part C: version 2 in the app, shown only when the switch V2_ENABLED is on (app/v2/page.tsx, app/page.tsx through proxy.ts). Three steps: your CV, the job ad, the result. Nothing is sent
 // until "Check my fit", and only after the tick. The check is ONE request (POST /api/v2/check): the server reads the CV, reads the ad, matches; plain code decides what it may and counts the verdict.
@@ -62,11 +71,20 @@ export default function V2Live() {
   const acknowledged = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
   const saved = useSaved(); // CR-60: only reads; the delete runs from its own click
   const generation = useRef(0); // raised by a delete: an answer asked for before it changes nothing. Read only in handlers.
+  // CR-132: what the last check was made of, held in this page only: which CV the result is about, and the ad to offer again after "New check"
+  const [checked, setChecked] = useState<{ file: string | null; first: string } | null>(null);
+  const [lastAd, setLastAd] = useState<string | null>(null);
+  const [fromLast, setFromLast] = useState(false); // after "New check": the CV in the box is the last one's
+  // CR-132 (finding F3): what the file check says about the order of a chosen PDF, said here too. Read in the browser; nothing is sent.
+  const [order, setOrder] = useState<Check | null>(null);
+  const ats = useSwitches().ats;
+  const chosen = useRef(0);
 
   // CR-60: "Yes, delete everything": the report held in the page's memory goes at once (as version 1's check answers do).
   function dropReport() {
     generation.current += 1;
     setReport(null);
+    setLastAd(null);
     setStep((s) => (s === 2 ? 1 : s));
   }
 
@@ -90,16 +108,31 @@ export default function V2Live() {
     if (!file) return;
     setReading(true);
     setMessage(null);
+    setOrder(null);
+    const mine = ++chosen.current;
     const r = await fileToText(file, V2_CV_FILE_LIMIT); // CR-62 C: version 2's limit and words, not version 1's 12,000
     setReading(false);
     if (r.ok) {
       setCvText(r.text);
       setFileName(file.name);
+      setFromLast(false);
+      if (ats && file.name.toLowerCase().endsWith(".pdf")) void readOrder(file, mine);
     } else {
       setFileName(null);
       setMessage(r.message);
     }
     input.value = "";
+  }
+
+  // a file it cannot read this way says nothing: the text is already in the box
+  async function readOrder(file: File, mine: number) {
+    try {
+      const [{ readPdf }, { checkPdf }] = await Promise.all([import("@/lib/v2/ats/read"), import("@/lib/v2/ats/check")]);
+      const found = checkPdf(await readPdf(new Uint8Array(await file.arrayBuffer()))).checks.find((c) => c.id === "order");
+      if (chosen.current === mine && found?.status === "problem") setOrder(found);
+    } catch {
+      /* no warning: the file check itself says why it cannot read a file */
+    }
   }
 
   function onTick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -155,6 +188,7 @@ export default function V2Live() {
   // CR-65: from the result back to the start of a check ("New check": the CV stays in its box) or to the ad ("Check another ad").
   function leaveResult(to: 0 | 1) {
     setReport(null);
+    setFromLast(to === 0);
     writeAd("");
     setLinkNote(null); // CR-74: nothing said about the last ad stays by the empty box
     setError(null);
@@ -194,13 +228,15 @@ export default function V2Live() {
       setReport(null);
       const asked = generation.current;
       try {
-        const sent = await postJson("/api/v2/check", { lines, adText }, { source: "check" });
+        const sent = await postJson("/api/v2/check", { lines, adText }, { source: "check", signal: AbortSignal.timeout(CHECK_WAIT_MS) });
         if (sent.kind === "access") return; // the Access code box says it
         const data = await sent.res.json().catch(() => null);
         if (asked !== generation.current) return; // deleted while the check ran
         if (!sent.res.ok) throw new Refused(typeof data?.error === "string" ? data.error : `The server returned an error (${sent.res.status}).`);
-        if (!data?.report) throw new Error("no answer");
-        setReport(data.report as LiveReport);
+        if (!isReport(data?.report)) throw new Error("no answer"); // CR-132: a whole report or none
+        setReport(data.report);
+        setChecked({ file: fileName, first: lines[0] });
+        setLastAd(adText);
         goTo(2);
         window.scrollTo(0, 0); // CR-65: the answer first
       } catch (e) {
@@ -230,12 +266,13 @@ export default function V2Live() {
       <p role="status" className="sr-only">
         {result ? `${headlineOf(result)}. ${result.verdict.level}.` : ""}
       </p>
+      <LeaveGuard typed={cvText.trim() !== "" || adText.trim() !== ""} />
       {result && <ResultNav onNew={() => leaveResult(0)} />}
       {!result && (
         <header className={step === 0 ? "v2-opening" : "v2-head"}>
           {step === 0 ? (
             <>
-              <Hero onCheck={toCv} />
+              <Hero onCheck={toCv} fileCheck={ats} />
               <div className="v2-fade" aria-hidden={true} />
             </>
           ) : (
@@ -259,6 +296,24 @@ export default function V2Live() {
             <h2 ref={arrive} tabIndex={-1} className="section-title">
               Your CV
             </h2>
+            {fromLast && lines.length > 0 && (
+              <div className="callout callout-warn flex flex-wrap items-center gap-3">
+                <p className="small">{LAST_CV_NOTE}</p>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setCvText("");
+                    setFileName(null);
+                    setOrder(null);
+                    setFromLast(false);
+                    document.getElementById("cv-text")?.focus();
+                  }}
+                >
+                  {CLEAR_CV}
+                </button>
+              </div>
+            )}
             <p className="font-medium">Choose a PDF, Word (.docx) or .txt file, or paste the text below</p>
             <div className="flex flex-wrap items-center gap-3">
               <input id="cv-file" type="file" accept=".pdf,.docx,.txt" onChange={onFile} disabled={reading} className="peer sr-only" />
@@ -276,6 +331,15 @@ export default function V2Live() {
               <p role="alert" className="callout callout-error">
                 {message}
               </p>
+            )}
+            {order && (
+              <div role="status" className="callout callout-warn flex flex-col gap-1 small">
+                <p>{order.said}</p>
+                {order.fix && <p>{order.fix}</p>}
+                <Link href="/v2/ats" target="_blank" rel="noopener noreferrer" prefetch={false} className="link self-start py-1">
+                  {ATS_TITLE} {L.LIVE_ATS_NEW_TAB}
+                </Link>
+              </div>
             )}
             <label htmlFor="cv-text" className="font-medium">
               Your CV text (what was read from the file, or paste it here)
@@ -339,6 +403,13 @@ export default function V2Live() {
                 {linkNote}
               </p>
             )}
+            {lastAd !== null && adText === "" && (
+              <div>
+                <button type="button" className="btn btn-secondary" onClick={() => writeAd(lastAd)}>
+                  {LAST_AD}
+                </button>
+              </div>
+            )}
             {notice}
             <label className="tick-row flex items-center gap-3">
               <input ref={tickBox} type="checkbox" checked={acknowledged} onChange={onTick} aria-invalid={tickNeeded && !acknowledged ? true : undefined} aria-describedby={tickNeeded && !acknowledged ? "tick-needed" : undefined} />
@@ -367,6 +438,11 @@ export default function V2Live() {
                 </span>
               )}
             </div>
+            {checking && (
+              <p role="status" className="muted small">
+                {CHECK_SLOW_NOTE}
+              </p>
+            )}
             <div ref={answer} className="flex flex-col gap-3 empty:hidden">
               <AccessBox source="check" />
               {error && (
@@ -378,7 +454,7 @@ export default function V2Live() {
           </section>
         )}
 
-        {result && <ResultView report={result} onAgain={() => leaveResult(1)} headlineRef={takeFocus} />}
+        {result && <ResultView report={result} onAgain={() => leaveResult(1)} onNew={() => leaveResult(0)} headlineRef={takeFocus} cv={checked ?? undefined} />}
         {/* CR-87: nothing unless the market view is switched on */}
         {result && <AddToMarket report={result} lines={lines} />}
         {/* CR-101: advice for the gaps and interview prep under this one result, each with its own switch; the link to the CV file check when that is on */}

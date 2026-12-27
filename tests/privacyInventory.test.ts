@@ -110,6 +110,10 @@ import { MemoryStore } from "@/lib/saved/store";
 //       `fetch` on 2 code lines of app/linkRead.ts (the option type and the line that hands it to postJson). I13 NEW: exactly ONE file of app/ and lib/ opens a connection to a site outside this server, lib/joblink/guardedGet.ts (3 import
 //       lines: node:dns/promises, node:http, node:https), and its only caller is lib/joblink/readLink.ts. The guard (address, link and refused-site checks) is read by guardedGet.ts in that order before any request.
 //
+//  CR-132 and CR-133 (the night of 27 Dec 2026, hand-worked before the check): I3 only. The CV file check gets ways in, all same-origin pages of this app and followed only on a click:
+//       app/v2/V2Live.tsx one more `href="/v2/ats"` (under the warning that a chosen PDF is read out of order).
+//       CR-133: one each in app/TopBar.tsx (the menu), app/v2/Hero.tsx (the front page's third way in) and app/v2/ResultNav.tsx (the sidebar of a result, new tab).
+//
 // COUNTS: this file has 16 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11, I12, I13).
 
 const root = process.cwd();
@@ -209,7 +213,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/plans/page.tsx": ["/", "/demo"], // CR-31: back to the app, and the demo
       "app/BundleOffer.tsx": ["/plans"], // CR-31: "See the plans", shown by the bundle button's note
       "app/PackView.tsx": ["/privacy"], // CR-32: the notice link at the interview pack button
-      "app/TopBar.tsx": ["/applications", "/demo", "/privacy", "/v2/market"], // ST-8; CR-36: the board; CR-88: the market view, only with its switch on
+      "app/TopBar.tsx": ["/applications", "/demo", "/privacy", "/v2/ats", "/v2/market"], // ST-8; CR-36: the board; CR-88: the market view, only with its switch on
       "app/applications/page.tsx": ["/"], // CR-36: back to the app
       "app/demo/page.tsx": ["/demo/applications"], // CR-36: the demo's board
       "app/demo/applications/page.tsx": ["/demo"],
@@ -217,10 +221,10 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/v2/DemoSplit.tsx": ["/"], // CR-73: "Check your own CV" at the end of a result of the demo (no prefetch)
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
       "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox
-      "app/v2/Hero.tsx": ["/demo"], // CR-66: "Try the demo" on the top of "/" (our own page, no prefetch)
-      "app/v2/ResultNav.tsx": ["/privacy"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
+      "app/v2/Hero.tsx": ["/demo", "/v2/ats"], // CR-66: "Try the demo" on the top of "/" (our own page, no prefetch)
+      "app/v2/ResultNav.tsx": ["/privacy", "/v2/ats"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
       "app/v2/SiteSections.tsx": ["/privacy"], // CR-69: the link in "Your CV stays yours" (a new tab, no prefetch)
-      "app/v2/V2Live.tsx": ["/privacy"], // CR-54: the notice link at "Check my fit" (the switch on)
+      "app/v2/V2Live.tsx": ["/privacy", "/v2/ats"], // CR-54: the notice link at "Check my fit" (the switch on)
       "app/v2/ats/AtsCheck.tsx": ["/v2"], // CR-108: "Back to the app" on the CV file check page, a plain link inside the site (no data leaves)
       "app/v2/market/AddToMarket.tsx": ["/v2/market"], // CR-87: "See Market view", after an ad was added (no prefetch)
       "app/v2/market/MarketView.tsx": ["/", "/privacy"], // CR-87: "Check a job ad" when it is empty, and the notice link at the tick (a new tab, no prefetch)

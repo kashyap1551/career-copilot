@@ -13,6 +13,9 @@ import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
+import { ORDER_COLUMNS_MIXED } from "../lib/v2/ats/wording";
+import { COMPARED, HERO_FILE_LINE, REPAIR_APP_TITLE, REPAIR_FIRST } from "../lib/v2/ats/repairWording";
+import { CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "../lib/v2/live/frontWording";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
 
 const noSeriousFindings = async (page: import("@playwright/test").Page) =>
@@ -1447,5 +1450,118 @@ test("CR127-E1: the two hero buttons are one row (a column on a phone), the same
   await expect(page.locator(".v2-hero-notes a")).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");
   await expect(page.locator(".v2-hero-notes a")).toHaveCount(1);
   await expect(page.getByText(FOOTER_BUILDING, { exact: true })).toHaveCount(2); // under the note and in the footer, nowhere else
+  expect(api.calls).toEqual([]);
+});
+
+// CR-132: the repairs of the walks of 27 Dec 2026, in the browser. 
+
+async function nightCheck(page: import("@playwright/test").Page) {
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+}
+
+test("NT-1: a PDF whose columns come out mixed is warned about on the CV step, before anything is sent (F3)", async ({ page, api }) => {
+  await page.goto("/");
+  await page.locator("#cv-file").setInputFiles("fixtures/ats/two-columns.pdf");
+  await expect(page.getByText(ORDER_COLUMNS_MIXED)).toBeVisible();
+  await expect(page.locator('a[href="/v2/ats"]').filter({ visible: true }).first()).toBeVisible();
+  expect(api.calls).toEqual([]);
+});
+
+test("NT-2: the result names its CV; a count leads to its row; after 'New check' the last CV and ad are said and can be used or cleared (F1, F2, F29, F36)", async ({ page, api }, info) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await page.locator("#cv-text").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+  await expect(page.getByText(`CV checked: the text that begins “${LIVE_CV.split("\n")[0]}”.`)).toBeVisible();
+
+  await page.locator('button[data-card="missing"]').click();
+  await expect(page.locator('li.live-row[data-status="missing"]').first()).toBeFocused();
+  await expect(page.locator('li.live-row[data-status="missing"]').first()).toBeInViewport();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator('button[data-card="missing"] .figure')).toBeVisible();
+  await expect(page.locator("footer")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+
+  if (info.project.name.startsWith("phone")) await page.getByRole("button", { name: L.LIVE_MENU }).click();
+  await page.getByRole("button", { name: L.LIVE_NAV_NEW }).filter({ visible: true }).click();
+  await expect(page.getByText(LAST_CV_NOTE)).toBeVisible();
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByRole("button", { name: LAST_AD }).click();
+  await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue(LIVE_AD);
+  await nightCheck(page);
+  await page.getByRole("button", { name: L.LIVE_NAV_NEW }).filter({ visible: true }).first().click().catch(async () => {
+    await page.getByRole("button", { name: L.LIVE_MENU }).click();
+    await page.getByRole("button", { name: L.LIVE_NAV_NEW }).filter({ visible: true }).click();
+  });
+  await page.getByRole("button", { name: CLEAR_CV }).click();
+  await expect(page.locator("#cv-text")).toHaveValue("");
+});
+
+test("NT-3: every page sends the security headers, and the demo's board shows the demo's own levels (F12, F34)", async ({ page }) => {
+  const response = await page.goto("/demo");
+  const headers = response!.headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["x-powered-by"]).toBeUndefined();
+  const inDemo = new Map<string, string>();
+  for (const row of await page.locator("button.demo-row").all()) inDemo.set((await row.locator(".demo-row-job").innerText()).trim(), (await row.locator(".pill").innerText()).trim());
+  expect(inDemo.size).toBe(10);
+  await page.goto("/demo/applications");
+  await expect(page.getByRole("link", { name: "Applications", exact: true })).toHaveCount(0);
+  for (const [title, level] of inDemo) await expect(page.locator("li, tr, article").filter({ hasText: title }).getByText(`Fit: ${level}`).first(), title).toBeVisible();
+});
+
+test("NT-4: at 200% text on a narrow screen nothing sticks out of the page (F54)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/v2/ats", "/privacy", "/"]) {
+    await page.goto(path);
+    await page.addStyleTag({ content: "html{font-size:200%}" });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
+  }
+});
+
+test("NT-5: a reload with a pasted CV asks first (F57)", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#cv-text").click();
+  await page.keyboard.type("Jane Sample");
+  const asked = page.waitForEvent("dialog");
+  const reloaded = page.reload();
+  const dialog = await asked;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.accept();
+  await reloaded;
+});
+
+test("NT-6: the CV file check has a door on the front page and in the menu, sends nothing, and says what got better on the next file (CR-133)", async ({ page, api }) => {
+  await page.goto("/");
+  await expect(page.getByText(HERO_FILE_LINE)).toBeVisible();
+  await expect(page.locator(".topbar a[href='/v2/ats']")).toBeVisible();
+  await page.locator(".v2-hero a[href='/v2/ats']").click();
+  await expect(page.locator("#ats-file")).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    // the file's reader is part of the page's own code and is fetched without anything in it
+    if (r.method() !== "GET" || r.postData() !== null || url.hostname !== "127.0.0.1" || url.search !== "" || !url.pathname.startsWith("/_next/static/")) sent.push(`${r.method()} ${r.url()}`);
+  });
+  await page.locator("#ats-file").setInputFiles("fixtures/ats/two-columns.pdf");
+  await expect(page.getByRole("heading", { name: REPAIR_FIRST })).toBeVisible();
+  await page.getByText(REPAIR_APP_TITLE).click();
+  await page.locator("#ats-file").setInputFiles("fixtures/ats/good.pdf");
+  await expect(page.getByTestId("ats-compared")).toContainText(COMPARED("two-columns.pdf"));
+  await expect(page.getByTestId("ats-compared")).toContainText("Better now:");
+  expect(sent).toEqual([]);
   expect(api.calls).toEqual([]);
 });

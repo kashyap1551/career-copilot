@@ -1,0 +1,26 @@
+// CR-132 (part 5, finding F41): the one thing to do today, chosen by plain code from the statuses the check already gave. No AI, no network. The words are in nextStepWording.ts.
+
+import type { LiveRow } from "./pipeline";
+
+export type StepKind = "apply" | "ask" | "sharpen" | "state" | "missing" | "none";
+export type NextStep = { kind: StepKind; row: LiveRow | null };
+
+// what an evening with the CV cannot change: a language and the conditions of place and hours
+const fixed = (r: LiveRow) => r.type === "language" || r.type === "logistics";
+
+export function nextStep(rows: LiveRow[]): NextStep | null {
+  const musts = rows.filter((r) => r.group === "must" && r.type !== "quality" && r.rule !== "condition");
+  if (musts.length === 0) return null;
+  const shown = musts.filter((r) => r.status === "met" || r.status === "partly");
+  const missing = musts.filter((r) => r.status === "missing");
+  const unjudged = musts.filter((r) => r.status === "cant_tell" || r.status === "unconfirmed");
+  const at = (kind: StepKind, row: LiveRow | undefined): NextStep | null => (row ? { kind, row } : null);
+  if (shown.length === 0 && missing.length > 0 && unjudged.length === 0) return { kind: "none", row: null };
+  return (
+    at("ask", missing.find(fixed)) ??
+    at("sharpen", musts.find((r) => r.status === "partly" && !fixed(r))) ??
+    at("state", unjudged[0]) ??
+    at("missing", missing[0]) ??
+    at("ask", musts.find((r) => r.status === "partly")) ?? { kind: "apply", row: null }
+  );
+}

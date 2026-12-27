@@ -275,3 +275,53 @@ Chinmay's CV is no longer named as the place of the code (L54, L60 and L61 stay 
 |---|---|---|---|
 | L62 | Needs an access code. Ask for one at contact@chinmaykashyap.com. | under every access-code field (app/AccessBox.tsx); on `/demo`, under the "Check your own CV" button (replaces L54 and L61); the address is a mailto link | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
 | L63 | The demo needs no code. Checking your own CV needs an access code. Ask for one at contact@chinmaykashyap.com. | the front page, in one note under the row of the two buttons (replaces L60); the address is a mailto link | APPROVED by the reviewer (an AI), at the owner's request, 17 Dec 2026 |
+
+## CR-132: what the walks of 27 Dec 2026 found (the night before the owner's morning)
+
+All DRAFT: the owner has not seen them. “…” stands for the ad's own words or the CV's; N for a count.
+
+| No | Words | Where | State |
+|---|---|---|---|
+| N1 | What you can do today | a result, the heading of one card above the requirements | DRAFT |
+| N2 | You meet every must-have. Read the CV lines under each one once, then apply. | that card, every must-have met | DRAFT |
+| N3 | “…” is a must-have that one evening will not change. Ask the employer whether it is fixed before you spend time on the application. | that card, a language, place or working time is missing | DRAFT |
+| N4 | “…” is met only in part. If there is more to say than your CV says, add one line that says it. Write only what is true. | that card | DRAFT |
+| N5 | The check could not judge “…”. If you have it, say so in plain words on your CV. Write only what is true. | that card | DRAFT |
+| N6 | Your CV does not show “…”. If you have done it, add a line that says where. If you have not, do not write that you have. | that card | DRAFT |
+| N7 | None of this ad’s must-haves was found on your CV. If you do have some, your CV does not say so yet: add them. If you do not, an ad where you meet more is likely a better use of today. | that card, no must-have met | DRAFT |
+| N8 | The ad calls this a beginner’s job and also asks for N years of experience. The ad contradicts itself there, not you. You can ask the employer which of the two they mean. | a result, under the verdict, when the ad says both | DRAFT |
+| N9 | CV checked: …, which begins “…”. | a result, under the verdict, a CV from a file | DRAFT |
+| N10 | CV checked: the text that begins “…”. | the same, a pasted CV | DRAFT |
+| N11 | What the words mean | a result, a line to open | DRAFT |
+| N12 | Must-have: the ad says you need it. Nice to have: the ad calls it a plus. Task: something you would do in the job. | inside N11 | DRAFT |
+| N13 | Strong: at least 17 in 20 of the judged must-haves are met. Good: at least 13 in 20. Stretch: at least 8 in 20. Long shot: fewer. A partly met one counts as half. | inside N11 | DRAFT |
+| N14 | A missing must-have language, place or working time also means Long shot. | inside N11 | DRAFT |
+| N15 | Not enough to judge: fewer than 3 requirements could be judged, or fewer than half of the must-haves. | inside N11 | DRAFT |
+| N16 | This is the CV from your last check. | the CV step after "New check" | DRAFT |
+| N17 | Clear it for a new CV | the button beside N16 | DRAFT |
+| N18 | Use the ad from your last check | the ad step, when the ad box is empty | DRAFT |
+| N19 | This can take a minute or more. Keep this page open. | the ad step, while a check runs | DRAFT |
+| N20 | The readings behind these results were written by hand for this demo, in the place of the AI. Code then checked and counted them, as it does with a real check. | `/demo`, under its first sentence | DRAFT |
+| N21 | With advice and interview prep | `/demo`, in the list, on the ads that have them | DRAFT |
+| N22 | See your CV file the way application software reads it. No AI is used, and the file stays in your browser. | the description of the CV file check's page (tab preview and shared link) | DRAFT |
+
+## CR-133: the CV file check as a third way in, and what to repair first (27 Dec 2026)
+
+All DRAFT: the owner has not seen them. "CV file check" itself is approved (S27 onwards).
+
+| No | Words | Where | State |
+|---|---|---|---|
+| N23 | CV file check needs no code and no AI. Your PDF is read in your browser and is not sent anywhere. | the front page, under the three buttons | DRAFT |
+| N24 | Repair this first | CV file check, the heading of the card above the checks | DRAFT |
+| N25 | None of these checks found anything to repair. | that card | DRAFT |
+| N26 | In Word, Google Docs or Canva | that card, a line to open | DRAFT |
+| N27 | Word: Layout, then Columns, and choose one column. Move text out of tables and text boxes. | inside N26, reading order | DRAFT |
+| N28 | Google Docs: Format, then Columns, and choose one column. Move text out of tables. | the same | DRAFT |
+| N29 | Canva: choose a one-column design, or move the side column under the main one. | the same | DRAFT |
+| N30 | Select all the text and pick a plain, common font. Write icons as words. | inside N26, fonts | DRAFT |
+| N31 | Then save it as a PDF again | inside N26 | DRAFT |
+| N32 | Word: File, then Save As or Export, and choose PDF. | the same | DRAFT |
+| N33 | Google Docs: File, then Download, and choose PDF. | the same | DRAFT |
+| N34 | Canva: Share, then Download, choose PDF Standard and leave “Flatten PDF” off. | the same | DRAFT |
+| N35 | Check the repaired PDF | that card, the button | DRAFT |
+| N36 | Compared with …, the file you checked before / Better now: … / Worse now: … / Still to repair or look at: … / Nothing changed in these checks. | that card, after a second file | DRAFT |

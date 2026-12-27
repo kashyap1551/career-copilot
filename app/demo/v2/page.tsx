@@ -7,6 +7,7 @@ import { afterFor, type PreparedAfter } from "@/lib/v2/demo/after";
 import demoAts from "@/lib/v2/demo/atsReport.json";
 import preparedAfter from "@/lib/v2/demo/preparedAfter.json";
 import { buildDemoChecks } from "@/lib/v2/demo/results";
+import { DEMO_V2_ADS } from "@/lib/v2/demo/data";
 import type { AtsReport } from "@/lib/v2/ats/types";
 
 // CR-63 B: /demo with version 2 switched on (proxy.ts serves it under /demo). CR-73: it is version 2's own demo, ten results made at build time by the live check's code; version 1's demo (app/demo/page.tsx)
@@ -27,5 +28,5 @@ async function preparedChecks() {
 export default async function DemoSwitchedOnPage() {
   const checks = await preparedChecks();
   // CR-120: the CV file check on the invented CV (run in advance, no AI) and, for the ads that have them, prepared advice and interview prep (lib/v2/demo/preparedAfter.json, empty until the owner's run)
-  return <DemoSplit checks={checks} cv={DEMO_CV_LINES} ats={demoAts as AtsReport} after={afterFor(checks, preparedAfter as unknown as PreparedAfter)} />;
+  return <DemoSplit checks={checks} cv={DEMO_CV_LINES} ads={DEMO_V2_ADS.map((a) => a.text)} ats={demoAts as AtsReport} after={afterFor(checks, preparedAfter as unknown as PreparedAfter)} />;
 }

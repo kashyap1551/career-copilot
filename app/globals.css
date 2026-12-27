@@ -704,14 +704,34 @@
       white-space: nowrap;
     }
 
+    /* CR-132: at large text the links wrap inside their own box, so the theme control never leaves the screen */
     .topbar-links {
-      flex: none;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      min-width: 0;
       gap: 0;
     }
 
     .topbar-link {
       padding-inline: 0.25rem;
       white-space: nowrap;
+    }
+
+    /* CR-133: with the CV file check in the menu, the links have a row of their own under the name and the theme control */
+    .topbar-inner.has-files {
+      flex-wrap: wrap;
+    }
+
+    .has-files .topbar-links {
+      order: 1;
+      flex-basis: 100%;
+      justify-content: flex-start;
+      margin-left: 0;
+    }
+
+    .has-files .theme-compact {
+      margin-left: auto;
     }
 
     .segmented {
@@ -846,6 +866,50 @@
 
   details.from-cv[open] > summary {
     min-height: 2.25rem;
+  }
+
+  /* CR-132: a fold looks like something to press: a drawn triangle, which flex had taken away */
+  details.from-cv > summary::before,
+  details.words-help > summary::before {
+    content: "▸" / "";
+    margin-right: 0.375rem;
+  }
+
+  details.from-cv[open] > summary::before,
+  details.words-help[open] > summary::before {
+    content: "▾" / "";
+  }
+
+  details.words-help > summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  /* CR-132: a count tile with something to show is a link to it */
+  button.figure-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+  }
+
+  button.figure-link::after {
+    content: "↓" / "";
+    position: absolute;
+    top: 0.625rem;
+    right: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .live-row,
+  #after-gaps {
+    scroll-margin-top: 5rem;
   }
 
   /* buttons */
@@ -2737,5 +2801,56 @@
 @keyframes demo-slide {
   from {
     transform: translateX(100%);
+  }
+}
+
+/* CR-132 (finding F17): a result on paper: the answer and each requirement with its line, without menus, buttons and forms */
+@media print {
+  .topbar,
+  .side,
+  .side-wide,
+  .side-bar,
+  footer,
+  button.btn,
+  .words-help,
+  [aria-labelledby="after-tick-leadin"],
+  button.figure-link::after {
+    display: none !important;
+  }
+
+  body,
+  .app-shell,
+  .app-main {
+    background: #fff !important;
+    color: #000;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .card,
+  .figure-card {
+    box-shadow: none !important;
+  }
+
+  .live-row,
+  .figure-card {
+    break-inside: avoid;
+  }
+
+  .figure-fit {
+    border: 1px solid #000;
+    background: none !important;
+    color: #000;
+    box-shadow: none !important;
+  }
+
+  .figure-fit .figure-note {
+    color: #000;
+  }
+
+  .figure-fit::after {
+    display: none;
   }
 }

@@ -8,6 +8,8 @@ import AtsReportView from "./ats/AtsReportView";
 import InterviewView from "./market/InterviewView";
 import PlanView from "./market/PlanView";
 import * as D from "@/lib/v2/demo/wording";
+import { DEMO2_BY_HAND, DEMO2_HAS_AFTER } from "@/lib/v2/demo/helpWording";
+import { V2_STEPS } from "@/lib/v2/wording";
 import { blockerWhyOf } from "@/lib/v2/live/blocker";
 import { AFTER_GAPS_TITLE } from "@/lib/v2/afterCheckWording";
 import type { AtsReport } from "@/lib/v2/ats/types";
@@ -48,7 +50,8 @@ const adIn = (search: string, count: number): number | null => {
 };
 
 // CR-120: `ats` is the CV file check run in advance on the invented CV as a PDF; `after` is, for each check, its prepared advice and interview prep, or null. Both are data: nothing is asked here. Both are optional, so an older caller shows what it showed before.
-export default function DemoSplit({ checks, cv, ats = null, after = [] }: { checks: LiveReport[]; cv: string[]; ats?: AtsReport | null; after?: (DemoAfter | null)[] }) {
+// CR-132: `ads` are the made-up ads' own texts, in the order of the checks
+export default function DemoSplit({ checks, cv, ats = null, after = [], ads = [] }: { checks: LiveReport[]; cv: string[]; ats?: AtsReport | null; after?: (DemoAfter | null)[]; ads?: string[] }) {
   const search = useSyncExternalStore(onAddress, () => window.location.search, () => "");
   const wide = useSyncExternalStore(onWidth, () => window.matchMedia(WIDE).matches, () => true);
   const named = adIn(search, checks.length);
@@ -163,6 +166,7 @@ export default function DemoSplit({ checks, cv, ats = null, after = [] }: { chec
                     {c.verdict.level}
                   </span>
                   <span className="small">{D.DEMO2_LINE(c.verdict)}</span>
+                  {after[i] && <span className="small muted">{DEMO2_HAS_AFTER}</span>}
                   {/* CR-120: why two ads with the same count can have different labels */}
                   {blockerWhyOf(c) && (
                     <span className="small muted" data-testid="demo-row-why">
@@ -173,12 +177,27 @@ export default function DemoSplit({ checks, cv, ats = null, after = [] }: { chec
               </li>
             ))}
           </ul>
+          {/* CR-132 (finding F46): who wrote the readings */}
+          <p className="muted small">{DEMO2_BY_HAND}</p>
+          {/* CR-133: the check on the invented CV stands under the ten ads; this leads there */}
+          {ats && (
+            <button type="button" className="link self-start py-1 text-left" onClick={() => document.getElementById("demo-ats-title")?.scrollIntoView({ block: "start" })}>
+              {D.DEMO2_ATS_TITLE}
+            </button>
+          )}
         </div>
         <section ref={pane} className="demo-result app-main" aria-label={D.DEMO2_RESULT} data-open={panel} role={panel ? "dialog" : undefined} aria-modal={panel || undefined}>
           <button type="button" className="btn btn-secondary demo-back" onClick={close}>
             {D.DEMO2_BACK}
           </button>
           <div key={selected} className="demo-fade">
+            {/* CR-132 (finding F45): the ad that was checked, in its own words */}
+            {ads[selected - 1] && (
+              <details className="from-cv">
+                <summary>{V2_STEPS[1]}</summary>
+                <p className="whitespace-pre-line small">{ads[selected - 1]}</p>
+              </details>
+            )}
             <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} />
             {after[selected - 1] && (
               <div className="flex flex-col gap-4" data-testid="demo-after">

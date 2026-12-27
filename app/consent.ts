@@ -15,6 +15,7 @@ export type TabStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const STORAGE_KEY = "career-copilot.consent";
 const GIVEN = "1";
 let memoryGiven = false; // only used when the tab's storage cannot be used
+let notKept = false; // CR-132: the storage can be read and refused the write (it is full): then too the memory copy counts
 
 function tabStore(): TabStore | null {
   try {
@@ -29,7 +30,7 @@ function tabStore(): TabStore | null {
 export function readConsent(store: TabStore | null = tabStore()): boolean {
   if (store) {
     try {
-      return store.getItem(STORAGE_KEY) === GIVEN;
+      return store.getItem(STORAGE_KEY) === GIVEN || (notKept && memoryGiven);
     } catch {
       /* blocked: use the memory copy */
     }
@@ -42,7 +43,9 @@ export function giveConsent(store: TabStore | null = tabStore()): void {
   if (store) {
     try {
       store.setItem(STORAGE_KEY, GIVEN);
+      notKept = false;
     } catch {
+      notKept = true;
       /* blocked: the memory copy stays */
     }
   }

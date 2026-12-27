@@ -9,6 +9,7 @@ const PATHS = {
   fit: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z M8.3 12.4l2.6 2.6 4.8-5.2",
   privacy: "M12 3.5 19 6v5.5c0 4.4-2.8 7.3-7 9-4.2-1.7-7-4.6-7-9V6z",
   menu: "M4 7h16 M4 12h16 M4 17h16",
+  file: "M7 3.5h7l4 4v13H7z M14 3.5v4h4 M10 12.5h5 M10 16h5", // CR-133: the CV file check
 } as const;
 
 export type IconName = keyof typeof PATHS;

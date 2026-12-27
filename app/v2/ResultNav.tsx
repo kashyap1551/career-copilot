@@ -5,6 +5,8 @@ import { useRef } from "react";
 import BrandMark from "../BrandMark";
 import ThemeToggle from "../ThemeToggle";
 import Icon from "./Icons";
+import { useSwitches } from "./market/MarketSwitch";
+import { ATS_TITLE } from "@/lib/v2/ats/wording";
 import { LINK_PRIVACY } from "@/lib/privacy/messages";
 import * as L from "@/lib/v2/live/wording";
 
@@ -12,6 +14,7 @@ import * as L from "@/lib/v2/live/wording";
 // the page would lose it). The Light, Dark, System choice stays within reach. On a phone it folds behind a menu button, as in Pipefinch: a drawer, closed by its button, Escape or a tap outside.
 
 function Places({ onNew }: { onNew: () => void }) {
+  const ats = useSwitches().ats; // CR-133: the CV file check, in a new tab for the same reason as Privacy
   return (
     <nav className="side" aria-label={L.LIVE_NAV_NAME}>
       <p className="side-brand">
@@ -26,6 +29,12 @@ function Places({ onNew }: { onNew: () => void }) {
         <Icon name="fit" />
         {L.LIVE_NAV_FIT}
       </span>
+      {ats && (
+        <Link href="/v2/ats" target="_blank" rel="noopener noreferrer" prefetch={false} className="side-item">
+          <Icon name="file" />
+          {ATS_TITLE}
+        </Link>
+      )}
       <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="side-item">
         <Icon name="privacy" />
         {LINK_PRIVACY}
