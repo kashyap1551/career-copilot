@@ -1,0 +1,23 @@
+// CR-137 (docs/rounds/CR-135.md, the four weight-3 findings): what a status needs beside it. Plain code from what the check already gave. NOTES ONLY: no status and no count changes here. No AI, no network.
+
+import type { LiveRow } from "./pipeline";
+import { NOTE_BARE, NOTE_LEVEL, NOTE_UNCONFIRMED } from "./rowNoteWording";
+
+export const YEARS = /\d+\+?\s*(years?|Jahre)/i;
+const LEVEL = /\b(confident|strong|excellent|advanced|expert|very good|fluent|proficient|sicher\w*|sehr gut\w*|fundiert\w*)\b/i;
+
+// a line that only names things: "Tableau", "Skills: SQL, Python, Excel"
+const bare = (line: string) =>
+  line
+    .replace(/^[^:]{1,30}:/, "")
+    .split(/[,;·|]/)
+    .every((item) => item.replace(/^[\s•*-]+/, "").split(/\s+/).filter(Boolean).length <= 3);
+
+export function rowNote(row: LiveRow): string | null {
+  if (row.status === "unconfirmed") return NOTE_UNCONFIRMED;
+  if (row.status !== "met" || row.type === "language" || row.type === "logistics" || row.lines.length === 0) return null;
+  if (LEVEL.test(row.quote)) return row.lines.some((l) => LEVEL.test(l.text)) ? null : NOTE_LEVEL;
+  return row.type === "tool" && row.lines.every((l) => bare(l.text)) ? NOTE_BARE : null;
+}
+
+export const yearsShort = (rows: LiveRow[]): LiveRow | null => rows.find((r) => r.group === "must" && r.type === "experience" && r.status === "partly" && YEARS.test(r.quote)) ?? null;

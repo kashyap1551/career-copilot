@@ -46,3 +46,7 @@ The record, with the same numbers, is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES
 | N36 | Worse now: Fonts. | that card, after a second file |
 | N36 | Still to repair or look at: Links. | that card, after a second file |
 | N36 | Nothing changed in these checks. | that card, after a second file |
+| N37 | Look at your CV yourself: a line that shows this still counts for an employer, even though this check could not confirm it. | a requirement that could not be confirmed |
+| N38 | The ad asks how well you know this. The line counted here does not say. | a met requirement that asks a level no counted line says |
+| N39 | The line counted here only names it. Be ready to say what you did with it. | a met tool whose counted line is only a name |
+| N40 | The ad asks for a number of years that your CV shows only in part: “5 years of experience”. | a result, under its heading |

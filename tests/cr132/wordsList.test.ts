@@ -7,6 +7,7 @@ import * as DH from "@/lib/v2/demo/helpWording";
 import * as F from "@/lib/v2/live/frontWording";
 import * as N from "@/lib/v2/live/nextStepWording";
 import * as H from "@/lib/v2/live/resultHelpWording";
+import * as RN from "@/lib/v2/live/rowNoteWording";
 
 const rows = (file: string) =>
   readFileSync(file, "utf8")
@@ -26,8 +27,9 @@ const made = [
   R.BETTER("Reading order"),
   R.WORSE("Fonts"),
   R.LEFT("Links"),
+  RN.YEARS_SHORT("5 years of experience"), // CR-137
 ];
-const inCode = new Set([...[R, DH, F, N, H].flatMap((m) => strings(Object.values(m))), ...made]);
+const inCode = new Set([...[R, DH, F, N, H, RN].flatMap((m) => strings(Object.values(m))), ...made]);
 
 describe("CR-132: the night's words and their list", () => {
   const list = rows("docs/WORDS-TO-APPROVE-1227.md");
@@ -39,7 +41,7 @@ describe("CR-132: the night's words and their list", () => {
   });
   it("WL2: the record marks the same numbers DRAFT", () => {
     const draft = rows("docs/v2/DRAFT-SENTENCES.md").filter((c) => c.at(-1) === "DRAFT").map((c) => c[0]);
-    expect(draft).toHaveLength(36);
+    expect(draft).toHaveLength(40); // 36, and N37 to N40 of CR-137
     expect([...new Set(list.map((c) => c[0]))]).toEqual(draft);
   });
 });

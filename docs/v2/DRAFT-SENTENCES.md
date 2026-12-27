@@ -325,3 +325,7 @@ All DRAFT: the owner has not seen them. "CV file check" itself is approved (S27 
 | N34 | Canva: Share, then Download, choose PDF Standard and leave “Flatten PDF” off. | the same | DRAFT |
 | N35 | Check the repaired PDF | that card, the button | DRAFT |
 | N36 | Compared with …, the file you checked before / Better now: … / Worse now: … / Still to repair or look at: … / Nothing changed in these checks. | that card, after a second file | DRAFT |
+| N37 | Look at your CV yourself: a line that shows this still counts for an employer, even though this check could not confirm it. | a requirement that could not be confirmed | DRAFT |
+| N38 | The ad asks how well you know this. The line counted here does not say. | a met requirement that asks a level no counted line says | DRAFT |
+| N39 | The line counted here only names it. Be ready to say what you did with it. | a met tool whose counted line is only a name | DRAFT |
+| N40 | The ad asks for a number of years that your CV shows only in part: “…”. | a result, under its heading | DRAFT |

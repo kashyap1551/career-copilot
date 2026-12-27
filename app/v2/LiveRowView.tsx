@@ -2,6 +2,7 @@ import type { LiveRow } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { cutLine } from "@/lib/v2/live/cutLine";
 import { saysNothingNew } from "@/lib/v2/live/saysNothingNew";
+import { rowNote } from "@/lib/v2/live/rowNote";
 import Icon, { type IconName } from "./Icons";
 
 // CR-54 part C: one requirement of the v2 report. CR-55 part C: the reason carries a small label, so a reader can tell the words the AI wrote ("Written by AI") from the words code wrote ("Checked by code").
@@ -13,6 +14,7 @@ const ICON: Record<LiveRow["status"], IconName> = { met: "met", partly: "partly"
 export default function LiveRowView({ row }: { row: LiveRow }) {
   // CR-81 (1): a reason written by the AI or by a person (the demo's prepared ones carry no label) is not shown when it only repeats the CV line shown above it (lib/v2/live/saysNothingNew.ts); a reason code wrote always stays
   const reason = row.reason && !(row.reasonBy !== "code" && saysNothingNew(row.reason, row.lines)) ? row.reason : "";
+  const note = rowNote(row); // CR-137: what the status needs beside it
   return (
     <li className="live-row" data-status={row.status} id={`req-${row.id}`} tabIndex={-1}>
       <span className="tile tile-small" data-tone={row.status}>
@@ -56,6 +58,7 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
             )}
           </p>
         )}
+        {note && <p className="muted small">{note}</p>}
       </div>
     </li>
   );

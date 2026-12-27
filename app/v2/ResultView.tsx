@@ -4,6 +4,8 @@ import { juniorYears } from "@/lib/v2/live/juniorYears";
 import { nextStep } from "@/lib/v2/live/nextStep";
 import { JUNIOR_YEARS, NEXT_STEP, NEXT_TITLE } from "@/lib/v2/live/nextStepWording";
 import { CV_CHECKED } from "@/lib/v2/live/resultHelpWording";
+import { yearsShort } from "@/lib/v2/live/rowNote";
+import { YEARS_SHORT } from "@/lib/v2/live/rowNoteWording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import Icon from "./Icons";
@@ -60,6 +62,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
   const others = report.rows.filter((r) => r.type !== "quality" && r.rule !== "condition").sort((a, b) => GROUP_ORDER[a.group] - GROUP_ORDER[b.group]);
   const step = nextStep(report.rows);
   const years = juniorYears(report.title, report.rows);
+  const short = yearsShort(report.rows); // CR-137: "Strong" is not left to stand alone over a shortfall in years
   // CR-132: where a count tile leads: the first must-have it counts
   const firstMust = (status: (typeof CARDS)[number]) => others.find((r) => r.group === "must" && r.status === status)?.id;
   const aside = qualities.length > 0 || conditions.length > 0;
@@ -92,6 +95,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
             {/* CR-81: the heading and the cards already say the counts; only what could not be judged has no card */}
             {counted ? v.mustTotal - v.mustJudged > 0 && <p className="font-medium">{L.LIVE_UNJUDGED(v.mustTotal - v.mustJudged)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
             {blocker && <p className="small error-text">{blocker}</p>}
+            {short && <p className="small font-medium">{YEARS_SHORT(short.quote)}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
         </div>

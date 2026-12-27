@@ -1,12 +1,13 @@
 // CR-132 (part 5, finding F41): the one thing to do today, chosen by plain code from the statuses the check already gave. No AI, no network. The words are in nextStepWording.ts.
 
 import type { LiveRow } from "./pipeline";
+import { YEARS } from "./rowNote";
 
 export type StepKind = "apply" | "ask" | "sharpen" | "state" | "missing" | "none";
 export type NextStep = { kind: StepKind; row: LiveRow | null };
 
 // what an evening with the CV cannot change: a language, the conditions of place and hours, and a number of years (CR-135)
-const fixed = (r: LiveRow) => r.type === "language" || r.type === "logistics" || (r.type === "experience" && /\d+\+?\s*(years?|Jahre)/i.test(r.quote));
+const fixed = (r: LiveRow) => r.type === "language" || r.type === "logistics" || (r.type === "experience" && YEARS.test(r.quote));
 
 export function nextStep(rows: LiveRow[]): NextStep | null {
   const musts = rows.filter((r) => r.group === "must" && r.type !== "quality" && r.rule !== "condition");
