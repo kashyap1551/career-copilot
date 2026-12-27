@@ -66,6 +66,17 @@ Scale: 0 not a problem, 1 cosmetic, 2 small, 3 big, 4 stops the person. "Who": p
 | F51 | 2 | 6 | 6-recruiter 09, 12 | The privacy page shows internal working notes; the Plans page names a hiring-manager email finder with nothing about how that data is handled. (Both pages are outside tonight's changes: proposals.) |
 | F52 | 2 | 6 | 6-recruiter 04 | One demo verdict reads "Partly" beside a note that says the CV does not show it (the owner's demo data: proposal). |
 | F53 | 2 | 6 | 6-recruiter 11 | The demo's tracker has ten dead buttons and dates already past. |
+| F54 | 2 | B | every page, phone | At 200% text the theme switch sticks out of the screen by up to 22px. |
+
+## Part 3: breaking it (scripted, on the old build; picture names in screenshots/cr-129/)
+
+| No | Bad | Who found it | Where | What happens, and why it matters |
+|---|---|---|---|---|
+| F55 | 2 | script | CV step, a file | A binary file renamed .txt is put into the CV box as signs, without a word. |
+| F56 | 3 | script | CV step and CV file check, offline | A PDF chosen without a connection is called "damaged or protected by a password". The person would repair a file that is fine. |
+| F57 | 3 | script | front page, reload | A reload or a closed tab loses the pasted CV and ad without a question. |
+| F58 | 3 | script | after "Check my fit" | A server answer that is only half a report replaces the page with "This page couldn't load"; what was typed is gone. |
+| F59 | 3 | script | storage full | The consent box cannot be ticked and a typed access code is lost, so no check can run (private windows of some browsers behave so). |
 
 **Not counted, because the hand-written stand-in answers caused them:** identical advice sentences under every gap; interview hints made of odd words from a line; the German walk's "Your CV does not say" for Berlin (the stand-in gave no place); reasons about ward work under the coach's clients and "since 2016" under a 2020 line.
 | F29 | 3 | 3 | 3-engineer-de 13 | 22 cards in one mixed list: no way to go straight to the gaps, and the tiles cannot be pressed. |
