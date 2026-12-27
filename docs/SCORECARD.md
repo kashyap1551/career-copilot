@@ -4,7 +4,7 @@ Measured on the production build (port 3100) with the live switches, the AI off 
 
 | What | Bar | Before | After |
 |---|---|---|---|
-| Problems that are big or stop a person (3 and 4) | 0 | 23 (4 stop a person, 19 big) || 0 after a third walk of the four people concerned (second walk: 10 found, docs/rounds/CR-135.md and CR-137.md) |
+| Problems that are big or stop a person (3 and 4) | 0 | 23 (4 stop a person, 19 big) || 0 after a third walk of all eight and a fourth of one (second walk: 10 found, docs/rounds/CR-135.md, CR-137.md, CR-138.md) |
 | Accessibility scan (axe), every page and state, light and dark, phone and computer | 0 findings | 0 findings in 44 scans || 0 findings in 44 scans |
 | By hand, WCAG 2.2 AA: keyboard alone | all yes | yes (16 pages walked by Tab, computer and phone) || yes (16 pages, computer and phone) |
 | By hand: focus always visible and never hidden | all yes | yes (no stop without a ring, none hidden) || yes |

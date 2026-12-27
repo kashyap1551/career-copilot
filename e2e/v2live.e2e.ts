@@ -1565,3 +1565,63 @@ test("NT-9: at twice the text size the count tiles have room, the header lets go
   expect((await page.locator("li.live-row > .live-row-text").first().boundingBox())!.width).toBeGreaterThanOrEqual(180); // the requirement's own words
 });
 
+// CR-138 (third walk, person at twice the text size): words still broke in the middle, and on a computer the fixed header lay over the headline and the consent text
+const cutWords = (page: Page) =>
+  page.evaluate(() => {
+    const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    const cut: string[] = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const host = n.parentElement!;
+      if (!host.offsetParent || getComputedStyle(host).visibility === "hidden") continue;
+      for (const m of (n.textContent ?? "").matchAll(/[A-Za-zÄÖÜäöüß]{4,}/g)) {
+        // an address is one long token and may wrap: it cannot fit otherwise
+        if (/\S*@\S*$/.test(n.textContent!.slice(0, m.index)) || /^\S*@/.test(n.textContent!.slice(m.index))) continue;
+        const range = document.createRange();
+        range.setStart(n, m.index);
+        range.setEnd(n, m.index + m[0].length);
+        if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) cut.push(m[0]);
+      }
+    }
+    return cut;
+  });
+
+test("NT-10: at twice the text size no word is cut in the middle, and the header lies over nothing", async ({ page, api }, info) => {
+  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  const bar = (await page.locator(".topbar").boundingBox())!;
+  expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y, "the headline starts under the header").toBeGreaterThanOrEqual(bar.y + bar.height);
+  const narrow = info.project.name.startsWith("phone");
+  if (narrow) expect(await cutWords(page), "the front page").toEqual([]);
+  await page.locator("#cv-text").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  // the header has let go: once the tick is in view, nothing of the header is
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect((await page.locator(".topbar").boundingBox())!.y + bar.height, "the header has scrolled away").toBeLessThanOrEqual(0);
+  if (narrow) expect(await cutWords(page), "the job ad step").toEqual([]);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+  if (narrow) {
+    expect(await cutWords(page), "the result").toEqual([]);
+    await page.goto("/demo");
+    expect(await cutWords(page), "the demo's list").toEqual([]);
+  }
+});
+
+// CR-138: the box of words was taller than a phone's screen at large text
+test("NT-11: at twice the text size the box of words stays on the screen and scrolls", async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%")));
+  await page.goto("/demo?ad=1");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.getElementById("words-help")!.showPopover());
+  const box = (await page.locator("#words-help").boundingBox())!;
+  const height = page.viewportSize()!.height;
+  expect(box.y, "its top is on the screen").toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height, "its foot is on the screen").toBeLessThanOrEqual(height);
+  expect(await page.locator("#words-help").evaluate((el) => el.scrollHeight <= el.clientHeight || /auto|scroll/.test(getComputedStyle(el).overflowY)), "what does not fit can be scrolled to").toBe(true);
+});
+

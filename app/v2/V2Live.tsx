@@ -413,7 +413,7 @@ export default function V2Live() {
             {notice}
             <label className="tick-row flex items-center gap-3">
               <input ref={tickBox} type="checkbox" checked={acknowledged} onChange={onTick} aria-invalid={tickNeeded && !acknowledged ? true : undefined} aria-describedby={tickNeeded && !acknowledged ? "tick-needed" : undefined} />
-              {L.LIVE_TICK}
+              <span className="tick-text">{L.LIVE_TICK}</span>
             </label>
             {notAnAd && (
               <p role="status" className="callout callout-warn">

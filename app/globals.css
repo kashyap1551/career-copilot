@@ -550,7 +550,7 @@
   .topbar {
     position: sticky;
     /* CR-135: stuck while the text is ordinary; where the text is large for the screen's width it scrolls away, instead of covering a third of it */
-    top: min(0px, calc((22vw - 4rem) * 100));
+    top: min(0px, calc((min(22vw, 12vh) - 4rem) * 100)); /* CR-138: the height too: on a computer the same large text took a quarter of the screen */
     z-index: 20;
     padding: 0.25rem 1rem;
     border-bottom: 1px solid var(--line-soft);
@@ -903,6 +903,8 @@
     border-radius: var(--radius-control);
     background: var(--card);
     color: var(--ink);
+    max-height: calc(100vh - 2rem); /* CR-138: at large text it was taller than a phone's screen */
+    overflow-y: auto;
   }
 
   /* CR-132: a count tile with something to show is a link to it */
@@ -1561,7 +1563,8 @@
   /* CR-81: the band ends close under the two buttons, so the first step is on the first screen of a laptop (it had a third of the screen empty below them) */
   @media (min-width: 48rem) {
     .v2-hero {
-      padding-block: 6.25rem 1.25rem; /* CR-123: was 7rem 1.5rem, for the same reason */
+      /* CR-138: the second value is for large text, where the header is taller */
+      padding-block: max(6.25rem, min(8rem, calc((4rem - 12vh) * 100))) 1.25rem; /* CR-123: was 7rem 1.5rem, for the same reason */
     }
   }
 
@@ -2577,6 +2580,30 @@
     }
   }
 
+  /* CR-138: large text. The consent words go under their box, the level under its ring, the example row on the front page and the demo's rows stack: words were cut in the middle */
+  .tick-row {
+    flex-wrap: wrap;
+  }
+
+  .tick-text {
+    min-width: 0;
+    flex: 1 1 8em;
+  }
+
+  .figure-fit {
+    flex-wrap: wrap;
+  }
+
+  /* the words beside the ring, not the ring: they go under it only where large text leaves them no room */
+  .figure-fit > .min-w-0 {
+    flex: 1 1 4.5em;
+  }
+
+  .v2-night,
+  .demo-list {
+    container-type: inline-size;
+  }
+
   /* CR-73: the demo as a split view. Under 1024px: the list fills the screen, a result is a panel over everything. From 1024px: two columns side by side. CR-81: the page scrolls, as everywhere else (the panes used to scroll on their own,
      inside a screen-high box), so the wheel moves what the visitor is looking at. */
   .demo-split {
@@ -2700,6 +2727,19 @@
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
+  }
+
+  /* CR-138: after the row's own rules, and as strong as the pill's, so it wins: at large text a row's words and its level stand under one another */
+  @container (max-width: 14rem) {
+    .demo-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .demo-row > *,
+    .demo-row > .pill {
+      grid-area: auto;
+      justify-self: start;
+    }
   }
 
   .demo-fade {
