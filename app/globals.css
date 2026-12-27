@@ -1997,7 +1997,7 @@
     gap: 1.375rem;
     width: 100%;
     max-width: 78rem;
-    padding: 1rem 1rem 2rem;
+    padding: 1rem min(1rem, 5vw) 2rem; /* CR-139: at large text on a phone the sides give their room to the words; 5vw is wider than 1rem at normal text */
     container-type: inline-size;
   }
 
@@ -2235,7 +2235,8 @@
   }
 
   .result-title {
-    font-size: 1.75rem;
+    /* CR-139: at large text a long word ("requirements") was wider than the column on a phone, and GitHub's font is wider than this Mac's. 13cqi is 13% of the column: the headline grows with the text size until that, and normal text never reaches it. */
+    font-size: min(1.75rem, 13cqi);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.25;
@@ -2739,6 +2740,12 @@
     .demo-row > .pill {
       grid-area: auto;
       justify-self: start;
+    }
+
+    /* CR-139: in a wider font "Not enough to judge" was wider than the row: the level may take two lines here */
+    .demo-row > .pill {
+      white-space: normal;
+      border-radius: 14px;
     }
   }
 

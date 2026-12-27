@@ -71,6 +71,13 @@ export const test = base.extend<{ guard: Guard; api: FakeApi }>({
   guard: [
     async ({ context }, run) => {
       const guard = new Guard();
+      // CR-139: the site's content policy forbids code made from text. A page whose own code asks for it (eval, new Function) is refused, also when the code
+      // catches the refusal, and Firefox then writes an error. Every browser test hears the refusal and fails on it, in every browser.
+      await context.addInitScript(() => {
+        document.addEventListener("securitypolicyviolation", (e) => {
+          if (e.blockedURI === "eval") console.error(`the page's own code asked for eval or new Function (${e.sourceFile}:${e.lineNumber})`);
+        });
+      });
       context.on("page", (p) => guard.watch(p));
       for (const p of context.pages()) guard.watch(p);
       await run(guard);

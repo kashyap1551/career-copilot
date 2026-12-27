@@ -1625,3 +1625,47 @@ test("NT-11: at twice the text size the box of words stays on the screen and scr
   expect(await page.locator("#words-help").evaluate((el) => el.scrollHeight <= el.clientHeight || /auto|scroll/.test(getComputedStyle(el).overflowY)), "what does not fit can be scrolled to").toBe(true);
 });
 
+
+// CR-139: on GitHub's Firefox the checking library asked for new Function, which the content policy forbids (EN-1, EN-2). The guard in support.ts fails on the refusal.
+test("NE-1: no page's own code asks for eval or new Function, on any page or through a whole check", async ({ page, api }) => {
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  for (const at of ["/demo", "/privacy", "/applications", "/plans", "/v2/interview/demo", "/v2/ats", "/"]) {
+    await page.goto(at);
+    await page.waitForLoadState("networkidle");
+  }
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+});
+
+// CR-139: GitHub's computer draws the same words a little wider than this Mac, and "requirements" was cut there. The letters are widened here, so the layout has to hold with room to spare.
+test("NT-12: at twice the text size and with wider letters, no word is cut in the middle", async ({ page, api }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "a phone's width is where it broke");
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.fontSize = "200%";
+      const style = document.createElement("style");
+      style.textContent = "body * { letter-spacing: 0.05em !important; }"; // about a tenth wider
+      document.head.append(style);
+    }),
+  );
+  const report = await liveReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  const cut: Record<string, string[]> = {};
+  await page.goto("/");
+  cut.front = await cutWords(page);
+  await page.locator("#cv-text").fill(LIVE_CV);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(LIVE_AD);
+  cut.ad = await cutWords(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+  cut.result = await cutWords(page);
+  await page.goto("/demo");
+  cut.demo = await cutWords(page);
+  expect(cut).toEqual({ front: [], ad: [], result: [], demo: [] });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), "nothing sticks out sideways").toBeLessThanOrEqual(page.viewportSize()!.width);
+});
