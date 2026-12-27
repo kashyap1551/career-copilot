@@ -186,9 +186,9 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
           </div>
         )}
       </div>
-      {/* CR-132: one thing to do today, chosen by code (lib/v2/live/nextStep.ts); and what an ad says against itself */}
+      {/* CR-132: one thing to do today, chosen by code (lib/v2/live/nextStep.ts); and what an ad says against itself. CR-140: no wider than a line that can be read */}
       {(step || years !== null) && (
-        <div className="card flex flex-col gap-2" data-testid="next-step">
+        <div className="card flex max-w-3xl flex-col gap-2" data-testid="next-step">
           {step && (
             <>
               <h2 className="result-heading">{NEXT_TITLE}</h2>

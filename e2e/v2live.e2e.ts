@@ -11,7 +11,7 @@ import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
-import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
+import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport, yearsReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
 import { CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "../lib/v2/live/frontWording";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
@@ -1668,4 +1668,22 @@ test("NT-12: at twice the text size and with wider letters, no word is cut in th
   cut.demo = await cutWords(page);
   expect(cut).toEqual({ front: [], ad: [], result: [], demo: [] });
   expect(await page.evaluate(() => document.documentElement.scrollWidth), "nothing sticks out sideways").toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+// CR-140: less than half of the years the ad asks for is "Missing", and the row says both numbers and the line one of them stands in
+test("YE-1: a CV with 1 of 5 years: the row is Missing, says why, shows the line, and the counts follow", async ({ page, api }) => {
+  const report = await yearsReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  const row = page.locator("li.live-row", { hasText: "5 years of experience as a data analyst" });
+  await expect(row).toHaveAttribute("data-status", "missing");
+  await expect(row.getByText("The ad asks for 5 years, your CV shows 1.")).toHaveCount(1);
+  await expect(row.getByText("1 year as a data analyst, Sample Foods GmbH")).toBeVisible();
+  await expect(row.getByText("The same job, for a shorter time.")).toHaveCount(0);
+  await expect(page.locator('.figure-card[data-card="missing"]')).toContainText(`${report.verdict.mustJudged - report.verdict.mustMet - report.verdict.mustPartly} missing`);
+  await goodLayout(page, "v2live-years");
+  await noSeriousFindings(page);
 });

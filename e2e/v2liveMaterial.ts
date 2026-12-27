@@ -43,3 +43,15 @@ export async function typoReport() {
   const { generate } = standIn();
   return (await runLiveCheck({ lines: typoLines, adText: AD_TEXT }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
 }
+
+// CR-140: the ad also asks for five years, and the CV writes one: code lowers the row to Missing and says both numbers
+export async function yearsReport() {
+  const { generate } = standIn({
+    script: {
+      ad: { ...AD_READ, requirements: [...AD_READ.requirements, { group: "must", type: "experience", quote: "5 years of experience as a data analyst", summary: "5 years as a data analyst", logistics: null }] },
+      match: { results: [...MATCH_ANSWER.results, { requirement: "R7", status: "partly", lines: ["L2"], quote: "Data analyst", reason: "The same job, for a shorter time." }] },
+    },
+  });
+  const lines = CV_LINES.map((l, i) => (i === 1 ? "1 year as a data analyst, Sample Foods GmbH" : l));
+  return (await runLiveCheck({ lines, adText: `${AD_TEXT} 5 years of experience as a data analyst.` }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
+}

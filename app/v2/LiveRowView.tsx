@@ -58,6 +58,17 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
             )}
           </p>
         )}
+        {/* CR-140: both numbers, when the reason above is not already that sentence; on a Missing row also the CV line the number stands in, which no list above shows */}
+        {row.years && row.years.sentence !== reason && (
+          <p className="muted small">
+            {row.years.sentence} <span className="by-label" data-by="code">{L.LIVE_BY_RULE}</span>
+          </p>
+        )}
+        {row.years && row.status === "missing" && (
+          <p className="muted small">
+            <span className="muted">{row.years.line.id}:</span> {cutLine(row.years.line.text) ?? row.years.line.text}
+          </p>
+        )}
         {note && <p className="muted small">{note}</p>}
       </div>
     </li>

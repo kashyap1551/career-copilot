@@ -18,6 +18,7 @@ import type { CallLog, CallStep } from "./callLog";
 import { LIVE_DEFAULT_MODEL, LIVE_INPUT_ALLOWANCE, LIVE_OUT, LIVE_PRICES, LIVE_TOKEN_CAP } from "./config";
 import { TokenCapStop } from "./errors";
 import { NO_ANSWER_REASON, UNCONFIRMED_REASON } from "./wording";
+import { yearsRule } from "./yearsRule";
 
 // CR-54 part C: the v2 check as the app runs it: read the CV (CR-52's fields), read the ad, match, then CODE decides what it may: the answer is checked line by line (lib/v2/check.ts), languages
 // (CR-50), logistics (CR-52) and qualities (CR-53) are decided by code whatever the model said, a wish is not a must-have (CR-70, lib/v2/wishRule.ts), and the verdict is counted by code (lib/v2/verdict.ts). The prompts are the owner-approved ones
@@ -40,6 +41,7 @@ export type LiveRow = {
   lines: LiveLine[]; // the CV lines that show it (met or partly only)
   hints: LiveLine[]; // quality rows only: lines that may hint at it, never counted
   typo?: string; // CR-75: the CV's own words, when the model's quote was matched to them despite a small misspelling in the CV (a met or partly row only; the field is there only then)
+  years?: { sentence: string; line: LiveLine }; // CR-140: the CV shows fewer years than the ad asks: both numbers, and the CV line one of them stands in (the field is there only then)
 };
 export type LiveReport = { title: string | null; company: string | null; verdict: Verdict; rows: LiveRow[]; dropped: number };
 export type LiveResult = { report: LiveReport; usage: { inputTokens: number; outputTokens: number }; costMicro: number | null; calls: number; typos?: Partial<Record<ReqType, number>> }; // typos (CR-75): how often the tolerant match fired, by kind of requirement; only there when it did
@@ -129,7 +131,7 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     if (!said.has(id)) said.set(id, r.reason.trim().slice(0, MAX_REASON));
   }
 
-  const rows: LiveRow[] = ruled.map((r, i) => {
+  const read: LiveRow[] = ruled.map((r, i) => {
     const req = inAd[i];
     const unconfirmed = r.status === "unconfirmed";
     const condition = r.rule === "condition"; // CR-66: it has no reason: the heading it is listed under says it
@@ -150,6 +152,17 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
       hints: shown(r.hints),
       ...(r.typo !== undefined && r.rule === null && (r.status === "met" || r.status === "partly") ? { typo: r.typo } : {}),
     };
+  });
+  // CR-140 (the owner, 27 Dec 2026): counting, after the AI's reading and before the count: fewer years than asked lowers the row, and says both numbers. A row it lowers gets that sentence as its reason
+  // (the AI's argued the old status); a Missing row holds no CV lines, as everywhere, so the line of the number is kept apart.
+  const rows = read.map((row): LiveRow => {
+    const found = row.rule === "condition" ? null : yearsRule(row, lines, deps.now ?? new Date());
+    if (!found) return row;
+    const years = { sentence: found.sentence, line: { id: found.line.id, text: found.line.text } };
+    if (found.status === row.status) return { ...row, years };
+    const lowered: LiveRow = { ...row, years, status: found.status, reason: found.sentence, reasonBy: "code", lines: found.status === "missing" ? [] : row.lines };
+    if (found.status === "missing") delete lowered.typo;
+    return lowered;
   });
   const typos: Partial<Record<ReqType, number>> = {};
   for (const row of rows) if (row.typo !== undefined) typos[row.type] = (typos[row.type] ?? 0) + 1;
