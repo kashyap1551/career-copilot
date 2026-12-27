@@ -11,7 +11,8 @@ import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
-import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport, yearsReport } from "./v2liveMaterial";
+import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport, yearsReport, GERMAN_AD, GERMAN_CV, germanReport } from "./v2liveMaterial";
+import * as P from "../lib/v2/plan/wording";
 import AxeBuilder from "@axe-core/playwright";
 import { CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "../lib/v2/live/frontWording";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
@@ -1686,4 +1687,92 @@ test("YE-1: a CV with 1 of 5 years: the row is Missing, says why, shows the line
   await expect(page.locator('.figure-card[data-card="missing"]')).toContainText(`${report.verdict.mustJudged - report.verdict.mustMet - report.verdict.mustPartly} missing`);
   await goodLayout(page, "v2live-years");
   await noSeriousFindings(page);
+});
+
+// CR-141: "Plan my CV for this ad". No AI: the page works it out from the result it already holds.
+const planOfResult = async (page: import("@playwright/test").Page, api: import("./support").FakeApi, report: Awaited<ReturnType<typeof liveReport>>, cv: string, ad: string) => {
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  // the clipboard and the print window are the browser's own: what the page hands them is kept here to be read
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied: string[]; printed: number };
+    w.copied = [];
+    w.printed = 0;
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t: string) => (w.copied.push(t), Promise.resolve()) } });
+    window.print = () => void w.printed++;
+  });
+  await page.goto("/");
+  await page.getByLabel("Your CV text (what was read from the file, or paste it here)").fill(cv);
+  await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
+  await page.getByLabel(L.LIVE_AD_LABEL).fill(ad);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+};
+
+test("PL-1: from a result to the plan by keyboard, copy, print, and back; nothing is sent or kept", async ({ page, context, api }) => {
+  await planOfResult(page, api, await liveReport(), LIVE_CV, LIVE_AD);
+  const open = page.getByRole("button", { name: P.PLAN_BUTTON });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  const plan = page.getByTestId("cv-plan");
+  await expect(plan.getByRole("heading", { level: 1, name: P.PLAN_TITLE })).toBeFocused();
+  for (const name of [P.MOVE_TITLE, P.CLEARER_TITLE, P.LEAVE_TITLE, P.CLAIM_TITLE]) await expect(plan.getByRole("heading", { name })).toBeVisible();
+  await expect(page.locator("#verdict")).toBeHidden();
+  await plan.getByRole("button", { name: P.PLAN_COPY }).click();
+  await expect(plan.getByText(P.PLAN_COPIED)).toBeVisible();
+  const copied = await page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+  expect(copied).toHaveLength(1);
+  expect(copied[0]).toContain(P.CLAIM_TITLE);
+  await plan.getByRole("button", { name: P.PLAN_PRINT }).click();
+  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  await goodLayout(page, "v2live-plan");
+  await noSeriousFindings(page);
+  await plan.getByRole("button", { name: P.PLAN_BACK }).click();
+  await expect(page.locator("#verdict")).toBeVisible();
+  await expect(plan).toHaveCount(0);
+  await expect(open).toBeFocused();
+  // the browser's own Back does the same, and does not leave the page
+  await open.click();
+  await expect(plan).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#verdict")).toBeVisible();
+  await expect(plan).toHaveCount(0);
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check"]);
+  expect((await storageNames(page, context)).localStorage).toEqual([]);
+});
+
+test("PL-2: in the demo: the plan of the open ad, and back to its result", async ({ page, api }) => {
+  await page.goto("/demo?ad=4");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: P.PLAN_BUTTON }).click();
+  const plan = page.getByTestId("cv-plan");
+  await expect(plan.getByRole("heading", { level: 2, name: P.PLAN_TITLE })).toBeFocused();
+  await expect(plan).toContainText("Python for scheduled jobs"); // a line of this ad, under "Don't claim"
+  await expect(page.locator(".demo-result #verdict")).toBeHidden();
+  await goodLayout(page, "v2live-demo-plan");
+  await noSeriousFindings(page);
+  await plan.getByRole("button", { name: P.PLAN_BACK }).click();
+  await expect(page.locator(".demo-result #verdict")).toBeVisible();
+  await expect(page).toHaveURL(/\?ad=4$/);
+  expect(api.calls).toEqual([]);
+});
+
+test("PL-3: a German CV and ad: the plan shows the German lines, and nothing sticks out", async ({ page, api }) => {
+  const report = await germanReport();
+  await planOfResult(page, api, report, GERMAN_CV, GERMAN_AD);
+  await page.getByRole("button", { name: P.PLAN_BUTTON }).click();
+  const plan = page.getByTestId("cv-plan");
+  await expect(plan.locator("#plan-move").locator("..")).toContainText("Excel-Listen für die Abteilungsleitung gepflegt");
+  await expect(plan.locator("#plan-leave").locator("..")).toContainText("Die Weihnachtsfeier für das ganze Büro organisiert");
+  await expect(plan.locator("#plan-leave").locator("..")).not.toContainText("Sprachen");
+  await goodLayout(page, "v2live-plan-german");
+});
+
+test("PL-4: printed, the plan is the whole page: no menu, no list of the demo, no result underneath", async ({ page }) => {
+  await page.goto("/demo?ad=4");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: P.PLAN_BUTTON }).click();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("cv-plan").getByRole("heading", { name: P.CLAIM_TITLE })).toBeVisible();
+  for (const hidden of [".demo-side", ".demo-head", ".demo-result #verdict", "footer", "[data-testid=cv-plan] button"]) await expect(page.locator(hidden).first(), hidden).toBeHidden();
 });

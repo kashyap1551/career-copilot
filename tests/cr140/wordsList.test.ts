@@ -3,13 +3,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { YEARS_GAP } from "@/lib/v2/live/yearsWording";
+import * as P from "@/lib/v2/plan/wording";
 
 const listed = readFileSync("docs/WORDS-TO-APPROVE-1228.md", "utf8")
   .split("\n")
   .filter((l) => /^\| W\d+ \|/.test(l))
   .map((l) => l.slice(1, -1).split("|").map((c) => c.trim()));
 
-const inCode = new Set([YEARS_GAP("5 years", "1")]);
+const strings = (value: unknown): string[] => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : []);
+const inCode = new Set([YEARS_GAP("5 years", "1"), ...strings(Object.values(P))]);
 
 describe("CR-140: tonight's words and their list", () => {
   it("W1228: word for word, both ways", () => {

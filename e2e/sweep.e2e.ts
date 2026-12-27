@@ -56,6 +56,9 @@ const STATES: State[] = [
   { name: "delete everything, asked", open: async (page) => (await at("/")(page), page.getByRole("button", { name: "Delete everything saved on this device" }).click()), only: /delete everything|^Cancel/i },
   { name: "demo", open: at("/demo") },
   ...Array.from({ length: 10 }, (_, i): State => ({ name: `demo ad ${i + 1}`, open: at(`/demo?ad=${i + 1}`), within: ".demo-result" })),
+  // CR-141: the plan's own buttons, after a check and in the demo (Print opens the browser's window, which the page cannot show: it is marked skipped, and PL-1 presses it)
+  { name: "the plan", open: async (page, api) => (await toResult(page, api), page.getByTestId("open-plan").click()), within: "[data-testid=cv-plan]" },
+  { name: "the demo's plan", open: async (page) => (await at("/demo?ad=4")(page), page.getByTestId("open-plan").click()), within: "[data-testid=cv-plan]" },
   { name: "privacy", open: at("/privacy") },
   { name: "plans", open: at("/plans") },
   { name: "applications", open: at("/applications") },

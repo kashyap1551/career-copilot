@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "re
 import { flushSync } from "react-dom";
 import AccessBox from "../AccessBox";
 import AfterCheck from "./AfterCheck";
+import CvPlanView, { useCvPlan } from "./CvPlanView";
 import AddToMarket from "./market/AddToMarket";
 import Hero from "./Hero";
 import LeaveGuard from "./LeaveGuard";
@@ -72,7 +73,8 @@ export default function V2Live() {
   const saved = useSaved(); // CR-60: only reads; the delete runs from its own click
   const generation = useRef(0); // raised by a delete: an answer asked for before it changes nothing. Read only in handlers.
   // CR-132: what the last check was made of, held in this page only: which CV the result is about, and the ad to offer again after "New check"
-  const [checked, setChecked] = useState<{ file: string | null; first: string } | null>(null);
+  const [checked, setChecked] = useState<{ file: string | null; first: string; lines: string[] } | null>(null);
+  const plan = useCvPlan(); // CR-141: the plan for this ad stands in place of the result, which stays as it is underneath
   const [lastAd, setLastAd] = useState<string | null>(null);
   const [fromLast, setFromLast] = useState(false); // after "New check": the CV in the box is the last one's
   // CR-132 (finding F3): what the file check says about the order of a chosen PDF, said here too. Read in the browser; nothing is sent.
@@ -83,6 +85,7 @@ export default function V2Live() {
   // CR-60: "Yes, delete everything": the report held in the page's memory goes at once (as version 1's check answers do).
   function dropReport() {
     generation.current += 1;
+    plan.drop();
     setReport(null);
     setLastAd(null);
     setStep((s) => (s === 2 ? 1 : s));
@@ -187,6 +190,7 @@ export default function V2Live() {
 
   // CR-65: from the result back to the start of a check ("New check": the CV stays in its box) or to the ad ("Check another ad").
   function leaveResult(to: 0 | 1) {
+    plan.drop();
     setReport(null);
     setFromLast(to === 0);
     writeAd("");
@@ -234,8 +238,9 @@ export default function V2Live() {
         if (asked !== generation.current) return; // deleted while the check ran
         if (!sent.res.ok) throw new Refused(typeof data?.error === "string" ? data.error : `The server returned an error (${sent.res.status}).`);
         if (!isReport(data?.report)) throw new Error("no answer"); // CR-132: a whole report or none
+        plan.drop();
         setReport(data.report);
-        setChecked({ file: fileName, first: lines[0] });
+        setChecked({ file: fileName, first: lines[0], lines });
         setLastAd(adText);
         goTo(2);
         window.scrollTo(0, 0); // CR-65: the answer first
@@ -454,11 +459,15 @@ export default function V2Live() {
           </section>
         )}
 
-        {result && <ResultView report={result} onAgain={() => leaveResult(1)} onNew={() => leaveResult(0)} headlineRef={takeFocus} cv={checked ?? undefined} />}
-        {/* CR-87: nothing unless the market view is switched on */}
-        {result && <AddToMarket report={result} lines={lines} />}
-        {/* CR-101: advice for the gaps and interview prep under this one result, each with its own switch; the link to the CV file check when that is on */}
-        {result && <AfterCheck report={result} lines={lines} />}
+        {result && plan.open && checked && <CvPlanView report={result} lines={checked.lines.map((text, i) => ({ id: `L${i + 1}`, text }))} onBack={plan.hide} />}
+        {/* CR-141: hidden, not removed: advice asked for under the result is still there on the way back */}
+        <div className="contents" hidden={plan.open}>
+          {result && <ResultView report={result} onAgain={() => leaveResult(1)} onNew={() => leaveResult(0)} headlineRef={takeFocus} cv={checked ?? undefined} onPlan={plan.show} />}
+          {/* CR-87: nothing unless the market view is switched on */}
+          {result && <AddToMarket report={result} lines={lines} />}
+          {/* CR-101: advice for the gaps and interview prep under this one result, each with its own switch; the link to the CV file check when that is on */}
+          {result && <AfterCheck report={result} lines={lines} />}
+        </div>
 
         <SavedDeleteAll saved={saved} onForget={() => {}} onWipe={dropReport} />
         <SavedStatus saved={saved} currentKey={null} />

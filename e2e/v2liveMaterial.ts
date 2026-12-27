@@ -55,3 +55,35 @@ export async function yearsReport() {
   const lines = CV_LINES.map((l, i) => (i === 1 ? "1 year as a data analyst, Sample Foods GmbH" : l));
   return (await runLiveCheck({ lines, adText: `${AD_TEXT} 5 years of experience as a data analyst.` }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
 }
+
+// CR-141: a German CV and ad, invented, with stand-ins for the AI
+export const GERMAN_LINES = [
+  "Max Muster, Sachbearbeiter, Köln",
+  "Berufserfahrung",
+  "2019-2024 Sachbearbeiter, Muster GmbH",
+  "Rechnungen geprüft und in SAP gebucht",
+  "Telefonische Auskünfte an Kunden gegeben",
+  "Die Weihnachtsfeier für das ganze Büro organisiert",
+  "Ausbildung",
+  "2016-2019 Kaufmann für Büromanagement",
+  "Sprachen: Deutsch (Muttersprache), Englisch (B1)",
+  "Excel-Listen für die Abteilungsleitung gepflegt",
+];
+export const GERMAN_CV = GERMAN_LINES.join("\n");
+export const GERMAN_AD = "Sachbearbeiter Rechnungswesen bei Beispielwerke GmbH, Köln. Ihr Profil: Erfahrung mit SAP-Modulen. Sichere Excel-Kenntnisse. Erfahrung in der Lohnbuchhaltung.";
+export async function germanReport() {
+  const must = (type: "tool" | "experience", quote: string) => ({ group: "must" as const, type, quote, summary: quote, logistics: null });
+  const { generate } = standIn({
+    script: {
+      ad: { title: "Sachbearbeiter Rechnungswesen", company: "Beispielwerke GmbH", requirements: [must("tool", "Erfahrung mit SAP-Modulen"), must("tool", "Sichere Excel-Kenntnisse"), must("experience", "Erfahrung in der Lohnbuchhaltung")] },
+      match: {
+        results: [
+          { requirement: "R1", status: "partly", lines: ["L4"], quote: "in SAP gebucht", reason: "Die Zeile nennt SAP, kein Modul." },
+          { requirement: "R2", status: "met", lines: ["L10"], quote: "Excel-Listen", reason: "Excel wird genannt." },
+          { requirement: "R3", status: "missing", lines: [], quote: "", reason: "Keine Zeile nennt Lohnbuchhaltung." },
+        ],
+      },
+    },
+  });
+  return (await runLiveCheck({ lines: GERMAN_LINES, adText: GERMAN_AD }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
+}

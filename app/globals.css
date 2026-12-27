@@ -2950,3 +2950,22 @@
     display: none;
   }
 }
+
+/* CR-141: printed, the plan is the whole page: no list of the demo, no banner, and the phone's panel no longer scrolls in itself */
+@media print {
+  body:has(.cv-plan) :is(.demo-side, .demo-head, .demo-ats, .demo-own, footer) {
+    display: none !important;
+  }
+
+  body:has(.cv-plan) :is(.demo-split, .demo-panes, .demo-result) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .cv-plan li,
+  .cv-plan .card {
+    break-inside: avoid;
+  }
+}

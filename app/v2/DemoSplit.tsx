@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import MailtoText from "../MailtoText";
+import CvPlanView, { CvPlanOffer, useCvPlan } from "./CvPlanView";
 import ResultView from "./ResultView";
 import AtsReportView from "./ats/AtsReportView";
 import InterviewView from "./market/InterviewView";
@@ -58,6 +59,8 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
   const named = adIn(search, checks.length);
   const selected = named ?? 1; // beside the list the first result is there from the start
   const panel = !wide && named !== null;
+  const plan = useCvPlan(); // CR-141: the plan of the open ad stands in place of its result
+  const cvLines = cv.map((text, i) => ({ id: `L${i + 1}`, text }));
 
   const [seen, setSeen] = useState<number[]>([]); // the ads the visitor has had in front of them since their first click
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
@@ -95,6 +98,7 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
   }, [named, wide]);
 
   function open(n: number) {
+    plan.drop();
     moved.current = true;
     setSeen((s) => [...new Set([...s, ...(wide ? [selected] : []), n])]);
     if (n === named) {
@@ -193,43 +197,51 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
           <p className="muted small">{DEMO2_BY_HAND}</p>
         </div>
         <section ref={pane} className="demo-result app-main" aria-label={D.DEMO2_RESULT} data-open={panel} role={panel ? "dialog" : undefined} aria-modal={panel || undefined}>
-          <button type="button" className="btn btn-secondary demo-back" onClick={close}>
-            {D.DEMO2_BACK}
-          </button>
+          {/* CR-141: with the plan open its own "Back to the result" is the one way back */}
+          {!plan.open && (
+            <button type="button" className="btn btn-secondary demo-back" onClick={close}>
+              {D.DEMO2_BACK}
+            </button>
+          )}
           <div key={selected} className="demo-fade">
-            <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} demo />
-            {after[selected - 1] && (
-              <div className="flex flex-col gap-4" data-testid="demo-after">
-                <p className="muted small">{D.DEMO2_AFTER_NOTE}</p>
-                <section aria-labelledby="demo-after-gaps" className="card flex flex-col items-start gap-3">
-                  <h2 id="demo-after-gaps" className="section-title">
-                    {AFTER_GAPS_TITLE}
-                  </h2>
-                  <PlanView plan={after[selected - 1]!.plan} label={MW.MARKET_ADVICE_LABEL} />
-                </section>
-                <section aria-labelledby="demo-after-interview" className="card flex flex-col items-start gap-3">
-                  <h2 id="demo-after-interview" className="section-title">
-                    {IW.INTERVIEW_TITLE}
-                  </h2>
-                  <InterviewView prep={after[selected - 1]!.prep} label={IW.INTERVIEW_LABEL} level="h3" />
-                </section>
+            {plan.open && <CvPlanView report={checks[selected - 1]} lines={cvLines} onBack={plan.hide} level={2} />}
+            <div className="contents" hidden={plan.open}>
+              <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} demo />
+              {after[selected - 1] && (
+                <div className="flex flex-col gap-4" data-testid="demo-after">
+                  <p className="muted small">{D.DEMO2_AFTER_NOTE}</p>
+                  <section aria-labelledby="demo-after-gaps" className="card flex flex-col items-start gap-3">
+                    <h2 id="demo-after-gaps" className="section-title">
+                      {AFTER_GAPS_TITLE}
+                    </h2>
+                    <PlanView plan={after[selected - 1]!.plan} label={MW.MARKET_ADVICE_LABEL} />
+                  </section>
+                  <section aria-labelledby="demo-after-interview" className="card flex flex-col items-start gap-3">
+                    <h2 id="demo-after-interview" className="section-title">
+                      {IW.INTERVIEW_TITLE}
+                    </h2>
+                    <InterviewView prep={after[selected - 1]!.prep} label={IW.INTERVIEW_LABEL} level="h3" />
+                  </section>
+                </div>
+              )}
+              <div className="card demo-own">
+                <Link href="/" prefetch={false} className="btn btn-primary">
+                  {D.DEMO2_OWN}
+                </Link>
+                {/* CR-141: after the way to one's own CV, so that the keyboard's way from the headline to it stays clear */}
+                <CvPlanOffer onOpen={plan.show} />
+                <p className="muted small">
+                  <MailtoText text={D.DEMO2_ACCESS} />
+                </p>
               </div>
-            )}
-            <div className="card demo-own">
-              <Link href="/" prefetch={false} className="btn btn-primary">
-                {D.DEMO2_OWN}
-              </Link>
-              <p className="muted small">
-                <MailtoText text={D.DEMO2_ACCESS} />
-              </p>
+              {/* CR-132 (finding F45): the ad that was checked, in its own words; last, so it stands in no one's way on the keyboard */}
+              {ads[selected - 1] && (
+                <details className="from-cv">
+                  <summary>{V2_STEPS[1]}</summary>
+                  <p className="whitespace-pre-line small">{ads[selected - 1]}</p>
+                </details>
+              )}
             </div>
-            {/* CR-132 (finding F45): the ad that was checked, in its own words; last, so it stands in no one's way on the keyboard */}
-            {ads[selected - 1] && (
-              <details className="from-cv">
-                <summary>{V2_STEPS[1]}</summary>
-                <p className="whitespace-pre-line small">{ads[selected - 1]}</p>
-              </details>
-            )}
           </div>
         </section>
       </div>
