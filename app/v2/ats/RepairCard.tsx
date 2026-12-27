@@ -35,7 +35,6 @@ export default function RepairCard({ report, before }: { report: AtsReport; befo
       ) : (
         <>
           <h3 className="font-semibold">{ATS_CHECK_TITLE[first.id]}</h3>
-          <p>{first.said}</p>
           {first.fix && <p>{first.fix}</p>}
           <details className="words-help">
             <summary>{R.REPAIR_APP_TITLE}</summary>

@@ -112,7 +112,7 @@ import { MemoryStore } from "@/lib/saved/store";
 //
 //  CR-132 and CR-133 (the night of 27 Dec 2026, hand-worked before the check): I3 only. The CV file check gets ways in, all same-origin pages of this app and followed only on a click:
 //       app/v2/V2Live.tsx one more `href="/v2/ats"` (under the warning that a chosen PDF is read out of order).
-//       CR-133: one each in app/TopBar.tsx (the menu), app/v2/Hero.tsx (the front page's third way in) and app/v2/ResultNav.tsx (the sidebar of a result, new tab).
+//       CR-133: one each in app/TopBar.tsx (the menu) and app/v2/Hero.tsx (the front page's third way in) (a result already had its link).
 //
 // COUNTS: this file has 16 tests (I1, I1b, I2, I3, I4, I5, I6, I7, I8, I9, I9b, S1b, I10, I11, I12, I13).
 
@@ -222,7 +222,7 @@ describe("the data-flow inventory of main (PLAN-9.3 section 9, A8 to A11)", () =
       "app/ProgressStrip.tsx": ["#cv", "#job-ad", "#profile", "#report"], // ST-8: sections of the same page
       "app/v2/V2Flow.tsx": ["/privacy"], // CR-45: the notice link at the send button of /v2, as in CvBox
       "app/v2/Hero.tsx": ["/demo", "/v2/ats"], // CR-66: "Try the demo" on the top of "/" (our own page, no prefetch)
-      "app/v2/ResultNav.tsx": ["/privacy", "/v2/ats"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
+      "app/v2/ResultNav.tsx": ["/privacy"], // CR-65: Privacy in the sidebar of the result (a new tab, no prefetch)
       "app/v2/SiteSections.tsx": ["/privacy"], // CR-69: the link in "Your CV stays yours" (a new tab, no prefetch)
       "app/v2/V2Live.tsx": ["/privacy", "/v2/ats"], // CR-54: the notice link at "Check my fit" (the switch on)
       "app/v2/ats/AtsCheck.tsx": ["/v2"], // CR-108: "Back to the app" on the CV file check page, a plain link inside the site (no data leaves)

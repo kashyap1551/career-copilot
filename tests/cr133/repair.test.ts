@@ -32,9 +32,9 @@ describe("CR-133: what to repair first", () => {
     expect(repairFirst(report())).toBeNull();
     expect(words(createElement(RepairCard, { report: report(), before: null }))).toContain(R.REPAIR_NONE);
   });
-  it("RF3: the card says the check's own words, the steps for reading order, and how to save again", () => {
+  it("RF3: the card names the check and its own advice (not its sentence, which stands in the list below), the steps for reading order, and how to save again", () => {
     const text = words(createElement(RepairCard, { report: report({ order: "problem" }), before: null }));
-    for (const part of [R.REPAIR_FIRST, "said order", "fix order", R.REPAIR_APP_TITLE, ...R.REPAIR_STEPS.order!, R.SAVE_AGAIN_TITLE, ...R.SAVE_AGAIN]) expect(text).toContain(part);
+    for (const part of [R.REPAIR_FIRST, "Reading order", "fix order", R.REPAIR_APP_TITLE, ...R.REPAIR_STEPS.order!, R.SAVE_AGAIN_TITLE, ...R.SAVE_AGAIN]) expect(text).toContain(part);
     expect(text).not.toContain(R.COMPARED("x.pdf").slice(0, 8));
   });
 });

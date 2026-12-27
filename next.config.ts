@@ -21,7 +21,12 @@ const contentPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// CR-133: whether the menu has the CV file check is fixed when the site is built, for the server and the browser alike (node_modules/next/dist/docs/.../next-config-js/env.md). Read at request time, a
+// page built earlier and the server could disagree about the menu (React error 418 in e2e/after.flow.ts). On Vercel a changed switch needs a new build anyway.
+const on = (value: string | undefined) => value?.trim().toLowerCase() === "true";
+
 const nextConfig: NextConfig = {
+  env: { MENU_FILE_CHECK: String(on(process.env.V2_ENABLED) && on(process.env.ATS_ENABLED)) },
   poweredByHeader: false,
   async headers() {
     return [

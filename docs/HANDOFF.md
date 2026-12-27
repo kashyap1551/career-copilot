@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-17, CR-126; older state: HANDOFF-HISTORY.md)
+# Handoff (state on 2026-12-27, CR-135; older state: HANDOFF-HISTORY.md)
 
 **What it is:** Career Co-pilot. Add a CV, paste a job ad, see where you stand requirement by requirement, with a CV line as proof. Code decides and counts; the AI reads and writes. Live: https://career-copilot-theta-seven.vercel.app (the demo needs no code; Check my fit needs the access code).
 
@@ -13,6 +13,11 @@
 
 ## CR-127 (branch cr-127-hero, from main, pushed, not merged, no pull request)
 UX-1, Career Co-pilot's part: the code's whereabouts are no longer given as a CV; it is asked for at contact@chinmaykashyap.com (a mailto link: the code box, the demo's own-CV card, one note under the hero's two buttons). On a phone the two buttons stack at full width. No nav item opens the code box in this product, so "Enter access code" was not added (the owner decides). Record: docs/rounds/CR-127.md.
+
+## The night of 27 Dec 2026, CR-128 to CR-135 (branch overnight-1227, from cr-127-hero, pushed, not merged, no pull request, nothing on the live site)
+- Six invented people walked the site (AI helpers saw pictures only) and a script broke it: findings in docs/rounds/CR-129-issues.md. Repairs: docs/rounds/CR-132.md. The CV file check's new way in: docs/rounds/CR-133.md. Numbers before and after: docs/SCORECARD.md. Compared with three products: docs/COMPARED.md.
+- **36 new sentences are DRAFT** (N1 to N36, docs/WORDS-TO-APPROVE-1227.md). Proposals that need the owner: private/PROPOSALS-1227.md.
+- No AI was asked anything: every answer in its place was written by hand.
 
 ## Waiting
 - **Owner:** open the pull request and say go to merge. Read private/INTERVIEW-NOTES.md (not committed). Optional paid runs, typed by him only: `npm run hard:prep -- --dry` then `CR105B_HARD_GO=yes npm run hard:prep` (cap US$0.25); `npm run interview:cr110 -- --dry` then `CR110_GO=yes npm run interview:cr110` (N4, cap US$0.60).

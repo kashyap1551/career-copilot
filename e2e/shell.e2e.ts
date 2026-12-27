@@ -184,7 +184,7 @@ test("S10: a kept choice that differs from the system is there before the page's
   await page.emulateMedia({ colorScheme: "dark" });
   const response = await page.goto("/");
   expect(await background(page)).toBe(LIGHT);
-  expect(response!.headers()["content-security-policy"]).toBeUndefined(); // there is no policy that would have to allow the script
+  expect(response!.headers()["content-security-policy"]).toContain("script-src 'self' 'unsafe-inline'"); // CR-132 (finding F34, the night plan's security bar): there is a policy now, and it lets this script run
 });
 
 test("S12: with nothing kept, an unknown value or blocked storage, the head script leaves the system's colours", async ({ page, context }) => {

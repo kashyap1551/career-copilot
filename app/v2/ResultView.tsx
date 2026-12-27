@@ -3,11 +3,12 @@ import { cardCounts, type CardCounts } from "@/lib/v2/live/cards";
 import { juniorYears } from "@/lib/v2/live/juniorYears";
 import { nextStep } from "@/lib/v2/live/nextStep";
 import { JUNIOR_YEARS, NEXT_STEP, NEXT_TITLE } from "@/lib/v2/live/nextStepWording";
-import { CV_CHECKED, WORDS_LINES, WORDS_TITLE } from "@/lib/v2/live/resultHelpWording";
+import { CV_CHECKED } from "@/lib/v2/live/resultHelpWording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import Icon from "./Icons";
 import LiveRowView from "./LiveRowView";
+import WordsHelp from "./WordsHelp";
 
 // CR-65 B3: the result as in the app mockups: the answer first (a headline and the number cards), then each requirement with its CV line as proof. Every figure comes from the verdict the code counted
 // (lib/v2/live/cards.ts); none is written here. What the mockups show with nothing behind it in version 2 is not drawn. The qualities, never counted, stand beside the list.
@@ -45,11 +46,11 @@ export const headlineOf = (report: LiveReport): string => {
 
 // CR-73: the demo draws a result with this too: it has no "Check another ad" (no onAgain), and its headline is an h2 under the demo's own h1.
 // CR-132: `cv` says which CV the result is about (the file's name, if one was chosen, and the first line). It stays in the page.
-type Props = { report: LiveReport; onAgain?: () => void; onNew?: () => void; headlineRef?: (heading: HTMLElement | null) => void; headingLevel?: 1 | 2; cv?: { file: string | null; first: string } };
+type Props = { report: LiveReport; onAgain?: () => void; onNew?: () => void; headlineRef?: (heading: HTMLElement | null) => void; headingLevel?: 1 | 2; cv?: { file: string | null; first: string }; demo?: boolean };
 
 const GROUP_ORDER = { must: 0, nice: 1, task: 2 } as const;
 
-export default function ResultView({ report, onAgain, onNew, headlineRef, headingLevel = 1, cv }: Props) {
+export default function ResultView({ report, onAgain, onNew, headlineRef, headingLevel = 1, cv, demo = false }: Props) {
   const Headline = headingLevel === 1 ? "h1" : "h2";
   const v = report.verdict;
   const counts = cardCounts(v);
@@ -74,26 +75,20 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
     <>
       <div className="app-top">
         {job && <p className="app-top-job">{job}</p>}
-        {/* CR-132 (finding F38): the next person, or another CV: without going through the menu */}
-        {onNew && (
-          <button type="button" className="btn btn-secondary" onClick={onNew}>
-            {L.LIVE_NAV_NEW}
-          </button>
-        )}
         {onAgain && (
           <button className="btn btn-secondary" onClick={onAgain}>
             {L.LIVE_AGAIN}
           </button>
         )}
       </div>
-      <section id="verdict" className="flex flex-col gap-5" aria-labelledby="verdict-headline">
+      <section id="verdict" className="flex flex-col gap-3 sm:gap-5" aria-labelledby="verdict-headline">
         <div className="result-head">
           <div className="flex min-w-0 flex-col gap-1">
             <Headline id="verdict-headline" ref={headlineRef} tabIndex={-1} className="result-title">
               {headlineOf(report)}
             </Headline>
             <p className="muted small">{job ? `${job}. ${L.LIVE_CHECKED_LINE}` : L.LIVE_CHECKED_LINE}</p>
-            {cv && <p className="muted small break-words">{CV_CHECKED(cv.file, cv.first)}</p>}
+            {cv && <p className="muted small truncate">{CV_CHECKED(cv.file, cv.first)}</p>}
             {/* CR-81: the heading and the cards already say the counts; only what could not be judged has no card */}
             {counted ? v.mustTotal - v.mustJudged > 0 && <p className="font-medium">{L.LIVE_UNJUDGED(v.mustTotal - v.mustJudged)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
             {blocker && <p className="small error-text">{blocker}</p>}
@@ -128,7 +123,8 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
                   <span className="figure-note block">{L.LIVE_CARD_NOTE[k]}</span>
                 </>
               );
-              return to ? (
+              // in the demo the tiles stay plain: its keyboard path goes from the headline straight to "check your own CV"
+              return to && !demo ? (
                 <button key={k} type="button" className="figure-card figure-link" data-card={k} data-to={`req-${to}`} onClick={() => jumpTo(`req-${to}`)}>
                   {inside}
                 </button>
@@ -140,26 +136,6 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
             })}
           </div>
         )}
-        {/* CR-132: one thing to do today, chosen by code (lib/v2/live/nextStep.ts); and what an ad says against itself */}
-        {(step || years !== null) && (
-          <div className="card flex flex-col gap-2" data-testid="next-step">
-            {step && (
-              <>
-                <h2 className="result-heading">{NEXT_TITLE}</h2>
-                <p>{NEXT_STEP[step.kind](step.row?.quote ?? "")}</p>
-              </>
-            )}
-            {years !== null && <p className="callout callout-warn">{JUNIOR_YEARS(years)}</p>}
-          </div>
-        )}
-        <details className="words-help small">
-          <summary>{WORDS_TITLE}</summary>
-          <ul className="flex flex-col gap-1">
-            {WORDS_LINES.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </details>
       </section>
       <div className={aside && listed ? "result-columns result-columns-side" : "result-columns"}>
         {listed && (
@@ -171,6 +147,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
               ))}
             </ul>
             {typos > 0 && <p className="muted small">{L.LIVE_TYPOS(typos)}</p>}
+            {!demo && <WordsHelp />}
           </section>
         )}
         {aside && (
@@ -205,6 +182,24 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
           </div>
         )}
       </div>
+      {/* CR-132: one thing to do today, chosen by code (lib/v2/live/nextStep.ts); and what an ad says against itself */}
+      {(step || years !== null) && (
+        <div className="card flex flex-col gap-2" data-testid="next-step">
+          {step && (
+            <>
+              <h2 className="result-heading">{NEXT_TITLE}</h2>
+              <p>{NEXT_STEP[step.kind](step.row?.quote ?? "")}</p>
+            </>
+          )}
+        {/* CR-132 (finding F38): the next person, or another CV: without going through the menu */}
+        {onNew && (
+          <button type="button" className="btn btn-secondary self-start" data-testid="new-check" onClick={onNew}>
+            {L.LIVE_NAV_NEW}
+          </button>
+        )}
+          {years !== null && <p className="callout callout-warn">{JUNIOR_YEARS(years)}</p>}
+        </div>
+      )}
     </>
   );
 }

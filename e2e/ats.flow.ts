@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import * as W from "../lib/v2/ats/wording";
 import { expect, goodLayout, storageNames, test } from "./support";
+import { COMPARED, HERO_FILE_LINE, REPAIR_APP_TITLE, REPAIR_FIRST } from "../lib/v2/ats/repairWording";
 
 // CR-89: the CV file check with the switches on. The files are invented (fixtures/ats/). Every run also checks that no request but the page's own reading of its own files leaves the browser.
 
@@ -90,4 +91,36 @@ test("AT-3: the file input is reached with the keyboard and shows where the focu
   await page.keyboard.press("Enter");
   await (await chooser).setFiles(file("link-not-clickable"));
   await expect(page.locator('li[data-check="links"]')).toContainText(W.LINKS_NOT_CLICKABLE);
+});
+
+// CR-132 and CR-133 (the walks of 27 Dec 2026): here because this set has the CV file check switched on
+test("NT-1: a PDF whose columns come out mixed is warned about on the CV step, before anything is sent (F3)", async ({ page, api }) => {
+  await page.goto("/");
+  await page.locator("#cv-file").setInputFiles("fixtures/ats/two-columns.pdf");
+  await expect(page.getByText(W.ORDER_COLUMNS_MIXED).first()).toBeVisible();
+  await expect(page.locator('a[href="/v2/ats"]').filter({ visible: true }).first()).toBeVisible();
+  expect(api.calls).toEqual([]);
+});
+
+test("NT-6: the CV file check has a door on the front page and in the menu, sends nothing, and says what got better on the next file (CR-133)", async ({ page, api }) => {
+  await page.goto("/");
+  await expect(page.getByText(HERO_FILE_LINE)).toBeVisible();
+  await expect(page.locator(".topbar a[href='/v2/ats']")).toBeVisible();
+  await page.locator(".v2-hero a[href='/v2/ats']").click();
+  await expect(page.locator("#ats-file")).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  const sent: string[] = [];
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    // the file's reader is part of the page's own code and is fetched without anything in it
+    if (r.method() !== "GET" || r.postData() !== null || url.hostname !== "127.0.0.1" || url.search !== "" || !url.pathname.startsWith("/_next/static/")) sent.push(`${r.method()} ${r.url()}`);
+  });
+  await page.locator("#ats-file").setInputFiles("fixtures/ats/two-columns.pdf");
+  await expect(page.getByRole("heading", { name: REPAIR_FIRST })).toBeVisible();
+  await page.getByText(REPAIR_APP_TITLE).click();
+  await page.locator("#ats-file").setInputFiles("fixtures/ats/good.pdf");
+  await expect(page.getByTestId("ats-compared")).toContainText(COMPARED("two-columns.pdf"));
+  await expect(page.getByTestId("ats-compared")).toContainText("Better now:");
+  expect(sent).toEqual([]);
+  expect(api.calls).toEqual([]);
 });

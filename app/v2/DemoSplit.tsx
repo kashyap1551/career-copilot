@@ -18,6 +18,7 @@ import * as IW from "@/lib/v2/interview/wording";
 import * as MW from "@/lib/v2/market/wording";
 import { levelTone } from "@/lib/v2/live/cards";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
+import WordsHelp from "./WordsHelp";
 
 // CR-73: the version 2 demo as a split view: the ten checks on the left, the chosen one's whole result on the right, drawn by the live result's own components. Under 1024px the list fills the screen and a
 // result is a full-screen panel over it. A click always shows its result where the visitor is looking. Which ad is open is in the address (/demo?ad=3), so Back and a link work; the browser is only told,
@@ -80,13 +81,17 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
   useEffect(() => {
     if (pane.current) pane.current.scrollTop = 0; // the panel of a phone scrolls by itself
     // CR-81: beside the list the page scrolls: a result the visitor has scrolled past is brought back to the top of the screen
-    if (wide && moved.current && pane.current && pane.current.getBoundingClientRect().top < 72) pane.current.scrollIntoView({ block: "start" });
+    // CR-132: on Back the browser puts its old scroll position back after this has run, so the check is made a frame later
+    const frame = requestAnimationFrame(() => {
+      if (wide && moved.current && pane.current && pane.current.getBoundingClientRect().top < 72) pane.current.scrollIntoView({ block: "start" });
+    });
     if (!wide && named === null) {
       if (before.current !== null) rows.current[before.current - 1]?.focus();
     } else if (moved.current || !wide) {
       heading.current?.focus({ preventScroll: true });
     }
     before.current = named;
+    return () => cancelAnimationFrame(frame);
   }, [named, wide]);
 
   function open(n: number) {
@@ -147,6 +152,13 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
               ))}
             </ul>
           </details>
+          <WordsHelp />
+          {/* CR-133: the check on the invented CV stands under the ten ads; this, above them, leads there */}
+          {ats && (
+            <button type="button" className="link min-h-11 self-start text-left" onClick={() => document.getElementById("demo-ats-title")?.scrollIntoView({ block: "start" })}>
+              {D.DEMO2_ATS_TITLE}
+            </button>
+          )}
           <h2 className="sr-only">{D.DEMO2_LIST}</h2>
           <ul className="demo-list" onKeyDown={onArrows}>
             {checks.map((c, i) => (
@@ -179,26 +191,13 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
           </ul>
           {/* CR-132 (finding F46): who wrote the readings */}
           <p className="muted small">{DEMO2_BY_HAND}</p>
-          {/* CR-133: the check on the invented CV stands under the ten ads; this leads there */}
-          {ats && (
-            <button type="button" className="link self-start py-1 text-left" onClick={() => document.getElementById("demo-ats-title")?.scrollIntoView({ block: "start" })}>
-              {D.DEMO2_ATS_TITLE}
-            </button>
-          )}
         </div>
         <section ref={pane} className="demo-result app-main" aria-label={D.DEMO2_RESULT} data-open={panel} role={panel ? "dialog" : undefined} aria-modal={panel || undefined}>
           <button type="button" className="btn btn-secondary demo-back" onClick={close}>
             {D.DEMO2_BACK}
           </button>
           <div key={selected} className="demo-fade">
-            {/* CR-132 (finding F45): the ad that was checked, in its own words */}
-            {ads[selected - 1] && (
-              <details className="from-cv">
-                <summary>{V2_STEPS[1]}</summary>
-                <p className="whitespace-pre-line small">{ads[selected - 1]}</p>
-              </details>
-            )}
-            <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} />
+            <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} demo />
             {after[selected - 1] && (
               <div className="flex flex-col gap-4" data-testid="demo-after">
                 <p className="muted small">{D.DEMO2_AFTER_NOTE}</p>
@@ -224,6 +223,13 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
                 <MailtoText text={D.DEMO2_ACCESS} />
               </p>
             </div>
+            {/* CR-132 (finding F45): the ad that was checked, in its own words; last, so it stands in no one's way on the keyboard */}
+            {ads[selected - 1] && (
+              <details className="from-cv">
+                <summary>{V2_STEPS[1]}</summary>
+                <p className="whitespace-pre-line small">{ads[selected - 1]}</p>
+              </details>
+            )}
           </div>
         </section>
       </div>

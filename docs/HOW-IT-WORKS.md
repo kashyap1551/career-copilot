@@ -15,6 +15,14 @@ The long parts of the README, moved here in CR-77 so that the README can stay sh
 
 (All pictures are from the built site with an invented CV and ad; the AI's answers in them are made up.)
 
+- "What you can do today": one sentence chosen by code from the statuses, naming one requirement in the ad's own words.
+- The CV the result is about (the file's name and its first line), and a note when an ad calls itself a beginner's job and also asks for years.
+- Advice and interview prep never say that no line of your CV shows something where the check found one.
+
+## The CV file check
+
+A PDF is read in your browser; no AI, no access code, nothing sent. Seven checks: real text, your name, section headings, contact details, reading order, fonts, links. The page puts one repair first (in that order of importance: text, reading order, contact, name, headings, fonts, links), says how in Word, Google Docs or Canva, and compares the next file with the one before. There is no score. On the CV step, a PDF whose text comes out in the wrong order is warned about before anything is sent.
+
 ## How the AI is used, and how it is checked
 
 One check asks the AI (Claude Sonnet 5.5, through OpenRouter) four times: twice to read your CV, once to read the ad, once to compare the two. Then plain code takes over:
@@ -35,6 +43,8 @@ A CV file you choose is read on your device. When you press “Check my fit”, 
 Before that, an automatic check takes email addresses, most phone numbers and some web links out of your CV lines. It can miss some formats, and it does not remove your name or address. Our server checks the lines again and refuses them if it still finds one. The job ad is not cleaned: an email address or phone number in it is sent as it is.
 
 Every one of these requests asks OpenRouter for no data collection and for Zero Data Retention. Our server code keeps nothing from a check: no database, no file, no cache. The result is shown on the screen and is not saved.
+
+Every page is sent with a content policy that allows nothing from another site, and may not be framed. A check is limited to 8,000 characters each for the CV and the ad, by a daily number of checks for the site, and by the access code; there is no limit per visitor.
 
 The full text, with the job links and the logs: [the privacy page](https://career-copilot-theta-seven.vercel.app/privacy).
 

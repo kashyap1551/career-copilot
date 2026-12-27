@@ -31,20 +31,23 @@ export default function AccessBox({ source }: { source: AccessSource }) {
     if (submitTypedCode(source, typed)) setTyped("");
   }
 
-  return <AccessBoxView id={id} kept={kept !== null} message={ui.source === source ? ui.message : null} typed={typed} onTyped={setTyped} onUse={onUse} onForget={() => forgetTypedCode(source)} />;
+  return <AccessBoxView id={id} kept={kept !== null} message={ui.source === source ? ui.message : null} quiet={ui.source !== null && ui.source !== source} typed={typed} onTyped={setTyped} onUse={onUse} onForget={() => forgetTypedCode(source)} />;
 }
 
-type ViewProps = { id: string; kept: boolean; message: string | null; typed: string; onTyped: (value: string) => void; onUse: () => void; onForget: () => void };
+type ViewProps = { id: string; kept: boolean; quiet?: boolean; message: string | null; typed: string; onTyped: (value: string) => void; onUse: () => void; onForget: () => void };
 
 // CR-132 (finding F8): once a code is kept there is nothing to type and nothing to ask for: the box says so and offers to forget it. Under a result that had just arrived, the empty field and
 // "Needs an access code" read as a failure.
-export function AccessBoxView({ id, kept, message, typed, onTyped, onUse, onForget }: ViewProps) {
+// `quiet`: another box on the page says it already; this one only offers to forget
+export function AccessBoxView({ id, kept, quiet = false, message, typed, onTyped, onUse, onForget }: ViewProps) {
   if (kept)
     return (
-      <div className="flex flex-wrap items-center gap-x-3 small">
-        <p role="alert" className="muted">
-          {message ?? CODE_KEPT_MESSAGE}
-        </p>
+      <div className="callout flex flex-wrap items-center gap-x-3 small">
+        {!quiet && (
+          <p role="alert" className="muted">
+            {message ?? CODE_KEPT_MESSAGE}
+          </p>
+        )}
         <button className="btn-quiet" onClick={onForget}>
           {FORGET_CODE_LABEL}
         </button>

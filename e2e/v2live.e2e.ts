@@ -13,8 +13,6 @@ import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport } from "./v2liveMaterial";
 import AxeBuilder from "@axe-core/playwright";
-import { ORDER_COLUMNS_MIXED } from "../lib/v2/ats/wording";
-import { COMPARED, HERO_FILE_LINE, REPAIR_APP_TITLE, REPAIR_FIRST } from "../lib/v2/ats/repairWording";
 import { CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "../lib/v2/live/frontWording";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
 
@@ -1462,15 +1460,7 @@ async function nightCheck(page: import("@playwright/test").Page) {
   await expect(page.locator("#verdict")).toBeVisible();
 }
 
-test("NT-1: a PDF whose columns come out mixed is warned about on the CV step, before anything is sent (F3)", async ({ page, api }) => {
-  await page.goto("/");
-  await page.locator("#cv-file").setInputFiles("fixtures/ats/two-columns.pdf");
-  await expect(page.getByText(ORDER_COLUMNS_MIXED)).toBeVisible();
-  await expect(page.locator('a[href="/v2/ats"]').filter({ visible: true }).first()).toBeVisible();
-  expect(api.calls).toEqual([]);
-});
-
-test("NT-2: the result names its CV; a count leads to its row; after 'New check' the last CV and ad are said and can be used or cleared (F1, F2, F29, F36)", async ({ page, api }, info) => {
+test("NT-2: the result names its CV; a count leads to its row; after 'New check' the last CV and ad are said and can be used or cleared (F1, F2, F29, F36)", async ({ page, api }) => {
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
   await page.goto("/");
@@ -1491,17 +1481,13 @@ test("NT-2: the result names its CV; a count leads to its row; after 'New check'
   await expect(page.locator("footer")).toBeHidden();
   await page.emulateMedia({ media: "screen" });
 
-  if (info.project.name.startsWith("phone")) await page.getByRole("button", { name: L.LIVE_MENU }).click();
-  await page.getByRole("button", { name: L.LIVE_NAV_NEW }).filter({ visible: true }).click();
+  await page.getByTestId("new-check").click();
   await expect(page.getByText(LAST_CV_NOTE)).toBeVisible();
   await page.getByRole("button", { name: L.LIVE_NEXT_AD }).click();
   await page.getByRole("button", { name: LAST_AD }).click();
   await expect(page.getByLabel(L.LIVE_AD_LABEL)).toHaveValue(LIVE_AD);
   await nightCheck(page);
-  await page.getByRole("button", { name: L.LIVE_NAV_NEW }).filter({ visible: true }).first().click().catch(async () => {
-    await page.getByRole("button", { name: L.LIVE_MENU }).click();
-    await page.getByRole("button", { name: L.LIVE_NAV_NEW }).filter({ visible: true }).click();
-  });
+  await page.getByTestId("new-check").click();
   await page.getByRole("button", { name: CLEAR_CV }).click();
   await expect(page.locator("#cv-text")).toHaveValue("");
 });
@@ -1541,27 +1527,4 @@ test("NT-5: a reload with a pasted CV asks first (F57)", async ({ page }) => {
   expect(dialog.type()).toBe("beforeunload");
   await dialog.accept();
   await reloaded;
-});
-
-test("NT-6: the CV file check has a door on the front page and in the menu, sends nothing, and says what got better on the next file (CR-133)", async ({ page, api }) => {
-  await page.goto("/");
-  await expect(page.getByText(HERO_FILE_LINE)).toBeVisible();
-  await expect(page.locator(".topbar a[href='/v2/ats']")).toBeVisible();
-  await page.locator(".v2-hero a[href='/v2/ats']").click();
-  await expect(page.locator("#ats-file")).toBeAttached();
-  await page.waitForLoadState("networkidle");
-  const sent: string[] = [];
-  page.on("request", (r) => {
-    const url = new URL(r.url());
-    // the file's reader is part of the page's own code and is fetched without anything in it
-    if (r.method() !== "GET" || r.postData() !== null || url.hostname !== "127.0.0.1" || url.search !== "" || !url.pathname.startsWith("/_next/static/")) sent.push(`${r.method()} ${r.url()}`);
-  });
-  await page.locator("#ats-file").setInputFiles("fixtures/ats/two-columns.pdf");
-  await expect(page.getByRole("heading", { name: REPAIR_FIRST })).toBeVisible();
-  await page.getByText(REPAIR_APP_TITLE).click();
-  await page.locator("#ats-file").setInputFiles("fixtures/ats/good.pdf");
-  await expect(page.getByTestId("ats-compared")).toContainText(COMPARED("two-columns.pdf"));
-  await expect(page.getByTestId("ats-compared")).toContainText("Better now:");
-  expect(sent).toEqual([]);
-  expect(api.calls).toEqual([]);
 });

@@ -7,14 +7,14 @@ You have a CV and a job ad. This shows where you stand, requirement by requireme
 - **Live:** https://career-copilot-theta-seven.vercel.app (reading your own text needs an access code)
 - **Demo with invented data; its results were prepared in advance, no AI is used there, and nothing you do there is sent:** https://career-copilot-theta-seven.vercel.app/demo
 - **Case study:** [the story of version 1](docs/CASE-STUDY.md)
-- **Demo or a real check:** Try the demo needs no code. Check my fit reads your own CV and job ad, and needs an access code. Ask for one at contact@chinmaykashyap.com.
+- **Three ways in:** *Check my fit* reads your own CV and job ad and needs an access code (ask for one at contact@chinmaykashyap.com). *Try the demo* and the *CV file check* need no code.
 - Still being built: this is an early version, and more features are on the way.
 
 ![The demo: ten invented job ads on the left; on the right the first one's result, "You meet 3 of 4 must-have requirements", the counts, and each requirement with the CV line that proves it](docs/pictures/showcase/desktop-hero.png)
 
-The demo is the way to see everything without a code. Its ten results, the advice and interview prep of two of them, and the CV file check on an invented PDF were all prepared in advance: nothing is asked of an AI there. A real check, on your own CV and job ad, runs live and needs the access code.
+The demo is the way to see everything without a code. Its ten readings were written by hand in the place of the AI, and the product's code checked and counted them. Those results, the advice and interview prep of two of them, and the CV file check on an invented PDF were all prepared in advance: nothing is asked of an AI there. A real check, on your own CV and job ad, runs live and needs the access code.
 
-The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`.
+The applications board with its LinkedIn people-search links, from the earlier version, is still at `/applications`. This version saves no job ads, so the board is no longer in the menu.
 
 ## What is new in this version
 
@@ -22,7 +22,7 @@ Four were built. **Three are live since 15 December 2026 and work on one checked
 
 - **Advice for the gaps** (live): under a result, for a must-have you do not fully meet, the closest line of your CV, a small project to close the gap and an honest way to talk about it. Nothing is saved.
 - **Interview prep** (live): under a result, eight likely questions for that ad, with points that quote your own CV. The earlier AI instruction was approved after a blind rating: 21 of 21 questions on topic. A newer instruction, which puts the help first and the proof on request, was approved by the reviewer (an AI), at the owner's request, on 16 December 2026, after two blind ratings found 0 of 91 pieces that claim more than the CV. It goes live with the next merge. Nothing is saved.
-- **CV file check** (live): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI. A result links to it.
+- **CV file check** (live): your PDF read in your browser, the text as hiring software may see it, and seven checks. No AI, no code, and the file is not sent. It says what to repair first, how to do that in Word, Google Docs or Canva, and after a second file what got better. The front page and the menu lead to it, as a result does.
 
 ![The demo's Management Reporting Lead ad: advice for the gaps, each piece with the CV line it rests on, a two-week project to close the gap and how to talk about it (prepared in advance, invented data)](docs/pictures/showcase/desktop-new.png)
 
@@ -33,7 +33,8 @@ Four were built. **Three are live since 15 December 2026 and work on one checked
 - You add your CV (a file is read on your device, or you paste the text) and paste a job ad, or a link to it.
 - You press "Check my fit". An AI reads both and compares them.
 - You get each requirement marked Met, Partly or Missing, with the CV line that shows it, and a verdict (Strong, Good, Stretch or Long shot) that code counts. Counts, never percentages.
-- Nothing is saved: the result lives on your screen only.
+- Above the requirements, one thing you can do today, and which CV the result is about. A line you can open says what the words mean.
+- Nothing is saved: the result lives on your screen only. The browser asks before a reload would lose what you pasted.
 
 ### The same, drawn
 
