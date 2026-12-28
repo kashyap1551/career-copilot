@@ -41,7 +41,7 @@ export type LiveRow = {
   lines: LiveLine[]; // the CV lines that show it (met or partly only)
   hints: LiveLine[]; // quality rows only: lines that may hint at it, never counted
   typo?: string; // CR-75: the CV's own words, when the model's quote was matched to them despite a small misspelling in the CV (a met or partly row only; the field is there only then)
-  years?: { sentence: string; line: LiveLine }; // CR-140: the CV shows fewer years than the ad asks: both numbers, and the CV line one of them stands in (the field is there only then)
+  years?: { sentence: string; line: LiveLine; more?: LiveLine[] }; // CR-140: the CV shows fewer years than the ad asks: both numbers, and the CV line one of them stands in (the field is there only then). CR-145: with a length counted from dates, the lines with those dates.
 };
 export type LiveReport = { title: string | null; company: string | null; verdict: Verdict; rows: LiveRow[]; dropped: number };
 export type LiveResult = { report: LiveReport; usage: { inputTokens: number; outputTokens: number }; costMicro: number | null; calls: number; typos?: Partial<Record<ReqType, number>> }; // typos (CR-75): how often the tolerant match fired, by kind of requirement; only there when it did
@@ -158,7 +158,8 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
   const rows = read.map((row): LiveRow => {
     const found = row.rule === "condition" ? null : yearsRule(row, lines, deps.now ?? new Date());
     if (!found) return row;
-    const years = { sentence: found.sentence, line: { id: found.line.id, text: found.line.text } };
+    const kept = (l: LiveLine) => ({ id: l.id, text: l.text });
+    const years = { sentence: found.sentence, line: kept(found.line), ...(found.more ? { more: found.more.map(kept) } : {}) };
     if (found.status === row.status) return { ...row, years };
     const lowered: LiveRow = { ...row, years, status: found.status, reason: found.sentence, reasonBy: "code", lines: found.status === "missing" ? [] : row.lines };
     if (found.status === "missing") delete lowered.typo;

@@ -1,15 +1,17 @@
 // CR-140 (docs/rounds/CR-140.md): the owner's decision of 27 Dec 2026: with less than half of the years a job asks for, a requirement is "Missing". Counting, so plain code, AFTER the AI's reading: the AI's
 // instructions and every pinned hash are untouched. It only ever LOWERS a status (with all of the years a row is left as it was): a Partly may have another reason (another field, a smaller job) that counting years cannot see. It acts only when both numbers
 // stand in the quoted words: one number in the ad's words, one in the CV's. Anything missing, rounded, added up or about something else changes nothing. A word list, not a proof. Pure: no AI, no network.
+// CR-145 (28 Dec, docs/rounds/CR-145.md): where the CV states NO number for the thing, the months between a job's dates are counted (month and year only, never bare years), under the same rule: it only lowers.
 
+import { cvJobs, hasSpan, isPause, monthsCovered, partsOf, type Job } from "../cvJobs";
 import { monthsWorked } from "../cvProfile";
 import type { ReqType, Status } from "../verdict";
 import { sharesWord, subjectWords } from "./words";
-import { YEARS_GAP } from "./yearsWording";
+import { YEARS_FROM_DATES, YEARS_GAP, YEARS_LENGTH } from "./yearsWording";
 
 export type Duration = { months: number; value: number; unit: "year" | "month" };
 export type YearsLine = { id: string; text: string };
-export type YearsFinding = { status: Status; sentence: string; line: YearsLine };
+export type YearsFinding = { status: Status; sentence: string; line: YearsLine; more?: YearsLine[] };
 
 const WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
@@ -87,6 +89,38 @@ function datedMonths(lines: string[], now: Date): number {
 const amount = (d: Duration) => `${d.value}`;
 const inWords = (d: Duration) => `${d.value} ${d.unit}${d.value === 1 ? "" : "s"}`;
 
+// ---- CR-145: the length counted from the dates --------------------------------------------------------------------------------------------------------
+
+// a stretch of time under these is not work; anywhere else outside the jobs it may be, and then the count would be short
+const NOT_WORK_PARTS = new Set(["education", "ausbildung", "studium", "bildungsweg", "schulbildung", "weiterbildung", "fortbildung", "courses", "training", "further training", "qualifications", "certifications", "certificates", "zertifikate"]);
+// proof that stands here does not say where the experience is from, so it takes nothing away from the count; proof under a degree, a project or a course may be the experience itself
+const BESIDE_THE_JOBS = new Set(["", "profile", "profil", "summary", "about", "about me", "skills", "core skills", "key skills", "technical skills", "skills and tools", "competencies", "tools", "tech stack", "kenntnisse", "it-kenntnisse", "edv-kenntnisse", "fähigkeiten", "languages", "sprachen", "sprachkenntnisse"]);
+
+const andList = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+function fromDates(words: string[], cited: Set<string>, asked: Duration, cvLines: YearsLine[], now: Date): YearsFinding | null {
+  // a number the CV does say for this, though not one the rule above can read ("over 5 years"): the CV's own word, not the dates
+  if (cvLines.some((l) => durations(l.text).length > 0 && (sharesWord(words, l.text) || /experience|erfahrung|praxis/iu.test(l.text)))) return null;
+  const jobs = cvJobs(cvLines, now);
+  if (!jobs) return null;
+  const inAJob = new Set(jobs.flatMap((j) => j.lines.map((l) => l.id)));
+  if (cvLines.some((l) => !inAJob.has(l.id) && /(?:19|20)\d{2}/u.test(l.text) && sharesWord(words, l.text))) return null;
+  const part = partsOf(cvLines);
+  if (cvLines.some((l) => !inAJob.has(l.id) && hasSpan(l.text) && !NOT_WORK_PARTS.has(part.get(l.id) ?? ""))) return null;
+  if ([...cited].some((id) => !inAJob.has(id) && !BESIDE_THE_JOBS.has(part.get(id) ?? "-"))) return null;
+  // which jobs count: all of them when the requirement names no field; else those whose lines hold its words or the AI's proof. No job with its words: the CV says it otherwise, and this cannot tell.
+  const holdsWord = (j: Job) => j.lines.some((l) => sharesWord(words, l.text));
+  if (words.length > 0 && !jobs.some(holdsWord)) return null;
+  const worked = jobs.filter((j) => !isPause(j));
+  const counted = words.length === 0 ? worked : worked.filter((j) => holdsWord(j) || j.lines.some((l) => cited.has(l.id)));
+  if (counted.length === 0 || counted.some((j) => !j.period)) return null;
+  const months = monthsCovered(counted.map((j) => j.period!));
+  if (months >= asked.months) return null;
+  const periods = andList(counted.map((j) => `${j.period!.fromWords} to ${j.period!.toWords}`));
+  const [line, ...more] = counted.map((j) => j.dated);
+  return { status: months * 2 < asked.months ? "missing" : "partly", sentence: YEARS_FROM_DATES(inWords(asked), periods, YEARS_LENGTH(months)), line, ...(more.length > 0 ? { more } : {}) };
+}
+
 export function yearsRule(row: { type: ReqType; status: Status; quote: string; lines: YearsLine[] }, cvLines: YearsLine[], now: Date = new Date()): YearsFinding | null {
   if ((row.type !== "experience" && row.type !== "tool") || (row.status !== "met" && row.status !== "partly")) return null;
   const asked = askedDuration(row.quote);
@@ -95,6 +129,7 @@ export function yearsRule(row: { type: ReqType; status: Status; quote: string; l
   const cited = new Set(row.lines.map((l) => l.id));
   // every number the whole CV states for this thing: exactly one, on a cited line, or nothing is clear
   const found = cvLines.flatMap((line) => stated(line.text).filter((d) => d.total || sharesWord(words, d.thing)).map((d) => ({ d, line })));
+  if (found.length === 0) return fromDates(words, cited, asked, cvLines, now);
   if (found.length !== 1 || !cited.has(found[0].line.id)) return null;
   const { d: shown, line } = found[0];
   // dates for the same thing that run clearly longer than the number: the number is not all of it

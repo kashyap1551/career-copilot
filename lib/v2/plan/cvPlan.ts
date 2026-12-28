@@ -51,7 +51,8 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = ""): CvPlan {
     .map((r) => ({ id: r.id, asks: r.quote, lines: r.lines, advice: r.type === "language" ? ("language" as const) : r.years || askedDuration(r.quote) ? ("years" as const) : null }));
 
   // Leave out or shorten: what no requirement of this ad needs, and what the ad's other lines do not speak of either (CR-142: "from the idea to the report")
-  const needed = new Set(all.flatMap((r) => [...r.lines, ...r.hints, ...(r.years ? [r.years.line] : [])].map((l) => l.id)));
+  const yearLines = (r: LiveRow) => (r.years ? [r.years.line, ...(r.years.more ?? [])] : []);
+  const needed = new Set(all.flatMap((r) => [...r.lines, ...r.hints, ...yearLines(r)].map((l) => l.id)));
   const words = [...new Set([...all.map((r) => r.quote), ad].flatMap(subjectWords))];
   const sections = sectionsOf(lines.map((l) => ({ ...l, from: [] })));
   const free = lines.filter(
@@ -72,7 +73,7 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = ""): CvPlan {
   const named = (quote: string) => lines.filter((l) => sharesWord(subjectWords(quote), l.text)).slice(0, 2);
   const dontClaim = rows
     .filter((r) => r.status === "missing" && r.type !== "quality")
-    .map((r) => ({ id: r.id, asks: r.quote, type: r.type, years: r.years !== undefined, lines: r.years ? [r.years.line] : r.lines.length > 0 ? r.lines : r.type === "language" ? named(r.quote) : [] }));
+    .map((r) => ({ id: r.id, asks: r.quote, type: r.type, years: r.years !== undefined, lines: r.years ? yearLines(r) : r.lines.length > 0 ? r.lines : r.type === "language" ? named(r.quote) : [] }));
 
   const step = nextStep(all);
   const first = step && (step.kind === "ask" || step.kind === "none") ? NEXT_STEP[step.kind](step.row?.quote ?? "") : null;

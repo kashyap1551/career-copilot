@@ -31,7 +31,7 @@ Four were built. **Three are live since 15 December 2026 and work on one checked
 **Built since, not live yet** (they go live with the next merge; neither asks an AI anything):
 
 - **Plan my CV for this ad:** under a result, and in the demo, one page of what to move up, what to say more clearly, what to shorten and what not to claim, in your CV's and the ad's own words. It writes no claim for you. Copy it or print it.
-- **Years are counted:** if an ad asks for five years and your CV says one for the same thing, the row reads Missing and shows both numbers; half or more is Partly. It reads only numbers written as years, not dates.
+- **Years are counted:** if an ad asks for five years and your CV says one for the same thing, the row reads Missing and shows both numbers; half or more is Partly. Where the CV states no number, the months between a job's dates are counted (month and year, not bare years), the row shows those dates, and where it is not clear nothing changes.
 
 ## How it works
 

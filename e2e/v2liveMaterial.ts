@@ -56,6 +56,18 @@ export async function yearsReport() {
   return (await runLiveCheck({ lines, adText: `${AD_TEXT} 5 years of experience as a data analyst.` }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-08T10:00:00Z") })).report;
 }
 
+// CR-145: the same five years asked, and a CV that gives only dates: code counts 19 months and lowers the row to Missing
+export async function datesReport() {
+  const { generate } = standIn({
+    script: {
+      ad: { ...AD_READ, requirements: [{ group: "must", type: "experience", quote: "5 years of experience as a data analyst", summary: "5 years as a data analyst", logistics: null }] },
+      match: { results: [{ requirement: "R1", status: "partly", lines: ["L3"], quote: "Data analyst", reason: "The same job, for a shorter time." }] },
+    },
+  });
+  const lines = ["Jane Sample, Berlin", "Experience", "Data analyst, Sample Foods GmbH, Mar 2024 - Sep 2025", "Built weekly sales reports in Excel"];
+  return (await runLiveCheck({ lines, adText: "Analyst wanted. 5 years of experience as a data analyst." }, { generate, modelId: "anthropic/claude-sonnet-5.5", now: new Date("2026-12-28T10:00:00Z") })).report;
+}
+
 // CR-141: a German CV and ad, invented, with stand-ins for the AI
 export const GERMAN_LINES = [
   "Max Muster, Sachbearbeiter, Köln",

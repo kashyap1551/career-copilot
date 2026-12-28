@@ -11,7 +11,7 @@ import { LINK_BLOCKED, LINK_LEFT_OUT, LINK_READ_BUTTON, LINK_READ_PRIVACY, LINK_
 import { CREDITS_USED_UP } from "../lib/v2/live/config";
 import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
-import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport, yearsReport, GERMAN_AD, GERMAN_CV, germanReport } from "./v2liveMaterial";
+import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport, yearsReport, GERMAN_AD, GERMAN_CV, germanReport, datesReport } from "./v2liveMaterial";
 import * as P from "../lib/v2/plan/wording";
 import AxeBuilder from "@axe-core/playwright";
 import { CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "../lib/v2/live/frontWording";
@@ -1701,6 +1701,22 @@ test("YE-1: a CV with 1 of 5 years: the row is Missing, says why, shows the line
   await expect(row.getByText("The same job, for a shorter time.")).toHaveCount(0);
   await expect(page.locator('.figure-card[data-card="missing"]')).toContainText(`${report.verdict.mustJudged - report.verdict.mustMet - report.verdict.mustPartly} missing`);
   await goodLayout(page, "v2live-years");
+  await noSeriousFindings(page);
+});
+
+// CR-145: a CV that gives only dates: the months are counted, and the row shows the CV's own dates
+test("YE-2: a CV with dates and no number: Missing, with the counted length and the dated line", async ({ page, api }) => {
+  const report = await datesReport();
+  api.answer("/api/v2/check", () => ({ json: { report } }));
+  await page.goto("/");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  const row = page.locator("li.live-row", { hasText: "5 years of experience as a data analyst" });
+  await expect(row).toHaveAttribute("data-status", "missing");
+  await expect(row.getByText("The ad asks for 5 years. Your CV shows Mar 2024 to Sep 2025: 1 year 7 months, counted from these dates.")).toHaveCount(1);
+  await expect(row.getByText("Data analyst, Sample Foods GmbH, Mar 2024 - Sep 2025")).toBeVisible();
+  await goodLayout(page, "v2live-years-dates");
   await noSeriousFindings(page);
 });
 

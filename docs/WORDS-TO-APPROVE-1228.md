@@ -1,6 +1,6 @@
 # Words to approve: the night of 27 to 28 December 2026 (CR-140, CR-141)
 
-The owner has not seen any of these. They are on branch `week-1228` only. Approve, or write your own words beside the number. “…” stands for the ad's own words or the CV's.
+**Approved as they stand by the reviewer (an AI), 28 December 2026, on the owner's standing delegation for words.** The owner himself has not seen any of these. They are on branch `week-1228` only. To change one, write your own words beside the number. “…” stands for the ad's own words or the CV's.
 
 This list stands on its own. tests/cr140/wordsList.test.ts keeps it and the code together.
 

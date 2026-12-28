@@ -64,11 +64,13 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
             {row.years.sentence} <span className="by-label" data-by="code">{L.LIVE_BY_RULE}</span>
           </p>
         )}
-        {row.years && row.status === "missing" && (
-          <p className="muted small">
-            <span className="muted">{row.years.line.id}:</span> {cutLine(row.years.line.text) ?? row.years.line.text}
-          </p>
-        )}
+        {row.years &&
+          row.status === "missing" &&
+          [row.years.line, ...(row.years.more ?? [])].map((l) => (
+            <p key={l.id} className="muted small">
+              <span className="muted">{l.id}:</span> {cutLine(l.text) ?? l.text}
+            </p>
+          ))}
         {note && <p className="muted small">{note}</p>}
       </div>
     </li>
