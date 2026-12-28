@@ -502,7 +502,7 @@
   }
 
   .title {
-    font-size: var(--text-title-phone);
+    font-size: min(var(--text-title-phone), 9.5vw); /* CR-143: at large text on a phone the headline gives way ("Applications" was wider than the screen's column in a Linux font); 9.5vw is bigger than the normal size on every phone */
     font-weight: 700;
     letter-spacing: -0.025em;
   }
@@ -1135,7 +1135,8 @@
 
   /* CR-45: /v2, the CV step: skill chips (one compact pill each, never a box per skill), the profile grid and its rows */
   .steps-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* CR-143: three side by side at normal text; at large text on a phone a step's name ("result") was wider than a third, so the steps go under each other. 5rem grows with the text size. */
+    grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr));
   }
 
   .skill-chips {
@@ -2005,6 +2006,18 @@
     padding: 1.25rem;
   }
 
+  /* CR-143: at large text on a phone the sides of a card give their room to the words ("Berufserfahrung" in a Linux font was wider than the card). 16em grows with the text size; at normal text no phone is that narrow. */
+  .demo-ats {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 16em) {
+    .app-main .card,
+    .demo-ats .card {
+      padding-inline: 0.5rem;
+    }
+  }
+
   /* the sidebar: on a wide screen beside the page; on a phone a drawer behind the menu button */
   .side-wide {
     display: none;
@@ -2235,8 +2248,8 @@
   }
 
   .result-title {
-    /* CR-139: at large text a long word ("requirements") was wider than the column on a phone, and GitHub's font is wider than this Mac's. 13cqi is 13% of the column: the headline grows with the text size until that, and normal text never reaches it. */
-    font-size: min(1.75rem, 13cqi);
+    /* CR-139: at large text a long word ("requirements") was wider than the column on a phone, and GitHub's font is wider than this Mac's. 11cqi is 11% of the column: the headline grows with the text size until that, and normal text never reaches it. CR-143: 13% was still too big for a Linux font. */
+    font-size: min(1.75rem, 11cqi);
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1.25;
@@ -2615,7 +2628,7 @@
     flex-direction: column;
     gap: 1rem;
     margin-inline: auto;
-    padding: 1rem;
+    padding: 1rem min(1rem, 5vw); /* CR-143: as on the other pages: at large text the sides give their room to the words; 5vw is wider than 1rem at normal text */
   }
 
   .demo-head {

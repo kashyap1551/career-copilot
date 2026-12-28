@@ -1642,16 +1642,16 @@ test("NE-1: no page's own code asks for eval or new Function, on any page or thr
 });
 
 // CR-139: GitHub's computer draws the same words a little wider than this Mac, and "requirements" was cut there. The letters are widened here, so the layout has to hold with room to spare.
-test("NT-12: at twice the text size and with wider letters, no word is cut in the middle", async ({ page, api }, info) => {
-  test.skip(!info.project.name.startsWith("phone"), "a phone's width is where it broke");
-  await page.addInitScript(() =>
+// The words of every step, at twice the text size, with the letters made wider by the CSS given.
+async function cutAtLargeText(page: Page, api: import("./support").FakeApi, css: string) {
+  await page.addInitScript((widen) => {
     document.addEventListener("DOMContentLoaded", () => {
       document.documentElement.style.fontSize = "200%";
       const style = document.createElement("style");
-      style.textContent = "body * { letter-spacing: 0.05em !important; }"; // about a tenth wider
+      style.textContent = widen;
       document.head.append(style);
-    }),
-  );
+    });
+  }, css);
   const report = await liveReport();
   api.answer("/api/v2/check", () => ({ json: { report } }));
   const cut: Record<string, string[]> = {};
@@ -1669,6 +1669,21 @@ test("NT-12: at twice the text size and with wider letters, no word is cut in th
   cut.demo = await cutWords(page);
   expect(cut).toEqual({ front: [], ad: [], result: [], demo: [] });
   expect(await page.evaluate(() => document.documentElement.scrollWidth), "nothing sticks out sideways").toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+test("NT-12: at twice the text size and with wider letters, no word is cut in the middle", async ({ page, api }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "a phone's width is where it broke");
+  await cutAtLargeText(page, api, "body * { letter-spacing: 0.05em !important; }"); // about a tenth wider
+});
+
+// CR-143: a real wider font, not only wider spacing. A Linux computer gets its own system font here (DejaVu Sans on GitHub's), whose letters are about as wide as Verdana's, which this Mac has.
+test("NT-13: at twice the text size and in a font as wide as Linux's, no word is cut in the middle", async ({ page, api }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "a phone's width is where it broke");
+  await cutAtLargeText(page, api, "body * { font-family: Verdana, 'DejaVu Sans', sans-serif !important; letter-spacing: 0.05em !important; }");
+  // the applications page has the longest headline
+  await page.goto("/applications");
+  await page.waitForLoadState("networkidle");
+  expect((await cutWords(page)).filter((word) => word === "Applications"), "the applications headline").toEqual([]);
 });
 
 // CR-140: less than half of the years the ad asks for is "Missing", and the row says both numbers and the line one of them stands in
