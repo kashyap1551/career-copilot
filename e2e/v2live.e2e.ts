@@ -13,6 +13,7 @@ import { LONG_L3, longLineReport } from "./cr107Material";
 import { bothReport, HEADER_AD_TEXT, headerReport, logisticsOnlyReport } from "./cr106Material";
 import { conditionReport, LIVE_AD, LIVE_CV, LIVE_LINES, liveReport, noMustReport, otherReport, typoReport, yearsReport, GERMAN_AD, GERMAN_CV, germanReport, datesReport } from "./v2liveMaterial";
 import * as P from "../lib/v2/plan/wording";
+import * as C from "../lib/v2/decides/wording";
 import AxeBuilder from "@axe-core/playwright";
 import { CLEAR_CV, LAST_AD, LAST_CV_NOTE } from "../lib/v2/live/frontWording";
 import { expect, goodLayout, halfEmptyText, scan, snap, storageNames, test } from "./support";
@@ -1692,13 +1693,13 @@ test("NT-14: at 320 pixels and twice the text size no word is cut in the middle"
   await page.setViewportSize({ width: 320, height: 800 });
   await cutAtLargeText(page, api, "body * { font-family: Verdana, 'DejaVu Sans', sans-serif !important; letter-spacing: 0.05em !important; }");
   const cut: Record<string, string[]> = {};
-  for (const path of ["/demo?ad=4", "/plans", "/applications", "/v2/ats", "/privacy"]) {
+  for (const path of ["/demo?ad=4", "/demo?ad=2", "/plans", "/applications", "/v2/ats", "/privacy"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     cut[path] = (await cutWords(page)).filter((word) => !(path === "/privacy" && ["vercel", "logs", "runtime"].includes(word)));
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path}: nothing sticks out sideways`).toBeLessThanOrEqual(320);
   }
-  expect(cut).toEqual({ "/demo?ad=4": [], "/plans": [], "/applications": [], "/v2/ats": [], "/privacy": [] });
+  expect(cut).toEqual({ "/demo?ad=4": [], "/demo?ad=2": [], "/plans": [], "/applications": [], "/v2/ats": [], "/privacy": [] });
   // the plan page of a result
   await page.goto("/");
   await fill(page);
@@ -1829,4 +1830,30 @@ test("PL-4: printed, the plan is the whole page: no menu, no list of the demo, n
   await page.emulateMedia({ media: "print" });
   await expect(page.getByTestId("cv-plan").getByRole("heading", { name: P.CLAIM_TITLE })).toBeVisible();
   for (const hidden of [".demo-side", ".demo-head", ".demo-result #verdict", "footer", "[data-testid=cv-plan] button"]) await expect(page.locator(hidden).first(), hidden).toBeHidden();
+});
+
+// CR-149: "What decides first" stands above the rows, on a result and in the demo. Word lists on the page; nothing is sent.
+test("DC-1: a result shows what decides first above the requirements: the ad's words, how strict, the CV's line", async ({ page, api }) => {
+  const report = await germanReport();
+  // the shared German ad asks nothing of this kind: one condition is added to the pasted text
+  await planOfResult(page, api, report, GERMAN_CV, `${GERMAN_AD} Du sprichst fließend Deutsch.`);
+  const block = page.getByTestId("decides");
+  await expect(block.getByRole("heading", { name: C.DECIDES_TITLE })).toBeVisible();
+  await expect(block.locator("li[data-decides]").first()).toBeVisible();
+  expect((await block.boundingBox())!.y, "above the rows").toBeLessThan((await page.locator("#requirements").boundingBox())!.y);
+  await goodLayout(page, "v2live-decides-german");
+  await noSeriousFindings(page);
+  expect(api.calls.map((c) => c.path)).toEqual(["/api/v2/check"]);
+});
+
+test("DC-2: in the demo, the clerk's ad asks three things, and the CV says what it says", async ({ page, api }) => {
+  await page.goto("/demo?ad=2");
+  await page.waitForLoadState("networkidle");
+  const block = page.locator(".demo-result").getByTestId("decides");
+  await expect(block.locator("li[data-decides]")).toHaveCount(3);
+  await expect(block).toContainText("“German at B1 or above.”");
+  await expect(block).toContainText(C.DECIDES_MUST);
+  await goodLayout(page, "v2live-demo-decides");
+  await noSeriousFindings(page);
+  expect(api.calls).toEqual([]);
 });

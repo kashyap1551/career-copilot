@@ -12,3 +12,18 @@ tests/cr148/words.test.ts keeps this list and the code together.
 | W37 | No access code typed yet? Press “Check my fit” and a box for it opens below. | the job ad step, under the buttons, until a code is typed or the box is open |
 
 Also changed: N3 (docs/WORDS-TO-APPROVE-1227.md). It said "that one evening will not change" and now says "that can't be changed quickly".
+
+## CR-149: "What decides first"
+| No | Words, exactly | Where it shows |
+|---|---|---|
+| W38 | What decides first | above the requirements, the block's title |
+| W39 | Conditions in this ad that can decide before anything else is read. Word lists found them on your device, without AI, so read the ad yourself too. | under that title |
+| W40 | The ad asks for this as a must. | under a condition the ad's words call needed |
+| W41 | The ad asks for this. It doesn’t say how strict this is. | under a condition where the ad doesn't say |
+| W42 | The ad asks about this, check it yourself. | under a condition about the right to work |
+| W43 | Your CV: | before the CV's line |
+| W44 | Your CV doesn’t say. | when no CV line is found |
+| W45 | The ad calls these a plus: “…”. | the last line, for conditions the ad calls a plus |
+| W46 | The ad has more conditions like these than the four shown here. | when there are more than four |
+| W47 | No condition of this kind was found that the ad asks for as more than a plus. | when the ad only has pluses |
+| W48 | No condition of this kind was found in the ad’s words. | when there is none |

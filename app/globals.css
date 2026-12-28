@@ -2921,6 +2921,12 @@
 /* CR-148: the narrowest phones (up to 360 pixels wide) with large text: the sides give their room to the words. Outside the layers, so that it wins over the rules above. A media query cannot see the text
    size, so each value is the normal one wherever the text is normal: 5vw is at least 1rem from 320 pixels on, and "32px - 1rem" is 16px at normal text and nothing at twice the size. Seen with Verdana (NT-14). */
 @media (max-width: 22.5rem) {
+  /* the ad's own words, in a row and in "What decides first": one long word keeps its line when the text is enlarged */
+  .decides-item p.font-medium,
+  .live-row-text p.font-medium {
+    font-size: min(1rem, 7vw);
+  }
+
   .page,
   .v2-night,
   .v2-hero,

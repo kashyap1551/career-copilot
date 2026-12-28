@@ -206,7 +206,7 @@ export default function DemoSplit({ checks, cv, ats = null, after = [], ads = []
           <div key={selected} className="demo-fade">
             {plan.open && <CvPlanView report={checks[selected - 1]} lines={cvLines} ad={ads[selected - 1]} onBack={plan.hide} level={2} />}
             <div className="contents" hidden={plan.open}>
-              <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} demo />
+              <ResultView report={checks[selected - 1]} headingLevel={2} headlineRef={holdHeading} demo ad={ads[selected - 1]} cvLines={cvLines} />
               {after[selected - 1] && (
                 <div className="flex flex-col gap-4" data-testid="demo-after">
                   <p className="muted small">{D.DEMO2_AFTER_NOTE}</p>

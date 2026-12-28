@@ -9,6 +9,7 @@ import { YEARS_SHORT } from "@/lib/v2/live/rowNoteWording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { CvPlanOffer } from "./CvPlanView";
+import DecidesView from "./DecidesView";
 import Icon from "./Icons";
 import LiveRowView from "./LiveRowView";
 import WordsHelp from "./WordsHelp";
@@ -49,11 +50,11 @@ export const headlineOf = (report: LiveReport): string => {
 
 // CR-73: the demo draws a result with this too: it has no "Check another ad" (no onAgain), and its headline is an h2 under the demo's own h1.
 // CR-132: `cv` says which CV the result is about (the file's name, if one was chosen, and the first line). It stays in the page.
-type Props = { report: LiveReport; onAgain?: () => void; onNew?: () => void; headlineRef?: (heading: HTMLElement | null) => void; headingLevel?: 1 | 2; cv?: { file: string | null; first: string }; demo?: boolean; onPlan?: () => void };
+type Props = { report: LiveReport; onAgain?: () => void; onNew?: () => void; headlineRef?: (heading: HTMLElement | null) => void; headingLevel?: 1 | 2; cv?: { file: string | null; first: string }; demo?: boolean; onPlan?: () => void; ad?: string; cvLines?: { id: string; text: string }[] };
 
 const GROUP_ORDER = { must: 0, nice: 1, task: 2 } as const;
 
-export default function ResultView({ report, onAgain, onNew, headlineRef, headingLevel = 1, cv, demo = false, onPlan }: Props) {
+export default function ResultView({ report, onAgain, onNew, headlineRef, headingLevel = 1, cv, demo = false, onPlan, ad, cvLines = [] }: Props) {
   const Headline = headingLevel === 1 ? "h1" : "h2";
   const v = report.verdict;
   const counts = cardCounts(v);
@@ -143,6 +144,8 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
           </div>
         )}
       </section>
+      {/* CR-149: the conditions that can decide before the rest is read, above the rows. Read from the ad's text; no row, count or level changes. */}
+      {ad && <DecidesView report={report} ad={ad} cv={cvLines} />}
       {/* CR-141: from this result to what to do with the CV */}
       {onPlan && <CvPlanOffer onOpen={onPlan} />}
       <div className={aside && listed ? "result-columns result-columns-side" : "result-columns"}>

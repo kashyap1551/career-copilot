@@ -463,7 +463,7 @@ export default function V2Live() {
         {result && plan.open && checked && <CvPlanView report={result} lines={checked.lines.map((text, i) => ({ id: `L${i + 1}`, text }))} ad={checked.ad} onBack={plan.hide} />}
         {/* CR-141: hidden, not removed: advice asked for under the result is still there on the way back */}
         <div className="contents" hidden={plan.open}>
-          {result && <ResultView report={result} onAgain={() => leaveResult(1)} onNew={() => leaveResult(0)} headlineRef={takeFocus} cv={checked ?? undefined} onPlan={plan.show} />}
+          {result && <ResultView report={result} onAgain={() => leaveResult(1)} onNew={() => leaveResult(0)} headlineRef={takeFocus} cv={checked ?? undefined} onPlan={plan.show} ad={checked?.ad} cvLines={checked?.lines.map((text, i) => ({ id: `L${i + 1}`, text }))} />}
           {/* CR-87: nothing unless the market view is switched on */}
           {result && <AddToMarket report={result} lines={lines} />}
           {/* CR-101: advice for the gaps and interview prep under this one result, each with its own switch; the link to the CV file check when that is on */}
