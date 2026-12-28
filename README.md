@@ -100,7 +100,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000/demo: the demo needs no keys. To run the check itself, put `V2_ENABLED=true`, your own `OPENROUTER_API_KEY` and an `ACCESS_CODE` (at least 16 characters) in `.env.local`, which git ignores, and open http://localhost:3000. Each check then costs money on your OpenRouter account.
+The demo needs no keys: start with `V2_ENABLED=true npm run dev` and open http://localhost:3000/demo (without that setting you see the demo of version 1). To run the check itself, put `V2_ENABLED=true`, your own `OPENROUTER_API_KEY` and an `ACCESS_CODE` (at least 16 characters) in `.env.local`, which git ignores, and open http://localhost:3000. Each check then costs money on your OpenRouter account.
 
 ## Status and limits
 
