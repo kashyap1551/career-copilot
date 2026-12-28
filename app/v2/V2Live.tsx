@@ -73,7 +73,7 @@ export default function V2Live() {
   const saved = useSaved(); // CR-60: only reads; the delete runs from its own click
   const generation = useRef(0); // raised by a delete: an answer asked for before it changes nothing. Read only in handlers.
   // CR-132: what the last check was made of, held in this page only: which CV the result is about, and the ad to offer again after "New check"
-  const [checked, setChecked] = useState<{ file: string | null; first: string; lines: string[] } | null>(null);
+  const [checked, setChecked] = useState<{ file: string | null; first: string; lines: string[]; ad: string } | null>(null);
   const plan = useCvPlan(); // CR-141: the plan for this ad stands in place of the result, which stays as it is underneath
   const [lastAd, setLastAd] = useState<string | null>(null);
   const [fromLast, setFromLast] = useState(false); // after "New check": the CV in the box is the last one's
@@ -240,7 +240,7 @@ export default function V2Live() {
         if (!isReport(data?.report)) throw new Error("no answer"); // CR-132: a whole report or none
         plan.drop();
         setReport(data.report);
-        setChecked({ file: fileName, first: lines[0], lines });
+        setChecked({ file: fileName, first: lines[0], lines, ad: adText });
         setLastAd(adText);
         goTo(2);
         window.scrollTo(0, 0); // CR-65: the answer first
@@ -459,7 +459,7 @@ export default function V2Live() {
           </section>
         )}
 
-        {result && plan.open && checked && <CvPlanView report={result} lines={checked.lines.map((text, i) => ({ id: `L${i + 1}`, text }))} onBack={plan.hide} />}
+        {result && plan.open && checked && <CvPlanView report={result} lines={checked.lines.map((text, i) => ({ id: `L${i + 1}`, text }))} ad={checked.ad} onBack={plan.hide} />}
         {/* CR-141: hidden, not removed: advice asked for under the result is still there on the way back */}
         <div className="contents" hidden={plan.open}>
           {result && <ResultView report={result} onAgain={() => leaveResult(1)} onNew={() => leaveResult(0)} headlineRef={takeFocus} cv={checked ?? undefined} onPlan={plan.show} />}

@@ -10,7 +10,7 @@ This list stands on its own. tests/cr140/wordsList.test.ts keeps it and the code
 | W2 | If you have used it, add one line that says where. If not, leave it out. | fourth part, under a missing requirement |
 | W3 | If you have done it, add a line that says where. If you have done something close, name it as what it was. | fourth part, under a missing requirement |
 | W4 | If you are studying for it, say so, with the date you expect to finish. If not, leave it out. | fourth part, under a missing requirement |
-| W5 | Write the level you can hold a conversation in, no higher. | fourth part, under a missing requirement |
+| W5 | Write your true level. Change it only if your level has really got higher. | fourth part, under a missing requirement |
 | W6 | If you are not sure you can meet this, ask the employer before you apply. | fourth part, under a missing requirement |
 | W7 | Show it with something you did, not with the word. | fourth part, under a missing requirement |
 | W8 | Do not stretch the years. Say how long it was and what you did in that time. | fourth part, under a missing requirement |
@@ -21,10 +21,10 @@ This list stands on its own. tests/cr140/wordsList.test.ts keeps it and the code
 | W13 | The ad asks for more than these lines show. If there is more to say, say it in the line. Write only what is true. | second part |
 | W14 | Say it clearer | the plan, second part |
 | W15 | Nothing to suggest: every longer line has something to do with this ad. | third part, when empty |
-| W16 | A suggestion only: no requirement of this ad rests on these lines. They may matter for another job. | third part |
+| W16 | A suggestion only: no requirement of this ad rests on these lines. They may matter for another job, and every job on your CV should keep a line or two. | third part |
 | W17 | Leave out or shorten | the plan, third part |
 | W18 | Nothing to move: no must-have is proven only by lines low in your CV. | first part, when empty |
-| W19 | These lines prove must-haves but stand low in your CV. Move them higher, for example to the first line under their job. | first part |
+| W19 | These lines prove must-haves but stand low in your CV. Put them where a reader sees them sooner: a task first under its job, a training or language in a short summary at the top. | first part |
 | W20 | Move up | the plan, first part |
 | W21 | The ad asks | the plan, before the ad's words |
 | W22 | Back to the result | the plan, the button back |

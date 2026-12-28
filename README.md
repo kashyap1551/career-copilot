@@ -28,6 +28,11 @@ Four were built. **Three are live since 15 December 2026 and work on one checked
 
 - **Market view** (built, tested twice, **not shipped**): the job ads you save, counted against one CV, to see which skills they ask for and which would open the most ads. It needs the AI to give the same skill the same name across ads, and that failed its bar twice. Code's own rules named 32 of 50 test requirements right (bar 45). Letting the AI group all saved ads in one pass, with code checking and counting, named about 21 of 50 right, and a reviewer judged 7 really wrong (bar at most 3); four of the seven were lines that are not skills at all. Version 2 first types every requirement (skill, years, degree, language, trait, other), groups only the skills, counts years, degrees and languages on their own, shows the ad lines inside each group and lets a person move a line or rename a group. Its paid test ran on 16 December 2026 (US$0.02): grouping improved a lot, from 21 of 50 right to 167 of 171 pairs (98%, bar 85%, met), and 1 line that is not a skill was given a skill (bar 2, met). But the type was right on 35 of 40 lines (bar 36, not met): 4 of the 5 misses are soft skills such as communication, which the labeller called "skill" and the AI called "trait". The 40 answers were written by the reviewer (an AI), at the owner's request, not by a person, so the answer key is AI-made. The counts are only as good as the names, so it stays off. The code and the results are kept.
 
+**Built since, not live yet** (they go live with the next merge; neither asks an AI anything):
+
+- **Plan my CV for this ad:** under a result, and in the demo, one page of what to move up, what to say more clearly, what to shorten and what not to claim, in your CV's and the ad's own words. It writes no claim for you. Copy it or print it.
+- **Years are counted:** if an ad asks for five years and your CV says one for the same thing, the row reads Missing and shows both numbers; half or more is Partly. It reads only numbers written as years, not dates.
+
 ## How it works
 
 - You add your CV (a file is read on your device, or you paste the text) and paste a job ad, or a link to it.

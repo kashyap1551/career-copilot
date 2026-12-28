@@ -76,9 +76,9 @@ function Part({ id, title, note, none, count, children }: { id: string; title: s
   );
 }
 
-export default function CvPlanView({ report, lines, onBack, level = 1 }: { report: LiveReport; lines: PlanLine[]; onBack: () => void; level?: 1 | 2 }) {
+export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { report: LiveReport; lines: PlanLine[]; ad?: string; onBack: () => void; level?: 1 | 2 }) {
   const Title = level === 1 ? "h1" : "h2";
-  const plan = cvPlan(report.rows, lines);
+  const plan = cvPlan(report.rows, lines, ad);
   const job = [report.title, report.company].filter(Boolean).join(", ") || null;
   const [copied, setCopied] = useState<boolean | null>(null);
   // the plan starts where it can be read, and the keyboard goes to its heading
@@ -117,6 +117,7 @@ export default function CvPlanView({ report, lines, onBack, level = 1 }: { repor
           </span>
         </div>
       </div>
+      {plan.first && <p className="card font-medium">{plan.first}</p>}
       <Part id="plan-move" title={W.MOVE_TITLE} note={W.MOVE_NOTE} none={W.MOVE_NONE} count={plan.moveUp.length}>
         {plan.moveUp.map((m) => (
           <li key={m.line.id} className="flex flex-col gap-1">
@@ -138,6 +139,7 @@ export default function CvPlanView({ report, lines, onBack, level = 1 }: { repor
             {c.lines.map((l) => (
               <Line key={l.id} line={l} />
             ))}
+            {c.advice && <p className="small">{W.CLAIM_ADVICE[c.advice]}</p>}
           </li>
         ))}
       </Part>
@@ -152,6 +154,9 @@ export default function CvPlanView({ report, lines, onBack, level = 1 }: { repor
         {plan.dontClaim.map((d) => (
           <li key={d.id} className="flex flex-col gap-1">
             <p className="font-medium">{d.asks}</p>
+            {d.lines.map((l) => (
+              <Line key={l.id} line={l} />
+            ))}
             <p className="small">{W.CLAIM_ADVICE[d.years ? "years" : d.type]}</p>
           </li>
         ))}

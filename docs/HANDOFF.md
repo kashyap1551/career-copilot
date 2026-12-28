@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-27, CR-138; older state: HANDOFF-HISTORY.md)
+# Handoff (state on 2026-12-28, CR-142; older state: HANDOFF-HISTORY.md)
 
 **What it is:** Career Co-pilot. Add a CV, paste a job ad, see where you stand requirement by requirement, with a CV line as proof. Code decides and counts; the AI reads and writes. Live: https://career-copilot-theta-seven.vercel.app (the demo needs no code; Check my fit needs the access code).
 
@@ -18,6 +18,10 @@ UX-1, Career Co-pilot's part: the code's whereabouts are no longer given as a CV
 - Six invented people walked the site (AI helpers saw pictures only) and a script broke it: findings in docs/rounds/CR-129-issues.md. Repairs: docs/rounds/CR-132.md. The CV file check's new way in: docs/rounds/CR-133.md. The second walk and its repairs: docs/rounds/CR-135.md (its four weight-3 findings repaired and walked again, docs/rounds/CR-137.md and CR-138.md). Numbers before and after: docs/SCORECARD.md. Compared with three products: docs/COMPARED.md.
 - **40 new sentences are DRAFT** (N1 to N40, docs/WORDS-TO-APPROVE-1227.md). Proposals that need the owner: private/PROPOSALS-1227.md.
 - No AI was asked anything: every answer in its place was written by hand.
+
+## The night of 27 to 28 Dec 2026, CR-139 to CR-142 (branch week-1228, from overnight-1227, pushed, not merged, nothing on the live site)
+- CR-139: the two faults only GitHub saw (zod asked for `eval`; a word cut at large text). Whether GitHub's Firefox job is green now is only visible on GitHub (Firefox is not installed on this Mac). CR-140: the years rule (the owner's yes: under half is Missing). CR-141: "Plan my CV for this ad", no AI. CR-142: three invented people walked to the plan.
+- New sentences are DRAFT: docs/WORDS-TO-APPROVE-1228.md. Proposals: private/PROPOSALS-1228.md. No AI was asked anything.
 
 ## Waiting
 - **Owner:** open the pull request and say go to merge. Read private/INTERVIEW-NOTES.md (not committed). Optional paid runs, typed by him only: `npm run hard:prep -- --dry` then `CR105B_HARD_GO=yes npm run hard:prep` (cap US$0.25); `npm run interview:cr110 -- --dry` then `CR110_GO=yes npm run interview:cr110` (N4, cap US$0.60).

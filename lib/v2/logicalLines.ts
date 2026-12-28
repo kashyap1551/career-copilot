@@ -42,7 +42,8 @@ function continues(line: string, next: string, lastLength: number, widest: numbe
   if (DANGLING.has(last)) return true;
   // CR-45: a line that runs to the full width of this CV and stops without a full stop was wrapped, even between two capitalised words ("... with Claude" + "Code ...")
   // CR-115: ...but not into a line that starts a new role: the line above it was full, not wrapped (the new role would be joined to it, as H3's line 7 was)
-  return byWidth && !startsRole(next) && lastLength >= 60 && lastLength >= 0.9 * widest;
+  // CR-142: nor after a line that is finished by its span of years (a role's own line)
+  return byWidth && !startsRole(next) && !SPAN_END.test(line) && lastLength >= 60 && lastLength >= 0.9 * widest;
 }
 
 // `byWidth` (CR-45, default on) is the rule above for full-width lines. The Day 0 test set turns it OFF: its answer keys cite the line numbers of CR-44.
