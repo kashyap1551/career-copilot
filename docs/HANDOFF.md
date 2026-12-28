@@ -20,7 +20,7 @@ UX-1, Career Co-pilot's part: the code's whereabouts are no longer given as a CV
 - No AI was asked anything: every answer in its place was written by hand.
 
 ## The night of 27 to 28 Dec 2026, CR-139 to CR-142 (branch week-1228, from overnight-1227, pushed, not merged, nothing on the live site)
-- CR-139: the two faults only GitHub saw (zod asked for `eval`; a word cut at large text). Whether GitHub's Firefox job is green now is only visible on GitHub (Firefox is not installed on this Mac). CR-140: the years rule (the owner's yes: under half is Missing). CR-141: "Plan my CV for this ad", no AI. CR-142: three invented people walked to the plan.
+- CR-139: the two faults only GitHub saw (zod asked for `eval`; a word cut at large text). (Since CR-144 Firefox is installed on this Mac too: `npx playwright install firefox` once, then `npm run e2e:engines` runs Safari's engine and Firefox here; 12 of 12 pass.) CR-140: the years rule (the owner's yes: under half is Missing). CR-141: "Plan my CV for this ad", no AI. CR-142: three invented people walked to the plan.
 - New sentences are DRAFT: docs/WORDS-TO-APPROVE-1228.md. Proposals: private/PROPOSALS-1228.md. No AI was asked anything.
 
 ## Waiting
