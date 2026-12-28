@@ -24,6 +24,7 @@ const OTHER = new Set(
     "languages", "sprachen", "sprachkenntnisse", "references", "referenzen", "additional information", "sonstiges",
   ],
 );
+const LEARNING = new Set(["education", "ausbildung", "studium", "bildungsweg", "schulbildung", "weiterbildung", "fortbildung", "courses", "training", "further training", "qualifications", "certifications", "certificates", "zertifikate"]);
 export const isWorkHeading = (line: string) => WORK.has(bare(line));
 const heading = (line: string) => isWorkHeading(line) || OTHER.has(bare(line));
 
@@ -92,6 +93,25 @@ export const hasSpan = (text: string) => RANGE.test(text) || SINCE.test(text) ||
 // a time away from work, written like a job: its months are not work ("parental leave cover" is a job)
 const PAUSE = /^\s*(?:career break|parental leave|maternity leave|paternity leave|sabbatical|unemployed|job ?search|elternzeit|mutterschutz|arbeitslos|arbeitssuchend|auszeit)(?![\p{L}])(?!\s*(?:cover|vertretung))/iu;
 export const isPause = (job: Job) => PAUSE.test(job.lines[0].text);
+
+// CR-146, for keeping lines, where reading a job too many costs nothing: every line with a date or a span of years, outside the parts about learning, and what stands under it up to the next one or a heading
+export function datedBlocks(lines: JobLine[], now: Date): Job[] {
+  const part = partsOf(lines);
+  const jobs: Job[] = [];
+  let open: Job | null = null;
+  for (const l of lines) {
+    const dates = BULLET.test(l.text) || LEARNING.has(part.get(l.id) ?? "") ? null : datesOf(l.text, now);
+    if (heading(l.text)) open = null;
+    else if (dates) {
+      open = { lines: [l], dated: l, duties: [], period: dates.period, end: dates.end };
+      jobs.push(open);
+    } else if (open) {
+      open.lines.push(l);
+      open.duties.push(l);
+    }
+  }
+  return jobs;
+}
 
 // null: no part about work, or a layout this cannot read
 export function cvJobs(lines: JobLine[], now: Date): Job[] | null {

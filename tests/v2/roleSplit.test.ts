@@ -31,23 +31,23 @@ describe("CR-115: a new role starts a new line, even under a full-width line", (
     const role = lines.find((l) => l.text.startsWith("Deputy Manager"))!;
     expect(role.text).toBe("Deputy Manager, Greenfield Grocers, 2014 - 2017");
     expect(role.from).toEqual([9]);
-    // nothing of the old line 7 is lost: the two lines above stay as they were, joined by the width rule
-    const above = lines.find((l) => l.from.includes(8))!;
-    expect(above.text).toBe(
-      "Talked to customers every day and ran a monthly customer panel to hear what they wanted Built a shift-swap tool for 40 staff in Airtable and wrote a one-page brief for it first",
-    );
-    expect(above.from).toEqual([7, 8]);
-    expect(above.text).not.toContain("Deputy Manager");
+    // nothing of the old line 7 is lost. CR-146 (28 Dec, the morning's plan, this pair only): the two duties above are two lines now, because the second begins with a verb of doing
+    const above = lines.filter((l) => l.from.includes(7) || l.from.includes(8));
+    expect(above.map((l) => [l.from, l.text])).toEqual([
+      [[7], "Talked to customers every day and ran a monthly customer panel to hear what they wanted"],
+      [[8], "Built a shift-swap tool for 40 staff in Airtable and wrote a one-page brief for it first"],
+    ]);
   });
-  it("R2: the numbers of H3 after it: L7 is the two lines, L8 the role, then Education, the degree, the certificate, Skills, the skills line", () => {
+  it("R2: the numbers of H3 after it: L7 and L8 are the two duties, L9 the role, then Education, the degree, the certificate, Skills, the skills line", () => {
     expect(view(H3).slice(6)).toEqual([
-      ["L7", "7+8", "Talked to customers every day and ran a monthly customer panel to hear what they wanted Built a shift-swap tool for 40 staff in Airtable and wrote a one-page brief for it first"],
-      ["L8", "9", "Deputy Manager, Greenfield Grocers, 2014 - 2017"],
-      ["L9", "10", "Education"],
-      ["L10", "11", "BA Geography, University of Northfield, 2013"],
-      ["L11", "12", "Product Management Certificate (online), 2025"],
-      ["L12", "13", "Skills"],
-      ["L13", "14", "Excel, Airtable, Trello"],
+      ["L7", "7", "Talked to customers every day and ran a monthly customer panel to hear what they wanted"],
+      ["L8", "8", "Built a shift-swap tool for 40 staff in Airtable and wrote a one-page brief for it first"],
+      ["L9", "9", "Deputy Manager, Greenfield Grocers, 2014 - 2017"],
+      ["L10", "10", "Education"],
+      ["L11", "11", "BA Geography, University of Northfield, 2013"],
+      ["L12", "12", "Product Management Certificate (online), 2025"],
+      ["L13", "13", "Skills"],
+      ["L14", "14", "Excel, Airtable, Trello"],
     ]);
   });
   it("R3: the CR-44 lines (byWidth off) are the same as before: the width rule is the only one changed", () => {

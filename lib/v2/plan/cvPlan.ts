@@ -1,6 +1,7 @@
 // CR-141: "Plan my CV for this ad": what to do with the CV for this one job, from a finished result. Plain code, no AI, no network, nothing kept. It writes no claim for the person: every line it lists is a
 // line of the CV, every requirement is the ad's own words. The sentences around them are the page's (wording.ts).
 
+import { cvJobs, datedBlocks } from "../cvJobs";
 import { isHeading } from "../logicalLines";
 import { sectionsOf } from "../cvProfile";
 import type { LiveRow } from "../live/pipeline";
@@ -27,10 +28,33 @@ const KEPT_LINE = /^(?:languages?|sprachen|sprachkenntnisse|education|ausbildung
 const CONTACT = /\[(?:email|phone|link) removed\]/u;
 const YEAR = /(?:19|20)\d{2}/u;
 
+const LABEL = /^[\p{Lu}][\p{L}\p{N} &/-]{1,28}:\s/u;
+
+// CR-146: of the lines that could be left out, longest first, only so many that every job keeps a line under it and the newest job two. A job's own title is never one of them.
+function keepingJobs(free: PlanLine[], lines: PlanLine[], now: Date): PlanLine[] {
+  const jobs = cvJobs(lines, now) ?? datedBlocks(lines, now);
+  const titles = new Set(jobs.flatMap((j) => j.lines.filter((l) => !j.duties.includes(l)).map((l) => l.id)));
+  const newest = Math.max(...jobs.map((j) => j.end));
+  const duties = jobs.map((j) => j.duties.filter((l) => !LABEL.test(l.text) && !CONTACT.test(l.text) && !isHeading(l.text)).map((l) => l.id));
+  const left = duties.map((ids) => ids.length);
+  const out: PlanLine[] = [];
+  for (const line of free) {
+    if (out.length === LEAVE_AT_MOST) break;
+    if (titles.has(line.id)) continue;
+    const job = duties.findIndex((ids) => ids.includes(line.id));
+    if (job >= 0) {
+      if (left[job] <= (jobs[job].end === newest ? 2 : 1)) continue;
+      left[job]--;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 const at = (line: PlanLine) => Number(line.id.slice(1));
 const MUST_FIRST = { must: 0, nice: 1, task: 2 } as const;
 
-export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = ""): CvPlan {
+export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = new Date()): CvPlan {
   const rows = all.filter((r) => r.rule !== "condition").sort((a, b) => MUST_FIRST[a.group] - MUST_FIRST[b.group]);
 
   // Move up: the proof of a Met must-have that stands in the second half of the CV
@@ -67,7 +91,7 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = ""): CvPlan {
       l.text.trim().split(/\s+/).length >= 4 &&
       !sharesWord(words, l.text),
   );
-  const leaveOut = [...free].sort((a, b) => b.text.length - a.text.length).slice(0, LEAVE_AT_MOST).sort((a, b) => at(a) - at(b));
+  const leaveOut = keepingJobs([...free].sort((a, b) => b.text.length - a.text.length), lines, now).sort((a, b) => at(a) - at(b));
 
   // what is Missing, with the CV's own line beside it where there is one: the counted years, or the line that names the language
   const named = (quote: string) => lines.filter((l) => sharesWord(subjectWords(quote), l.text)).slice(0, 2);
