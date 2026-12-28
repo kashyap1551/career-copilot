@@ -171,6 +171,9 @@ export function cvLevelOf(level: string | null): CefrLevel | null {
 
 export type CvLanguage = { language: string; level: string | null };
 
+// CR-150: the CV's entry for one language (by its key, as in a demand); null where the CV does not name it
+export const cvLanguageNamed = <T extends CvLanguage>(key: string, cvLanguages: T[]): T | null => cvLanguages.find((l) => languagesIn(l.language).includes(key)) ?? null;
+
 // Is a language the requirement names missing from the CV, or below the level asked? false when the requirement names no level, when the CV is silent on the level, or when all is met.
 export function languageBelow(quote: string, cvLanguages: CvLanguage[]): boolean {
   const demands = languageDemands(quote);

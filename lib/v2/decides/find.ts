@@ -18,7 +18,7 @@ const HEADINGS: [Part, RegExp][] = [
   ["offer", /^(what we offer|we offer|our offer|benefits|perks|what'?s in it for you|wir bieten(?: dir| ihnen)?|das bieten wir(?: dir| ihnen)?|deine vorteile|ihre vorteile|unser angebot|unsere leistungen|darauf kannst du dich freuen|das bekommst du|was wir dir bieten|extras|bei uns gibt'?s|bei uns gibt es)$/iu],
   ["other", /^(your profile|dein profil|ihr profil|about you|what you(?:'ll)? bring|qualifications|skills|who you are|das bringst du mit|was du mitbringst|what you(?:'ll| will) do|your tasks|tasks|responsibilities|deine aufgaben|ihre aufgaben|aufgaben|about us|über uns|the role|good to know|gut zu wissen)$/iu],
 ];
-const headingOf = (line: string): Part | null => {
+export const headingOf = (line: string): Part | null => {
   const bare = line.replace(/[:\s]+$/u, "").trim();
   return HEADINGS.find(([, re]) => re.test(bare))?.[0] ?? null;
 };

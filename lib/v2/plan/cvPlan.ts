@@ -5,7 +5,7 @@ import { cvJobs, datedBlocks, isPause, partsOf } from "../cvJobs";
 import { isHeading } from "../logicalLines";
 import { sectionsOf } from "../cvProfile";
 import { languagesIn } from "../languageRule";
-import { rowNote } from "../live/rowNote";
+import { bare, rowNote } from "../live/rowNote";
 import { NOTE_LEVEL } from "../live/rowNoteWording";
 import type { LiveRow } from "../live/pipeline";
 import { subjectWords, sharesWord } from "../live/words";
@@ -13,6 +13,8 @@ import { nextStep } from "../live/nextStep";
 import { NEXT_STEP } from "../live/nextStepWording";
 import { askedDuration } from "../live/yearsRule";
 import type { ReqType } from "../verdict";
+import { taskWords } from "./closeLines";
+import { CLOSE_NOTE } from "./closeWording";
 import * as W from "./wording";
 
 export type PlanLine = { id: string; text: string };
@@ -21,6 +23,7 @@ export type CvPlan = {
   first: string | null; // what the result says to do before any work on the CV, in the result's own words
   moveUp: { line: PlanLine; asks: string[] }[];
   newest: PlanLine | null; // CR-147: the title of a job that is newer than one standing above it
+  close: PlanLine[]; // CR-150: nothing to move as proof: job lines that use words of the ad's tasks
   clearer: { id: string; asks: string; lines: PlanLine[]; advice: "years" | "language" | null }[];
   level: { id: string; asks: string; lines: PlanLine[] }[]; // CR-150: proved, but the ad asks how well and the line does not say
   leaveOut: PlanLine[];
@@ -28,6 +31,7 @@ export type CvPlan = {
 };
 
 const LEAVE_AT_MOST = 5;
+const CLOSE_AT_MOST = 3;
 const KEPT_SECTIONS = new Set(["education", "ausbildung", "languages", "sprachen"]);
 const KEPT_LINE = /^(?:languages?|sprachen|sprachkenntnisse|education|ausbildung|studium)\s*:/iu;
 const CONTACT = /\[(?:email|phone|link) removed\]/u;
@@ -73,7 +77,7 @@ function keepingJobs(free: PlanLine[], jobs: ReturnType<typeof jobsOf>): PlanLin
 }
 
 // CR-147: lines about leading or teaching people, records, ordering and planning: most jobs value them, so they are not offered to leave out, whatever this ad's words are
-const WIDELY_VALUED = /(?<![\p{L}])(led|trained|coached|mentored|supervised|managed|planned|rota|schedules?|records?|ordered|ordering|supplies|budgets?|auszubildende\w*|azubis|eingearbeitet|geschult|schulte|leitete|geleitet|geplant|plante|bestellt|bestellte)(?![\p{L}])/iu;
+const WIDELY_VALUED = /(?<![\p{L}])(led|trained|coached|mentored|supervised|managed|planned|showed (?:[\p{L}]+ ){0,3}(?:colleagues?|starters?|staff|trainees?|apprentices?)|taught|inducted|onboarded|eingelernt|angelernt|rota|schedules?|records?|ordered|ordering|supplies|budgets?|auszubildende\w*|azubis|eingearbeitet|geschult|schulte|leitete|geleitet|geplant|plante|bestellt|bestellte)(?![\p{L}])/iu;
 
 const at = (line: PlanLine) => Number(line.id.slice(1));
 const MUST_FIRST = { must: 0, nice: 1, task: 2 } as const;
@@ -87,6 +91,8 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = n
   const moveUp = new Map<string, { line: PlanLine; asks: string[] }>();
   for (const r of rows) {
     if (r.group !== "must" || r.status !== "met" || r.type === "quality") continue;
+    // CR-150: a bare list of names that says no level, where the ad asks how well, is listed under "Say it clearer" only
+    if (rowNote(r) === NOTE_LEVEL && r.lines.every((l) => bare(l.text))) continue;
     if (r.lines.some((l) => at(l) <= lines.length / 2 || early.has(l.id))) continue; // part of the proof already stands high
     for (const line of r.lines) {
       const found = moveUp.get(line.id) ?? { line, asks: [] };
@@ -94,6 +100,10 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = n
       moveUp.set(line.id, found);
     }
   }
+
+  // CR-150: with no proof to move, the lines of a job that use words of what this job does (never one the ad's requirements call missing proof)
+  const tasks = taskWords(ad, all.filter((r) => r.group === "task").map((r) => r.quote));
+  const close = moveUp.size > 0 ? [] : jobs.flatMap((j) => j.duties).filter((l) => !isHeading(l.text) && !CONTACT.test(l.text) && sharesWord(tasks, l.text)).slice(0, CLOSE_AT_MOST);
 
   // a number of years and a language level are not made by rewording: the plan says so under them
   const clearer = rows
@@ -140,7 +150,7 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = n
   const step = nextStep(all);
   const first = step && (step.kind === "ask" || step.kind === "none") ? NEXT_STEP[step.kind](step.row?.quote ?? "", ...(step.more ?? []).map((r) => r.quote)) : null;
 
-  return { total: lines.length, first, moveUp: [...moveUp.values()].sort((a, b) => at(a.line) - at(b.line)), newest: belowAnOlderOne(lines, now), clearer, level, leaveOut, dontClaim };
+  return { total: lines.length, first, moveUp: [...moveUp.values()].sort((a, b) => at(a.line) - at(b.line)), newest: belowAnOlderOne(lines, now), close, clearer, level, leaveOut, dontClaim };
 }
 
 // the plan as plain text, for "Copy": the same words as the page
@@ -153,10 +163,11 @@ export function planText(plan: CvPlan, job: string | null): string {
     ...part(W.MOVE_TITLE, plan.moveUp.length > 0 ? W.MOVE_NOTE : null, W.MOVE_NONE, [
       ...plan.moveUp.flatMap((m) => [`- ${W.PLAN_CV}: ${m.line.text}`, ...m.asks.map((q) => `${W.PLAN_ASKS}: ${q}`)]),
       ...(plan.newest ? [`- ${W.PLAN_CV}: ${plan.newest.text}`, W.NEWEST_NOTE] : []),
+      ...(plan.close.length > 0 ? [CLOSE_NOTE, ...plan.close.map((l) => `- ${W.PLAN_CV}: ${l.text}`)] : []),
     ]),
     ...part(W.CLEARER_TITLE, W.CLEARER_NOTE, W.CLEARER_NONE, [
       ...plan.clearer.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), ...(c.advice ? [W.CLAIM_ADVICE[c.advice]] : [])]),
-      ...plan.level.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), W.CLAIM_ADVICE.language]),
+      ...plan.level.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`)]),
     ]),
     ...part(W.LEAVE_TITLE, W.LEAVE_NOTE, W.LEAVE_NONE, plan.leaveOut.map((l) => `- ${l.text}`)),
     ...part(W.CLAIM_TITLE, W.CLAIM_NOTE, W.CLAIM_NONE, plan.dontClaim.flatMap((d) => [`- ${d.asks}`, ...d.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), W.CLAIM_ADVICE[d.years ? "years" : d.speak ? "speak" : d.type]])),

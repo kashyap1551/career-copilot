@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import { LINE_KEY } from "@/lib/v2/live/resultHelpWording";
 import { cvPlan, planText, type PlanLine } from "@/lib/v2/plan/cvPlan";
+import { CLOSE_NOTE } from "@/lib/v2/plan/closeWording";
 import * as W from "@/lib/v2/plan/wording";
 
 // Whether the plan is open. It is a step of its own in the browser's history, so that the phone's Back button returns to the result and not to the page before it.
@@ -81,7 +82,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
   const Title = level === 1 ? "h1" : "h2";
   const plan = cvPlan(report.rows, lines, ad);
   const job = [report.title, report.company].filter(Boolean).join(", ") || null;
-  const numbered = [plan.moveUp[0]?.line, plan.newest, plan.clearer[0]?.lines[0], plan.level[0]?.lines[0], plan.leaveOut[0], plan.dontClaim[0]?.lines[0]].find(Boolean)?.id; // CR-148
+  const numbered = [plan.moveUp[0]?.line, plan.newest, plan.close[0], plan.clearer[0]?.lines[0], plan.level[0]?.lines[0], plan.leaveOut[0], plan.dontClaim[0]?.lines[0]].find(Boolean)?.id; // CR-148
   const [copied, setCopied] = useState<boolean | null>(null);
   // the plan starts where it can be read, and the keyboard goes to its heading
   const heading = useCallback((h: HTMLElement | null) => {
@@ -121,7 +122,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
         </div>
       </div>
       {plan.first && <p className="card font-medium">{plan.first}</p>}
-      <Part id="plan-move" title={W.MOVE_TITLE} note={plan.moveUp.length > 0 ? W.MOVE_NOTE : null} none={W.MOVE_NONE} count={plan.moveUp.length + (plan.newest ? 1 : 0)}>
+      <Part id="plan-move" title={W.MOVE_TITLE} note={plan.moveUp.length > 0 ? W.MOVE_NOTE : null} none={W.MOVE_NONE} count={plan.moveUp.length + (plan.newest ? 1 : 0) + plan.close.length}>
         {plan.moveUp.map((m) => (
           <li key={m.line.id} className="flex flex-col gap-1">
             <Line line={m.line} />
@@ -136,6 +137,14 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
           <li className="flex flex-col gap-1">
             <Line line={plan.newest} />
             <p className="small">{W.NEWEST_NOTE}</p>
+          </li>
+        )}
+        {plan.close.length > 0 && (
+          <li className="flex flex-col gap-1">
+            <p className="small">{CLOSE_NOTE}</p>
+            {plan.close.map((l) => (
+              <Line key={l.id} line={l} />
+            ))}
           </li>
         )}
       </Part>
@@ -159,7 +168,6 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
             {c.lines.map((l) => (
               <Line key={l.id} line={l} />
             ))}
-            <p className="small">{W.CLAIM_ADVICE.language}</p>
           </li>
         ))}
       </Part>

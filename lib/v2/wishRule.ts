@@ -43,7 +43,7 @@ const firm = (part: string) => FIRM.test(part.replace(NOT_FIRM, " "));
 const FILLER = /^(?:\W|we(?:'re|’re| are| would be)?|you(?:'re|’re| are| will| have)?|and|but|also|it|is|are|would|be|this|candidates?|applicants?|not|required|wir|sind)*$/i;
 
 const DOT = "․"; // a stop that does not end a sentence, put aside while the line is cut
-const sentences = (adText: string): string[] =>
+export const sentences = (adText: string): string[] =>
   adText.split(/\n+/).flatMap((line) =>
     line
       .replace(/\b(?:e\.g|i\.e|z\.B|d\.h|etc|vs|approx|incl|bzw|ca)\./gi, (found) => found.replaceAll(".", DOT))

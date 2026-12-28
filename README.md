@@ -33,6 +33,7 @@ Four were built. **Three are live since 15 December 2026 and work on one checked
 - **What decides first:** above the requirements, up to four conditions of the ad that can end an application early (a language level, being enrolled, a driving licence, years, a degree, office days, a daily tool, the right to work), in the ad's own words, beside what your CV shows. Word lists in English and German find them; on invented ads they had never seen they found 49 of 65, with 2 false alarms in 16 ads.
 - **Plan my CV for this ad:** under a result, and in the demo, one page of what to move up, what to say more clearly, what to shorten and what not to claim, in your CV's and the ad's own words. It writes no claim for you. Copy it or print it.
 - **Years are counted:** if an ad asks for five years and your CV says one for the same thing, the row reads Missing and shows both numbers; half or more is Partly. Where the CV states no number, the months between a job's dates are counted (month and year, not bare years), the row shows those dates, and where it is not clear nothing changes.
+- **A second language is not dropped:** if one sentence of the ad asks for two languages with their levels and the AI returns only one, plain code adds the other as its own requirement and checks its level.
 
 ## How it works
 

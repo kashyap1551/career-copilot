@@ -4,6 +4,7 @@
 import { conditions, cvShows, rowsFor, type Condition, type CvLine } from "@/lib/v2/decides/find";
 import * as W from "@/lib/v2/decides/wording";
 import { cutLine } from "@/lib/v2/live/cutLine";
+import { rowNote } from "@/lib/v2/live/rowNote";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import { LIVE_SHOW_FULL_LINE } from "@/lib/v2/live/wording";
 
@@ -26,7 +27,11 @@ const Words = ({ text }: { text: string }) => {
 
 function Item({ condition, cv, report }: { condition: Condition; cv: CvLine[]; report: LiveReport }) {
   const lines = cvShows(condition, cv, report.rows);
-  const counted = rowsFor(condition, report.rows).some((r) => r.group === "must");
+  const about = rowsFor(condition, report.rows);
+  const counted = about.some((r) => r.group === "must");
+  // CR-150: a language asked in a word and Missing: which level the word was read as is said here too
+  const short = condition.kind === "language" ? about.find((r) => r.type === "language" && r.status === "missing") : undefined;
+  const readAs = short ? rowNote(short) : null;
   const strict = condition.strict === "must" ? W.DECIDES_MUST : counted ? W.DECIDES_UNSAID_MUST : W.DECIDES_UNSAID;
   return (
     <li className="decides-item flex flex-col gap-1" data-decides={condition.kind}>
@@ -45,6 +50,7 @@ function Item({ condition, cv, report }: { condition: Condition; cv: CvLine[]; r
               </p>
             ))
           )}
+          {readAs !== null && <p className="small muted">{readAs}</p>}
         </>
       )}
     </li>

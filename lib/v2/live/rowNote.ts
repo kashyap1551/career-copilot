@@ -8,7 +8,7 @@ export const YEARS = /\d+\+?\s*(years?|Jahre)/i;
 const LEVEL = /\b(confident|strong|excellent|advanced|expert|very good|fluent|proficient|sicher\w*|sehr gut\w*|fundiert\w*)\b/i;
 
 // a line that only names things: "Tableau", "Skills: SQL, Python, Excel"
-const bare = (line: string) =>
+export const bare = (line: string) =>
   line
     .replace(/^[^:]{1,30}:/, "")
     .split(/[,;·|]/)

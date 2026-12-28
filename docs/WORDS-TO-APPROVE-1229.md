@@ -34,5 +34,8 @@ Also changed: N3 (docs/WORDS-TO-APPROVE-1227.md). It said "that one evening will
 |---|---|---|---|
 | W49 | This check reads the ad’s word for the level as B2, on the scale from A1 to C2. | a result row, under a Missing language asked in a word; the level changes with the word | "Good English" was Missing against B1 with no word about what "good" was read as. |
 | W50 | The ad asks for this. It doesn’t say how strict this is; the result below counts it as a must-have. | "What decides first" | The block said "doesn’t say how strict" while the row below said "Must-have". |
+| W51 | These lines use words the ad uses to describe the work. This check does not count them as proof of anything. If the work is similar, keep them near the top of their job. | the plan, under "Move up", when no proof needs moving | A second walk: the plan said "Nothing to move" and pointed at none of the lines close to the job. |
+| W52 | They are not counted in the numbers above. | under "What a CV can't show", after the sentence there | The ad asked five things and the headline counted four. |
+| W53 | Counted as met, although the CV line does not say how well: “…”. | under the result's headline, for a must-have met by a line that does not say the level asked | A third look: "Very good Excel" counted as met on a bare list, said only on its card. The count itself is unchanged, as CR-137 decided. |
 
-Under "Say it clearer", a proved row whose line says no level now shows with an already listed sentence ("Write your true level…").
+Under "Say it clearer", a proved row whose line says no level shows with no advice of its own (the second walk: "change it only if your level has got higher" stood under a line with no level). W49 is now also shown in "What decides first".

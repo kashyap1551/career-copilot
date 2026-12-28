@@ -6,6 +6,7 @@ import { callModel, SHAPE_MESSAGE, type Answered, type Generate, type ModelCallE
 import { withoutBenefitLines } from "../benefitsRule";
 import { checkAdRead, withoutHeaderLines } from "../check";
 import { checkMatchWithRule, readRequirementId, type Rule } from "../cantTellRule";
+import { cvLanguageNamed, cvLevelOf, LANGUAGE_BELOW_REASON, languageBelow, languageDemands } from "../languageRule";
 import type { LogicalLine } from "../logicalLines";
 import { adPrompt, cvPrompt } from "../prompts";
 import { AD_INSTRUCTIONS_F, CV_INSTRUCTIONS_F, instructionsHashF, MATCH_INSTRUCTIONS_F, matchPromptF } from "../promptsF";
@@ -17,6 +18,7 @@ import { verdict, type Group, type ReqType, type Status, type Verdict } from "..
 import type { CallLog, CallStep } from "./callLog";
 import { LIVE_DEFAULT_MODEL, LIVE_INPUT_ALLOWANCE, LIVE_OUT, LIVE_PRICES, LIVE_TOKEN_CAP } from "./config";
 import { TokenCapStop } from "./errors";
+import { unreadLanguages } from "./secondLanguage";
 import { NO_ANSWER_REASON, UNCONFIRMED_REASON } from "./wording";
 import { yearsRule } from "./yearsRule";
 
@@ -165,6 +167,28 @@ export async function runLiveCheck(input: { lines: string[]; adText: string }, d
     if (found.status === "missing") delete lowered.typo;
     return lowered;
   });
+  // CR-150: a second language the ad names with its level, in the sentence of a language row, and no row asks about: its own row, decided as code decides a level (CR-50). Added from the last one back, so the places hold
+  const unread = unreadLanguages(rows, input.adText);
+  const highest = Math.max(0, ...inAd.map((r) => Number(r.id.slice(1)) || 0));
+  for (let i = unread.length - 1; i >= 0; i--) {
+    const { quote, group, after } = unread[i];
+    const mine = cvLanguageNamed(languageDemands(quote)[0].languages[0], cv.languages);
+    const below = languageBelow(quote, cv.languages);
+    const met = !below && mine !== null && cvLevelOf(mine.level) !== null && shown(mine.lines).length > 0;
+    rows.splice(after + 1, 0, {
+      id: `R${highest + 1 + i}`,
+      group,
+      type: "language",
+      quote,
+      summary: quote,
+      status: below ? "missing" : met ? "met" : "unconfirmed",
+      reason: below ? LANGUAGE_BELOW_REASON : "",
+      reasonBy: below ? "code" : null,
+      rule: below ? "language-level" : null,
+      lines: met ? shown(mine!.lines) : [],
+      hints: [],
+    });
+  }
   const typos: Partial<Record<ReqType, number>> = {};
   for (const row of rows) if (row.typo !== undefined) typos[row.type] = (typos[row.type] ?? 0) + 1;
 

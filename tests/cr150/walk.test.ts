@@ -95,10 +95,11 @@ describe("CR-150 (6 and 7): the plan", () => {
   const german: LiveRow = { ...row("missing", "language", "Fließende Deutschkenntnisse (C1)"), lines: [] };
   const excel: LiveRow = { ...row("met", "tool", "Sehr gute Excel-Kenntnisse"), lines: [at(3)] };
   const plan = cvPlan([german, excel], lines);
-  it("a level the ad asks and the line does not say: under “Say it clearer”, with what to do", () => {
+  it("a level the ad asks and the line does not say: under “Say it clearer”", () => {
     expect(plan.level).toEqual([{ id: excel.id, asks: excel.quote, lines: [at(3)] }]);
     expect(plan.clearer, "the list of the Partly stays as it was").toEqual([]);
-    expect(planText(plan, null)).toContain([`${P.PLAN_ASKS}: ${excel.quote}`, `${P.PLAN_CV}: ${at(3).text}`, P.CLAIM_ADVICE.language].join("\n"));
+    // the second walk: no level advice under a line that says no level (tests/cr150/walk2.test.ts)
+    expect(planText(plan, null)).toContain([`${P.PLAN_ASKS}: ${excel.quote}`, `${P.PLAN_CV}: ${at(3).text}`].join("\n"));
   });
   it("a language the CV names in other words is shown, and its level is to be kept true", () => {
     expect(plan.dontClaim.map((d) => [d.lines.map((l) => l.id), d.speak])).toEqual([[["L4"], false]]);

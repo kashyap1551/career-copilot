@@ -4,8 +4,8 @@ import { juniorYears } from "@/lib/v2/live/juniorYears";
 import { nextStep } from "@/lib/v2/live/nextStep";
 import { JUNIOR_YEARS, NEXT_STEP, NEXT_TITLE } from "@/lib/v2/live/nextStepWording";
 import { CV_CHECKED, LINE_KEY } from "@/lib/v2/live/resultHelpWording";
-import { yearsShort } from "@/lib/v2/live/rowNote";
-import { YEARS_SHORT } from "@/lib/v2/live/rowNoteWording";
+import { yearsShort, rowNote } from "@/lib/v2/live/rowNote";
+import { YEARS_SHORT, NOTE_LEVEL } from "@/lib/v2/live/rowNoteWording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import * as L from "@/lib/v2/live/wording";
 import { CvPlanOffer } from "./CvPlanView";
@@ -13,6 +13,7 @@ import DecidesView from "./DecidesView";
 import Icon from "./Icons";
 import LiveRowView from "./LiveRowView";
 import WordsHelp from "./WordsHelp";
+import { LEVEL_COUNTED, QUALITIES_UNCOUNTED } from "@/lib/v2/plan/closeWording";
 
 // CR-65 B3: the result as in the app mockups: the answer first (a headline and the number cards), then each requirement with its CV line as proof. Every figure comes from the verdict the code counted
 // (lib/v2/live/cards.ts); none is written here. What the mockups show with nothing behind it in version 2 is not drawn. The qualities, never counted, stand beside the list.
@@ -65,6 +66,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
   const step = nextStep(report.rows);
   const years = juniorYears(report.title, report.rows);
   const short = yearsShort(report.rows); // CR-137: "Strong" is not left to stand alone over a shortfall in years
+  const unsaid = others.filter((r) => r.group === "must" && r.status === "met" && rowNote(r) === NOTE_LEVEL); // CR-150: nor a count over a level no line says
   // CR-132: where a count tile leads: the first must-have it counts
   const firstMust = (status: (typeof CARDS)[number]) => others.find((r) => r.group === "must" && r.status === status)?.id;
   const aside = qualities.length > 0 || conditions.length > 0;
@@ -99,6 +101,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
             {counted ? v.mustTotal - v.mustJudged > 0 && <p className="font-medium">{L.LIVE_UNJUDGED(v.mustTotal - v.mustJudged)}</p> : <p>{L.LIVE_NO_MUSTS}</p>}
             {blocker && <p className="small error-text">{blocker}</p>}
             {short && <p className="small font-medium">{YEARS_SHORT(short.quote)}</p>}
+            {unsaid.length > 0 && <p className="small font-medium">{LEVEL_COUNTED(unsaid.map((r) => `“${r.quote}”`).join(", "))}</p>}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
         </div>
@@ -180,7 +183,9 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
             {qualities.length > 0 && (
               <section id="qualities" className="card flex flex-col gap-3">
                 <h2 className="result-heading">{L.LIVE_QUALITIES_TITLE}</h2>
-                <p className="muted small">{L.LIVE_QUALITIES_NOTE}</p>
+                <p className="muted small">
+                  {L.LIVE_QUALITIES_NOTE} {QUALITIES_UNCOUNTED}
+                </p>
                 <ul className="flex flex-col gap-3">
                   {qualities.map((q) => (
                     <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
