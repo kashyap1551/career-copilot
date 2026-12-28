@@ -29,19 +29,16 @@ export function isHeading(line: string): boolean {
   return line === line.toUpperCase() && /\p{L}/u.test(line) && line.split(/\s+/).length <= 4;
 }
 
-// CR-146: a line that begins with a verb of doing starts a duty of its own, however full the line above it is. Past tense, and a few "-ing" forms that are not also names of things ("Marketing" is not one).
-// A list, not grammar: a verb that is not on it behaves as before. Capital first letter only, and a word must follow.
+// CR-146: a line that begins with a verb of doing starts a duty of its own, however full the line above it is. A verb in the middle of a sentence is written small, in English and in German, so one
+// written with a capital starts something. Two ways to know one: an English past tense in "-ed" followed by a small word or a number ("Recommended new drinks"; a name such as "United Kingdom" goes on
+// with a capital), or a word of the list: the irregular English pasts, a few "-ing" forms that are not also names of things ("Marketing" is not one), and German pasts.
 const DUTY_VERBS = (
-  "achieved administered advised analysed analyzed answered arranged assembled assisted audited booked built calculated cared carried checked cleaned coached collected completed conducted configured coordinated counted " +
-  "created delivered designed developed documented drafted drove entered established evaluated filed fixed gave greeted grew guided handled held helped hired implemented improved increased installed interviewed " +
-  "introduced invoiced kept launched led liaised made maintained managed measured mentored monitored moved negotiated onboarded operated ordered organised organized oversaw packed performed planned prepared presented " +
-  "processed produced provided published ran recorded recruited reduced replaced reported researched resolved responded reviewed rewrote scheduled served shipped sold solved sorted started stocked supervised supported " +
-  "talked taught tested took tracked trained translated typed updated used welcomed worked wrote " +
+  "built drew drove gave grew held kept led made oversaw ran rewrote sent set sold taught took won wrote " +
   "answering arranging assisting coordinating creating delivering handling helping maintaining organising organizing preparing serving supporting " +
   "arbeitete baute bearbeitete beantwortete begleitete bereitete beriet bestellte betreute buchte disponierte dokumentierte empfing entwickelte erfasste erledigte erstellte führte half koordinierte kontrollierte leitete " +
   "lieferte organisierte pflegte plante prüfte reinigte schrieb schulte sortierte stellte übernahm unterstützte verantwortete verarbeitete vereinbarte verkaufte versendete verwaltete"
 ).split(" ");
-const DUTY = new RegExp(`^(?:${DUTY_VERBS.map((v) => v[0].toUpperCase() + v.slice(1)).join("|")})\\s+\\S`, "u");
+const DUTY = new RegExp(`^(?:(?:${DUTY_VERBS.map((v) => v[0].toUpperCase() + v.slice(1)).join("|")})\\s+\\S|\\p{Lu}\\p{Ll}{2,}ed\\s+(?:\\p{Ll}|\\d))`, "u");
 
 // Does `next` continue `line` (the PDF wrapped between them)?
 function continues(line: string, next: string, lastLength: number, widest: number, byWidth: boolean): boolean {

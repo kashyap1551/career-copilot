@@ -58,7 +58,7 @@ const Line = ({ line }: { line: PlanLine }) => (
   </p>
 );
 
-function Part({ id, title, note, none, count, children }: { id: string; title: string; note: string; none: string; count: number; children: React.ReactNode }) {
+function Part({ id, title, note, none, count, children }: { id: string; title: string; note: string | null; none: string; count: number; children: React.ReactNode }) {
   return (
     <section className="card flex flex-col gap-3" aria-labelledby={id}>
       <h2 id={id} className="result-heading">
@@ -68,7 +68,7 @@ function Part({ id, title, note, none, count, children }: { id: string; title: s
         <p className="muted small">{none}</p>
       ) : (
         <>
-          <p className="muted small">{note}</p>
+          {note && <p className="muted small">{note}</p>}
           <ul className="flex flex-col gap-3">{children}</ul>
         </>
       )}
@@ -118,7 +118,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
         </div>
       </div>
       {plan.first && <p className="card font-medium">{plan.first}</p>}
-      <Part id="plan-move" title={W.MOVE_TITLE} note={W.MOVE_NOTE} none={W.MOVE_NONE} count={plan.moveUp.length}>
+      <Part id="plan-move" title={W.MOVE_TITLE} note={plan.moveUp.length > 0 ? W.MOVE_NOTE : null} none={W.MOVE_NONE} count={plan.moveUp.length + (plan.newest ? 1 : 0)}>
         {plan.moveUp.map((m) => (
           <li key={m.line.id} className="flex flex-col gap-1">
             <Line line={m.line} />
@@ -129,6 +129,12 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
             ))}
           </li>
         ))}
+        {plan.newest && (
+          <li className="flex flex-col gap-1">
+            <Line line={plan.newest} />
+            <p className="small">{W.NEWEST_NOTE}</p>
+          </li>
+        )}
       </Part>
       <Part id="plan-clearer" title={W.CLEARER_TITLE} note={W.CLEARER_NOTE} none={W.CLEARER_NONE} count={plan.clearer.length}>
         {plan.clearer.map((c) => (
@@ -157,7 +163,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
             {d.lines.map((l) => (
               <Line key={l.id} line={l} />
             ))}
-            <p className="small">{W.CLAIM_ADVICE[d.years ? "years" : d.type]}</p>
+            <p className="small">{W.CLAIM_ADVICE[d.years ? "years" : d.speak ? "speak" : d.type]}</p>
           </li>
         ))}
       </Part>

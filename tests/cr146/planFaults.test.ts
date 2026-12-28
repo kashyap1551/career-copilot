@@ -27,6 +27,18 @@ describe("CR-146 a: two long duties stay two lines", () => {
   ])("A4: a line the page really wrapped is still joined (%#)", (first, rest) => {
     expect(texts([first, rest])).toEqual([`${first} ${rest}`]);
   });
+  // the walk of CR-147 found two duties still glued: the list of verbs did not hold "Recommended"
+  it.each(["Recommended new drinks to regular customers", "Restocked the shelves before opening", "Onboarded 4 new colleagues", "Schulte neue Kolleginnen am Empfang", "Verantwortete den Versand"])("A6: %s is a duty of its own", (duty) => {
+    const cv = ["Served up to eighty customers on a busy shift and handled the cash at both tills each day", duty];
+    expect(texts(cv)).toEqual(cv);
+  });
+  it.each([
+    ["Looked after the accounts of our largest customers in Ireland, in France and in the", "United Kingdom"],
+    ["Ran the yearly review of prices for the shops we serve in the north, and also for our", "Limited Company clients"],
+    ["Kept the books for a group of small shops and cafes together with the owner of the whole", "Speed Cafe group"],
+  ])("A7: %s + %s: a name is not a verb, the line stays joined", (first, rest) => {
+    expect(texts([first, rest])).toEqual([`${first} ${rest}`]);
+  });
   it("A5: after a comma or an 'and' a verb does not split: the sentence goes on", () => {
     expect(texts(["Planned the rota for the whole warehouse floor, checked it with the shift leads and", "Delivered it every Friday"])).toHaveLength(1);
   });

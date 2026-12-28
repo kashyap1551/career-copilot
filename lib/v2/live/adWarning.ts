@@ -8,7 +8,7 @@ const KINDS: RegExp[] = [
   // someone is wanted
   /\b(we(['’]re| are)? (looking for|hiring|seeking|need someone)|is (looking for|hiring|seeking)|join our (team|company)|vacancy)\b|\bwanted\b|\(m\/[wf]\/d\)|\(f\/m\/d\)|\bwir suchen\b|\bgesucht\b/i,
   // what is asked of the person
-  /\b(you(['’]ll)? bring|your profile|what you bring|who you are|requirements:|qualifications:|years?['’]? (of )?experience|experience (in|with|as|of|leading|working)|you must|must have|erfahrung(en)? (in|mit|im)|kenntnisse|du bringst|sie bringen|dein profil|ihr profil)\b/i,
+  /\b(you(['’]ll)? bring|your profile|what you bring|who you are|requirements:|qualifications:|years?['’]? (of )?(\p{L}+[ -])?experience|experience (in|with|as|of|leading|working)|you must|must have|erfahrung(en)? (in|mit|im)|kenntnisse|du bringst|sie bringen|dein profil|ihr profil)\b/iu,
   // what the job does
   /\b(responsibilities|responsible for|your tasks|what you(['’]ll| will) do|in this role|deine aufgaben|ihre aufgaben)\b/i,
   // how to apply
@@ -18,7 +18,7 @@ const KINDS: RegExp[] = [
 ];
 
 const HEADING =
-  /^\s*((job|role|key|main|your|the|minimum|preferred|essential)\s+)?(requirements|qualifications|responsibilities|duties|tasks|profile|what you(['’]ll| will) do|what you bring|what we(['’]re| are) looking for|who you are|anforderungen|aufgaben|profil|deine aufgaben|ihre aufgaben|dein profil|ihr profil|was du mitbringst|was sie mitbringen)\s*:?\s*$/im;
+  /^\s*((job|role|key|main|your|the|minimum|preferred|essential)\s+)?(requirements|qualifications|responsibilities|duties|tasks|profile|what you(['’]ll| will) do|what you bring|what we(['’]re| are) looking for|what we ask( of you)?|what we need|who you are|anforderungen|aufgaben|profil|deine aufgaben|ihre aufgaben|dein profil|ihr profil|was du mitbringst|was sie mitbringen)\s*:?\s*$/im;
 
 export function seemsLikeJobAd(text: string): boolean {
   if (text.split(/\s+/).filter(Boolean).length < MIN_WORDS) return false;
