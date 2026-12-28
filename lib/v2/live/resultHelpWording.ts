@@ -7,6 +7,9 @@ export const CV_CHECKED = (file: string | null, first: string) => {
   return file ? `CV checked: ${file}, which begins ${begins}.` : `CV checked: the text that begins ${begins}.`;
 };
 
+// CR-148: DRAFT sentence (docs/WORDS-TO-APPROVE-1229.md): the numbers before a CV's lines, explained with the first one on the page
+export const LINE_KEY = (id: string) => `“${id}” means line ${id.replace(/^L/, "")} of your CV, as this check read it.`;
+
 export const WORDS_TITLE = "What the words mean";
 export const WORDS_LINES = [
   "Must-have: the ad says you need it. Nice to have: the ad calls it a plus. Task: something you would do in the job.",

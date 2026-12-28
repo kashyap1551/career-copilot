@@ -1686,6 +1686,29 @@ test("NT-13: at twice the text size and in a font as wide as Linux's, no word is
   expect((await cutWords(page)).filter((word) => word === "Applications"), "the applications headline").toEqual([]);
 });
 
+// CR-148 (proposal 5): the narrowest phone (320 pixels) with the text twice as large. Only the two parts of a web address on /privacy may still wrap ("vercel.com/docs/logs/runtime").
+test("NT-14: at 320 pixels and twice the text size no word is cut in the middle", async ({ page, api }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "a phone's width is where it broke");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await cutAtLargeText(page, api, "body * { font-family: Verdana, 'DejaVu Sans', sans-serif !important; letter-spacing: 0.05em !important; }");
+  const cut: Record<string, string[]> = {};
+  for (const path of ["/demo?ad=4", "/plans", "/applications", "/v2/ats", "/privacy"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    cut[path] = (await cutWords(page)).filter((word) => !(path === "/privacy" && ["vercel", "logs", "runtime"].includes(word)));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path}: nothing sticks out sideways`).toBeLessThanOrEqual(320);
+  }
+  expect(cut).toEqual({ "/demo?ad=4": [], "/plans": [], "/applications": [], "/v2/ats": [], "/privacy": [] });
+  // the plan page of a result
+  await page.goto("/");
+  await fill(page);
+  await page.getByRole("checkbox", { name: L.LIVE_TICK }).check();
+  await page.getByRole("button", { name: L.LIVE_CHECK }).click();
+  await page.getByRole("button", { name: P.PLAN_BUTTON }).click();
+  await expect(page.getByTestId("cv-plan")).toBeVisible();
+  expect(await cutWords(page), "the plan").toEqual([]);
+});
+
 // CR-140: less than half of the years the ad asks for is "Missing", and the row says both numbers and the line one of them stands in
 test("YE-1: a CV with 1 of 5 years: the row is Missing, says why, shows the line, and the counts follow", async ({ page, api }) => {
   const report = await yearsReport();

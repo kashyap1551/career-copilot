@@ -3,7 +3,7 @@ import { cardCounts, type CardCounts } from "@/lib/v2/live/cards";
 import { juniorYears } from "@/lib/v2/live/juniorYears";
 import { nextStep } from "@/lib/v2/live/nextStep";
 import { JUNIOR_YEARS, NEXT_STEP, NEXT_TITLE } from "@/lib/v2/live/nextStepWording";
-import { CV_CHECKED } from "@/lib/v2/live/resultHelpWording";
+import { CV_CHECKED, LINE_KEY } from "@/lib/v2/live/resultHelpWording";
 import { yearsShort } from "@/lib/v2/live/rowNote";
 import { YEARS_SHORT } from "@/lib/v2/live/rowNoteWording";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
@@ -70,6 +70,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
   // CR-68: with no must-have there is nothing to count: the page says so in words, and draws no empty list
   const counted = counts.total > 0;
   const listed = others.length > 0;
+  const numbered = others.flatMap((r) => r.lines)[0]?.id; // CR-148: the first line number on the page, to say what the numbers are
   const typos = report.rows.filter((r) => r.typo !== undefined).length; // CR-75
   // CR-106: name only the kind that is missing, counted from the same rows as the verdict (a job condition is never counted)
   const blocker = v.blocker ? blockerSentence(report.rows.filter((r) => r.rule !== "condition").map((r) => ({ group: r.group, type: r.type, status: r.status }))) : null;
@@ -148,6 +149,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
         {listed && (
           <section id="requirements" className="card flex flex-col gap-2">
             <h2 className="result-heading">{L.LIVE_REQUIREMENTS_TITLE}</h2>
+            {numbered && <p className="muted small">{LINE_KEY(numbered)}</p>}
             <ul>
               {others.map((r) => (
                 <LiveRowView key={r.id} row={r} />
@@ -195,7 +197,7 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
           {step && (
             <>
               <h2 className="result-heading">{NEXT_TITLE}</h2>
-              <p>{NEXT_STEP[step.kind](step.row?.quote ?? "")}</p>
+              <p>{NEXT_STEP[step.kind](step.row?.quote ?? "", ...(step.more ?? []).map((r) => r.quote))}</p>
             </>
           )}
         {/* CR-132 (finding F38): the next person, or another CV: without going through the menu */}

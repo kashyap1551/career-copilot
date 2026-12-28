@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import AccessBox from "../AccessBox";
+import AccessBox, { AccessWhere } from "../AccessBox";
 import AfterCheck from "./AfterCheck";
 import CvPlanView, { useCvPlan } from "./CvPlanView";
 import AddToMarket from "./market/AddToMarket";
@@ -448,6 +448,7 @@ export default function V2Live() {
                 {CHECK_SLOW_NOTE}
               </p>
             )}
+            <AccessWhere />
             <div ref={answer} className="flex flex-col gap-3 empty:hidden">
               <AccessBox source="check" />
               {error && (

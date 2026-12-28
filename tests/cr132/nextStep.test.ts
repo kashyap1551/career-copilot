@@ -66,7 +66,7 @@ describe("CR-132: the sentences, letter for letter (DRAFT, docs/v2/DRAFT-SENTENC
   it("NS12", () => {
     expect(W.NEXT_TITLE).toBe("What you can do today");
     expect(W.NEXT_STEP.apply("")).toBe("You meet every must-have. Read the CV lines under each one once, then apply.");
-    expect(W.NEXT_STEP.ask("Fluent German")).toBe("“Fluent German” is a must-have that one evening will not change. Ask the employer whether it is fixed before you spend time on the application.");
+    expect(W.NEXT_STEP.ask("Fluent German")).toBe("“Fluent German” is a must-have that can't be changed quickly. Ask the employer whether it is fixed before you spend time on the application.");
     expect(W.NEXT_STEP.sharpen("Excel")).toBe("“Excel” is met only in part. If there is more to say than your CV says, add one line that says it. Write only what is true.");
     expect(W.NEXT_STEP.state("A degree")).toBe("The check could not judge “A degree”. If you have it, say so in plain words on your CV. Write only what is true.");
     expect(W.NEXT_STEP.missing("SAP")).toBe("Your CV does not show “SAP”. If you have done it, add a line that says where. If you have not, do not write that you have.");

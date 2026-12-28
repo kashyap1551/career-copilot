@@ -20,6 +20,9 @@ export const ACCESS_LABEL = "Access code";
 export const USE_CODE_LABEL = "Use this code";
 export const FORGET_CODE_LABEL = "Forget the code";
 
+// CR-148: DRAFT sentence (docs/WORDS-TO-APPROVE-1229.md): before a code is typed, under "Check my fit": where the box for it comes
+export const CODE_WHERE = "No access code typed yet? Press “Check my fit” and a box for it opens below.";
+
 // Limits of the code (section 2): the server needs at least 16 characters; the page caps what is typed.
 export const MIN_CODE_CHARS = 16;
 export const MAX_CODE_CHARS = 128;

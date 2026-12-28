@@ -2918,6 +2918,69 @@
   }
 }
 
+/* CR-148: the narrowest phones (up to 360 pixels wide) with large text: the sides give their room to the words. Outside the layers, so that it wins over the rules above. A media query cannot see the text
+   size, so each value is the normal one wherever the text is normal: 5vw is at least 1rem from 320 pixels on, and "32px - 1rem" is 16px at normal text and nothing at twice the size. Seen with Verdana (NT-14). */
+@media (max-width: 22.5rem) {
+  .page,
+  .v2-night,
+  .v2-hero,
+  .card {
+    padding-inline: min(1rem, 5vw);
+  }
+
+  .v2-glass-card {
+    padding-inline: min(1.5rem, 7.5vw);
+  }
+
+  .live-row {
+    padding-inline: min(1rem, 5vw) min(0.875rem, 4.375vw);
+  }
+
+  .card ul.list-disc {
+    padding-left: min(1.25rem, 6.25vw);
+  }
+
+  .demo-guide {
+    padding-inline: min(2.25rem, 11.25vw) min(1rem, 5vw);
+  }
+
+  .demo-row {
+    padding-inline: min(0.875rem, 4.375vw);
+  }
+
+  .demo-split,
+  .demo-result.app-main {
+    padding-inline: max(4px, calc(32px - 1rem));
+  }
+
+  .app-main .figure-card {
+    padding-inline: min(1.25rem, 6.25vw);
+  }
+
+  .figure {
+    font-size: min(1.875rem, 14vw);
+  }
+
+  .figure-fit > .min-w-0 {
+    flex-basis: 8em;
+  }
+
+  .tick-row {
+    padding-inline: min(0.75rem, 3.75vw);
+  }
+
+  /* the result's bar on a phone: the name ("Career Co-pilot") gives way beside the menu button */
+  .side-bar {
+    gap: min(0.75rem, 3.75vw);
+    margin-inline: min(1rem, 5vw);
+    padding-inline: min(0.875rem, 4.375vw) min(0.375rem, 1.875vw);
+  }
+
+  .side-bar .brand {
+    font-size: min(1rem, 7.5vw);
+  }
+}
+
 /* CR-132 (finding F17): a result on paper: the answer and each requirement with its line, without menus, buttons and forms */
 @media print {
   .topbar,

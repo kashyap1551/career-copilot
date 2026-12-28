@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
+import { LINE_KEY } from "@/lib/v2/live/resultHelpWording";
 import { cvPlan, planText, type PlanLine } from "@/lib/v2/plan/cvPlan";
 import * as W from "@/lib/v2/plan/wording";
 
@@ -80,6 +81,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
   const Title = level === 1 ? "h1" : "h2";
   const plan = cvPlan(report.rows, lines, ad);
   const job = [report.title, report.company].filter(Boolean).join(", ") || null;
+  const numbered = [plan.moveUp[0]?.line, plan.newest, plan.clearer[0]?.lines[0], plan.leaveOut[0], plan.dontClaim[0]?.lines[0]].find(Boolean)?.id; // CR-148
   const [copied, setCopied] = useState<boolean | null>(null);
   // the plan starts where it can be read, and the keyboard goes to its heading
   const heading = useCallback((h: HTMLElement | null) => {
@@ -105,6 +107,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
           {W.PLAN_TITLE}
         </Title>
         {job && <p className="muted small">{job}</p>}
+        {numbered && <p className="muted small">{LINE_KEY(numbered)}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className="btn btn-secondary" onClick={copy}>
             {W.PLAN_COPY}

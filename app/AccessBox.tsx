@@ -10,13 +10,21 @@ import {
   type AccessSource,
 } from "./accessFetch";
 import MailtoText from "./MailtoText";
-import { ACCESS_LABEL, ACCESS_NOTE, CODE_KEPT_MESSAGE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
+import { ACCESS_LABEL, ACCESS_NOTE, CODE_KEPT_MESSAGE, CODE_WHERE, FORGET_CODE_LABEL, MAX_CODE_CHARS, USE_CODE_LABEL } from "@/lib/ai/accessMessages";
 
 // The small "Access code" box (docs/PLAN-ACCESS-CODE.md, section 3). It appears next to the button that got a 401 (source
 // "cv" or "ad"), and the ad box also shows it while a code is kept, so "Forget the code" is always reachable. The typed
 // code goes to app/accessFetch.ts (tab storage); nothing is sent until the person presses the real button again.
 const button = "btn btn-secondary";
 const NO_CODE = () => null;
+
+// CR-148: until a code is kept or the box is open, say where it comes
+export function AccessWhere() {
+  const ui = useSyncExternalStore(subscribeAccess, getAccessUi, getAccessUi);
+  const kept = useSyncExternalStore(subscribeAccess, () => readAccessCode(), NO_CODE);
+  if (kept !== null || ui.source !== null) return null;
+  return <p className="muted small">{CODE_WHERE}</p>;
+}
 
 export default function AccessBox({ source }: { source: AccessSource }) {
   const ui = useSyncExternalStore(subscribeAccess, getAccessUi, getAccessUi);

@@ -4,7 +4,7 @@ import type { LiveRow } from "./pipeline";
 import { YEARS } from "./rowNote";
 
 export type StepKind = "apply" | "ask" | "sharpen" | "state" | "missing" | "none";
-export type NextStep = { kind: StepKind; row: LiveRow | null };
+export type NextStep = { kind: StepKind; row: LiveRow | null; more?: LiveRow[] }; // CR-148: the other missing things of the same kind, named beside the first
 
 // what an evening with the CV cannot change: a language, the conditions of place and hours, and a number of years (CR-135)
 const fixed = (r: LiveRow) => r.type === "language" || r.type === "logistics" || (r.type === "experience" && YEARS.test(r.quote));
@@ -17,8 +17,9 @@ export function nextStep(rows: LiveRow[]): NextStep | null {
   const unjudged = musts.filter((r) => r.status === "cant_tell" || r.status === "unconfirmed");
   const at = (kind: StepKind, row: LiveRow | undefined): NextStep | null => (row ? { kind, row } : null);
   if (shown.length === 0 && missing.length > 0 && unjudged.length === 0) return { kind: "none", row: null };
+  const [first, ...more] = missing.filter(fixed);
+  if (first) return { kind: "ask", row: first, ...(more.length > 0 ? { more } : {}) };
   return (
-    at("ask", missing.find(fixed)) ??
     at("sharpen", musts.find((r) => r.status === "partly" && !fixed(r))) ??
     at("state", unjudged[0]) ??
     at("missing", missing[0]) ??

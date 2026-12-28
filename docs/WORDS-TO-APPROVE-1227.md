@@ -8,7 +8,7 @@ The record, with the same numbers, is [v2/DRAFT-SENTENCES.md](v2/DRAFT-SENTENCES
 |---|---|---|
 | N1 | What you can do today | a result, the heading of one card above the requirements |
 | N2 | You meet every must-have. Read the CV lines under each one once, then apply. | that card, every must-have met |
-| N3 | “…” is a must-have that one evening will not change. Ask the employer whether it is fixed before you spend time on the application. | that card, a language, place or working time is missing |
+| N3 | “…” is a must-have that can't be changed quickly. Ask the employer whether it is fixed before you spend time on the application. | that card, a language, place or working time is missing |
 | N4 | “…” is met only in part. If there is more to say than your CV says, add one line that says it. Write only what is true. | that card |
 | N5 | The check could not judge “…”. If you have it, say so in plain words on your CV. Write only what is true. | that card |
 | N6 | Your CV does not show “…”. If you have done it, add a line that says where. If you have not, do not write that you have. | that card |

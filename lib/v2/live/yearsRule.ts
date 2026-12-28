@@ -7,7 +7,7 @@ import { cvJobs, hasSpan, isPause, monthsCovered, partsOf, type Job } from "../c
 import { monthsWorked } from "../cvProfile";
 import type { ReqType, Status } from "../verdict";
 import { sharesWord, subjectWords } from "./words";
-import { YEARS_FROM_DATES, YEARS_GAP, YEARS_LENGTH } from "./yearsWording";
+import { YEARS_FROM_DATES, YEARS_GAP, YEARS_LENGTH, YEARS_SHARED } from "./yearsWording";
 
 export type Duration = { months: number; value: number; unit: "year" | "month" };
 export type YearsLine = { id: string; text: string };
@@ -118,7 +118,9 @@ function fromDates(words: string[], cited: Set<string>, asked: Duration, cvLines
   if (months >= asked.months) return null;
   const periods = andList(counted.map((j) => `${j.period!.fromWords} to ${j.period!.toWords}`));
   const [line, ...more] = counted.map((j) => j.dated);
-  return { status: months * 2 < asked.months ? "missing" : "partly", sentence: YEARS_FROM_DATES(inWords(asked), periods, YEARS_LENGTH(months)), line, ...(more.length > 0 ? { more } : {}) };
+  const shared = counted.reduce((n, j) => n + j.period!.to - j.period!.from + 1, 0) > months; // CR-148: a month in two jobs is counted once, and the row says so
+  const sentence = `${YEARS_FROM_DATES(inWords(asked), periods, YEARS_LENGTH(months))}${shared ? ` ${YEARS_SHARED}` : ""}`;
+  return { status: months * 2 < asked.months ? "missing" : "partly", sentence, line, ...(more.length > 0 ? { more } : {}) };
 }
 
 export function yearsRule(row: { type: ReqType; status: Status; quote: string; lines: YearsLine[] }, cvLines: YearsLine[], now: Date = new Date()): YearsFinding | null {

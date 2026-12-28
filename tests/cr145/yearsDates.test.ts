@@ -47,7 +47,7 @@ describe("CR-145: months counted from a job's dates", () => {
   });
   it("D6: two jobs at once count once", () => {
     const both = cv("Jane Sample", "Experience", "Clerk, Sample AG, Jan 2024 - Dec 2024", "Kept lists in Excel", "Helper, Example Ltd, Jul 2024 - Jun 2025", "Made Excel sheets");
-    expect(rule(both, "4 years of experience with Excel", "Excel")).toMatchObject({ status: "missing", sentence: said("4 years", "Jan 2024 to Dec 2024 and Jul 2024 to Jun 2025: 1 year 6 months") });
+    expect(rule(both, "4 years of experience with Excel", "Excel")).toMatchObject({ status: "missing", sentence: said("4 years", "Jan 2024 to Dec 2024 and Jul 2024 to Jun 2025: 1 year 6 months") + " Months that two jobs share count once." }); // CR-148: the plan's new words for overlapping jobs
   });
   it("D7: bare years are not counted", () => {
     for (const dates of ["2022 - 2025", "2022 – heute", "since 2022"]) {

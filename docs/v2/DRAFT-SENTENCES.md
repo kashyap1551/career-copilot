@@ -284,7 +284,7 @@ All DRAFT: the owner has not seen them. “…” stands for the ad's own words 
 |---|---|---|---|
 | N1 | What you can do today | a result, the heading of one card above the requirements | DRAFT |
 | N2 | You meet every must-have. Read the CV lines under each one once, then apply. | that card, every must-have met | DRAFT |
-| N3 | “…” is a must-have that one evening will not change. Ask the employer whether it is fixed before you spend time on the application. | that card, a language, place or working time is missing | DRAFT |
+| N3 | “…” is a must-have that can't be changed quickly. Ask the employer whether it is fixed before you spend time on the application. | that card, a language, place or working time is missing | DRAFT |
 | N4 | “…” is met only in part. If there is more to say than your CV says, add one line that says it. Write only what is true. | that card | DRAFT |
 | N5 | The check could not judge “…”. If you have it, say so in plain words on your CV. Write only what is true. | that card | DRAFT |
 | N6 | Your CV does not show “…”. If you have done it, add a line that says where. If you have not, do not write that you have. | that card | DRAFT |
