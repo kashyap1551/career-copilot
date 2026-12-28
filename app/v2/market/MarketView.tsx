@@ -185,7 +185,7 @@ export default function MarketView({ interview = false }: { interview?: boolean 
             <p className="muted small">{W.MARKET_GAP_SENDS}</p>
             <label className="tick-row flex items-center gap-3">
               <input type="checkbox" checked={acknowledged} onChange={(e) => (e.target.checked ? giveConsent() : forgetConsent())} />
-              {LIVE_TICK}
+              <span className="tick-text">{LIVE_TICK}</span>
             </label>
             <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link small inline-block py-1">
               {LINK_PRIVACY}

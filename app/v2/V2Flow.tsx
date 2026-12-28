@@ -199,7 +199,7 @@ export default function V2Flow() {
                 </div>
                 <label className="tick-row flex items-center gap-3">
                   <input type="checkbox" checked={acknowledged} onChange={onTick} />
-                  {CV_TICK}
+                  <span className="tick-text">{CV_TICK}</span>
                 </label>
                 <div>
                   <button onClick={send} disabled={sending || problem !== null} className="btn btn-primary">

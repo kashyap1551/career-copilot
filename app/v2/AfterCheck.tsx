@@ -110,7 +110,7 @@ export default function AfterCheck({ report, lines }: { report: LiveReport; line
               aria-invalid={tickMissing ? true : undefined}
               aria-describedby={tickMissing ? `after-problem-${problem.at}` : undefined}
             />
-            {LIVE_TICK}
+            <span className="tick-text">{LIVE_TICK}</span>
           </label>
           <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="link small inline-block py-1">
             {LINK_PRIVACY}

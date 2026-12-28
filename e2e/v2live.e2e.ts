@@ -1857,3 +1857,26 @@ test("DC-2: in the demo, the clerk's ad asks three things, and the CV says what 
   await noSeriousFindings(page);
   expect(api.calls).toEqual([]);
 });
+
+// CR-151: found on the side-by-side pictures. The live site has the file check in the menu (a second row on a phone); these tests run without that switch, so the link and its class are put in by hand.
+test("NT-15: on a small phone with very large text the menu with the file check does not lie over the headline", async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith("phone"), "a small phone's layout");
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.style.fontSize = "200%";
+      const el = document.createElement("style");
+      el.textContent = "body * { font-family: Verdana, sans-serif !important; letter-spacing: 0.05em !important; }";
+      document.head.append(el);
+    }),
+  );
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => {
+    document.querySelector(".topbar-inner")!.classList.add("has-files");
+    const link = Object.assign(document.createElement("a"), { className: "topbar-link topbar-link-wide", textContent: "CV file check", href: "/v2/ats" });
+    document.querySelector(".topbar-links")!.prepend(link);
+  });
+  const bar = (await page.locator(".topbar").boundingBox())!;
+  expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.y, "the headline starts under the header").toBeGreaterThanOrEqual(bar.y + bar.height);
+});

@@ -739,7 +739,8 @@
 
     /* CR-135: the header has a second row here, so the front page starts lower */
     body:has(.topbar-inner.has-files) .v2-hero {
-      padding-top: max(7.75rem, min(12rem, calc((4rem - 22vw) * 100)));
+      /* CR-151: 16rem, not 12rem: at twice the text size on a small phone the two rows of the bar reach lower than 12rem and lay over the headline */
+      padding-top: max(7.75rem, min(16rem, calc((4rem - 22vw) * 100)));
     }
 
     .segmented {
