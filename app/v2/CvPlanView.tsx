@@ -81,7 +81,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
   const Title = level === 1 ? "h1" : "h2";
   const plan = cvPlan(report.rows, lines, ad);
   const job = [report.title, report.company].filter(Boolean).join(", ") || null;
-  const numbered = [plan.moveUp[0]?.line, plan.newest, plan.clearer[0]?.lines[0], plan.leaveOut[0], plan.dontClaim[0]?.lines[0]].find(Boolean)?.id; // CR-148
+  const numbered = [plan.moveUp[0]?.line, plan.newest, plan.clearer[0]?.lines[0], plan.level[0]?.lines[0], plan.leaveOut[0], plan.dontClaim[0]?.lines[0]].find(Boolean)?.id; // CR-148
   const [copied, setCopied] = useState<boolean | null>(null);
   // the plan starts where it can be read, and the keyboard goes to its heading
   const heading = useCallback((h: HTMLElement | null) => {
@@ -139,7 +139,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
           </li>
         )}
       </Part>
-      <Part id="plan-clearer" title={W.CLEARER_TITLE} note={W.CLEARER_NOTE} none={W.CLEARER_NONE} count={plan.clearer.length}>
+      <Part id="plan-clearer" title={W.CLEARER_TITLE} note={W.CLEARER_NOTE} none={W.CLEARER_NONE} count={plan.clearer.length + plan.level.length}>
         {plan.clearer.map((c) => (
           <li key={c.id} className="flex flex-col gap-1">
             <p className="font-medium">
@@ -149,6 +149,17 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
               <Line key={l.id} line={l} />
             ))}
             {c.advice && <p className="small">{W.CLAIM_ADVICE[c.advice]}</p>}
+          </li>
+        ))}
+        {plan.level.map((c) => (
+          <li key={c.id} className="flex flex-col gap-1">
+            <p className="font-medium">
+              {W.PLAN_ASKS}: {c.asks}
+            </p>
+            {c.lines.map((l) => (
+              <Line key={l.id} line={l} />
+            ))}
+            <p className="small">{W.CLAIM_ADVICE.language}</p>
           </li>
         ))}
       </Part>

@@ -17,7 +17,8 @@ export function nextStep(rows: LiveRow[]): NextStep | null {
   const unjudged = musts.filter((r) => r.status === "cant_tell" || r.status === "unconfirmed");
   const at = (kind: StepKind, row: LiveRow | undefined): NextStep | null => (row ? { kind, row } : null);
   if (shown.length === 0 && missing.length > 0 && unjudged.length === 0) return { kind: "none", row: null };
-  const [first, ...more] = missing.filter(fixed);
+  // CR-150: a training or degree that is missing is not made in an evening either; one that is met only in part can still be said more clearly
+  const [first, ...more] = missing.filter((r) => fixed(r) || r.type === "education");
   if (first) return { kind: "ask", row: first, ...(more.length > 0 ? { more } : {}) };
   return (
     at("sharpen", musts.find((r) => r.status === "partly" && !fixed(r))) ??

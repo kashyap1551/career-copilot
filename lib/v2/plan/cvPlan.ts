@@ -4,6 +4,9 @@
 import { cvJobs, datedBlocks, isPause, partsOf } from "../cvJobs";
 import { isHeading } from "../logicalLines";
 import { sectionsOf } from "../cvProfile";
+import { languagesIn } from "../languageRule";
+import { rowNote } from "../live/rowNote";
+import { NOTE_LEVEL } from "../live/rowNoteWording";
 import type { LiveRow } from "../live/pipeline";
 import { subjectWords, sharesWord } from "../live/words";
 import { nextStep } from "../live/nextStep";
@@ -19,6 +22,7 @@ export type CvPlan = {
   moveUp: { line: PlanLine; asks: string[] }[];
   newest: PlanLine | null; // CR-147: the title of a job that is newer than one standing above it
   clearer: { id: string; asks: string; lines: PlanLine[]; advice: "years" | "language" | null }[];
+  level: { id: string; asks: string; lines: PlanLine[] }[]; // CR-150: proved, but the ad asks how well and the line does not say
   leaveOut: PlanLine[];
   dontClaim: { id: string; asks: string; type: ReqType; years: boolean; speak: boolean; lines: PlanLine[] }[];
 };
@@ -95,6 +99,8 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = n
   const clearer = rows
     .filter((r) => r.status === "partly" && r.type !== "quality")
     .map((r) => ({ id: r.id, asks: r.quote, lines: r.lines, advice: r.type === "language" ? ("language" as const) : r.years || askedDuration(r.quote) ? ("years" as const) : null }));
+  // CR-150: and a Met whose line does not say how well, where the ad asks how well
+  const level = rows.filter((r) => r.type !== "quality" && rowNote(r) === NOTE_LEVEL).map((r) => ({ id: r.id, asks: r.quote, lines: r.lines }));
 
   // Leave out or shorten: what no requirement of this ad needs, and what the ad's other lines do not speak of either (CR-142: "from the idea to the report")
   const yearLines = (r: LiveRow) => (r.years ? [r.years.line, ...(r.years.more ?? [])] : []);
@@ -117,7 +123,12 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = n
   const leaveOut = keepingJobs([...free].sort((a, b) => b.text.length - a.text.length), jobs).sort((a, b) => at(a) - at(b));
 
   // what is Missing, with the CV's own line beside it where there is one: the counted years, or the line that names the language
-  const named = (quote: string) => lines.filter((l) => sharesWord(subjectWords(quote), l.text)).slice(0, 2);
+  // CR-150: a language is found by its name in either language ("Deutschkenntnisse" is "German")
+  const named = (quote: string) => {
+    const asked = languagesIn(quote);
+    const byName = lines.filter((l) => languagesIn(l.text).some((k) => asked.includes(k)));
+    return (byName.length > 0 ? byName : lines.filter((l) => sharesWord(subjectWords(quote), l.text))).slice(0, 2);
+  };
   const dontClaim = rows
     .filter((r) => r.status === "missing" && r.type !== "quality")
     .map((r) => {
@@ -127,9 +138,9 @@ export function cvPlan(all: LiveRow[], lines: PlanLine[], ad = "", now: Date = n
     });
 
   const step = nextStep(all);
-  const first = step && (step.kind === "ask" || step.kind === "none") ? NEXT_STEP[step.kind](step.row?.quote ?? "") : null;
+  const first = step && (step.kind === "ask" || step.kind === "none") ? NEXT_STEP[step.kind](step.row?.quote ?? "", ...(step.more ?? []).map((r) => r.quote)) : null;
 
-  return { total: lines.length, first, moveUp: [...moveUp.values()].sort((a, b) => at(a.line) - at(b.line)), newest: belowAnOlderOne(lines, now), clearer, leaveOut, dontClaim };
+  return { total: lines.length, first, moveUp: [...moveUp.values()].sort((a, b) => at(a.line) - at(b.line)), newest: belowAnOlderOne(lines, now), clearer, level, leaveOut, dontClaim };
 }
 
 // the plan as plain text, for "Copy": the same words as the page
@@ -143,7 +154,10 @@ export function planText(plan: CvPlan, job: string | null): string {
       ...plan.moveUp.flatMap((m) => [`- ${W.PLAN_CV}: ${m.line.text}`, ...m.asks.map((q) => `${W.PLAN_ASKS}: ${q}`)]),
       ...(plan.newest ? [`- ${W.PLAN_CV}: ${plan.newest.text}`, W.NEWEST_NOTE] : []),
     ]),
-    ...part(W.CLEARER_TITLE, W.CLEARER_NOTE, W.CLEARER_NONE, plan.clearer.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), ...(c.advice ? [W.CLAIM_ADVICE[c.advice]] : [])])),
+    ...part(W.CLEARER_TITLE, W.CLEARER_NOTE, W.CLEARER_NONE, [
+      ...plan.clearer.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), ...(c.advice ? [W.CLAIM_ADVICE[c.advice]] : [])]),
+      ...plan.level.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), W.CLAIM_ADVICE.language]),
+    ]),
     ...part(W.LEAVE_TITLE, W.LEAVE_NOTE, W.LEAVE_NONE, plan.leaveOut.map((l) => `- ${l.text}`)),
     ...part(W.CLAIM_TITLE, W.CLAIM_NOTE, W.CLAIM_NONE, plan.dontClaim.flatMap((d) => [`- ${d.asks}`, ...d.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), W.CLAIM_ADVICE[d.years ? "years" : d.speak ? "speak" : d.type]])),
   ].join("\n");

@@ -1,7 +1,7 @@
 // CR-149: "What decides first": above the rows, the conditions of the ad that can end an application before the rest is read (lib/v2/decides/find.ts: word lists, no AI, on this device). It only reads:
 // no row, count or level changes. It says what the ad asks and what the CV shows, never what will happen. DRAFT words in lib/v2/decides/wording.ts.
 
-import { conditions, cvShows, type Condition, type CvLine } from "@/lib/v2/decides/find";
+import { conditions, cvShows, rowsFor, type Condition, type CvLine } from "@/lib/v2/decides/find";
 import * as W from "@/lib/v2/decides/wording";
 import { cutLine } from "@/lib/v2/live/cutLine";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
@@ -26,6 +26,8 @@ const Words = ({ text }: { text: string }) => {
 
 function Item({ condition, cv, report }: { condition: Condition; cv: CvLine[]; report: LiveReport }) {
   const lines = cvShows(condition, cv, report.rows);
+  const counted = rowsFor(condition, report.rows).some((r) => r.group === "must");
+  const strict = condition.strict === "must" ? W.DECIDES_MUST : counted ? W.DECIDES_UNSAID_MUST : W.DECIDES_UNSAID;
   return (
     <li className="decides-item flex flex-col gap-1" data-decides={condition.kind}>
       <Words text={condition.quote} />
@@ -33,7 +35,7 @@ function Item({ condition, cv, report }: { condition: Condition; cv: CvLine[]; r
         <p className="small">{W.DECIDES_PERMIT}</p>
       ) : (
         <>
-          <p className="small">{condition.strict === "must" ? W.DECIDES_MUST : W.DECIDES_UNSAID}</p>
+          <p className="small">{strict}</p>
           {lines.length === 0 ? (
             <p className="small muted">{W.DECIDES_NOT_IN_CV}</p>
           ) : (

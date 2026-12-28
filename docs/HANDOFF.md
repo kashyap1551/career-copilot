@@ -1,4 +1,4 @@
-# Handoff (state on 2026-12-28, CR-147; older state: HANDOFF-HISTORY.md)
+# Handoff (state on 2026-12-28, CR-150; older state: HANDOFF-HISTORY.md)
 
 **What it is:** Career Co-pilot. Add a CV, paste a job ad, see where you stand requirement by requirement, with a CV line as proof. Code decides and counts; the AI reads and writes. Live: https://career-copilot-theta-seven.vercel.app (the demo needs no code; Check my fit needs the access code).
 
@@ -27,6 +27,9 @@ UX-1, Career Co-pilot's part: the code's whereabouts are no longer given as a CV
 - CR-143: large text in a wide (Linux-like) font no longer cuts words at 390 px; at 320 px with 200% text some still break. CR-144: Firefox installed here.
 - CR-145: with no stated number, years are counted from a CV's dates, only downwards, and the row shows the dates. CR-146: long duties starting with a verb are their own lines; "Leave out or shorten" keeps lines under every job. CR-147: three more invented people walked to the plan; the six findings rated 3 were repaired (docs/rounds/CR-147.md).
 - DRAFT words: W16, W18, W15, W31, W32, W33 (docs/WORDS-TO-APPROVE-1228.md and -1228B.md). No AI was asked anything.
+
+## The evening of 28 Dec 2026, CR-148 to CR-151 (branch week-1228, pushed, not merged, nothing on the live site)
+The parts were chosen by the reviewer (an AI), not by the owner. CR-148: five small things. CR-149: "What decides first" above the rows (word lists, no AI; docs/rounds/CR-149.md has the measured numbers and what it misses). CR-150: three invented people walked to the plan; the faults rated 3 and 4 repaired (a job written month-first was glued onto the line above it). CR-151: private/LOOK-1229.html, the live version beside the new one, for the owner's yes or no. DRAFT words: docs/WORDS-TO-APPROVE-1229.md (W34 to W50). Proposals: private/PROPOSALS-1229.md. No AI was asked anything.
 
 ## Waiting
 - **Owner:** open the pull request and say go to merge. Read private/INTERVIEW-NOTES.md (not committed). Optional paid runs, typed by him only: `npm run hard:prep -- --dry` then `CR105B_HARD_GO=yes npm run hard:prep` (cap US$0.25); `npm run interview:cr110 -- --dry` then `CR110_GO=yes npm run interview:cr110` (N4, cap US$0.60).

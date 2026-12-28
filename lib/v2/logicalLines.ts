@@ -22,6 +22,8 @@ const TERMINAL = /[.!?]$/;
 // CR-115: a line that starts a new role: it begins with a capital and ends with a span of years ("Deputy Manager, Greenfield Grocers, 2014 - 2017", "Teamleiter, Muster GmbH, 03/2014 - heute", "Analyst, Example Ltd, 2021 - Present").
 const SPAN_END = /(?:19|20)\d{2}\s*[-–—]\s*(?:(?:\d{1,2}[/.]|\p{L}{3,9}\.?\s+)?(?:19|20)\d{2}|present|current|now|today|heute|aktuell|gegenwart|jetzt)\)?\s*$/iu;
 const startsRole = (line: string) => /^\p{Lu}/u.test(line) && SPAN_END.test(line);
+// CR-150: a job written with its dates first ("Sep 2024 - Apr 2025 Maths tutor, ...", "03/2019 – today Clerk") starts a line of its own, however full the line above it is
+const SPAN_START = /^(?:\d{1,2}[/.]|\p{Lu}\p{Ll}{2,8}\.?\s+)(?:19|20)\d{2}\s*(?:[-–—]|to\s|bis\s)/u;
 
 export function isHeading(line: string): boolean {
   const bare = line.toLowerCase().replace(/[:\s]+$/, "");
@@ -55,7 +57,7 @@ function continues(line: string, next: string, lastLength: number, widest: numbe
   // CR-115: ...but not into a line that starts a new role: the line above it was full, not wrapped (the new role would be joined to it, as H3's line 7 was)
   // CR-142: nor after a line that is finished by its span of years (a role's own line)
   // CR-146: nor into a line that begins with a verb of doing: two long duties without bullets were glued into one
-  return byWidth && !startsRole(next) && !SPAN_END.test(line) && !DUTY.test(next) && lastLength >= 60 && lastLength >= 0.9 * widest;
+  return byWidth && !startsRole(next) && !SPAN_START.test(next) && !SPAN_END.test(line) && !DUTY.test(next) && lastLength >= 60 && lastLength >= 0.9 * widest;
 }
 
 // `byWidth` (CR-45, default on) is the rule above for full-width lines. The Day 0 test set turns it OFF: its answer keys cite the line numbers of CR-44.

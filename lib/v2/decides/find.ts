@@ -184,8 +184,17 @@ const toolWords = (quote: string) =>
 
 export type RowProof = { quote: string; lines: CvLine[] };
 
-export function cvShows(c: Condition, cv: CvLine[], rows: RowProof[] = []): CvLine[] {
+// the requirement rows that ask what this condition asks
+export function rowsFor<T extends { quote: string }>(c: Condition, rows: T[]): T[] {
+  const said = flat(c.quote);
+  return rows.filter((r) => flat(r.quote).length > 3 && (said.includes(flat(r.quote)) || flat(r.quote).includes(said)));
+}
+
+export function cvShows(c: Condition, cv: CvLine[], rows: (RowProof & { status?: string })[] = []): CvLine[] {
   if (c.kind === "permit") return [];
+  // CR-150: years of something the check calls missing, with no line behind it: other jobs are not shown as if they answered it
+  const about = rowsFor(c, rows);
+  if (c.kind === "years" && about.length > 0 && about.every((r) => r.status === "missing" && r.lines.length === 0)) return [];
   const matching = (test: (text: string) => boolean) => cv.filter((l) => test(l.text)).slice(0, MAX_SHOWN);
   let found: CvLine[] = [];
   if (c.kind === "language") {
@@ -209,6 +218,5 @@ export function cvShows(c: Condition, cv: CvLine[], rows: RowProof[] = []): CvLi
     found = matching((t) => tools.some((re) => re.test(t)));
   }
   if (found.length > 0) return found;
-  const said = flat(c.quote);
-  return rows.filter((r) => flat(r.quote).length > 3 && (said.includes(flat(r.quote)) || flat(r.quote).includes(said))).flatMap((r) => r.lines).filter((l, i, all) => all.findIndex((x) => x.id === l.id) === i).slice(0, MAX_SHOWN);
+  return about.flatMap((r) => r.lines).filter((l, i, all) => all.findIndex((x) => x.id === l.id) === i).slice(0, MAX_SHOWN);
 }

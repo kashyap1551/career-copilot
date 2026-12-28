@@ -4,6 +4,8 @@ export const DECIDES_TITLE = "What decides first";
 export const DECIDES_NOTE = "Conditions in this ad that can decide before anything else is read. Word lists found them on your device, without AI, so read the ad yourself too.";
 export const DECIDES_MUST = "The ad asks for this as a must.";
 export const DECIDES_UNSAID = "The ad asks for this. It doesn’t say how strict this is.";
+// CR-150: the row below counts it as a must-have although the sentence itself doesn't say
+export const DECIDES_UNSAID_MUST = "The ad asks for this. It doesn’t say how strict this is; the result below counts it as a must-have.";
 export const DECIDES_PERMIT = "The ad asks about this, check it yourself.";
 export const DECIDES_CV = "Your CV:";
 export const DECIDES_NOT_IN_CV = "Your CV doesn’t say.";

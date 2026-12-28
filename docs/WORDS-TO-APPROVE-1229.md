@@ -27,3 +27,12 @@ Also changed: N3 (docs/WORDS-TO-APPROVE-1227.md). It said "that one evening will
 | W46 | The ad has more conditions like these than the four shown here. | when there are more than four |
 | W47 | No condition of this kind was found that the ad asks for as more than a plus. | when the ad only has pluses |
 | W48 | No condition of this kind was found in the ad’s words. | when there is none |
+
+## CR-150 (the walk of three invented people)
+
+| # | Sentence | Where | Why |
+|---|---|---|---|
+| W49 | This check reads the ad’s word for the level as B2, on the scale from A1 to C2. | a result row, under a Missing language asked in a word; the level changes with the word | "Good English" was Missing against B1 with no word about what "good" was read as. |
+| W50 | The ad asks for this. It doesn’t say how strict this is; the result below counts it as a must-have. | "What decides first" | The block said "doesn’t say how strict" while the row below said "Must-have". |
+
+Under "Say it clearer", a proved row whose line says no level now shows with an already listed sentence ("Write your true level…").
