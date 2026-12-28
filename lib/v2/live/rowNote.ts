@@ -1,6 +1,7 @@
 // CR-137 (docs/rounds/CR-135.md, the four weight-3 findings): what a status needs beside it. Plain code from what the check already gave. NOTES ONLY: no status and no count changes here. No AI, no network.
 
 import { languageDemands } from "../languageRule";
+import { SETTLE_YOURSELF } from "../plan/closeWording";
 import type { LiveRow } from "./pipeline";
 import { NOTE_BARE, NOTE_LEVEL, NOTE_READ_AS, NOTE_UNCONFIRMED } from "./rowNoteWording";
 
@@ -16,6 +17,7 @@ export const bare = (line: string) =>
 
 export function rowNote(row: LiveRow): string | null {
   if (row.status === "unconfirmed") return NOTE_UNCONFIRMED;
+  if (row.status === "cant_tell" && row.type === "logistics") return SETTLE_YOURSELF; // CR-150: hours or a permit: still counted as before, and the person is told who can answer
   // CR-150: a level the ad asks in a word ("good", "fließend") is read on the scale from A1 to C2: a Missing says which level that was
   if (row.status === "missing" && row.type === "language" && !/\b[abc][12]\b/i.test(row.quote)) {
     const asked = languageDemands(row.quote);

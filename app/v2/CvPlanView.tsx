@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LiveReport } from "@/lib/v2/live/pipeline";
 import { LINE_KEY } from "@/lib/v2/live/resultHelpWording";
 import { cvPlan, planText, type PlanLine } from "@/lib/v2/plan/cvPlan";
-import { CLOSE_NOTE } from "@/lib/v2/plan/closeWording";
+import { EDUCATION_DONE, CLOSE_NOTE } from "@/lib/v2/plan/closeWording";
 import * as W from "@/lib/v2/plan/wording";
 
 // Whether the plan is open. It is a step of its own in the browser's history, so that the phone's Back button returns to the result and not to the page before it.
@@ -185,6 +185,7 @@ export default function CvPlanView({ report, lines, ad, onBack, level = 1 }: { r
             {d.lines.map((l) => (
               <Line key={l.id} line={l} />
             ))}
+            {!d.years && !d.speak && d.type === "education" && <p className="small">{EDUCATION_DONE}</p>}
             <p className="small">{W.CLAIM_ADVICE[d.years ? "years" : d.speak ? "speak" : d.type]}</p>
           </li>
         ))}

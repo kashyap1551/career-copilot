@@ -13,7 +13,10 @@ import DecidesView from "./DecidesView";
 import Icon from "./Icons";
 import LiveRowView from "./LiveRowView";
 import WordsHelp from "./WordsHelp";
-import { LEVEL_COUNTED, QUALITIES_UNCOUNTED } from "@/lib/v2/plan/closeWording";
+import { LEVEL_COUNTED, LEVEL_READ, QUALITIES_UNCOUNTED, TRAIT_WORK } from "@/lib/v2/plan/closeWording";
+import { languageDemands, languagesIn } from "@/lib/v2/languageRule";
+import { workLines } from "@/lib/v2/live/traitWork";
+import { cutLine } from "@/lib/v2/live/cutLine";
 
 // CR-65 B3: the result as in the app mockups: the answer first (a headline and the number cards), then each requirement with its CV line as proof. Every figure comes from the verdict the code counted
 // (lib/v2/live/cards.ts); none is written here. What the mockups show with nothing behind it in version 2 is not drawn. The qualities, never counted, stand beside the list.
@@ -67,6 +70,12 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
   const years = juniorYears(report.title, report.rows);
   const short = yearsShort(report.rows); // CR-137: "Strong" is not left to stand alone over a shortfall in years
   const unsaid = others.filter((r) => r.group === "must" && r.status === "met" && rowNote(r) === NOTE_LEVEL); // CR-150: nor a count over a level no line says
+  // CR-150: a Missing that rests on a level this check chose for the ad's word says so up here, when the CV does name the language
+  const readAs = others.flatMap((r) => {
+    if (r.group !== "must" || r.status !== "missing" || r.type !== "language" || /\b[abc][12]\b/i.test(r.quote)) return [];
+    const [asked, ...more] = languageDemands(r.quote);
+    return asked && more.length === 0 && cvLines.some((l) => languagesIn(l.text).includes(asked.languages[0])) ? [{ id: r.id, quote: r.quote.replace(/\.$/, ""), level: asked.level }] : [];
+  });
   // CR-132: where a count tile leads: the first must-have it counts
   const firstMust = (status: (typeof CARDS)[number]) => others.find((r) => r.group === "must" && r.status === status)?.id;
   const aside = qualities.length > 0 || conditions.length > 0;
@@ -102,6 +111,11 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
             {blocker && <p className="small error-text">{blocker}</p>}
             {short && <p className="small font-medium">{YEARS_SHORT(short.quote)}</p>}
             {unsaid.length > 0 && <p className="small font-medium">{LEVEL_COUNTED(unsaid.map((r) => `“${r.quote}”`).join(", "))}</p>}
+            {readAs.map((r) => (
+              <p key={r.id} className="small font-medium">
+                {LEVEL_READ(r.quote, r.level)}
+              </p>
+            ))}
             {report.dropped > 0 && <p className="muted small">{L.LIVE_DROPPED(report.dropped)}</p>}
           </div>
         </div>
@@ -191,6 +205,17 @@ export default function ResultView({ report, onAgain, onNew, headlineRef, headin
                     <li key={q.id} className="flex flex-col gap-1" data-status={q.status}>
                       {/* CR-81 (5): no "lines that may hint at it": the model picks them and no code can check the link between a line and a trait, so a weak guess was shown as a hint. The data stays in the report (q.hints). */}
                       <p className="font-medium">{q.quote}</p>
+                      {/* CR-150: a line stands here only by a word list code can check (CR-81), never by the model's pick */}
+                      {workLines(q.quote, cvLines).length > 0 && (
+                        <>
+                          <p className="muted small">{TRAIT_WORK}</p>
+                          {workLines(q.quote, cvLines).map((l) => (
+                            <p key={l.id} className="small">
+                              <span className="muted">{l.id}</span>: {cutLine(l.text) ?? l.text}
+                            </p>
+                          ))}
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>

@@ -14,7 +14,7 @@ import { NEXT_STEP } from "../live/nextStepWording";
 import { askedDuration } from "../live/yearsRule";
 import type { ReqType } from "../verdict";
 import { taskWords } from "./closeLines";
-import { CLOSE_NOTE } from "./closeWording";
+import { EDUCATION_DONE, CLOSE_NOTE } from "./closeWording";
 import * as W from "./wording";
 
 export type PlanLine = { id: string; text: string };
@@ -170,6 +170,6 @@ export function planText(plan: CvPlan, job: string | null): string {
       ...plan.level.flatMap((c) => [`- ${W.PLAN_ASKS}: ${c.asks}`, ...c.lines.map((l) => `${W.PLAN_CV}: ${l.text}`)]),
     ]),
     ...part(W.LEAVE_TITLE, W.LEAVE_NOTE, W.LEAVE_NONE, plan.leaveOut.map((l) => `- ${l.text}`)),
-    ...part(W.CLAIM_TITLE, W.CLAIM_NOTE, W.CLAIM_NONE, plan.dontClaim.flatMap((d) => [`- ${d.asks}`, ...d.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), W.CLAIM_ADVICE[d.years ? "years" : d.speak ? "speak" : d.type]])),
+    ...part(W.CLAIM_TITLE, W.CLAIM_NOTE, W.CLAIM_NONE, plan.dontClaim.flatMap((d) => [`- ${d.asks}`, ...d.lines.map((l) => `${W.PLAN_CV}: ${l.text}`), ...(!d.years && !d.speak && d.type === "education" ? [EDUCATION_DONE] : []), W.CLAIM_ADVICE[d.years ? "years" : d.speak ? "speak" : d.type]])),
   ].join("\n");
 }

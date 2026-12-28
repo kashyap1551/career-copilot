@@ -3,6 +3,8 @@ import * as L from "@/lib/v2/live/wording";
 import { cutLine } from "@/lib/v2/live/cutLine";
 import { saysNothingNew } from "@/lib/v2/live/saysNothingNew";
 import { rowNote } from "@/lib/v2/live/rowNote";
+import { NOTE_LEVEL } from "@/lib/v2/live/rowNoteWording";
+import { LEVEL_NOT_STATED } from "@/lib/v2/plan/closeWording";
 import Icon, { type IconName } from "./Icons";
 
 // CR-54 part C: one requirement of the v2 report. CR-55 part C: the reason carries a small label, so a reader can tell the words the AI wrote ("Written by AI") from the words code wrote ("Checked by code").
@@ -23,6 +25,8 @@ export default function LiveRowView({ row }: { row: LiveRow }) {
       <p className="muted live-row-group">{L.LIVE_GROUPS[row.group]}</p>
       <span className="pill" data-tone={row.status}>
         {L.LIVE_STATUS[row.status]}
+        {/* CR-150: the status and the count stay (CR-137); the word says what it rests on */}
+        {row.status === "met" && note === NOTE_LEVEL && ` · ${LEVEL_NOT_STATED}`}
       </span>
       <div className="live-row-text">
         <p className="font-medium">{row.quote}</p>
